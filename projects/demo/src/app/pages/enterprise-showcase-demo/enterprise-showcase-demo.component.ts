@@ -22,6 +22,7 @@ import {
   NgxHeadlessSwitchDirective,
 } from 'ngx-core-components/unstyled';
 import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
+import { SandboxBarComponent } from '../../core/sandbox-bar.component';
 
 @Component({
   selector: 'app-enterprise-showcase-demo',
@@ -29,6 +30,7 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
   imports: [
     CommonModule,
     FormsModule,
+    SandboxBarComponent,
     MaskedInputComponent,
     OtpInputComponent,
     MarkdownEditorComponent,
@@ -105,6 +107,11 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
               </div>
             </div>
           </div>
+          <details class="usage-details">
+            <summary>How to use ngx-core-components/unstyled</summary>
+            <pre class="code-block">{{ unstyledUsage }}</pre>
+          </details>
+          <app-sandbox-bar [compact]="true" recipeId="unstyled-switch" />
         </section>
 
         <section class="card" id="tour-inputs">
@@ -112,11 +119,21 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
           <ngx-masked-input label="Phone" mask="phone" [(ngModel)]="phoneValue" />
           <ngx-masked-input label="Budget" mode="currency" currencySymbol="$" [(ngModel)]="currencyValue" />
           <ngx-otp-input label="Verification Code" [length]="6" [(ngModel)]="otpValue" />
+          <details class="usage-details">
+            <summary>How to use MaskedInput &amp; OtpInput</summary>
+            <pre class="code-block">{{ maskedOtpUsage }}</pre>
+          </details>
+          <app-sandbox-bar [compact]="true" recipeId="masked-input" />
         </section>
 
         <section class="card full-span">
           <h2>Markdown Editor</h2>
           <ngx-markdown-editor label="Release Notes" mode="split" [(ngModel)]="markdownValue" />
+          <details class="usage-details">
+            <summary>How to use MarkdownEditorComponent</summary>
+            <pre class="code-block">{{ markdownUsage }}</pre>
+          </details>
+          <app-sandbox-bar [compact]="true" recipeId="markdown-editor" />
         </section>
 
         <section class="card full-span">
@@ -127,6 +144,11 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
             sourceTitle="Available Permissions"
             targetTitle="Assigned Permissions"
           />
+          <details class="usage-details">
+            <summary>How to use TransferListComponent</summary>
+            <pre class="code-block">{{ transferUsage }}</pre>
+          </details>
+          <app-sandbox-bar [compact]="true" recipeId="transfer-list" />
         </section>
 
         <section class="card full-span">
@@ -143,7 +165,32 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
               </button>
             }
           </div>
-          <ngx-paginator [total]="180" [(page)]="page" [(pageSize)]="pageSize" />
+          <div [attr.dir]="localeMap[activeLocale()].dir || 'ltr'">
+            <ngx-paginator [total]="180" [(page)]="page" [(pageSize)]="pageSize" />
+          </div>
+          <details class="usage-details">
+            <summary>How to use PaginatorComponent &amp; Locale Presets</summary>
+            <pre class="code-block">{{ paginatorI18nUsage }}</pre>
+          </details>
+          <app-sandbox-bar [compact]="true" recipeId="paginator" />
+        </section>
+
+        <section class="card">
+          <h2>Typed Component Test Harnesses</h2>
+          <p class="muted-copy">
+            Import strongly-typed Jasmine/Karma harnesses from <code>ngx-core-components/testing</code> for
+            <code>DataGrid</code>, <code>Dropdown</code>, <code>DatePicker</code>, <code>Dialog</code>, and
+            <code>FormBuilder</code>.
+          </p>
+          <pre class="code-block">{{ harnessesUsage }}</pre>
+        </section>
+
+        <section class="card">
+          <h2>CLI &amp; Generator Schematics</h2>
+          <p class="muted-copy">
+            Scaffold CRUD data grids, dynamic schemas, and design token overrides directly via Angular CLI schematics:
+          </p>
+          <pre class="code-block">{{ schematicsUsage }}</pre>
         </section>
       </div>
     </div>
@@ -254,6 +301,31 @@ import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
         color: #fff;
         border-color: #4f46e5;
       }
+      .usage-details {
+        margin-top: 4px;
+      }
+      .usage-details summary {
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+        color: #4f46e5;
+      }
+      .code-block {
+        margin: 8px 0 0;
+        padding: 12px;
+        border-radius: 8px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-x: auto;
+      }
+      .muted-copy {
+        margin: 0;
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.5;
+      }
     `,
   ],
 })
@@ -283,6 +355,45 @@ export class EnterpriseShowcaseDemoComponent {
   readonly activeLocale = signal<NgxSupportedLocale>('en');
   readonly page = signal(1);
   readonly pageSize = signal(10);
+
+  readonly unstyledUsage = `import { NgxHeadlessSwitchDirective } from 'ngx-core-components/unstyled';
+
+<button type="button" ngxHeadlessSwitch [(checked)]="enabled" class="my-pill">
+  {{ enabled() ? 'Enabled' : 'Disabled' }}
+</button>`;
+
+  readonly maskedOtpUsage = `import { MaskedInputComponent, OtpInputComponent } from 'ngx-core-components/inputs';
+
+<ngx-masked-input label="Phone" mask="phone" [(ngModel)]="phone" />
+<ngx-masked-input label="Price" mode="currency" currencySymbol="$" [(ngModel)]="price" />
+<ngx-otp-input label="Code" [length]="6" (completed)="verify($event)" />`;
+
+  readonly markdownUsage = `import { MarkdownEditorComponent } from 'ngx-core-components/inputs';
+
+<ngx-markdown-editor label="Notes" mode="split" [(ngModel)]="markdown" [showToolbar]="true" />`;
+
+  readonly transferUsage = `import { TransferListComponent } from 'ngx-core-components/inputs';
+
+<ngx-transfer-list [items]="allRoles" [(targetKeys)]="assignedKeys" [searchable]="true" />`;
+
+  readonly paginatorI18nUsage = `import { PaginatorComponent } from 'ngx-core-components/navigation';
+import { provideNgxLocale } from 'ngx-core-components/i18n';
+
+// Provide Arabic locale with automatic RTL direction metadata:
+providers: [provideNgxLocale('ar')]
+
+<ngx-paginator [total]="180" [(page)]="page" [(pageSize)]="pageSize" [showFirstLast]="true" />`;
+
+  readonly harnessesUsage = `import { NgxDataGridHarness, NgxDropdownHarness } from 'ngx-core-components/testing';
+
+const grid = new NgxDataGridHarness(fixture);
+grid.setGlobalSearch('Alice');
+expect(grid.getRowCount()).toBe(1);`;
+
+  readonly schematicsUsage = `ng add ngx-core-components
+ng generate ngx-core-components:crud-grid users
+ng generate ngx-core-components:form profile
+ng generate ngx-core-components:theme brand`;
 
   startTour(): void {
     void this.tour.start([

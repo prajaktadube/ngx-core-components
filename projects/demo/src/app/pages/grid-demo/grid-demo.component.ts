@@ -51,7 +51,7 @@ interface ApiRow {
     AvatarComponent,
     NgxGridCellTemplateDirective,
     NgxGridEditCellTemplateDirective,
-    NgxGridFooterTemplateDirective
+    NgxGridFooterTemplateDirective,
   ],
   template: `
     <div class="demo-page">
@@ -59,14 +59,16 @@ interface ApiRow {
         <div class="page-header-text">
           <h1>Data Grid Enterprise</h1>
           <p>
-            Enterprise-ready grid featuring interactive column resizing, Excel-style column popover filters,
-            automatic totals/aggregations footer, client/server sorting/grouping, inline editing, and detail templates.
+            Enterprise-ready grid featuring interactive column resizing, Excel-style column popover filters, automatic
+            totals/aggregations footer, client/server sorting/grouping, inline editing, and detail templates.
           </p>
         </div>
         <div class="header-panel">
           <div class="header-actions">
             <button class="header-action-btn primary" type="button" (click)="onExportExcel()">Export Excel</button>
-            <button class="header-action-btn" type="button" (click)="autoSizeCoreColumns()">Auto-size key columns</button>
+            <button class="header-action-btn" type="button" (click)="autoSizeCoreColumns()">
+              Auto-size key columns
+            </button>
             <button class="header-action-btn" type="button" (click)="resetDemoView()">Reset view</button>
           </div>
           <div class="header-badges">
@@ -120,12 +122,20 @@ interface ApiRow {
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="useRowTemplate()" (change)="useRowTemplate.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="useRowTemplate()"
+                (change)="useRowTemplate.set($any($event.target).checked)"
+              />
               Row template mode
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="useCustomTemplates()" (change)="onCustomTemplatesChange($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="useCustomTemplates()"
+                (change)="onCustomTemplatesChange($any($event.target).checked)"
+              />
               Custom cell templates
             </label>
 
@@ -140,44 +150,100 @@ interface ApiRow {
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="rowReorderable()" (change)="rowReorderable.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="rowReorderable()"
+                (change)="rowReorderable.set($any($event.target).checked)"
+              />
               Row Drag & Drop
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="showColumnChooser()" (change)="showColumnChooser.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="showColumnChooser()"
+                (change)="showColumnChooser.set($any($event.target).checked)"
+              />
               Column Chooser
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="cellSelection()" (change)="cellSelection.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="cellSelection()"
+                (change)="cellSelection.set($any($event.target).checked)"
+              />
               Cell Selection
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="enableContextMenu()" (change)="enableContextMenu.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="enableContextMenu()"
+                (change)="enableContextMenu.set($any($event.target).checked)"
+              />
               Context Menu
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="keyboardNavigation()" (change)="keyboardNavigation.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="keyboardNavigation()"
+                (change)="keyboardNavigation.set($any($event.target).checked)"
+              />
               Keyboard Nav
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="groupAggregations()" (change)="groupAggregations.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="groupAggregations()"
+                (change)="groupAggregations.set($any($event.target).checked)"
+              />
               Group Aggregations
             </label>
 
             <label class="ctrl-item toggle-item">
-              <input type="checkbox" [checked]="virtualScroll()" (change)="virtualScroll.set($any($event.target).checked)" />
+              <input
+                type="checkbox"
+                [checked]="virtualScroll()"
+                (change)="virtualScroll.set($any($event.target).checked)"
+              />
               Virtual Scroll
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input
+                type="checkbox"
+                [checked]="virtualColumnScroll()"
+                (change)="virtualColumnScroll.set($any($event.target).checked)"
+              />
+              Virtual Columns
             </label>
 
             <label class="ctrl-item toggle-item">
               <input type="checkbox" [checked]="compact()" (change)="compact.set($any($event.target).checked)" />
               Compact Mode
             </label>
+
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              type="button"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.15); color: var(--primary-color, #4f46e5);"
+              (click)="grid.undoEdit()"
+              [disabled]="!grid?.canUndo()"
+            >
+              ↩ Undo Edit
+            </button>
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              type="button"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.15); color: var(--primary-color, #4f46e5);"
+              (click)="grid.redoEdit()"
+              [disabled]="!grid?.canRedo()"
+            >
+              ↪ Redo Edit
+            </button>
 
             <label class="ctrl-item">
               Page Size
@@ -193,10 +259,18 @@ interface ApiRow {
 
             <div class="ctrl-item ctrl-summary">Selected rows: {{ selectedCount() }}</div>
 
-            <button class="grid-action-btn detail-ctrl-btn" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; transition: all 0.2s; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.15); color: var(--primary-color, #4f46e5);" (click)="grid.expandAllDetails()">
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; transition: all 0.2s; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.15); color: var(--primary-color, #4f46e5);"
+              (click)="grid.expandAllDetails()"
+            >
               Expand All Details
             </button>
-            <button class="grid-action-btn detail-ctrl-btn" style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 500; cursor: pointer; transition: all 0.2s; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);" (click)="grid.collapseAllDetails()">
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 500; cursor: pointer; transition: all 0.2s; background: transparent; border: 1px solid var(--border-color); color: var(--text-secondary);"
+              (click)="grid.collapseAllDetails()"
+            >
               Collapse All Details
             </button>
           </div>
@@ -209,6 +283,7 @@ interface ApiRow {
             [pageSize]="gridPageSize()"
             [total]="processingMode() === 'server' ? serverTotal() : 0"
             [virtualScroll]="virtualScroll()"
+            [virtualColumnScroll]="virtualColumnScroll()"
             [showGroupingPanel]="true"
             [rowClass]="customRowClass"
             [compact]="compact()"
@@ -249,7 +324,9 @@ interface ApiRow {
                   <ngx-avatar [name]="value" size="sm"></ngx-avatar>
                   <span class="name-cell" style="display: inline-flex; flex-direction: column; gap: 2px;">
                     {{ value }}
-                    <small style="color: var(--text-secondary); font-size: 11px; font-weight: 500;">{{ row.title }}</small>
+                    <small style="color: var(--text-secondary); font-size: 11px; font-weight: 500;">{{
+                      row.title
+                    }}</small>
                   </span>
                 </div>
               } @else {
@@ -269,7 +346,12 @@ interface ApiRow {
             <!-- Custom Cell Template for Status -->
             <ng-template ngxGridCellTemplate="status" let-value>
               @if (useCustomTemplates()) {
-                <span class="status-pill" [class.active]="value === 'Active'" [class.leave]="value === 'On Leave'" [class.inactive]="value === 'Inactive'">
+                <span
+                  class="status-pill"
+                  [class.active]="value === 'Active'"
+                  [class.leave]="value === 'On Leave'"
+                  [class.inactive]="value === 'Inactive'"
+                >
                   {{ value }}
                 </span>
               } @else {
@@ -280,7 +362,12 @@ interface ApiRow {
             <!-- Custom Edit Cell Template for Status -->
             <ng-template ngxGridEditCellTemplate="status" let-value let-update="updateDraft" let-draft="draftValue">
               @if (useCustomTemplates()) {
-                <select [value]="draft" (change)="update($any($event.target).value)" (click)="$event.stopPropagation()" style="padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-family: inherit; font-size: 12px; outline: none;">
+                <select
+                  [value]="draft"
+                  (change)="update($any($event.target).value)"
+                  (click)="$event.stopPropagation()"
+                  style="padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-family: inherit; font-size: 12px; outline: none;"
+                >
                   <option value="Active">Active</option>
                   <option value="On Leave">On Leave</option>
                   <option value="Inactive">Inactive</option>
@@ -299,7 +386,10 @@ interface ApiRow {
             <ng-template ngxGridFooterTemplate="salary" let-val="aggregationValue">
               @if (useCustomTemplates()) {
                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
-                  <span style="font-size: 10px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Payroll</span>
+                  <span
+                    style="font-size: 10px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;"
+                    >Payroll</span
+                  >
                   <strong style="color: #10b981; font-size: 14px;">{{ val }}</strong>
                 </div>
               } @else {
@@ -333,7 +423,9 @@ interface ApiRow {
                   </div>
                 </div>
                 <div class="detail-header-right">
-                  <span class="detail-stat"><strong>{{ row.projects?.length || 0 }}</strong> active projects</span>
+                  <span class="detail-stat"
+                    ><strong>{{ row.projects?.length || 0 }}</strong> active projects</span
+                  >
                 </div>
               </div>
               <table class="detail-table">
@@ -348,9 +440,13 @@ interface ApiRow {
                 <tbody>
                   @for (project of row.projects; track project.code) {
                     <tr>
-                      <td style="font-family: monospace; font-weight: 700; color: var(--primary-color, #4f46e5);">{{ project.code }}</td>
+                      <td style="font-family: monospace; font-weight: 700; color: var(--primary-color, #4f46e5);">
+                        {{ project.code }}
+                      </td>
                       <td style="font-weight: 500;">{{ project.name }}</td>
-                      <td style="text-align: right; font-weight: 600; color: var(--text-primary);">{{ project.hours }} hrs</td>
+                      <td style="text-align: right; font-weight: 600; color: var(--text-primary);">
+                        {{ project.hours }} hrs
+                      </td>
                       <td style="text-align: center;">
                         <span class="status-badge" [class]="project.status.toLowerCase().replace(' ', '-')">
                           {{ project.status }}
@@ -390,10 +486,22 @@ interface ApiRow {
           <div class="section-label">Inputs</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Input</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of gridInputs; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td class="api-default">{{ row.default }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -402,10 +510,20 @@ interface ApiRow {
           <div class="section-label">Outputs</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Output</th><th>Type</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Output</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of gridOutputs; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -414,10 +532,20 @@ interface ApiRow {
           <div class="section-label">Public Methods</div>
           <div class="api-table-wrap" style="margin-bottom: 24px;">
             <table class="api-table">
-              <thead><tr><th>Method</th><th>Signature</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Signature</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of gridMethods; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -429,185 +557,511 @@ interface ApiRow {
       }
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .demo-page { padding: 32px 40px; max-width: 1200px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 28px; }
-    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 24px; border-bottom: 2px solid var(--border-color); }
-    .page-header-text h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; color: var(--text-primary); letter-spacing: -0.5px; font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif); }
-    .page-header-text p { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.7; max-width: 720px; }
-    .header-panel { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-    .header-action-btn { border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-primary); color: var(--text-primary); padding: 8px 12px; font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
-    .header-action-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
-    .header-action-btn.primary { background: linear-gradient(135deg, var(--primary-color, #4f46e5), #7c3aed); color: #fff; border-color: transparent; }
-    .header-badges { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
-    .metric-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-    .metric-card { border: 1px solid var(--border-color); border-radius: 16px; padding: 14px 16px; background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary)); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px; }
-    .metric-card.metric-indigo { border-color: rgba(79, 70, 229, 0.18); }
-    .metric-card.metric-emerald { border-color: rgba(16, 185, 129, 0.18); }
-    .metric-card.metric-amber { border-color: rgba(245, 158, 11, 0.18); }
-    .metric-card.metric-violet { border-color: rgba(139, 92, 246, 0.18); }
-    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-secondary); font-weight: 800; }
-    .metric-value { font-size: 22px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
-    .badge { font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 16px; transition: all 0.2s ease; }
-    .badge-orange { background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%); color: #b45309; border: 1px solid rgba(180, 83, 9, 0.1); }
-    .tab-nav { display: flex; gap: 0; border-bottom: 2px solid var(--border-color); overflow-x: auto; padding-bottom: 0; }
-    .tab-btn { padding: 12px 20px; background: none; border: none; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; font-family: inherit; transition: all 0.2s ease; white-space: nowrap; }
-    .tab-btn:hover { color: var(--text-primary); background: rgba(79, 70, 229, 0.05); }
-    .tab-btn.active { color: var(--primary-color, #4f46e5); border-bottom-color: var(--primary-color, #4f46e5); font-weight: 600; background: rgba(79, 70, 229, 0.04); }
-    .tab-content { display: flex; flex-direction: column; gap: 20px; }
-    .section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #8892a0; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; }
-    .controls-panel { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); box-shadow: var(--shadow-sm); }
-    .ctrl-item { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary); font-weight: 500; }
-    .ctrl-item select { padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; background: var(--bg-primary); color: var(--text-primary); outline: none; transition: all 0.2s; }
-    .ctrl-item select:focus { border-color: var(--primary-color); box-shadow: var(--shadow-glow); }
-    .toggle-item { gap: 8px; cursor: pointer; user-select: none; }
-    .toggle-item input { cursor: pointer; }
-    .ctrl-summary { padding: 6px 14px; background: var(--primary-glow, rgba(79, 70, 229, 0.1)); border: 1px solid rgba(79, 70, 229, 0.15); border-radius: 99px; color: var(--primary-color, #4f46e5); font-weight: 700; font-size: 12px; }
-    .header-tpl { display: inline-flex; align-items: center; gap: 6px; }
-    .header-sort { font-size: 10px; color: var(--primary-color); }
-    .salary-cell { font-weight: 700; color: #10b981; }
-    .status-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
-    .status-pill.active { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-    .status-pill.leave { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
-    .status-pill.inactive { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-    .name-cell { display: inline-flex; flex-direction: column; gap: 2px; }
-    .name-cell small { color: var(--text-secondary); font-size: 11px; font-weight: 500; }
-    .row-template-wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-radius: 8px; border: 1px dashed var(--border-color); background: var(--bg-primary); }
-    .row-template-wrap.editing { background: rgba(245, 158, 11, 0.05); border-color: rgba(245, 158, 11, 0.3); }
-    .row-template-main { display: flex; flex-direction: column; gap: 4px; }
-    .row-template-main strong { color: var(--text-primary); font-size: 14px; }
-    .row-template-main span { font-size: 12px; color: var(--text-secondary); }
-    .row-template-meta { display: flex; gap: 20px; font-size: 13px; color: var(--text-primary); font-weight: 500; }
-    .detail-card {
-      padding: 24px;
-      background: var(--bg-secondary, rgba(255, 255, 255, 0.45));
-      backdrop-filter: blur(8px);
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.03);
-    }
-    .detail-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .detail-header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .detail-icon {
-      font-size: 20px;
-    }
-    .detail-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .detail-title {
-      font-size: 14px;
-      font-weight: 750;
-      color: var(--text-primary);
-      margin: 0;
-      font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif);
-    }
-    .detail-subtitle {
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    .detail-header-right {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .detail-stat strong {
-      color: var(--primary-color, #4f46e5);
-      font-size: 14px;
-    }
-    .detail-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .detail-table th, .detail-table td {
-      text-align: left;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-color);
-      color: var(--text-primary);
-    }
-    .detail-table th {
-      color: var(--text-secondary);
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      background: rgba(0, 0, 0, 0.015);
-    }
-    .detail-table tbody tr {
-      transition: background-color 0.15s ease;
-    }
-    .detail-table tbody tr:hover td {
-      background: var(--ngx-grid-hover-bg, rgba(0, 0, 0, 0.015));
-    }
-    .detail-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 99px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-    .status-badge.planned {
-      background: rgba(148, 163, 184, 0.15);
-      color: #64748b;
-    }
-    .status-badge.in-progress {
-      background: rgba(79, 70, 229, 0.12);
-      color: #4f46e5;
-    }
-    .status-badge.completed {
-      background: rgba(16, 185, 129, 0.15);
-      color: #10b981;
-    }
-    .detail-ctrl-btn:hover {
-      transform: translateY(-0.5px);
-      box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.05);
-    }
-    .detail-ctrl-btn:active {
-      transform: scale(0.97);
-    }
-    .event-info { padding: 12px 16px; background: var(--primary-glow); border-radius: 8px; font-size: 12px; font-family: monospace; color: var(--primary-color); border-left: 4px solid var(--primary-color); }
-    .code-block { background: #0f172a; color: #f8fafc; padding: 20px; border-radius: 12px; font-size: 12px; font-family: 'Cascadia Code', Consolas, monospace; overflow-x: auto; white-space: pre; margin: 0; box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.05); }
-    .api-table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); }
-    .api-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .api-table thead tr { background: var(--ngx-grid-header-bg, #f8fafc); border-bottom: 1.5px solid var(--border-color); }
-    .api-table th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-secondary); white-space: nowrap; font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif); }
-    .api-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); vertical-align: top; }
-    .api-table tbody tr { transition: background 0.2s ease; }
-    .api-table tbody tr:hover td { background: var(--ngx-grid-hover-bg); }
-    .api-table tbody tr:last-child td { border-bottom: none; }
-    .api-name { color: var(--primary-color) !important; font-family: monospace; font-weight: 700; white-space: nowrap; }
-    .api-type { color: #a855f7 !important; font-family: monospace; white-space: nowrap; }
-    .api-default { font-family: monospace; white-space: nowrap; color: #f43f5e; font-weight: 500; }
-    
-    ::ng-deep .row-inactive td {
-      background-color: #fef2f2 !important;
-      color: var(--text-secondary, #64748b) !important;
-    }
-    ::ng-deep .row-on-leave td {
-      background-color: #fffbeb !important;
-    }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .demo-page {
+        padding: 32px 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid var(--border-color);
+      }
+      .page-header-text h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+        font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif);
+      }
+      .page-header-text p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.7;
+        max-width: 720px;
+      }
+      .header-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .header-action-btn {
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+      .header-action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      }
+      .header-action-btn.primary {
+        background: linear-gradient(135deg, var(--primary-color, #4f46e5), #7c3aed);
+        color: #fff;
+        border-color: transparent;
+      }
+      .header-badges {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .metric-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .metric-card {
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 14px 16px;
+        background: linear-gradient(145deg, var(--bg-secondary), var(--bg-primary));
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .metric-card.metric-indigo {
+        border-color: rgba(79, 70, 229, 0.18);
+      }
+      .metric-card.metric-emerald {
+        border-color: rgba(16, 185, 129, 0.18);
+      }
+      .metric-card.metric-amber {
+        border-color: rgba(245, 158, 11, 0.18);
+      }
+      .metric-card.metric-violet {
+        border-color: rgba(139, 92, 246, 0.18);
+      }
+      .metric-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--text-secondary);
+        font-weight: 800;
+      }
+      .metric-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 16px;
+        transition: all 0.2s ease;
+      }
+      .badge-orange {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        color: #b45309;
+        border: 1px solid rgba(180, 83, 9, 0.1);
+      }
+      .tab-nav {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid var(--border-color);
+        overflow-x: auto;
+        padding-bottom: 0;
+      }
+      .tab-btn {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: var(--text-primary);
+        background: rgba(79, 70, 229, 0.05);
+      }
+      .tab-btn.active {
+        color: var(--primary-color, #4f46e5);
+        border-bottom-color: var(--primary-color, #4f46e5);
+        font-weight: 600;
+        background: rgba(79, 70, 229, 0.04);
+      }
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .section-label {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #8892a0;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 12px;
+      }
+      .controls-panel {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 16px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-secondary);
+        box-shadow: var(--shadow-sm);
+      }
+      .ctrl-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      .ctrl-item select {
+        padding: 6px 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 13px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        outline: none;
+        transition: all 0.2s;
+      }
+      .ctrl-item select:focus {
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-glow);
+      }
+      .toggle-item {
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .toggle-item input {
+        cursor: pointer;
+      }
+      .ctrl-summary {
+        padding: 6px 14px;
+        background: var(--primary-glow, rgba(79, 70, 229, 0.1));
+        border: 1px solid rgba(79, 70, 229, 0.15);
+        border-radius: 99px;
+        color: var(--primary-color, #4f46e5);
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .header-tpl {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .header-sort {
+        font-size: 10px;
+        color: var(--primary-color);
+      }
+      .salary-cell {
+        font-weight: 700;
+        color: #10b981;
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .status-pill.active {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+      }
+      .status-pill.leave {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+      }
+      .status-pill.inactive {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+      }
+      .name-cell {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .name-cell small {
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .row-template-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px dashed var(--border-color);
+        background: var(--bg-primary);
+      }
+      .row-template-wrap.editing {
+        background: rgba(245, 158, 11, 0.05);
+        border-color: rgba(245, 158, 11, 0.3);
+      }
+      .row-template-main {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .row-template-main strong {
+        color: var(--text-primary);
+        font-size: 14px;
+      }
+      .row-template-main span {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .row-template-meta {
+        display: flex;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      .detail-card {
+        padding: 24px;
+        background: var(--bg-secondary, rgba(255, 255, 255, 0.45));
+        backdrop-filter: blur(8px);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        box-shadow:
+          inset 0 2px 4px rgba(0, 0, 0, 0.02),
+          0 4px 12px rgba(0, 0, 0, 0.03);
+      }
+      .detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-color);
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .detail-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .detail-icon {
+        font-size: 20px;
+      }
+      .detail-title-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .detail-title {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--text-primary);
+        margin: 0;
+        font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif);
+      }
+      .detail-subtitle {
+        font-size: 11px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+      .detail-header-right {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .detail-stat strong {
+        color: var(--primary-color, #4f46e5);
+        font-size: 14px;
+      }
+      .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .detail-table th,
+      .detail-table td {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-primary);
+      }
+      .detail-table th {
+        color: var(--text-secondary);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: rgba(0, 0, 0, 0.015);
+      }
+      .detail-table tbody tr {
+        transition: background-color 0.15s ease;
+      }
+      .detail-table tbody tr:hover td {
+        background: var(--ngx-grid-hover-bg, rgba(0, 0, 0, 0.015));
+      }
+      .detail-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .status-badge.planned {
+        background: rgba(148, 163, 184, 0.15);
+        color: #64748b;
+      }
+      .status-badge.in-progress {
+        background: rgba(79, 70, 229, 0.12);
+        color: #4f46e5;
+      }
+      .status-badge.completed {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+      }
+      .detail-ctrl-btn:hover {
+        transform: translateY(-0.5px);
+        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.05);
+      }
+      .detail-ctrl-btn:active {
+        transform: scale(0.97);
+      }
+      .event-info {
+        padding: 12px 16px;
+        background: var(--primary-glow);
+        border-radius: 8px;
+        font-size: 12px;
+        font-family: monospace;
+        color: var(--primary-color);
+        border-left: 4px solid var(--primary-color);
+      }
+      .code-block {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 0;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .api-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-secondary);
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: var(--ngx-grid-header-bg, #f8fafc);
+        border-bottom: 1.5px solid var(--border-color);
+      }
+      .api-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif);
+      }
+      .api-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-primary);
+        vertical-align: top;
+      }
+      .api-table tbody tr {
+        transition: background 0.2s ease;
+      }
+      .api-table tbody tr:hover td {
+        background: var(--ngx-grid-hover-bg);
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-name {
+        color: var(--primary-color) !important;
+        font-family: monospace;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .api-type {
+        color: #a855f7 !important;
+        font-family: monospace;
+        white-space: nowrap;
+      }
+      .api-default {
+        font-family: monospace;
+        white-space: nowrap;
+        color: #f43f5e;
+        font-weight: 500;
+      }
+
+      ::ng-deep .row-inactive td {
+        background-color: #fef2f2 !important;
+        color: var(--text-secondary, #64748b) !important;
+      }
+      ::ng-deep .row-on-leave td {
+        background-color: #fffbeb !important;
+      }
+    `,
+  ],
 })
 export class GridDemoComponent {
   @ViewChild('grid') grid!: DataGridComponent;
@@ -629,6 +1083,7 @@ export class GridDemoComponent {
   groupAggregations = signal(true);
   loading = signal(false);
   virtualScroll = signal(false);
+  virtualColumnScroll = signal(false);
   compact = signal(false);
   gridPage = signal(1);
   gridPageSize = signal(8);
@@ -651,13 +1106,69 @@ export class GridDemoComponent {
 
   columns = signal<GridColumnDef<Employee>[]>([
     { field: 'id', title: '#', width: 156, sortable: true, align: 'right', aggregation: 'count', pinned: 'left' },
-    { field: 'name', title: 'Name', sortable: true, filterable: true, groupable: true, editable: true, width: 190, pinned: 'left' },
-    { field: 'title', title: 'Title', sortable: true, filterable: true, groupable: true, editable: true, width: 170, category: 'Employee Details' },
-    { field: 'department', title: 'Department', sortable: true, filterable: true, groupable: true, editable: true, width: 140, category: 'Employee Details' },
-    { field: 'city', title: 'City', sortable: true, filterable: true, groupable: true, editable: true, width: 120, category: 'Contact & Location', mergeRows: true },
+    {
+      field: 'name',
+      title: 'Name',
+      sortable: true,
+      filterable: true,
+      groupable: true,
+      editable: true,
+      width: 190,
+      pinned: 'left',
+    },
+    {
+      field: 'title',
+      title: 'Title',
+      sortable: true,
+      filterable: true,
+      groupable: true,
+      editable: true,
+      width: 170,
+      category: 'Employee Details',
+    },
+    {
+      field: 'department',
+      title: 'Department',
+      sortable: true,
+      filterable: true,
+      groupable: true,
+      editable: true,
+      width: 140,
+      category: 'Employee Details',
+    },
+    {
+      field: 'city',
+      title: 'City',
+      sortable: true,
+      filterable: true,
+      groupable: true,
+      editable: true,
+      width: 120,
+      category: 'Contact & Location',
+      mergeRows: true,
+    },
     { field: 'email', title: 'Email', filterable: true, editable: true, width: 220, category: 'Contact & Location' },
-    { field: 'salary', title: 'Salary', sortable: true, align: 'right', editable: true, width: 120, aggregation: 'sum', category: 'Employment', pinned: 'right' },
-    { field: 'status', title: 'Status', sortable: true, filterable: true, groupable: true, editable: true, width: 110, category: 'Employment' },
+    {
+      field: 'salary',
+      title: 'Salary',
+      sortable: true,
+      align: 'right',
+      editable: true,
+      width: 120,
+      aggregation: 'sum',
+      category: 'Employment',
+      pinned: 'right',
+    },
+    {
+      field: 'status',
+      title: 'Status',
+      sortable: true,
+      filterable: true,
+      groupable: true,
+      editable: true,
+      width: 110,
+      category: 'Employment',
+    },
     { field: 'startDate', title: 'Start Date', sortable: true, width: 120, hidden: true, category: 'Employment' },
   ]);
 
@@ -673,13 +1184,15 @@ export class GridDemoComponent {
       { label: 'Employees', value: rows.length.toLocaleString(), accent: 'indigo' },
       { label: 'Departments', value: departments.size.toString(), accent: 'emerald' },
       { label: 'Selected rows', value: this.selectedCount().toString(), accent: 'amber' },
-      { label: 'Mode', value: this.processingMode() === 'server' ? 'Simulated server' : 'Client mode', accent: 'violet' },
+      {
+        label: 'Mode',
+        value: this.processingMode() === 'server' ? 'Simulated server' : 'Client mode',
+        accent: 'violet',
+      },
     ];
   });
 
-  displayRows = computed(() =>
-    this.processingMode() === 'server' ? this.serverRows() : this.employees()
-  );
+  displayRows = computed(() => (this.processingMode() === 'server' ? this.serverRows() : this.employees()));
 
   constructor() {
     this.refreshServerData({
@@ -731,7 +1244,9 @@ export class GridDemoComponent {
   }
 
   formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(
+      value || 0
+    );
   }
 
   onProcessingModeChange(value: 'client' | 'server'): void {
@@ -809,13 +1324,15 @@ export class GridDemoComponent {
     } else {
       const sortInfo = state.sort ? `${state.sort.field} ${state.sort.dir}` : 'none';
       const groupInfo = state.group ? `, grouped by ${state.group.field}` : '';
-      this.lastEvent.set(`Client state changed: page ${state.page}, size ${state.pageSize}${groupInfo}, sort ${sortInfo}`);
+      this.lastEvent.set(
+        `Client state changed: page ${state.page}, size ${state.pageSize}${groupInfo}, sort ${sortInfo}`
+      );
     }
   }
 
   onRowUpdate(event: GridRowUpdateEvent<Employee>): void {
     const update = (rows: Employee[]): Employee[] =>
-      rows.map(row => row.id === event.previous.id ? { ...row, ...event.updated } : row);
+      rows.map(row => (row.id === event.previous.id ? { ...row, ...event.updated } : row));
 
     this.employees.set(update(this.employees()));
     this.serverRows.set(update(this.serverRows()));
@@ -831,9 +1348,13 @@ export class GridDemoComponent {
     this.lastEvent.set(`Row moved from index ${event.previousIndex} to ${event.currentIndex}`);
   }
 
-  onCellSelectionChange(event: { start: { row: Employee; colField: string }; end: { row: Employee; colField: string } } | null): void {
+  onCellSelectionChange(
+    event: { start: { row: Employee; colField: string }; end: { row: Employee; colField: string } } | null
+  ): void {
     if (event) {
-      this.lastEvent.set(`Cell selected from [${event.start.row.name}, ${event.start.colField}] to [${event.end.row.name}, ${event.end.colField}] (Press Ctrl+C to copy selected cells)`);
+      this.lastEvent.set(
+        `Cell selected from [${event.start.row.name}, ${event.start.colField}] to [${event.end.row.name}, ${event.end.colField}] (Press Ctrl+C to copy selected cells)`
+      );
     } else {
       this.lastEvent.set(`Cell selection cleared`);
     }
@@ -847,14 +1368,21 @@ export class GridDemoComponent {
         continue;
       }
       const query = filter.value.toLowerCase();
-      rows = rows.filter(row => String(((row as unknown) as Record<string, unknown>)[filter.field] ?? '').toLowerCase().includes(query));
+      rows = rows.filter(row =>
+        String((row as unknown as Record<string, unknown>)[filter.field] ?? '')
+          .toLowerCase()
+          .includes(query)
+      );
     }
 
     if (state.sort) {
       rows.sort((left, right) => {
-        const l = ((left as unknown) as Record<string, unknown>)[state.sort!.field];
-        const r = ((right as unknown) as Record<string, unknown>)[state.sort!.field];
-        const compared = String(l ?? '').localeCompare(String(r ?? ''), undefined, { numeric: true, sensitivity: 'base' });
+        const l = (left as unknown as Record<string, unknown>)[state.sort!.field];
+        const r = (right as unknown as Record<string, unknown>)[state.sort!.field];
+        const compared = String(l ?? '').localeCompare(String(r ?? ''), undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
         return state.sort!.dir === 'asc' ? compared : -compared;
       });
     }
@@ -872,7 +1400,7 @@ export class GridDemoComponent {
     if (state.group) {
       const grouped = new Map<string, Employee[]>();
       for (const row of rows) {
-        const key = String(((row as unknown) as Record<string, unknown>)[state.group.field] ?? '(empty)');
+        const key = String((row as unknown as Record<string, unknown>)[state.group.field] ?? '(empty)');
         if (!grouped.has(key)) {
           grouped.set(key, []);
         }
@@ -903,7 +1431,14 @@ export class GridDemoComponent {
     const departments = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'Analytics'];
     const cities = ['New York', 'Berlin', 'Bangalore', 'London', 'Toronto'];
     const statuses: Array<Employee['status']> = ['Active', 'On Leave', 'Inactive'];
-    const titles = ['Software Engineer', 'Senior Engineer', 'Tech Lead', 'Product Manager', 'UX Designer', 'Data Analyst'];
+    const titles = [
+      'Software Engineer',
+      'Senior Engineer',
+      'Tech Lead',
+      'Product Manager',
+      'UX Designer',
+      'Data Analyst',
+    ];
 
     return Array.from({ length: 10000 }, (_, i) => {
       const id = i + 1;
@@ -923,7 +1458,12 @@ export class GridDemoComponent {
         city,
         projects: [
           { code: `P-${id}-A`, name: `Platform Revamp ${id}`, hours: 20 + (i % 10), status: 'In Progress' },
-          { code: `P-${id}-B`, name: `Quality Sprint ${id}`, hours: 12 + (i % 7), status: i % 2 === 0 ? 'Planned' : 'Completed' },
+          {
+            code: `P-${id}-B`,
+            name: `Quality Sprint ${id}`,
+            hours: 12 + (i % 7),
+            status: i % 2 === 0 ? 'Planned' : 'Completed',
+          },
         ],
       };
     });
@@ -1085,59 +1625,297 @@ export class MyCellTemplateComponent {
 }`;
 
   gridInputs: ApiRow[] = [
-    { name: 'data', type: 'T[]', default: '[]', description: 'Rows to render. In server paging mode, pass current page rows.' },
-    { name: 'columns', type: 'GridColumnDef[]', default: '[]', description: 'Column metadata including sorting/filter/edit flags.' },
+    {
+      name: 'data',
+      type: 'T[]',
+      default: '[]',
+      description: 'Rows to render. In server paging mode, pass current page rows.',
+    },
+    {
+      name: 'columns',
+      type: 'GridColumnDef[]',
+      default: '[]',
+      description: 'Column metadata including sorting/filter/edit flags.',
+    },
     { name: 'page', type: 'number', default: '1', description: 'Controlled current page.' },
     { name: 'pageSize', type: 'number', default: '10', description: 'Rows per page.' },
     { name: 'total', type: 'number', default: '0', description: 'Total row count used in server paging mode.' },
-    { name: 'sortMode', type: "'client' | 'server'", default: "'client'", description: 'Sort on the client or delegate to server.' },
-    { name: 'filterMode', type: "'client' | 'server'", default: "'client'", description: 'Filter on the client or delegate to server.' },
-    { name: 'groupMode', type: "'client' | 'server'", default: "'client'", description: 'Group on the client or use server groupedData.' },
-    { name: 'pagingMode', type: "'client' | 'server'", default: "'client'", description: 'Page on the client or delegate to server.' },
-    { name: 'groupBy', type: 'GridGroupState | null', default: 'null', description: 'Grouping descriptor (single-level grouping).' },
-    { name: 'groupedData', type: 'GridGroupResult<T>[]', default: '[]', description: 'Server-provided grouped payload when groupMode is server.' },
-    { name: 'headerTemplate', type: 'TemplateRef<GridHeaderTemplateContext<T>> | null', default: 'null', description: 'Custom header template.' },
-    { name: 'cellTemplate', type: 'TemplateRef<GridCellTemplateContext<T>> | null', default: 'null', description: 'Custom cell template.' },
-    { name: 'rowTemplate', type: 'TemplateRef<GridRowTemplateContext<T>> | null', default: 'null', description: 'Custom row template.' },
-    { name: 'detailRowTemplate', type: 'TemplateRef<GridDetailTemplateContext<T>> | null', default: 'null', description: 'Nested/detail row template.' },
+    {
+      name: 'sortMode',
+      type: "'client' | 'server'",
+      default: "'client'",
+      description: 'Sort on the client or delegate to server.',
+    },
+    {
+      name: 'filterMode',
+      type: "'client' | 'server'",
+      default: "'client'",
+      description: 'Filter on the client or delegate to server.',
+    },
+    {
+      name: 'groupMode',
+      type: "'client' | 'server'",
+      default: "'client'",
+      description: 'Group on the client or use server groupedData.',
+    },
+    {
+      name: 'pagingMode',
+      type: "'client' | 'server'",
+      default: "'client'",
+      description: 'Page on the client or delegate to server.',
+    },
+    {
+      name: 'groupBy',
+      type: 'GridGroupState | null',
+      default: 'null',
+      description: 'Grouping descriptor (single-level grouping).',
+    },
+    {
+      name: 'groupedData',
+      type: 'GridGroupResult<T>[]',
+      default: '[]',
+      description: 'Server-provided grouped payload when groupMode is server.',
+    },
+    {
+      name: 'headerTemplate',
+      type: 'TemplateRef<GridHeaderTemplateContext<T>> | null',
+      default: 'null',
+      description: 'Custom header template.',
+    },
+    {
+      name: 'cellTemplate',
+      type: 'TemplateRef<GridCellTemplateContext<T>> | null',
+      default: 'null',
+      description: 'Custom cell template.',
+    },
+    {
+      name: 'rowTemplate',
+      type: 'TemplateRef<GridRowTemplateContext<T>> | null',
+      default: 'null',
+      description: 'Custom row template.',
+    },
+    {
+      name: 'detailRowTemplate',
+      type: 'TemplateRef<GridDetailTemplateContext<T>> | null',
+      default: 'null',
+      description: 'Nested/detail row template.',
+    },
     { name: 'editable', type: 'boolean', default: 'false', description: 'Enables inline row editing controls.' },
-    { name: 'stateKey', type: 'string', default: "''", description: 'Unique key to enable grid layout, sort, page, and filter persistence in localStorage.' },
-    { name: 'reorderable', type: 'boolean', default: 'false', description: 'Allows users to drag and drop column headers to reorder columns.' },
-    { name: 'multiSort', type: 'boolean', default: 'false', description: 'Enables sorting by multiple columns sequentially by holding Ctrl or Shift.' },
-    { name: 'rowReorderable', type: 'boolean', default: 'false', description: 'Enables interactive drag-and-drop handles on rows to reorder them.' },
-    { name: 'showGlobalSearch', type: 'boolean', default: 'false', description: 'Renders a global search input in the toolbar to filter rows.' },
-    { name: 'globalSearchPlaceholder', type: 'string', default: "'Search...'", description: 'Placeholder for the global search input.' },
-    { name: 'showColumnChooser', type: 'boolean', default: 'false', description: 'Enables Column Chooser dropdown button in the toolbar to toggle column visibility.' },
-    { name: 'cellSelection', type: 'boolean', default: 'false', description: 'Enables Excel-like click-and-drag cell range selection.' },
-    { name: 'enableContextMenu', type: 'boolean', default: 'false', description: 'Enables custom glassmorphism context menu with context-aware actions.' },
-    { name: 'keyboardNavigation', type: 'boolean', default: 'false', description: 'Enables Excel-style keyboard navigation and cell editing.' },
-    { name: 'groupAggregations', type: 'boolean', default: 'false', description: 'Enables aggregation subtotals directly inside the grouped header row cells.' },
+    {
+      name: 'stateKey',
+      type: 'string',
+      default: "''",
+      description: 'Unique key to enable grid layout, sort, page, and filter persistence in localStorage.',
+    },
+    {
+      name: 'reorderable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows users to drag and drop column headers to reorder columns.',
+    },
+    {
+      name: 'multiSort',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables sorting by multiple columns sequentially by holding Ctrl or Shift.',
+    },
+    {
+      name: 'rowReorderable',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables interactive drag-and-drop handles on rows to reorder them.',
+    },
+    {
+      name: 'showGlobalSearch',
+      type: 'boolean',
+      default: 'false',
+      description: 'Renders a global search input in the toolbar to filter rows.',
+    },
+    {
+      name: 'globalSearchPlaceholder',
+      type: 'string',
+      default: "'Search...'",
+      description: 'Placeholder for the global search input.',
+    },
+    {
+      name: 'showColumnChooser',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables Column Chooser dropdown button in the toolbar to toggle column visibility.',
+    },
+    {
+      name: 'cellSelection',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables Excel-like click-and-drag cell range selection.',
+    },
+    {
+      name: 'enableContextMenu',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables custom glassmorphism context menu with context-aware actions.',
+    },
+    {
+      name: 'keyboardNavigation',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables Excel-style keyboard navigation and cell editing.',
+    },
+    {
+      name: 'groupAggregations',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables aggregation subtotals directly inside the grouped header row cells.',
+    },
+    {
+      name: 'virtualScroll',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables windowed row virtualization for large datasets.',
+    },
+    {
+      name: 'virtualColumnScroll',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables windowed column virtualization for wide schemas.',
+    },
   ];
 
   gridOutputs: ApiRow[] = [
-    { name: '(dataStateChange)', type: 'GridDataStateChangeEvent', default: '—', description: 'Unified event for server operations: page, sort, filters, group.' },
+    {
+      name: '(dataStateChange)',
+      type: 'GridDataStateChangeEvent',
+      default: '—',
+      description: 'Unified event for server operations: page, sort, filters, group.',
+    },
     { name: '(sortChange)', type: 'GridSortChangeEvent', default: '—', description: 'Sort state changed.' },
     { name: '(filterChange)', type: 'GridFilterChangeEvent', default: '—', description: 'Filter descriptors changed.' },
     { name: '(groupChange)', type: 'GridGroupChangeEvent', default: '—', description: 'Grouping descriptor changed.' },
     { name: '(pageChange)', type: 'GridPageChangeEvent', default: '—', description: 'Page changed.' },
     { name: '(rowClick)', type: 'GridRowClickEvent<T>', default: '—', description: 'Row clicked.' },
     { name: '(selectionChange)', type: 'T[]', default: '—', description: 'Selected rows changed.' },
-    { name: '(rowUpdate)', type: 'GridRowUpdateEvent<T>', default: '—', description: 'Inline edit saved with previous and updated rows.' },
-    { name: '(columnReorder)', type: '{ columns: GridColumnDef<T>[] }', default: '—', description: 'Emitted when a column is dragged and reordered.' },
-    { name: '(rowReorder)', type: '{ previousIndex: number, currentIndex: number, data: T[] }', default: '—', description: 'Emitted when a row is dragged and reordered.' },
-    { name: '(cellSelectionChange)', type: '{ start: { row: T, colField: string }, end: { row: T, colField: string } } | null', default: '—', description: 'Emitted when cell selection range coordinates change.' },
+    {
+      name: '(rowUpdate)',
+      type: 'GridRowUpdateEvent<T>',
+      default: '—',
+      description: 'Inline edit saved with previous and updated rows.',
+    },
+    {
+      name: '(columnReorder)',
+      type: '{ columns: GridColumnDef<T>[] }',
+      default: '—',
+      description: 'Emitted when a column is dragged and reordered.',
+    },
+    {
+      name: '(rowReorder)',
+      type: '{ previousIndex: number, currentIndex: number, data: T[] }',
+      default: '—',
+      description: 'Emitted when a row is dragged and reordered.',
+    },
+    {
+      name: '(cellSelectionChange)',
+      type: '{ start: { row: T, colField: string }, end: { row: T, colField: string } } | null',
+      default: '—',
+      description: 'Emitted when cell selection range coordinates change.',
+    },
+    {
+      name: '(cellPaste)',
+      type: 'PastedCellChange[]',
+      default: '—',
+      description: 'Emitted after TSV/CSV clipboard paste across selected cells.',
+    },
+    {
+      name: '(editHistoryChange)',
+      type: '{ action: "undo" | "redo"; row: T; previous: T; index: number }',
+      default: '—',
+      description: 'Emitted when an inline edit undo or redo is applied.',
+    },
   ];
 
   gridMethods: ApiRow[] = [
-    { name: 'exportToJson', type: '(): void', default: '—', description: 'Triggers a client-side JSON format data download of all grid records.' },
-    { name: 'exportToCsv', type: '(): void', default: '—', description: 'Triggers a client-side CSV format data download of all grid records.' },
-    { name: 'exportToExcel', type: '(): void', default: '—', description: 'Triggers a client-side styled Excel Spreadsheet (.xls) format data download.' },
-    { name: 'autoSizeColumn', type: '(col: GridColumnDef): void', default: '—', description: 'Automatically calculates and sets the column width based on its longest data value.' },
-    { name: 'goPage', type: '(page: number): void', default: '—', description: 'Programmatically navigates the grid to a specific page index.' },
-    { name: 'beginEdit', type: '(row: T, index: number): void', default: '—', description: 'Places the specified row in inline editing mode.' },
-    { name: 'saveEdit', type: '(): void', default: '—', description: 'Commits inline row editing changes and saves data state.' },
-    { name: 'cancelEdit', type: '(): void', default: '—', description: 'Cancels active inline row edit session, restoring previous cell values.' },
-    { name: 'expandAllDetails', type: '(): void', default: '—', description: 'Expands all nested detail rows programmatically.' },
-    { name: 'collapseAllDetails', type: '(): void', default: '—', description: 'Collapses all nested detail rows programmatically.' }
+    {
+      name: 'exportToJson',
+      type: '(): void',
+      default: '—',
+      description: 'Triggers a client-side JSON format data download of all grid records.',
+    },
+    {
+      name: 'exportToCsv',
+      type: '(): void',
+      default: '—',
+      description: 'Triggers a client-side CSV format data download of all grid records.',
+    },
+    {
+      name: 'exportToExcel',
+      type: '(): void',
+      default: '—',
+      description: 'Triggers a client-side styled Excel Spreadsheet (.xls) format data download.',
+    },
+    {
+      name: 'autoSizeColumn',
+      type: '(col: GridColumnDef): void',
+      default: '—',
+      description: 'Automatically calculates and sets the column width based on its longest data value.',
+    },
+    {
+      name: 'goPage',
+      type: '(page: number): void',
+      default: '—',
+      description: 'Programmatically navigates the grid to a specific page index.',
+    },
+    {
+      name: 'beginEdit',
+      type: '(row: T, index: number): void',
+      default: '—',
+      description: 'Places the specified row in inline editing mode.',
+    },
+    {
+      name: 'saveEdit',
+      type: '(): void',
+      default: '—',
+      description: 'Commits inline row editing changes and saves data state.',
+    },
+    {
+      name: 'cancelEdit',
+      type: '(): void',
+      default: '—',
+      description: 'Cancels active inline row edit session, restoring previous cell values.',
+    },
+    {
+      name: 'expandAllDetails',
+      type: '(): void',
+      default: '—',
+      description: 'Expands all nested detail rows programmatically.',
+    },
+    {
+      name: 'collapseAllDetails',
+      type: '(): void',
+      default: '—',
+      description: 'Collapses all nested detail rows programmatically.',
+    },
+    {
+      name: 'undoEdit',
+      type: '(): boolean',
+      default: '—',
+      description: 'Reverts the last inline edit operation (Ctrl+Z).',
+    },
+    {
+      name: 'redoEdit',
+      type: '(): boolean',
+      default: '—',
+      description: 'Re-applies an undone inline edit operation (Ctrl+Y).',
+    },
+    {
+      name: 'copySelectedCells',
+      type: '(): string',
+      default: '—',
+      description: 'Copies selected range as TSV and writes to clipboard.',
+    },
+    {
+      name: 'pasteFromText',
+      type: '(text: string): PastedCellChange[]',
+      default: '—',
+      description: 'Pastes TSV/CSV text starting at the active cell.',
+    },
   ];
 }

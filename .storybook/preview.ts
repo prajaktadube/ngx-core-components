@@ -20,7 +20,18 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ['Getting Started', 'Inputs', 'Grid', 'Charts', 'Layout', 'Feedback'],
+        order: [
+          'Getting Started',
+          'Unstyled (Headless)',
+          'Inputs & Actions',
+          'Navigation',
+          'Data Presentation',
+          'Visualizations',
+          'Layout & Overlays',
+          'Feedback & Notifications',
+          'Internationalization',
+          'AI',
+        ],
       },
     },
   },

@@ -1,7 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
-import { BadgeComponent, ProgressBarComponent, SkeletonComponent, NotificationService, AlertComponent } from 'ngx-core-components/feedback';
+import {
+  BadgeComponent,
+  ProgressBarComponent,
+  SkeletonComponent,
+  NotificationService,
+  AlertComponent,
+  TourService,
+} from 'ngx-core-components/feedback';
 
-interface ApiRow { name: string; type: string; default: string; description: string; }
+interface ApiRow {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-feedback-demo',
@@ -94,17 +106,54 @@ interface ApiRow { name: string; type: string; default: string; description: str
 
           <div class="section-label">Callout Alerts (ngx-alert)</div>
           <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
-            <ngx-alert variant="info" title="Information Update" message="A new software update is available. Please review the changelog for details." actionLabel="Changelog" (actionClick)="logAlertAction('Changelog button clicked')" />
-            <ngx-alert variant="success" title="Changes Saved" message="Your profile information has been successfully updated on our servers." [dismissible]="true" (dismissed)="logAlertAction('Success alert dismissed')" />
-            <ngx-alert variant="warning" title="API Rate Limit Warning" message="You have used 85% of your API quota for this billing period." actionLabel="Upgrade Plan" (actionClick)="logAlertAction('Upgrade Plan clicked')" />
-            <ngx-alert variant="error" title="Critical Server Issue" message="Failed to connect to the database. Retrying in 10 seconds." [dismissible]="false" />
+            <ngx-alert
+              variant="info"
+              title="Information Update"
+              message="A new software update is available. Please review the changelog for details."
+              actionLabel="Changelog"
+              (actionClick)="logAlertAction('Changelog button clicked')"
+            />
+            <ngx-alert
+              variant="success"
+              title="Changes Saved"
+              message="Your profile information has been successfully updated on our servers."
+              [dismissible]="true"
+              (dismissed)="logAlertAction('Success alert dismissed')"
+            />
+            <ngx-alert
+              variant="warning"
+              title="API Rate Limit Warning"
+              message="You have used 85% of your API quota for this billing period."
+              actionLabel="Upgrade Plan"
+              (actionClick)="logAlertAction('Upgrade Plan clicked')"
+            />
+            <ngx-alert
+              variant="error"
+              title="Critical Server Issue"
+              message="Failed to connect to the database. Retrying in 10 seconds."
+              [dismissible]="false"
+            />
           </div>
-          <div class="value-display">
-            Last Alert Event: {{ alertLog() || 'none' }}
+          <div class="value-display">Last Alert Event: {{ alertLog() || 'none' }}</div>
+
+          <div class="section-label">Guided Feature Tour (TourService)</div>
+          <div
+            id="feedback-tour-box"
+            style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;border:1px solid #cbd5e1;border-radius:10px;"
+          >
+            <button id="feedback-tour-start" class="notif-btn info" type="button" (click)="launchTour()">
+              🧭 Launch Guided Tour
+            </button>
+            <span id="feedback-tour-hint" style="font-size:13px;color:#475569;"
+              >Highlights targets with spotlight backdrop, ARIA dialog semantics, Escape close, and focus
+              restoration.</span
+            >
           </div>
 
           <div class="section-label">How to Use</div>
-          <pre style="margin:0;background:#1e1e1e;color:#d4d4d4;padding:16px;border-radius:8px;font-size:12px;line-height:1.5;overflow:auto">{{ howToCode }}</pre>
+          <pre
+            style="margin:0;background:#1e1e1e;color:#d4d4d4;padding:16px;border-radius:8px;font-size:12px;line-height:1.5;overflow:auto"
+            >{{ howToCode }}</pre>
         </div>
       }
 
@@ -114,10 +163,22 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">Badge</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Input / Output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of badgeApi; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td class="api-default">{{ row.default }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -126,10 +187,22 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">Progress Bar</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Input / Output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of progressApi; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td class="api-default">{{ row.default }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -138,10 +211,22 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">Skeleton</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Input / Output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of skeletonApi; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td class="api-default">{{ row.default }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -150,10 +235,20 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">NotificationService</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Method</th><th>Parameters</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Parameters</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of notificationApi; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -162,11 +257,53 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">Alert</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Input / Output</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of alertApi; track row.name) {
-                  <tr><td class="api-name">{{ row.name }}</td><td class="api-type">{{ row.type }}</td><td class="api-default">{{ row.default }}</td><td>{{ row.description }}</td></tr>
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
                 }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-label">TourService</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Method / Signal</th>
+                  <th>Signature</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="api-name">start(steps, startIndex?)</td>
+                  <td class="api-type">Promise&lt;void&gt;</td>
+                  <td>Starts a spotlight guided tour across CSS selector or HTMLElement targets.</td>
+                </tr>
+                <tr>
+                  <td class="api-name">next() / prev() / stop()</td>
+                  <td class="api-type">Promise&lt;void&gt; / void</td>
+                  <td>Steps through the tour or closes and restores focus to the trigger element.</td>
+                </tr>
+                <tr>
+                  <td class="api-name">isActive / activeStep</td>
+                  <td class="api-type">Signal&lt;boolean&gt; / Signal&lt;TourStep | null&gt;</td>
+                  <td>Reactive tour status and active step signals.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -174,49 +311,244 @@ interface ApiRow { name: string; type: string; default: string; description: str
       }
     </div>
   `,
-  styles: [`
-    :host { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
-    .demo-page { padding: 32px 40px; max-width: 1200px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 28px; }
-    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 24px; border-bottom: 2px solid rgba(230, 230, 245, 0.6); }
-    .page-header-text h1 { margin: 0 0 8px; font-size: 28px; font-weight: 900; color: #1a1a2e; letter-spacing: -0.5px; }
-    .page-header-text p { margin: 0; font-size: 14px; color: #6c757d; line-height: 1.7; max-width: 600px; }
-    .header-badges { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
-    .badge { font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 16px; transition: all 0.2s ease; }
-    .badge-purple { background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.1); }
-    .tab-nav { display: flex; gap: 0; border-bottom: 2px solid #e9ecef; overflow-x: auto; padding-bottom: 0; }
-    .tab-btn { padding: 12px 20px; background: none; border: none; font-size: 13px; font-weight: 500; color: #6c757d; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; font-family: inherit; transition: all 0.2s ease; white-space: nowrap; }
-    .tab-btn:hover { color: #495057; background: rgba(26, 115, 232, 0.05); }
-    .tab-btn.active { color: #1a73e8; border-bottom-color: #1a73e8; font-weight: 600; background: rgba(26, 115, 232, 0.04); }
-    .tab-content { display: flex; flex-direction: column; gap: 20px; }
-    .section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #8892a0; border-bottom: 2px solid #e9ecef; padding-bottom: 12px; }
-    .demo-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .demo-row.wrap { flex-wrap: wrap; }
-    .demo-label { font-size: 12px; font-weight: 600; color: #6c757d; margin: 0 0 8px; }
-    .badge-host { padding: 8px 14px; background: #f1f3f5; border-radius: 6px; font-size: 13px; font-weight: 500; }
-    .progress-stack { display: flex; flex-direction: column; gap: 14px; }
-    .skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-    .api-table-wrap { overflow-x: auto; border: 1px solid #e9ecef; border-radius: 10px; }
-    .api-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .api-table thead tr { background: linear-gradient(135deg, #f8f9fa 0%, #f3f5f9 100%); }
-    .api-table th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #495057; border-bottom: 2px solid #e9ecef; white-space: nowrap; }
-    .api-table td { padding: 12px 16px; border-bottom: 1px solid #f1f3f5; color: #495057; vertical-align: top; }
-    .api-table tbody tr { transition: background 0.2s ease; }
-    .api-table tbody tr:hover td { background: #f8f9fa; }
-    .api-table tbody tr:last-child td { border-bottom: none; }
-    .api-name { color: #1a73e8 !important; font-family: monospace; font-weight: 700; white-space: nowrap; }
-    .api-type { color: #8e44ad !important; font-family: monospace; white-space: nowrap; }
-    .api-default { font-family: monospace; white-space: nowrap; color: #ff6b6b; font-weight: 500; }
-    .notif-btn { padding: 8px 16px; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; background: #f1f3f5; color: #495057; transition: background 0.15s; }
-    .notif-btn:hover { background: #e2e6ea; }
-    .notif-btn.success { background: #d4edda; color: #155724; }
-    .notif-btn.error { background: #f8d7da; color: #721c24; }
-    .notif-btn.info { background: #d1ecf1; color: #0c5460; }
-    .notif-btn.warning { background: #fff3cd; color: #856404; }
-    .value-display { margin-top: 14px; padding: 12px 14px; background: var(--bg-primary, #f8fafc); border-radius: 8px; font-size: 12px; font-family: 'Courier New', monospace; color: var(--text-primary, #0f172a); border-left: 3px solid var(--primary-color, #1a73e8); transition: all 0.2s ease; margin-bottom: 24px; }
-  `]
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+      }
+      .demo-page {
+        padding: 32px 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid rgba(230, 230, 245, 0.6);
+      }
+      .page-header-text h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 900;
+        color: #1a1a2e;
+        letter-spacing: -0.5px;
+      }
+      .page-header-text p {
+        margin: 0;
+        font-size: 14px;
+        color: #6c757d;
+        line-height: 1.7;
+        max-width: 600px;
+      }
+      .header-badges {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 16px;
+        transition: all 0.2s ease;
+      }
+      .badge-purple {
+        background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+        color: #7c3aed;
+        border: 1px solid rgba(124, 58, 237, 0.1);
+      }
+      .tab-nav {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid #e9ecef;
+        overflow-x: auto;
+        padding-bottom: 0;
+      }
+      .tab-btn {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6c757d;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: #495057;
+        background: rgba(26, 115, 232, 0.05);
+      }
+      .tab-btn.active {
+        color: #1a73e8;
+        border-bottom-color: #1a73e8;
+        font-weight: 600;
+        background: rgba(26, 115, 232, 0.04);
+      }
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .section-label {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #8892a0;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 12px;
+      }
+      .demo-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .demo-row.wrap {
+        flex-wrap: wrap;
+      }
+      .demo-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6c757d;
+        margin: 0 0 8px;
+      }
+      .badge-host {
+        padding: 8px 14px;
+        background: #f1f3f5;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .progress-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .skeleton-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+      }
+      .api-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: linear-gradient(135deg, #f8f9fa 0%, #f3f5f9 100%);
+      }
+      .api-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #495057;
+        border-bottom: 2px solid #e9ecef;
+        white-space: nowrap;
+      }
+      .api-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f3f5;
+        color: #495057;
+        vertical-align: top;
+      }
+      .api-table tbody tr {
+        transition: background 0.2s ease;
+      }
+      .api-table tbody tr:hover td {
+        background: #f8f9fa;
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-name {
+        color: #1a73e8 !important;
+        font-family: monospace;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .api-type {
+        color: #8e44ad !important;
+        font-family: monospace;
+        white-space: nowrap;
+      }
+      .api-default {
+        font-family: monospace;
+        white-space: nowrap;
+        color: #ff6b6b;
+        font-weight: 500;
+      }
+      .notif-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        background: #f1f3f5;
+        color: #495057;
+        transition: background 0.15s;
+      }
+      .notif-btn:hover {
+        background: #e2e6ea;
+      }
+      .notif-btn.success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .notif-btn.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      .notif-btn.info {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+      .notif-btn.warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .value-display {
+        margin-top: 14px;
+        padding: 12px 14px;
+        background: var(--bg-primary, #f8fafc);
+        border-radius: 8px;
+        font-size: 12px;
+        font-family: 'Courier New', monospace;
+        color: var(--text-primary, #0f172a);
+        border-left: 3px solid var(--primary-color, #1a73e8);
+        transition: all 0.2s ease;
+        margin-bottom: 24px;
+      }
+    `,
+  ],
 })
 export class FeedbackDemoComponent {
   private notif = inject(NotificationService);
+  private tour = inject(TourService);
   activeTab = signal('Demo');
   tabs = ['Demo', 'API Reference'];
   alertLog = signal<string>('');
@@ -244,9 +576,19 @@ export class ExampleComponent {
 
   badgeApi: ApiRow[] = [
     { name: 'content', type: 'string', default: 'undefined', description: 'Badge text or number content.' },
-    { name: 'variant', type: "'primary'|'secondary'|'success'|'danger'|'warning'|'info'|'light'|'dark'", default: "'primary'", description: 'Badge color variant.' },
+    {
+      name: 'variant',
+      type: "'primary'|'secondary'|'success'|'danger'|'warning'|'info'|'light'|'dark'",
+      default: "'primary'",
+      description: 'Badge color variant.',
+    },
     { name: 'positioned', type: 'boolean', default: 'false', description: 'Position badge on top of child element.' },
-    { name: 'position', type: "'top-left'|'top-right'|'bottom-left'|'bottom-right'", default: "'top-right'", description: 'Position when positioned=true.' },
+    {
+      name: 'position',
+      type: "'top-left'|'top-right'|'bottom-left'|'bottom-right'",
+      default: "'top-right'",
+      description: 'Position when positioned=true.',
+    },
     { name: 'dot', type: 'boolean', default: 'false', description: 'Show as dot indicator instead of with content.' },
   ];
 
@@ -254,13 +596,23 @@ export class ExampleComponent {
     { name: 'value', type: 'number', default: '0', description: 'Progress percentage (0-100).' },
     { name: 'label', type: 'string', default: 'undefined', description: 'Label text above progress bar.' },
     { name: 'showValue', type: 'boolean', default: 'false', description: 'Display percentage on the bar.' },
-    { name: 'variant', type: "'primary'|'success'|'danger'|'warning'|'info'", default: "'primary'", description: 'Color variant.' },
+    {
+      name: 'variant',
+      type: "'primary'|'success'|'danger'|'warning'|'info'",
+      default: "'primary'",
+      description: 'Color variant.',
+    },
     { name: 'height', type: 'number', default: '8', description: 'Bar height in pixels.' },
     { name: 'indeterminate', type: 'boolean', default: 'false', description: 'Show animated indeterminate state.' },
   ];
 
   skeletonApi: ApiRow[] = [
-    { name: 'shape', type: "'text'|'circle'|'rect'|'card'", default: "'text'", description: 'Type of skeleton placeholder.' },
+    {
+      name: 'shape',
+      type: "'text'|'circle'|'rect'|'card'",
+      default: "'text'",
+      description: 'Type of skeleton placeholder.',
+    },
     { name: 'lines', type: 'string[]', default: 'undefined', description: 'Line widths for text shape (% or px).' },
     { name: 'size', type: 'number', default: '40', description: 'Size for circle shape (diameter).' },
     { name: 'height', type: 'string', default: "'100%'", description: 'Height for rect shape.' },
@@ -268,7 +620,12 @@ export class ExampleComponent {
   ];
 
   notificationApi: ApiRow[] = [
-    { name: 'show(config)', type: 'NotifyConfig', default: 'n/a', description: 'Display a notification toast with title, message, type, position, and duration.' },
+    {
+      name: 'show(config)',
+      type: 'NotifyConfig',
+      default: 'n/a',
+      description: 'Display a notification toast with title, message, type, position, and duration.',
+    },
     { name: 'success(msg, title?)', type: 'string', default: 'n/a', description: 'Show success notification.' },
     { name: 'error(msg, title?)', type: 'string', default: 'n/a', description: 'Show error notification.' },
     { name: 'info(msg, title?)', type: 'string', default: 'n/a', description: 'Show info notification.' },
@@ -277,13 +634,23 @@ export class ExampleComponent {
   ];
 
   alertApi: ApiRow[] = [
-    { name: 'variant', type: "'info' | 'success' | 'warning' | 'error'", default: "'info'", description: 'Alert styling variant.' },
+    {
+      name: 'variant',
+      type: "'info' | 'success' | 'warning' | 'error'",
+      default: "'info'",
+      description: 'Alert styling variant.',
+    },
     { name: 'title', type: 'string', default: "''", description: 'Bold header text displayed above the message.' },
     { name: 'message', type: 'string', default: "''", description: 'Body text content.' },
     { name: 'dismissible', type: 'boolean', default: 'true', description: 'Shows close button for dismissing.' },
     { name: 'actionLabel', type: 'string', default: "''", description: 'Text label for secondary action button.' },
     { name: 'theme', type: "'light' | 'dark'", default: "'light'", description: 'Alert theme styling variant.' },
-    { name: '(dismissed)', type: 'void', default: '—', description: 'Emitted after alert dismissal animation completes.' },
+    {
+      name: '(dismissed)',
+      type: 'void',
+      default: '—',
+      description: 'Emitted after alert dismissal animation completes.',
+    },
     { name: '(actionClick)', type: 'void', default: '—', description: 'Emitted when action button is clicked.' },
   ];
 
@@ -292,9 +659,26 @@ export class ExampleComponent {
       success: 'Operation completed successfully!',
       error: 'An error occurred. Please try again.',
       info: 'Here is some helpful information.',
-      warning: 'Proceed with caution — this action is irreversible.'
+      warning: 'Proceed with caution — this action is irreversible.',
     };
     const titles: Record<string, string> = { success: 'Success', error: 'Error', info: 'Info', warning: 'Warning' };
     this.notif.show({ message: msgs[type], title: titles[type], type, position: 'top-right' });
+  }
+
+  launchTour(): void {
+    void this.tour.start([
+      {
+        id: 'fb-start',
+        target: '#feedback-tour-start',
+        title: 'Spotlight Guided Tour',
+        content: 'TourService mounts an accessible overlay popover around target elements.',
+      },
+      {
+        id: 'fb-hint',
+        target: '#feedback-tour-hint',
+        title: 'Keyboard & Focus Trap',
+        content: 'Press Escape or Finish to dismiss and automatically restore focus.',
+      },
+    ]);
   }
 }

@@ -4,6 +4,14 @@ const meta = {
   title: 'Layout & Overlays/Side Drawer/Drawer',
   component: DrawerComponent,
   tags: ['autodocs'],
+  argTypes: {
+    position: { control: 'select', options: ['left', 'right', 'top', 'bottom'] },
+    theme: { control: 'select', options: ['light', 'dark'] },
+    size: { control: 'text' },
+    title: { control: 'text' },
+    closeOnBackdrop: { control: 'boolean' },
+    closeOnEscape: { control: 'boolean' },
+  },
 };
 
 export default meta;
@@ -12,7 +20,7 @@ export const Default = {
   render: (args: any) => ({
     props: {
       ...args,
-      drawerOpen: false
+      drawerOpen: false,
     },
     template: `
       <div style="position: relative; height: 400px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc; display: flex; align-items: center; justify-content: center; z-index: 1;">
@@ -36,28 +44,28 @@ export const Default = {
           </div>
         </ngx-drawer>
       </div>
-    `
+    `,
   }),
   args: {
     position: 'right',
     size: '300px',
     theme: 'light',
-    title: 'Drawer Configurations'
-  }
+    title: 'Drawer Configurations',
+  },
 };
 
 export const DarkThemeDrawer = {
   ...Default,
   args: {
     ...Default.args,
-    theme: 'dark'
-  }
+    theme: 'dark',
+  },
 };
 
 export const PositionLeft = {
   ...Default,
   args: {
     ...Default.args,
-    position: 'left'
-  }
+    position: 'left',
+  },
 };

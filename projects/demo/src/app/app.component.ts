@@ -3,11 +3,12 @@ import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } fro
 import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
 import { CHART_CATALOG_CATEGORIES, getChartCategory } from './core/chart-catalog.config';
+import { SandboxBarComponent } from './core/sandbox-bar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, SandboxBarComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

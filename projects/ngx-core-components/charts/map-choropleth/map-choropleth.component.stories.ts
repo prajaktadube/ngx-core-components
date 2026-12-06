@@ -4,6 +4,14 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/MapChoropleth',
   component: MapChoroplethComponent,
   tags: ['autodocs'],
+  argTypes: {
+    title: { control: 'text' },
+    height: { control: { type: 'number', min: 220, max: 700 } },
+    showLegend: { control: 'boolean' },
+    showExport: { control: 'boolean' },
+    theme: { control: 'select', options: ['light', 'dark'] },
+    noDataColor: { control: 'color' },
+  },
 };
 
 export default meta;
