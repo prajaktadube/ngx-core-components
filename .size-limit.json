@@ -49,10 +49,14 @@
   },
   {
     "path": "dist/ngx-core-components/fesm2022/ngx-core-components-i18n.mjs",
-    "limit": "5 KB"
+    "limit": "25 KB"
   },
   {
     "path": "dist/ngx-core-components/fesm2022/ngx-core-components-testing.mjs",
-    "limit": "2 KB"
+    "limit": "12 KB"
+  },
+  {
+    "path": "dist/ngx-core-components/fesm2022/ngx-core-components-unstyled.mjs",
+    "limit": "8 KB"
   }
 ]

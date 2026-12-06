@@ -103,9 +103,8 @@ import { DataGridComponent } from 'ngx-core-components/grid';
             [data]="gridData"
             [columns]="gridColumns"
             [pageSize]="5"
-            [pageable]="true"
-            [sortable]="true"
-            [filterable]="true"
+            [showGlobalSearch]="true"
+            [showColumnChooser]="true"
           ></ngx-data-grid>
         </div>
       </ngx-dashboard-layout>

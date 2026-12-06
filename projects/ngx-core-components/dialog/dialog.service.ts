@@ -1,8 +1,15 @@
 import {
-  Injectable, ApplicationRef, createComponent, EnvironmentInjector,
-  inject, signal, Type, PLATFORM_ID
+  Injectable,
+  ApplicationRef,
+  createComponent,
+  EnvironmentInjector,
+  inject,
+  signal,
+  Type,
+  PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { DEFAULT_EN_I18N, NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { DialogContainerComponent } from './dialog-container.component';
 
 export interface DialogConfig<D = unknown> {
@@ -40,15 +47,13 @@ export class DialogService {
   private appRef = inject(ApplicationRef);
   private injector = inject(EnvironmentInjector);
   private platformId = inject(PLATFORM_ID);
+  private i18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
 
-  open<C, D = unknown, R = unknown>(
-    component: Type<C>,
-    config?: DialogConfig<D>,
-  ): DialogRef<R> {
+  open<C, D = unknown, R = unknown>(component: Type<C>, config?: DialogConfig<D>): DialogRef<R> {
     const closedSignal = signal<R | undefined>(undefined);
     let remove = () => {};
 
-    const previouslyFocused = isPlatformBrowser(this.platformId) ? document.activeElement as HTMLElement : null;
+    const previouslyFocused = isPlatformBrowser(this.platformId) ? (document.activeElement as HTMLElement) : null;
 
     const dialogRef: DialogRef<R> = {
       closed: closedSignal,
@@ -68,7 +73,7 @@ export class DialogService {
       data: config?.data as D,
       closeOnBackdrop: config?.closeOnBackdrop ?? true,
       panelClass: config?.panelClass ?? [],
-      ariaLabel: config?.ariaLabel ?? 'Dialog',
+      ariaLabel: config?.ariaLabel ?? this.i18n.dialog.close,
       maxWidth: config?.maxWidth ?? '560px',
     };
 
@@ -85,9 +90,7 @@ export class DialogService {
     const container = containerRef.instance;
     container.ariaLabel = cfg.ariaLabel;
     container.maxWidth = cfg.maxWidth;
-    container.panelClass = Array.isArray(cfg.panelClass)
-      ? cfg.panelClass.join(' ')
-      : cfg.panelClass;
+    container.panelClass = Array.isArray(cfg.panelClass) ? cfg.panelClass.join(' ') : cfg.panelClass;
 
     container.backdropClick = () => {
       if (cfg.closeOnBackdrop) dialogRef.close();
@@ -107,8 +110,12 @@ export class DialogService {
 
     // If the content uses Angular inputs, update them through setInput as well.
     if (typeof contentRef.setInput === 'function') {
-      try { contentRef.setInput('dialogData', cfg.data); } catch {}
-      try { contentRef.setInput('dialogRef', dialogRef); } catch {}
+      try {
+        contentRef.setInput('dialogData', cfg.data);
+      } catch {}
+      try {
+        contentRef.setInput('dialogRef', dialogRef);
+      } catch {}
     }
 
     container.attachContent(contentRef.hostView);

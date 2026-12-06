@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxCoreFormSchema",
+  "title": "ngx-core-components Form Builder Generator",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Component name for the generated Form Builder page.",
+      "default": "custom-form",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What name should be used for the Form Builder component?"
+    }
+  }
+}

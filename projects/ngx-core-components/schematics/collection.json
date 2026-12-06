@@ -11,6 +11,21 @@
       "factory": "./grid/index#grid",
       "schema": "./grid/schema.json"
     },
+    "crud-grid": {
+      "description": "Scaffold a CRUD data grid component with inline editing and filter builder.",
+      "factory": "./crud-grid/index#crudGrid",
+      "schema": "./crud-grid/schema.json"
+    },
+    "form": {
+      "description": "Scaffold a multi-step Form Builder component with conditional fields.",
+      "factory": "./form/index#form",
+      "schema": "./form/schema.json"
+    },
+    "theme": {
+      "description": "Generate CSS custom-property theme overrides for ngx-core-components.",
+      "factory": "./theme/index#theme",
+      "schema": "./theme/schema.json"
+    },
     "dashboard": {
       "description": "Scaffold a pre-configured analytics dashboard layout.",
       "factory": "./dashboard/index#dashboard",

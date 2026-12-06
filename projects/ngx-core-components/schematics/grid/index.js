@@ -29,9 +29,9 @@ import { DataGridComponent } from 'ngx-core-components/grid';
         [data]="gridData"
         [columns]="columnDefs"
         [pageSize]="10"
-        [pageable]="true"
-        [sortable]="true"
-        [filterable]="true"
+        [showGlobalSearch]="true"
+        [showColumnChooser]="true"
+        [showFilterBuilder]="true"
       ></ngx-data-grid>
     </div>
   \`

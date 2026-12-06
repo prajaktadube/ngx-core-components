@@ -1,17 +1,19 @@
-import { Directive, ElementRef, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
+import { computeSyncNormalizedX } from './chart-interactions.util';
 
 @Directive({
   selector: '[ngxChartSyncGroup]',
-  standalone: true
+  standalone: true,
 })
 export class ChartSyncGroupDirective implements OnInit, OnDestroy {
   @Input('ngxChartSyncGroup') groupName: string = '';
 
-  private static groups = new Map<string, Set<ElementRef>>();
+  private static groups = new Map<string, Set<ElementRef<HTMLElement>>>();
+  private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly i18n = inject(NGX_CORE_I18N, { optional: true });
 
-  constructor(private el: ElementRef) {}
-
-  ngOnInit() {
+  ngOnInit(): void {
     if (!this.groupName) return;
     if (!ChartSyncGroupDirective.groups.has(this.groupName)) {
       ChartSyncGroupDirective.groups.set(this.groupName, new Set());
@@ -19,7 +21,7 @@ export class ChartSyncGroupDirective implements OnInit, OnDestroy {
     ChartSyncGroupDirective.groups.get(this.groupName)!.add(this.el);
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     if (this.groupName && ChartSyncGroupDirective.groups.has(this.groupName)) {
       ChartSyncGroupDirective.groups.get(this.groupName)!.delete(this.el);
       if (ChartSyncGroupDirective.groups.get(this.groupName)!.size === 0) {
@@ -29,38 +31,37 @@ export class ChartSyncGroupDirective implements OnInit, OnDestroy {
   }
 
   @HostListener('mousemove', ['$event'])
-  onMouseMove(event: MouseEvent) {
+  onMouseMove(event: MouseEvent): void {
     if (!this.groupName) return;
-    
-    const rect = this.el.nativeElement.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const normalizedX = x / rect.width;
+    const normalizedX = computeSyncNormalizedX(event.clientX, this.el.nativeElement, this.i18n);
+    this.broadcast('chart-sync-hover', { normalizedX });
+  }
 
-    const group = ChartSyncGroupDirective.groups.get(this.groupName);
-    if (group) {
-      group.forEach(chartEl => {
-        if (chartEl !== this.el) {
-          const syncEvent = new CustomEvent('chart-sync-hover', {
-            detail: { normalizedX }
-          });
-          chartEl.nativeElement.dispatchEvent(syncEvent);
-        }
-      });
-    }
+  @HostListener('focusin', ['$event'])
+  onFocusIn(event: FocusEvent): void {
+    if (!this.groupName) return;
+    const target = event.target as Element | null;
+    if (!target || target === this.el.nativeElement) return;
+    const targetRect = target.getBoundingClientRect();
+    const centerX = targetRect.left + targetRect.width / 2;
+    const normalizedX = computeSyncNormalizedX(centerX, this.el.nativeElement, this.i18n);
+    this.broadcast('chart-sync-hover', { normalizedX });
   }
 
   @HostListener('mouseleave')
-  onMouseLeave() {
+  @HostListener('focusout')
+  onLeave(): void {
     if (!this.groupName) return;
+    this.broadcast('chart-sync-clear');
+  }
 
+  private broadcast(eventName: string, detail?: Record<string, unknown>): void {
     const group = ChartSyncGroupDirective.groups.get(this.groupName);
-    if (group) {
-      group.forEach(chartEl => {
-        if (chartEl !== this.el) {
-          const syncEvent = new CustomEvent('chart-sync-clear');
-          chartEl.nativeElement.dispatchEvent(syncEvent);
-        }
-      });
-    }
+    if (!group) return;
+    group.forEach(chartEl => {
+      if (chartEl !== this.el) {
+        chartEl.nativeElement.dispatchEvent(new CustomEvent(eventName, detail ? { detail } : undefined));
+      }
+    });
   }
 }

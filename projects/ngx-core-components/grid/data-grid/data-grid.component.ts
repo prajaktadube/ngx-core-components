@@ -24,9 +24,24 @@ import { NgTemplateOutlet } from '@angular/common';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { GridExportService } from './grid-export.service';
 import { GridExportXlsxService } from './services/grid-export-xlsx.service';
+import { GridEditService } from './services/grid-edit.service';
+import { GridClipboardService } from './services/grid-clipboard.service';
+import { GridVirtualizationService } from './services/grid-virtualization.service';
 import { GridStatusBarComponent } from './components/grid-status-bar/grid-status-bar.component';
 import { GridFilterBuilderComponent } from './components/grid-filter-builder/grid-filter-builder.component';
 import type { TreeDataConfig, FilterExpression, GridStatusBarAggregates, GridInfiniteScrollEvent } from './models';
+import { compareValues as compareGridValues } from './utils/grid-sort.util';
+import {
+  PastedCellChange,
+  applyTsvPasteToRows,
+  computeAutoColumnWidth,
+  computeCellRangeText,
+  computeColumnAggregateText,
+  computeDistinctFieldValues,
+  computeVirtualColumnSlice,
+  highlightCellSearchHtml,
+  isCellWithinRange,
+} from './utils/grid-view.util';
 
 // Re-export all model types so existing imports from this file continue to work
 export type {
@@ -109,7 +124,7 @@ export class NgxGridFooterTemplateDirective {
   selector: 'ngx-data-grid',
   standalone: true,
   imports: [NgTemplateOutlet, GridStatusBarComponent, GridFilterBuilderComponent],
-  providers: [GridExportXlsxService],
+  providers: [GridExportXlsxService, GridEditService, GridClipboardService, GridVirtualizationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -204,6 +219,28 @@ export class NgxGridFooterTemplateDirective {
               🔍 Filter
             </button>
           }
+          @if (editable()) {
+            <button
+              class="grid-action-btn"
+              type="button"
+              [disabled]="!canUndo()"
+              (click)="undoEdit()"
+              title="Undo edit (Ctrl+Z)"
+              aria-label="Undo edit"
+            >
+              ↶ Undo
+            </button>
+            <button
+              class="grid-action-btn"
+              type="button"
+              [disabled]="!canRedo()"
+              (click)="redoEdit()"
+              title="Redo edit (Ctrl+Y)"
+              aria-label="Redo edit"
+            >
+              ↷ Redo
+            </button>
+          }
           <button
             class="grid-action-btn"
             (click)="exportToJson()"
@@ -259,8 +296,14 @@ export class NgxGridFooterTemplateDirective {
             @if (selectable()) {
               <col style="width: 44px" />
             }
-            @for (col of orderedColumns(); track col.field) {
+            @if (virtualColumnWindow().leftSpacerWidth > 0) {
+              <col [style.width.px]="virtualColumnWindow().leftSpacerWidth" />
+            }
+            @for (col of displayedColumns(); track col.field) {
               <col [style.width.px]="getColumnWidth(col)" />
+            }
+            @if (virtualColumnWindow().rightSpacerWidth > 0) {
+              <col [style.width.px]="virtualColumnWindow().rightSpacerWidth" />
             }
             @if (editable()) {
               <col style="width: 120px" />
@@ -363,6 +406,14 @@ export class NgxGridFooterTemplateDirective {
                   />
                 </th>
               }
+              @if (virtualColumnWindow().leftSpacerWidth > 0) {
+                <th
+                  class="grid-th grid-virtual-spacer"
+                  [style.width.px]="virtualColumnWindow().leftSpacerWidth"
+                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
+                  aria-hidden="true"
+                ></th>
+              }
               @for (cell of headerRows().row1; track cell.field) {
                 @if (cell.isCategory) {
                   <th
@@ -405,6 +456,14 @@ export class NgxGridFooterTemplateDirective {
                     <ng-container *ngTemplateOutlet="headerCellContent; context: { col: cell.column }" />
                   </th>
                 }
+              }
+              @if (virtualColumnWindow().rightSpacerWidth > 0) {
+                <th
+                  class="grid-th grid-virtual-spacer"
+                  [style.width.px]="virtualColumnWindow().rightSpacerWidth"
+                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
+                  aria-hidden="true"
+                ></th>
               }
               @if (editable()) {
                 <th
@@ -925,7 +984,14 @@ export class NgxGridFooterTemplateDirective {
                       />
                     </td>
                   } @else {
-                    @for (col of orderedColumns(); track col.field) {
+                    @if (virtualColumnWindow().leftSpacerWidth > 0) {
+                      <td
+                        class="grid-td grid-virtual-spacer"
+                        [style.width.px]="virtualColumnWindow().leftSpacerWidth"
+                        aria-hidden="true"
+                      ></td>
+                    }
+                    @for (col of displayedColumns(); track col.field) {
                       @if (getCellRowSpan(row, col.field, actualIndex) > 0) {
                         <td
                           class="grid-td"
@@ -1007,6 +1073,13 @@ export class NgxGridFooterTemplateDirective {
                           }
                         </td>
                       }
+                    }
+                    @if (virtualColumnWindow().rightSpacerWidth > 0) {
+                      <td
+                        class="grid-td grid-virtual-spacer"
+                        [style.width.px]="virtualColumnWindow().rightSpacerWidth"
+                        aria-hidden="true"
+                      ></td>
                     }
 
                     @if (editable()) {
@@ -1597,6 +1670,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   // Injected services
   private xlsxExportService = inject(GridExportXlsxService);
+  private editService = inject(GridEditService);
+  private clipboardService = inject(GridClipboardService);
+  private virtualizationService = inject(GridVirtualizationService);
+
+  readonly canUndo = this.editService.canUndo;
+  readonly canRedo = this.editService.canRedo;
 
   // Filter builder state
   isFilterBuilderOpen = signal<boolean>(false);
@@ -1706,12 +1785,15 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
    * @default false
    */
   virtualScroll = input<boolean>(false);
+  virtualColumnScroll = input<boolean>(false);
 
   /**
    * The height of each row in pixels. Required for virtual scrolling viewport calculations.
    * @default 49
    */
   rowHeight = input<number>(49);
+  cellPaste = output<PastedCellChange[]>();
+  editHistoryChange = output<{ action: 'undo' | 'redo'; row: T; previous: T; index: number }>();
 
   sortState = signal<GridSortState | null>(null);
   currentPage = signal(1);
@@ -1726,7 +1808,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   isGroupingPanelDragOver = signal<boolean>(false);
 
   scrollTop = signal<number>(0);
+  scrollLeft = signal<number>(0);
   viewportHeight = signal<number>(400);
+  viewportWidth = signal<number>(1200);
 
   startIndex = computed(() => {
     if (!this.virtualScroll()) return 0;
@@ -1744,6 +1828,16 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (!this.virtualScroll()) return rendered;
     return rendered.slice(this.startIndex(), this.endIndex());
   });
+
+  virtualColumnWindow = computed(() => {
+    const ordered = this.orderedColumns();
+    if (!this.virtualColumnScroll()) {
+      return { columns: ordered, leftSpacerWidth: 0, rightSpacerWidth: 0 };
+    }
+    return computeVirtualColumnSlice(ordered, this.columnWidths(), this.scrollLeft(), this.viewportWidth());
+  });
+
+  displayedColumns = computed(() => this.virtualColumnWindow().columns);
 
   // Enterprise Extensions
   i18n = inject(NGX_CORE_I18N);
@@ -1912,6 +2006,23 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
           if (this.isFilterBuilderOpen()) this.closeFilterBuilder();
           if (this.activeContextMenu()) this.closeContextMenu();
         }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && this.editable()) {
+          const activeEl = document.activeElement as HTMLElement | null;
+          if (!activeEl?.closest('input, textarea, select') && this.elementRef.nativeElement.contains(activeEl)) {
+            e.preventDefault();
+            if (e.shiftKey) this.redoEdit();
+            else this.undoEdit();
+            return;
+          }
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && this.editable()) {
+          const activeEl = document.activeElement as HTMLElement | null;
+          if (!activeEl?.closest('input, textarea, select') && this.elementRef.nativeElement.contains(activeEl)) {
+            e.preventDefault();
+            this.redoEdit();
+            return;
+          }
+        }
         if (!this.cellSelection()) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
           const start = this.selectedCellStart();
@@ -1924,6 +2035,17 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
             navigator.clipboard.writeText(text).catch(err => {
               console.error('Failed to copy grid cell range to clipboard', err);
             });
+          }
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && this.editable()) {
+          const activeEl = document.activeElement as HTMLElement | null;
+          if (activeEl?.closest('input, textarea, select')) return;
+          if (!this.elementRef.nativeElement.contains(activeEl)) return;
+          if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+            e.preventDefault();
+            navigator.clipboard
+              .readText()
+              .then(text => this.pasteFromText(text))
+              .catch(err => console.error('Failed to paste grid cell range from clipboard', err));
           }
         }
       };
@@ -2102,7 +2224,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   });
 
   headerRows = computed(() => {
-    const cols = this.orderedColumns();
+    const cols = this.displayedColumns();
     const hasCat = this.hasColumnCategories();
     if (!hasCat) {
       return {
@@ -2401,38 +2523,14 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   });
 
   isCellSelected(row: T, colField: string): boolean {
-    const start = this.selectedCellStart();
-    const end = this.selectedCellEnd();
-    if (!start || !end) return false;
-
-    const rows = this.renderedRowsList();
-    const cols = this.orderedColumns();
-
-    const startRowIndex = rows.indexOf(start.row);
-    const endRowIndex = rows.indexOf(end.row);
-    const rowIndex = rows.indexOf(row);
-
-    const startColIndex = cols.findIndex(c => c.field === start.colField);
-    const endColIndex = cols.findIndex(c => c.field === end.colField);
-    const colIndex = cols.findIndex(c => c.field === colField);
-
-    if (
-      startRowIndex === -1 ||
-      endRowIndex === -1 ||
-      rowIndex === -1 ||
-      startColIndex === -1 ||
-      endColIndex === -1 ||
-      colIndex === -1
-    ) {
-      return false;
-    }
-
-    const minRow = Math.min(startRowIndex, endRowIndex);
-    const maxRow = Math.max(startRowIndex, endRowIndex);
-    const minCol = Math.min(startColIndex, endColIndex);
-    const maxCol = Math.max(startColIndex, endColIndex);
-
-    return rowIndex >= minRow && rowIndex <= maxRow && colIndex >= minCol && colIndex <= maxCol;
+    return isCellWithinRange(
+      row,
+      colField,
+      this.renderedRowsList(),
+      this.orderedColumns(),
+      this.selectedCellStart(),
+      this.selectedCellEnd()
+    );
   }
 
   onCellContextMenu(event: MouseEvent, row: T, colField: string): void {
@@ -2558,6 +2656,15 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
     event.preventDefault();
 
+    if (event.shiftKey && this.selectedCellStart()) {
+      this.selectedCellEnd.set({ row, colField });
+      this.cellSelectionChange.emit({
+        start: this.selectedCellStart()!,
+        end: { row, colField },
+      });
+      return;
+    }
+
     this.selectedCellStart.set({ row, colField });
     this.selectedCellEnd.set({ row, colField });
     this.isCellDragging.set(true);
@@ -2678,43 +2785,56 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getSelectedCellsText(): string | null {
-    const start = this.selectedCellStart();
-    const end = this.selectedCellEnd();
-    if (!start || !end) return null;
+    return computeCellRangeText(
+      this.renderedRowsList(),
+      this.orderedColumns(),
+      this.selectedCellStart(),
+      this.selectedCellEnd(),
+      (row, field) => this.getCellValue(row, field)
+    );
+  }
+
+  async copySelectedCells(): Promise<string | null> {
+    const text = this.getSelectedCellsText();
+    if (text && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Ignore clipboard errors in non-browser/restricted environments
+      }
+    }
+    return text;
+  }
+
+  pasteFromText(text: string): number {
+    if (!this.editable() || !text) return 0;
+    const matrix = this.clipboardService.parseClipboardText(text);
+    if (matrix.length === 0) return 0;
+
+    const anchor = this.selectedCellStart() ?? this.focusedCell();
+    if (!anchor) return 0;
 
     const rows = this.renderedRowsList();
     const cols = this.orderedColumns();
+    const startRowIndex = rows.indexOf(anchor.row);
+    const startColIndex = cols.findIndex(c => c.field === anchor.colField);
+    const result = applyTsvPasteToRows(rows, cols, startRowIndex, startColIndex, matrix);
+    if (result.rowUpdates.length === 0) return 0;
 
-    const startRowIndex = rows.indexOf(start.row);
-    const endRowIndex = rows.indexOf(end.row);
-
-    const startColIndex = cols.findIndex(c => c.field === start.colField);
-    const endColIndex = cols.findIndex(c => c.field === end.colField);
-
-    if (startRowIndex === -1 || endRowIndex === -1 || startColIndex === -1 || endColIndex === -1) {
-      return null;
+    for (const update of result.rowUpdates) {
+      const previousSnapshot = { ...(update.previous as Record<string, unknown>) } as T;
+      Object.assign(update.previous as Record<string, unknown>, update.updated);
+      this.editService.pushCommand({
+        type: 'cell-edit',
+        rowIndex: update.index,
+        previousValue: previousSnapshot,
+        newValue: { ...(update.updated as Record<string, unknown>) },
+        row: update.previous as Record<string, unknown>,
+      });
+      this.rowUpdate.emit({ previous: previousSnapshot, updated: update.updated, index: update.index });
     }
-
-    const minRow = Math.min(startRowIndex, endRowIndex);
-    const maxRow = Math.max(startRowIndex, endRowIndex);
-    const minCol = Math.min(startColIndex, endColIndex);
-    const maxCol = Math.max(startColIndex, endColIndex);
-
-    const selectedCols = cols.slice(minCol, maxCol + 1);
-
-    const textLines: string[] = [];
-    for (let r = minRow; r <= maxRow; r++) {
-      if (r >= 0 && r < rows.length) {
-        const rowData = rows[r];
-        const rowValues = selectedCols.map(col => {
-          const val = this.getCellValue(rowData, col.field);
-          return val !== null && val !== undefined ? String(val) : '';
-        });
-        textLines.push(rowValues.join('\t'));
-      }
-    }
-
-    return textLines.join('\n');
+    this.cellPaste.emit(result.pastedCells);
+    return result.pastedCells.length;
   }
 
   getFilter(field: string): string {
@@ -2806,28 +2926,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   autoSizeColumn(col: GridColumnDef<T>): void {
-    const colField = col.field;
-    let longestText = '';
-
-    if (col.title && col.title.length > longestText.length) {
-      longestText = col.title;
-    }
-
-    const rows = this.clientFilteredData();
-    for (const row of rows) {
-      const val = this.getCellValue(row, colField);
-      const strVal = val != null ? String(val) : '';
-      if (strVal.length > longestText.length) {
-        longestText = strVal;
-      }
-    }
-
-    const padding = col.filterable ? 44 : 24;
-    const computedWidth = Math.max(60, Math.min(600, longestText.length * 8 + padding));
-
+    const computedWidth = computeAutoColumnWidth(this.clientFilteredData(), col, (row, field) =>
+      this.getCellValue(row, field)
+    );
     this.columnWidths.update(widths => ({
       ...widths,
-      [colField]: computedWidth,
+      [col.field]: computedWidth,
     }));
   }
 
@@ -2901,12 +3005,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getDistinctValues(field: string): string[] {
-    const vals = new Set<string>();
-    this.data().forEach(row => {
-      const val = (row as Record<string, unknown>)[field];
-      vals.add(val == null || val === '' ? '(Blank)' : String(val));
-    });
-    return Array.from(vals).sort();
+    return computeDistinctFieldValues(this.data(), field);
   }
 
   getFilteredDistinctValues(field: string): string[] {
@@ -2991,45 +3090,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   hasAggregation = computed(() => this.columns().some(col => col.aggregation));
 
   getAggregationValue(col: GridColumnDef<T>): string {
-    const rows = this.clientFilteredData();
-    if (rows.length === 0) return '-';
-
-    const values = rows
-      .map(r => {
-        const val = (r as Record<string, unknown>)[col.field];
-        return typeof val === 'number' ? val : Number(val);
-      })
-      .filter(v => !isNaN(v));
-
-    if (col.aggregation === 'count') {
-      return String(rows.length);
-    }
-
-    if (values.length === 0) return '-';
-
-    switch (col.aggregation) {
-      case 'sum': {
-        const sum = values.reduce((acc, v) => acc + v, 0);
-        return this.formatAggValue(sum);
-      }
-      case 'avg': {
-        const sum = values.reduce((acc, v) => acc + v, 0);
-        const avg = sum / values.length;
-        return this.formatAggValue(avg);
-      }
-      case 'min': {
-        return this.formatAggValue(Math.min(...values));
-      }
-      case 'max': {
-        return this.formatAggValue(Math.max(...values));
-      }
-      default:
-        return '-';
-    }
-  }
-
-  private formatAggValue(val: number): string {
-    return val % 1 === 0 ? String(val) : val.toFixed(2);
+    return computeColumnAggregateText(this.clientFilteredData(), col);
   }
 
   onSort(column: GridColumnDef<T>, event?: MouseEvent): void {
@@ -3191,10 +3252,17 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   onViewportScroll(event: Event): void {
     const target = event.target as HTMLElement;
-    if (target && this.virtualScroll()) {
+    if (!target) return;
+    if (this.virtualScroll()) {
       this.scrollTop.set(target.scrollTop);
       this.viewportHeight.set(target.clientHeight || 400);
     }
+    if (this.virtualColumnScroll()) {
+      this.scrollLeft.set(target.scrollLeft);
+      this.viewportWidth.set(target.clientWidth || 1200);
+    }
+    this.virtualizationService.onScroll(target.scrollTop, target.scrollLeft);
+    this.virtualizationService.updateViewportSize(target.clientWidth || 1200, target.clientHeight || 400);
   }
 
   onRowDragEnd(): void {
@@ -3412,9 +3480,40 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   saveEdit(row: T, index: number): void {
+    const previousSnapshot = { ...(row as Record<string, unknown>) } as T;
     const updated = { ...(row as Record<string, unknown>), ...this.editingDraft() } as T;
-    this.rowUpdate.emit({ previous: row, updated, index });
+    this.editService.pushCommand({
+      type: 'cell-edit',
+      rowIndex: index,
+      previousValue: previousSnapshot,
+      newValue: { ...(updated as Record<string, unknown>) },
+      row: row as Record<string, unknown>,
+    });
+    Object.assign(row as Record<string, unknown>, updated);
+    this.rowUpdate.emit({ previous: previousSnapshot, updated, index });
     this.cancelEdit();
+  }
+
+  undoEdit(): boolean {
+    const cmd = this.editService.undo();
+    if (!cmd || cmd.type !== 'cell-edit' || !cmd.row || !cmd.previousValue) return false;
+    const currentSnapshot = { ...(cmd.row as Record<string, unknown>) } as T;
+    const restored = { ...(cmd.previousValue as Record<string, unknown>) } as T;
+    Object.assign(cmd.row, restored);
+    this.rowUpdate.emit({ previous: currentSnapshot, updated: restored, index: cmd.rowIndex });
+    this.editHistoryChange.emit({ action: 'undo', row: restored, previous: currentSnapshot, index: cmd.rowIndex });
+    return true;
+  }
+
+  redoEdit(): boolean {
+    const cmd = this.editService.redo();
+    if (!cmd || cmd.type !== 'cell-edit' || !cmd.row || !cmd.newValue) return false;
+    const currentSnapshot = { ...(cmd.row as Record<string, unknown>) } as T;
+    const reapplied = { ...(cmd.newValue as Record<string, unknown>) } as T;
+    Object.assign(cmd.row, reapplied);
+    this.rowUpdate.emit({ previous: currentSnapshot, updated: reapplied, index: cmd.rowIndex });
+    this.editHistoryChange.emit({ action: 'redo', row: reapplied, previous: currentSnapshot, index: cmd.rowIndex });
+    return true;
   }
 
   cancelEdit(): void {
@@ -3479,33 +3578,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   highlightSearchText(value: unknown): string {
-    const rawVal = value == null ? '' : String(value);
-    const searchVal = this.searchText().trim();
-    if (!searchVal || !this.showGlobalSearch()) {
-      return this.escapeHtml(rawVal);
-    }
-
-    const escapedVal = this.escapeHtml(rawVal);
-    const escapedSearch = this.escapeRegExp(searchVal);
-    try {
-      const regex = new RegExp(`(${escapedSearch})`, 'gi');
-      return escapedVal.replace(regex, '<mark class="search-highlight">$1</mark>');
-    } catch {
-      return escapedVal;
-    }
-  }
-
-  private escapeHtml(text: string): string {
-    return text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-  private escapeRegExp(text: string): string {
-    return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+    return highlightCellSearchHtml(value, this.searchText(), this.showGlobalSearch());
   }
 
   getKey(row: T, index: number): string {
@@ -3528,21 +3601,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   private compareValues(left: unknown, right: unknown): number {
-    if (left == null && right == null) {
-      return 0;
-    }
-    if (left == null) {
-      return -1;
-    }
-    if (right == null) {
-      return 1;
-    }
-
-    if (typeof left === 'number' && typeof right === 'number') {
-      return left - right;
-    }
-
-    return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' });
+    return compareGridValues(left, right);
   }
 
   private visibleSelectionRows(): T[] {
@@ -3638,20 +3697,20 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     switch (key) {
       case 'ArrowUp':
         if (rowIndex > 0) {
-          this.focusCell(rows[rowIndex - 1], focused.colField);
+          this.focusCell(rows[rowIndex - 1], focused.colField, event.shiftKey);
           event.preventDefault();
         }
         break;
       case 'ArrowDown':
         if (rowIndex < rows.length - 1) {
-          this.focusCell(rows[rowIndex + 1], focused.colField);
+          this.focusCell(rows[rowIndex + 1], focused.colField, event.shiftKey);
           event.preventDefault();
         }
         break;
       case 'ArrowLeft': {
         const nextColIndex = isRtl ? colIndex + 1 : colIndex - 1;
         if (nextColIndex >= 0 && nextColIndex < cols.length) {
-          this.focusCell(focused.row, cols[nextColIndex].field);
+          this.focusCell(focused.row, cols[nextColIndex].field, event.shiftKey);
           event.preventDefault();
         }
         break;
@@ -3659,7 +3718,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       case 'ArrowRight': {
         const nextColIndex = isRtl ? colIndex - 1 : colIndex + 1;
         if (nextColIndex >= 0 && nextColIndex < cols.length) {
-          this.focusCell(focused.row, cols[nextColIndex].field);
+          this.focusCell(focused.row, cols[nextColIndex].field, event.shiftKey);
           event.preventDefault();
         }
         break;
@@ -3735,7 +3794,18 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
   }
 
-  private focusCell(row: T, colField: string): void {
+  private focusCell(row: T, colField: string, extendSelection = false): void {
+    if (extendSelection && this.cellSelection()) {
+      if (!this.selectedCellStart()) {
+        const anchor = this.focusedCell() ?? { row, colField };
+        this.selectedCellStart.set(anchor);
+      }
+      this.selectedCellEnd.set({ row, colField });
+      this.cellSelectionChange.emit({
+        start: this.selectedCellStart()!,
+        end: { row, colField },
+      });
+    }
     this.focusedCell.set({ row, colField });
     setTimeout(() => {
       const focusedCell = this.elementRef.nativeElement.querySelector('.grid-td.cell-focused') as HTMLElement | null;
@@ -3794,40 +3864,6 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getGroupAggregationValue(group: GridGroupResult<T>, col: GridColumnDef<T>): string {
-    const rows = group.items;
-    if (rows.length === 0) return '-';
-
-    const values = rows
-      .map(r => {
-        const val = (r as Record<string, unknown>)[col.field];
-        return typeof val === 'number' ? val : Number(val);
-      })
-      .filter(v => !isNaN(v));
-
-    if (col.aggregation === 'count') {
-      return String(rows.length);
-    }
-
-    if (values.length === 0) return '-';
-
-    switch (col.aggregation) {
-      case 'sum': {
-        const sum = values.reduce((acc, v) => acc + v, 0);
-        return this.formatAggValue(sum);
-      }
-      case 'avg': {
-        const sum = values.reduce((acc, v) => acc + v, 0);
-        const avg = sum / values.length;
-        return this.formatAggValue(avg);
-      }
-      case 'min': {
-        return this.formatAggValue(Math.min(...values));
-      }
-      case 'max': {
-        return this.formatAggValue(Math.max(...values));
-      }
-      default:
-        return '-';
-    }
+    return computeColumnAggregateText(group.items, col);
   }
 }

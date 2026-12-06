@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxCoreCrudGridSchema",
+  "title": "ngx-core-components CRUD DataGrid Generator",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Component name for the CRUD Data Grid page.",
+      "default": "crud-grid",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What name should be used for the CRUD Data Grid component?"
+    }
+  }
+}

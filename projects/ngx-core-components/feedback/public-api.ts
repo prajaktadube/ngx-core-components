@@ -8,7 +8,12 @@ export { SkeletonComponent } from './skeleton/skeleton.component';
 export type { SkeletonShape } from './skeleton/skeleton.component';
 
 export { NotificationService, NotificationContainerComponent } from './notification/notification.service';
-export type { NotificationOptions, NotificationItem, NotificationType, NotificationPosition } from './notification/notification.service';
+export type {
+  NotificationOptions,
+  NotificationItem,
+  NotificationType,
+  NotificationPosition,
+} from './notification/notification.service';
 
 export { AlertComponent } from './alert/alert.component';
 export type { AlertVariant } from './alert/alert.component';
@@ -27,4 +32,8 @@ export type { CountdownVariant } from './countdown/countdown.component';
 // Empty State Placeholder
 export { EmptyStateComponent } from './empty-state/empty-state.component';
 
-
+// Interactive Feature Tour / Spotlight
+export { TourService } from './tour/tour.service';
+export type { TourStep, TourPlacement } from './tour/tour.service';
+export { TourOverlayComponent } from './tour/tour-overlay.component';
+export type { TourSpotlightRect } from './tour/tour-overlay.component';

@@ -17,3 +17,6 @@ export type { ContextMenuItem } from './context-menu/context-menu.component';
 // Back to Top Indicator
 export { BackToTopComponent } from './back-to-top/back-to-top.component';
 
+// Standalone Paginator
+export { PaginatorComponent } from './paginator/paginator.component';
+export type { PaginatorChangeEvent } from './paginator/paginator.component';

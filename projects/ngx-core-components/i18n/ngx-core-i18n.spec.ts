@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DEFAULT_EN_I18N, NGX_CORE_I18N, provideNgxI18n } from './ngx-core-i18n';
+import { LOCALE_AR_I18N, NGX_I18N_LOCALES, getNgxLocalePreset, provideNgxLocale } from './locales';
+import { isElementRtl } from './rtl.util';
 
 describe('provideNgxI18n', () => {
   it('merges partial nested translations while preserving default labels', () => {
@@ -131,5 +133,49 @@ describe('provideNgxI18n', () => {
     const translations = TestBed.inject(NGX_CORE_I18N);
     expect(translations.datePicker.months).toEqual(['Janvier']);
     expect(translations.datePicker.weekdays).toEqual(DEFAULT_EN_I18N.datePicker.weekdays);
+  });
+
+  it('ships complete built-in locale presets with RTL metadata for Arabic', () => {
+    for (const localeKey of ['en', 'es', 'fr', 'de', 'ja', 'ar'] as const) {
+      const preset = NGX_I18N_LOCALES[localeKey];
+      expect(preset.datePicker.months.length).toBe(12);
+      expect(preset.datePicker.weekdays.length).toBe(7);
+      expect(preset.common.close).toBeTruthy();
+      expect(preset.layout?.closeTab).toBeTruthy();
+      expect(preset.buttons?.buttonGroup).toBeTruthy();
+      expect(preset.feedback?.closeAlert).toBeTruthy();
+      expect(preset.navigation?.backToTop).toBeTruthy();
+    }
+
+    expect(LOCALE_AR_I18N.dir).toBe('rtl');
+    expect(getNgxLocalePreset('es-MX').dialog.close).toBe('Cerrar');
+    expect(getNgxLocalePreset('unknown')).toBe(DEFAULT_EN_I18N);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideNgxLocale('ar', { common: { ok: 'تم' } })],
+    });
+    const injected = TestBed.inject(NGX_CORE_I18N);
+    expect(injected.dir).toBe('rtl');
+    expect(injected.common.ok).toBe('تم');
+    expect(injected.dialog.close).toBe(LOCALE_AR_I18N.dialog.close);
+  });
+
+  it('detects RTL via explicit dir attribute, nested ltr override, and i18n metadata', () => {
+    const rtlParent = document.createElement('div');
+    rtlParent.setAttribute('dir', 'rtl');
+    const child = document.createElement('span');
+    rtlParent.appendChild(child);
+
+    expect(isElementRtl(child)).toBeTrue();
+
+    const ltrInner = document.createElement('div');
+    ltrInner.setAttribute('dir', 'ltr');
+    const innerChild = document.createElement('span');
+    ltrInner.appendChild(innerChild);
+    rtlParent.appendChild(ltrInner);
+
+    expect(isElementRtl(innerChild)).toBeFalse();
+    expect(isElementRtl(null, LOCALE_AR_I18N)).toBeTrue();
   });
 });

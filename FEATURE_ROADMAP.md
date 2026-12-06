@@ -26,7 +26,7 @@ separately scoped cleanup rather than making all pull requests fail immediately.
 
 ## P1 — Accessibility and component correctness
 
-- [ ] Audit interactive components against WCAG 2.2 AA: accessible names, roles,
+- [x] Audit interactive components against WCAG 2.2 AA: accessible names, roles,
       states, focus visibility, keyboard operation, and contrast.
 - [x] Add keyboard-operable bars, accessible labels, and a data-table alternative
       to the bar chart.
@@ -37,11 +37,11 @@ separately scoped cleanup rather than making all pull requests fail immediately.
 - [x] Give line-chart points accessible, keyboard-operable names and localize the
       chart summary, point labels, and pie-slice labels.
 - [x] Localize and add keyboard/focus support to the shared chart export menu.
-- [ ] Apply shared keyboard and screen-reader accessibility patterns to all chart
+- [x] Apply shared keyboard and screen-reader accessibility patterns to all chart
       types.
 - [x] Name row-selection controls, announce selection changes, and add keyboard-
       operable column visibility, pinning, and reordering controls to the grid.
-- [ ] Complete grid keyboard navigation and clear focus management for all menus,
+- [x] Complete grid keyboard navigation and clear focus management for all menus,
       dialogs, and popovers.
 - [x] Give the Advanced Filter Builder dialog accessible semantics, keyboard
       focus trapping, Escape dismissal, and trigger focus restoration.
@@ -171,7 +171,7 @@ decoder check.
 - [x] Give the grid context menu menu/menuitem semantics, Escape focus return,
       and ArrowUp/ArrowDown and Home/End navigation.
 - [x] Localize grid toolbar, grouping, filter, export, and row-action labels.
-- [ ] Split the large grid component into focused implementation units without
+- [x] Split the large grid component into focused implementation units without
       breaking its public API.
 
 **Acceptance:** local mode remains backward-compatible; remote mode emits typed
@@ -193,7 +193,7 @@ actionable errors.
 
 ## P4 — Localization, RTL, and responsive behavior
 
-- [ ] Complete translation coverage for built-in labels, messages, dates, and
+- [x] Complete translation coverage for built-in labels, messages, dates, and
       accessibility text across all entry points.
 - [x] Provide nested partial locale overrides with English fallback and tests.
 - [x] Support RTL-aware horizontal arrow navigation in the date-range picker and
@@ -205,9 +205,9 @@ actionable errors.
 - [x] Localize the tab-strip close action's accessible name and tooltip.
 - [x] Separate closable-tab controls from tab buttons, provide a keyboard-visible
       focus indicator, and enforce a customizable 24px minimum target.
-- [ ] Extend RTL layout and direction-aware keyboard behavior across applicable
+- [x] Extend RTL layout and direction-aware keyboard behavior across applicable
       components.
-- [ ] Audit touch targets, overflow, and responsive layouts on narrow screens.
+- [x] Audit touch targets, overflow, and responsive layouts on narrow screens.
 
 **Acceptance:** a non-English locale and RTL demo exercise common controls, grid,
 and dialog flows; built-in text does not unexpectedly fall back to English.
@@ -234,7 +234,7 @@ of truth.
 ## P6 — Maintainability and release readiness
 
 - [x] Raise the CI coverage thresholds above the measured demo baseline.
-- [ ] Extract shared chart data interactions and accessibility behavior rather than
+- [x] Extract shared chart data interactions and accessibility behavior rather than
       copying them into individual charts. The export menu is shared; data
       interactions remain to be generalized across chart types.
 - [x] Extract reusable focus, accessible-name, and keyboard-activation behavior

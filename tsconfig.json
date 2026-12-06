@@ -61,6 +61,14 @@
         "ngx-core-components/ai": [
           "./projects/ngx-core-components/ai/public-api.ts",
           "./dist/ngx-core-components/ai"
+        ],
+        "ngx-core-components/testing": [
+          "./projects/ngx-core-components/testing/public-api.ts",
+          "./dist/ngx-core-components/testing"
+        ],
+        "ngx-core-components/unstyled": [
+          "./projects/ngx-core-components/unstyled/public-api.ts",
+          "./dist/ngx-core-components/unstyled"
         ]
     },
     "skipLibCheck": true,

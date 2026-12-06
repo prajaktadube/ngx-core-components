@@ -4,6 +4,8 @@ import { InjectionToken, Provider } from '@angular/core';
  * Interface representing all user-facing labels in ngx-core-components
  */
 export interface NgxCoreI18n {
+  /** Text direction metadata for the active locale ('ltr' by default, 'rtl' for Arabic/Hebrew/etc.). */
+  dir?: 'ltr' | 'rtl';
   grid: {
     noData: string;
     filterPlaceholder: string;
@@ -249,6 +251,80 @@ export interface NgxCoreI18n {
   };
   layout?: {
     closeTab: string;
+    closeDrawer?: string;
+    previousSlide?: string;
+    nextSlide?: string;
+    slideLabel?: (index: number) => string;
+    panelSettings?: string;
+    closePanel?: string;
+    dragToResize?: string;
+    optional?: string;
+  };
+  buttons?: {
+    buttonGroup: string;
+    removeChip: string;
+    openMenu: string;
+    closeMenu: string;
+    toggleDropdown: string;
+  };
+  feedback?: {
+    closeAlert: string;
+    closeNotification: string;
+    days: string;
+    hours: string;
+    minutes: string;
+    seconds: string;
+    pauseTimer: string;
+    startTimer: string;
+    resetTimer: string;
+  };
+  navigation?: {
+    backToTop: string;
+    breadcrumb: string;
+    showAllBreadcrumbs: string;
+    commandPlaceholder: string;
+    noCommandsFound: string;
+    navigate: string;
+    select: string;
+    menu: string;
+  };
+  views?: {
+    calendarLabel: string;
+    previousMonth: string;
+    nextMonth: string;
+    previousYear: string;
+    nextYear: string;
+    selectYear: string;
+    back: string;
+    imageCompareSlider: string;
+    before: string;
+    after: string;
+    addCard: string;
+    cardTitlePlaceholder: string;
+    dragCard: string;
+    deleteCard: string;
+    noCards: string;
+    searchProperties: string;
+    clearSearch: string;
+    noMatchingProperties: string;
+    copied: string;
+    addSubnode: string;
+    editNode: string;
+    deleteNode: string;
+    searchNodes: string;
+    previousPeriod: string;
+    nextPeriod: string;
+    deleteEvent: string;
+    resizeEventStart: string;
+    resizeEventEnd: string;
+    recurringSeries: string;
+    allResources: string;
+    exportSchedule: string;
+  };
+  tour?: {
+    skip: string;
+    finish: string;
+    stepOf: (current: number, total: number) => string;
   };
 }
 
@@ -256,6 +332,7 @@ export interface NgxCoreI18n {
  * Default English translations
  */
 export const DEFAULT_EN_I18N: NgxCoreI18n = {
+  dir: 'ltr',
   grid: {
     noData: 'No rows to display',
     filterPlaceholder: 'Filter...',
@@ -504,6 +581,80 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
   },
   layout: {
     closeTab: 'Close tab',
+    closeDrawer: 'Close drawer',
+    previousSlide: 'Previous slide',
+    nextSlide: 'Next slide',
+    slideLabel: index => `Slide ${index}`,
+    panelSettings: 'Panel Settings',
+    closePanel: 'Close Panel',
+    dragToResize: 'Drag to resize',
+    optional: 'Optional',
+  },
+  buttons: {
+    buttonGroup: 'Button group',
+    removeChip: 'Remove',
+    openMenu: 'Open Menu',
+    closeMenu: 'Close Menu',
+    toggleDropdown: 'Toggle dropdown',
+  },
+  feedback: {
+    closeAlert: 'Close alert',
+    closeNotification: 'Close',
+    days: 'Days',
+    hours: 'Hours',
+    minutes: 'Minutes',
+    seconds: 'Seconds',
+    pauseTimer: 'Pause timer',
+    startTimer: 'Start timer',
+    resetTimer: 'Reset timer',
+  },
+  navigation: {
+    backToTop: 'Back to top',
+    breadcrumb: 'Breadcrumb',
+    showAllBreadcrumbs: 'Show all breadcrumbs',
+    commandPlaceholder: 'Type a command or search...',
+    noCommandsFound: 'No matching commands found.',
+    navigate: 'Navigate',
+    select: 'Select',
+    menu: 'Menu',
+  },
+  views: {
+    calendarLabel: 'Interactive Calendar',
+    previousMonth: 'Previous Month',
+    nextMonth: 'Next Month',
+    previousYear: 'Previous Year',
+    nextYear: 'Next Year',
+    selectYear: 'Select Year',
+    back: 'Back',
+    imageCompareSlider: 'Image comparison slider',
+    before: 'Before',
+    after: 'After',
+    addCard: 'Add card',
+    cardTitlePlaceholder: 'Enter a title for this card...',
+    dragCard: 'Drag card',
+    deleteCard: 'Delete card',
+    noCards: 'No cards here.',
+    searchProperties: 'Search properties...',
+    clearSearch: 'Clear search',
+    noMatchingProperties: 'No properties match search filter',
+    copied: 'Copied!',
+    addSubnode: 'Add Subnode',
+    editNode: 'Edit Node',
+    deleteNode: 'Delete Node',
+    searchNodes: 'Search nodes...',
+    previousPeriod: 'Previous period',
+    nextPeriod: 'Next period',
+    deleteEvent: 'Delete event',
+    resizeEventStart: 'Resize event start',
+    resizeEventEnd: 'Resize event end',
+    recurringSeries: 'Recurring series',
+    allResources: 'All Resources',
+    exportSchedule: 'Export',
+  },
+  tour: {
+    skip: 'Skip',
+    finish: 'Finish',
+    stepOf: (current, total) => `${current} / ${total}`,
   },
 };
 
@@ -526,8 +677,12 @@ export type DeepPartial<T> = T extends readonly unknown[]
       ? { [Key in keyof T]?: DeepPartial<T[Key]> }
       : T;
 
+export function createNgxI18nLocale(overrides: DeepPartial<NgxCoreI18n>): NgxCoreI18n {
+  return deepMerge<NgxCoreI18n>(DEFAULT_EN_I18N, overrides);
+}
+
 export function provideNgxI18n(overrides: DeepPartial<NgxCoreI18n>): Provider {
-  const merged = deepMerge(DEFAULT_EN_I18N, overrides);
+  const merged = createNgxI18nLocale(overrides);
   return {
     provide: NGX_CORE_I18N,
     useValue: merged,

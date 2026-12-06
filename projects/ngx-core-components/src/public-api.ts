@@ -347,6 +347,8 @@ export {
   StatCardComponent,
   CountdownComponent,
   EmptyStateComponent,
+  TourService,
+  TourOverlayComponent,
 } from 'ngx-core-components/feedback';
 export type {
   BadgeVariant,
@@ -362,6 +364,9 @@ export type {
   AvatarItem,
   StatCardVariant,
   CountdownVariant,
+  TourStep,
+  TourPlacement,
+  TourSpotlightRect,
 } from 'ngx-core-components/feedback';
 
 // ===== Navigation (also available via ngx-core-components/navigation) =====
@@ -371,8 +376,15 @@ export {
   CommandPaletteComponent,
   ContextMenuComponent,
   BackToTopComponent,
+  PaginatorComponent,
 } from 'ngx-core-components/navigation';
-export type { BreadcrumbItem, MenuItem, CommandItem, ContextMenuItem } from 'ngx-core-components/navigation';
+export type {
+  BreadcrumbItem,
+  MenuItem,
+  CommandItem,
+  ContextMenuItem,
+  PaginatorChangeEvent,
+} from 'ngx-core-components/navigation';
 
 // ===== Additional Inputs (also available via ngx-core-components/inputs) =====
 export {
@@ -391,6 +403,10 @@ export {
   FormBuilderComponent,
   FormDesignerComponent,
   SignaturePadComponent,
+  MaskedInputComponent,
+  OtpInputComponent,
+  MarkdownEditorComponent,
+  TransferListComponent,
 } from 'ngx-core-components/inputs';
 export type {
   UploadFileItem,
@@ -398,6 +414,9 @@ export type {
   SegmentedOption,
   FormBuilderField,
   FormBuilderOption,
+  MaskedInputPreset,
+  MarkdownEditorMode,
+  TransferListItem,
 } from 'ngx-core-components/inputs';
 
 // ===== Barcodes (also available via ngx-core-components/barcodes) =====
@@ -412,5 +431,32 @@ export { NgxWebLlmService, AIFormCopilotComponent } from 'ngx-core-components/ai
 export type { WebLlmMessage } from 'ngx-core-components/ai';
 
 // ===== i18n =====
-export { NGX_CORE_I18N, DEFAULT_EN_I18N, provideNgxI18n } from 'ngx-core-components/i18n';
-export type { DeepPartial, NgxCoreI18n } from 'ngx-core-components/i18n';
+export {
+  NGX_CORE_I18N,
+  DEFAULT_EN_I18N,
+  createNgxI18nLocale,
+  provideNgxI18n,
+  LOCALE_ES_I18N,
+  LOCALE_FR_I18N,
+  LOCALE_DE_I18N,
+  LOCALE_JA_I18N,
+  LOCALE_AR_I18N,
+  NGX_I18N_LOCALES,
+  getNgxLocalePreset,
+  provideNgxLocale,
+  isElementRtl,
+} from 'ngx-core-components/i18n';
+export type { DeepPartial, NgxCoreI18n, NgxSupportedLocale } from 'ngx-core-components/i18n';
+
+// ===== Headless / Unstyled Primitives (also available via ngx-core-components/unstyled) =====
+export {
+  NgxHeadlessSwitchDirective,
+  NgxHeadlessDropdownDirective,
+  NgxHeadlessDropdownTriggerDirective,
+  NgxHeadlessDropdownListboxDirective,
+  NgxHeadlessDropdownOptionDirective,
+  NgxHeadlessAccordionDirective,
+  NgxHeadlessAccordionItemDirective,
+  NgxHeadlessAccordionTriggerDirective,
+  NgxHeadlessAccordionPanelDirective,
+} from 'ngx-core-components/unstyled';

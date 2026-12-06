@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "$id": "NgxCoreThemeSchema",
+  "title": "ngx-core-components Theme Override Generator",
+  "type": "object",
+  "properties": {
+    "primaryColor": {
+      "type": "string",
+      "description": "Primary brand accent color (hex).",
+      "default": "#4f46e5"
+    },
+    "path": {
+      "type": "string",
+      "description": "Output CSS file path.",
+      "default": "src/styles/ngx-theme-overrides.css"
+    }
+  }
+}

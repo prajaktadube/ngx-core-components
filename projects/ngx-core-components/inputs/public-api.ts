@@ -73,7 +73,11 @@ export { FormDesignerComponent } from './form-builder/form-designer.component';
 export { SignaturePadComponent } from './signature-pad/signature-pad.component';
 
 // Reactive Validation & Form Error Services
-export { NgxFormErrorService, DEFAULT_FORM_ERROR_MESSAGES, NGX_FORM_ERROR_MESSAGES } from './services/form-error.service';
+export {
+  NgxFormErrorService,
+  DEFAULT_FORM_ERROR_MESSAGES,
+  NGX_FORM_ERROR_MESSAGES,
+} from './services/form-error.service';
 export type { FormErrorMessages } from './services/form-error.service';
 export { NgxFormErrorPipe } from './pipes/form-error.pipe';
 
@@ -83,5 +87,11 @@ export { applyMask, getPresetMask, unmaskValue } from './utils/mask.util';
 export type { MaskResult } from './utils/mask.util';
 export type { DatePreset } from './date-picker/date-picker.component';
 
-
-
+// Enterprise Input Primitives
+export { MaskedInputComponent } from './masked-input/masked-input.component';
+export type { MaskedInputPreset } from './masked-input/masked-input.component';
+export { OtpInputComponent } from './otp-input/otp-input.component';
+export { MarkdownEditorComponent, renderSafeMarkdown } from './markdown-editor/markdown-editor.component';
+export type { MarkdownEditorMode } from './markdown-editor/markdown-editor.component';
+export { TransferListComponent } from './transfer-list/transfer-list.component';
+export type { TransferListItem } from './transfer-list/transfer-list.component';

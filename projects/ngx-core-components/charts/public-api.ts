@@ -236,3 +236,11 @@ export type { OrgNode } from './org-chart/org-chart.component';
 // Multi-Needle Gauge
 export { MultiNeedleGaugeComponent } from './multi-needle-gauge/multi-needle-gauge.component';
 export type { GaugeNeedle as MultiGaugeNeedle } from './multi-needle-gauge/multi-needle-gauge.component';
+
+// Shared Chart Interaction Infrastructure
+export { ChartAccessibleMarkDirective } from './shared/chart-accessible-mark.directive';
+export { ChartExportMenuComponent } from './shared/chart-export-menu.component';
+export type { ExportFormat } from './shared/chart-export-menu.component';
+export { ChartExportService } from './shared/chart-export.service';
+export { computeFocusTooltipCoords, computeSyncNormalizedX } from './shared/chart-interactions.util';
+export type { ChartTooltipCoords } from './shared/chart-interactions.util';

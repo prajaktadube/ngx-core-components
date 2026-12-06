@@ -10,7 +10,7 @@ function ngAdd(options) {
         json.dependencies = {};
       }
       if (!json.dependencies['ngx-core-components']) {
-        json.dependencies['ngx-core-components'] = '^0.3.19';
+        json.dependencies['ngx-core-components'] = '^0.3.33';
         tree.overwrite('package.json', JSON.stringify(json, null, 2) + '\n');
         context.logger.info('✅ Added ngx-core-components to dependencies in package.json');
       }

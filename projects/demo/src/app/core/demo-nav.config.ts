@@ -812,6 +812,14 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         keywords: 'empty state placeholder fallback missing search inbox data error',
         featured: true,
       },
+      {
+        path: '/enterprise-showcase',
+        label: 'Enterprise Primitives & Tour',
+        icon: '✨',
+        desc: 'Unstyled directives, Masked/OTP/Markdown/Transfer inputs, Paginator, Tour & Locales',
+        keywords: 'unstyled headless masked otp markdown transfer paginator tour locale i18n rtl',
+        featured: true,
+      },
     ],
   },
 ];
