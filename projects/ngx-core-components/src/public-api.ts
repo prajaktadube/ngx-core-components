@@ -144,7 +144,7 @@ export type { ChartFlag } from 'ngx-core-components/charts';
 
 // Batch 5: Geographical Maps
 export { MapChoroplethComponent } from 'ngx-core-components/charts';
-export type { ChoroplethDataPoint } from 'ngx-core-components/charts';
+export type { ChoroplethBoundary, ChoroplethDataPoint, ChoroplethLocation } from 'ngx-core-components/charts';
 export { MapBubbleComponent } from 'ngx-core-components/charts';
 export type { MapBubblePoint } from 'ngx-core-components/charts';
 export { MapLinePointComponent } from 'ngx-core-components/charts';

@@ -14,10 +14,19 @@
     <div class="navbar-end">
       <a routerLink="/getting-started" class="nav-link">Start</a>
       <a routerLink="/charts" class="nav-link">Components</a>
-      <a href="https://github.com/prajaktadube/ngx-core-components" target="_blank" class="nav-link" title="GitHub Repository">
+      <a
+        href="https://github.com/prajaktadube/ngx-core-components"
+        target="_blank"
+        class="nav-link"
+        title="GitHub Repository"
+      >
         <span>GitHub</span>
       </a>
-      <button class="theme-toggle-btn" (click)="toggleTheme()" [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+      <button
+        class="theme-toggle-btn"
+        (click)="toggleTheme()"
+        [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      >
         @if (isDarkMode()) {
           <span class="theme-icon">☀️</span>
         } @else {
@@ -47,7 +56,7 @@
           <input
             type="text"
             class="search-input"
-            placeholder="Search buttons, charts, dialogs..."
+            placeholder="Search components, charts, or capabilities..."
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
@@ -73,20 +82,31 @@
       <div class="sidebar-content">
         @for (group of visibleGroups(); track group.title) {
           <div class="nav-group" [id]="'group-' + groupId(group.title)">
-            <div class="nav-group-header" (click)="toggleGroup(group.title)" tabindex="0" (keydown.enter)="toggleGroup(group.title)" (keydown.space)="$event.preventDefault(); toggleGroup(group.title)">
+            <button
+              type="button"
+              class="nav-group-header"
+              [attr.aria-expanded]="isGroupExpanded(group.title)"
+              (click)="toggleGroup(group.title)"
+            >
               <span class="nav-group-icon">{{ group.icon }}</span>
               <span class="nav-group-title">{{ group.title }}</span>
               <span class="group-meta">
-                <span class="group-count">{{ group.items.length }}</span>
+                <span class="group-count">{{ group.count }}</span>
                 <span class="group-chevron" [class.collapsed]="!isGroupExpanded(group.title)">▾</span>
               </span>
-            </div>
+            </button>
             @if (isGroupExpanded(group.title)) {
               <div class="nav-group-items">
-                @for (item of group.items; track item.path) {
+                @for (item of group.items; track item.label) {
                   @if (item.children && item.children.length > 0) {
                     <div class="nested-nav-parent">
-                      <button class="nav-item parent-trigger" [class.expanded]="isItemExpanded(item.label)" (click)="toggleItem(item.label)">
+                      <button
+                        type="button"
+                        class="nav-item parent-trigger"
+                        [class.expanded]="isItemExpanded(item.label)"
+                        [attr.aria-expanded]="isItemExpanded(item.label)"
+                        (click)="toggleItem(item.label)"
+                      >
                         <span class="nav-icon">{{ item.icon }}</span>
                         <div class="nav-label-section">
                           <span class="nav-label">{{ item.label }}</span>
@@ -94,11 +114,17 @@
                         </div>
                         <span class="item-chevron">▾</span>
                       </button>
-                      
+
                       @if (isItemExpanded(item.label)) {
                         <div class="nested-nav-children">
                           @for (child of item.children; track child.path) {
-                            <a class="nav-item child-item" [routerLink]="child.routePath" [queryParams]="child.queryParams" routerLinkActive="active" (click)="onNavClick()">
+                            <a
+                              class="nav-item child-item"
+                              [routerLink]="child.routePath"
+                              [queryParams]="child.queryParams"
+                              routerLinkActive="active"
+                              (click)="onNavClick()"
+                            >
                               <span class="nav-icon">{{ child.icon }}</span>
                               <div class="nav-label-section">
                                 <span class="nav-label">{{ child.label }}</span>
@@ -109,7 +135,13 @@
                       }
                     </div>
                   } @else {
-                    <a class="nav-item" [routerLink]="item.routePath" [queryParams]="item.queryParams" routerLinkActive="active" (click)="onNavClick()">
+                    <a
+                      class="nav-item"
+                      [routerLink]="item.routePath"
+                      [queryParams]="item.queryParams"
+                      routerLinkActive="active"
+                      (click)="onNavClick()"
+                    >
                       <span class="nav-icon">{{ item.icon }}</span>
                       <div class="nav-label-section">
                         <span class="nav-label">{{ item.label }}</span>
@@ -122,10 +154,16 @@
             }
           </div>
         }
+        @if (isSearching() && visibleGroups().length === 0) {
+          <div class="nav-empty-state">
+            <span>No matching components</span>
+            <button type="button" (click)="clearSearch()">Clear search</button>
+          </div>
+        }
       </div>
 
       <div class="sidebar-footer">
-        <div class="footer-text">50+ Components</div>
+        <div class="footer-text">{{ totalDemoCount() }} searchable pages</div>
         <div class="footer-version">Signals + Standalone + Typed</div>
       </div>
     </nav>

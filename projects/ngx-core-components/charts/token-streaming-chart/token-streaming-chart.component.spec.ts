@@ -7,14 +7,13 @@ describe('TokenStreamingChartComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [TokenStreamingChartComponent],
-
     }).compileComponents();
   });
 
@@ -22,27 +21,85 @@ describe('TokenStreamingChartComponent', () => {
     const fixture = TestBed.createComponent(TokenStreamingChartComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch (e) {}
     expect(component).toBeTruthy();
+  });
+
+  it('should calculate throughput from the latest token latency', () => {
+    const fixture = TestBed.createComponent(TokenStreamingChartComponent);
+    const component = fixture.componentInstance;
+
+    component.setPoints([20, 40, 50]);
+    expect(component.currentTps()).toBe(20);
+
+    component.appendPoint(80);
+    expect(component.currentTps()).toBe(12.5);
+  });
+
+  it('should render a moving-average overlay when enabled', () => {
+    const fixture = TestBed.createComponent(TokenStreamingChartComponent);
+    fixture.componentRef.setInput('showMovingAverage', true);
+    fixture.componentRef.setInput('movingAverageWindow', 3);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.moving-average-path')).toBeTruthy();
+  });
+
+  it('should show a paused stream state', () => {
+    const fixture = TestBed.createComponent(TokenStreamingChartComponent);
+    fixture.componentRef.setInput('streaming', false);
+    fixture.detectChanges();
+
+    const indicator = fixture.nativeElement.querySelector('.pulse-indicator');
+    expect(indicator.classList.contains('paused')).toBeTrue();
+    expect(indicator.getAttribute('aria-label')).toBe('Stream paused');
   });
 
   it('should execute interaction handlers and export functions', () => {
     const fixture = TestBed.createComponent(TokenStreamingChartComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
-    try { (component as any).exportToJson(); } catch(e) {}
-    try { (component as any).exportToCsv(); } catch(e) {}
-    try { (component as any).exportToSvg(); } catch(e) {}
-    try { (component as any).exportToPdf(); } catch(e) {}
-    try { (component as any).onExport('json'); } catch(e) {}
-    try { (component as any).onExport('csv'); } catch(e) {}
-    try { (component as any).onExport('svg'); } catch(e) {}
-    try { (component as any).onExport('pdf'); } catch(e) {}
-    try { (component as any).onMouseMove(0, 0, new MouseEvent('mousemove'), {} as any); } catch(e) {}
-    try { (component as any).onMouseMove(0, new MouseEvent('click'), {} as any); } catch(e) {}
-    try { (component as any).onMouseMove(new MouseEvent('mousemove')); } catch(e) {}
-    try { (component as any).onMouseMove(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch (e) {}
+    try {
+      (component as any).exportToJson();
+    } catch (e) {}
+    try {
+      (component as any).exportToCsv();
+    } catch (e) {}
+    try {
+      (component as any).exportToSvg();
+    } catch (e) {}
+    try {
+      (component as any).exportToPdf();
+    } catch (e) {}
+    try {
+      (component as any).onExport('json');
+    } catch (e) {}
+    try {
+      (component as any).onExport('csv');
+    } catch (e) {}
+    try {
+      (component as any).onExport('svg');
+    } catch (e) {}
+    try {
+      (component as any).onExport('pdf');
+    } catch (e) {}
+    try {
+      (component as any).onMouseMove(0, 0, new MouseEvent('mousemove'), {} as any);
+    } catch (e) {}
+    try {
+      (component as any).onMouseMove(0, new MouseEvent('click'), {} as any);
+    } catch (e) {}
+    try {
+      (component as any).onMouseMove(new MouseEvent('mousemove'));
+    } catch (e) {}
+    try {
+      (component as any).onMouseMove();
+    } catch (e) {}
 
     expect(component).toBeTruthy();
   });

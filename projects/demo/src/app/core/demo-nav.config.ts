@@ -16,7 +16,7 @@ export interface DemoNavGroup {
 
 export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
   {
-    title: 'Foundations',
+    title: 'Start Here',
     icon: '📚',
     items: [
       {
@@ -45,7 +45,7 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
     ],
   },
   {
-    title: 'Inputs & Actions',
+    title: 'Inputs & Controls',
     icon: '🖱️',
     items: [
       {
@@ -72,10 +72,18 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         keywords: 'segmented control pill selector tab options toggle',
         featured: true,
       },
+      {
+        path: '/tag-input',
+        label: 'Tag Input',
+        icon: '🏷️',
+        desc: 'Chip-based tag input with keyboard shortcuts',
+        keywords: 'tag chip input label multivalue',
+        featured: true,
+      },
     ],
   },
   {
-    title: 'Layout & Overlays',
+    title: 'Layout & Navigation',
     icon: '🧩',
     items: [
       {
@@ -142,7 +150,7 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
     ],
   },
   {
-    title: 'Data Presentation',
+    title: 'Data & Workflow',
     icon: '🗂️',
     items: [
       {
@@ -215,10 +223,34 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         keywords: 'key value list property grid details card collapsible config',
         featured: true,
       },
+      {
+        path: '/virtual-list',
+        label: 'Virtual List',
+        icon: '⚡',
+        desc: 'High-performance windowed list for 10k+ items',
+        keywords: 'virtual scroll list performance windowing large dataset',
+        featured: true,
+      },
+      {
+        path: '/file-preview',
+        label: 'File Preview Board',
+        icon: '📁',
+        desc: 'Thumbnail grids, file type categorization, action triggers',
+        keywords: 'file preview upload folder icon thumbnail queue',
+        featured: true,
+      },
+      {
+        path: '/gantt',
+        label: 'Gantt Chart System',
+        icon: '📅',
+        desc: 'Enterprise timeline scheduler',
+        keywords: 'gantt timeline schedule drag resize zoom performance fleet',
+        featured: true,
+      },
     ],
   },
   {
-    title: 'Visualizations',
+    title: 'Charts & Visualization',
     icon: '📊',
     items: [
       {
@@ -226,7 +258,8 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         label: 'Charts & Graphs',
         icon: '📊',
         desc: '56+ interactive enterprise SVG charts',
-        keywords: 'chart bar line pie donut area combo scatter sparkline gauge radar heatmap treemap funnel pyramid waterfall boxplot radial candlestick polar bullet dumbbell lollipop slope sankey violin ridgeline pareto marimekko chord dependencywheel adjacencymatrix biplot pca renko kagi pointfigure windrose network treegraph flowmap venn wordcloud bellcurve histogram flags tilemap errorbar arcdiagram visualization',
+        keywords:
+          'chart bar line pie donut area combo scatter sparkline gauge radar heatmap treemap funnel pyramid waterfall boxplot radial candlestick polar bullet dumbbell lollipop slope sankey violin ridgeline pareto marimekko chord dependencywheel adjacencymatrix biplot pca renko kagi pointfigure windrose network treegraph flowmap venn wordcloud bellcurve histogram flags tilemap errorbar arcdiagram visualization',
         children: [
           {
             path: '/charts?tab=Bar Chart',
@@ -453,7 +486,8 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
             label: 'Biplot / PCA Plot',
             icon: '🏹',
             desc: 'PC1 vs PC2 coordinates with variable loading vectors',
-            keywords: 'chart biplot pca principal component analysis observations loading vectors red arrow coordinate scatter',
+            keywords:
+              'chart biplot pca principal component analysis observations loading vectors red arrow coordinate scatter',
           },
           {
             path: '/charts?tab=Renko Chart',
@@ -642,14 +676,16 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
             label: 'Cognitive Topology',
             icon: '🔗',
             desc: 'Multi-agent workflows DAG tracing',
-            keywords: 'chart agent topology dag cognitive workflows orchestration connections foreignobject html prompt',
+            keywords:
+              'chart agent topology dag cognitive workflows orchestration connections foreignobject html prompt',
           },
           {
             path: '/charts?tab=Attention Heatmap',
             label: 'Attention Heatmap',
             icon: '🔥',
             desc: 'Transformer attention weights matrix',
-            keywords: 'chart transformer attention weights heatmap matrix hover bi-directional highlight tokens alignment',
+            keywords:
+              'chart transformer attention weights heatmap matrix hover bi-directional highlight tokens alignment',
           },
           {
             path: '/charts?tab=Step Line Chart',
@@ -717,18 +753,10 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
           },
         ],
       },
-      {
-        path: '/gantt',
-        label: 'Gantt Chart System',
-        icon: '📅',
-        desc: 'Enterprise timeline scheduler',
-        keywords: 'gantt timeline schedule drag resize zoom performance fleet',
-        featured: true,
-      },
     ],
   },
   {
-    title: 'Intelligence',
+    title: 'AI & Intelligence',
     icon: '🤖',
     items: [
       {
@@ -742,7 +770,7 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
     ],
   },
   {
-    title: 'Feedback',
+    title: 'Feedback & Utilities',
     icon: '🔔',
     items: [
       {
@@ -782,36 +810,6 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         icon: '📭',
         desc: 'Visual placeholders for empty dashboards, search results, and logs',
         keywords: 'empty state placeholder fallback missing search inbox data error',
-        featured: true,
-      },
-    ],
-  },
-  {
-    title: 'Advanced Inputs',
-    icon: '🏷️',
-    items: [
-      {
-        path: '/tag-input',
-        label: 'Tag Input',
-        icon: '🏷️',
-        desc: 'Chip-based tag input with keyboard shortcuts',
-        keywords: 'tag chip input label multivalue',
-        featured: true,
-      },
-      {
-        path: '/virtual-list',
-        label: 'Virtual List',
-        icon: '⚡',
-        desc: 'High-performance windowed list for 10k+ items',
-        keywords: 'virtual scroll list performance windowing large dataset',
-        featured: true,
-      },
-      {
-        path: '/file-preview',
-        label: 'File Preview Board',
-        icon: '📁',
-        desc: 'Thumbnail grids, file type categorization, action triggers',
-        keywords: 'file preview upload folder icon thumbnail queue',
         featured: true,
       },
     ],

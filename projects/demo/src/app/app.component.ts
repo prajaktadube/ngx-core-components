@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
+import { CHART_CATALOG_CATEGORIES, getChartCategory } from './core/chart-catalog.config';
 
 @Component({
   selector: 'app-root',
@@ -18,14 +19,13 @@ export class AppComponent {
   currentUrl = signal('/home');
 
   expandedGroups = signal<Record<string, boolean>>({
-    'Foundations': true,
-    'Inputs & Actions': true,
-    'Layout & Overlays': true,
-    'Data Presentation': false,
-    'Visualizations': false,
-    'Intelligence': false,
-    'Feedback': false,
-    'Advanced Inputs': false,
+    'Start Here': true,
+    'Inputs & Controls': false,
+    'Layout & Navigation': false,
+    'Data & Workflow': false,
+    'Charts & Visualization': false,
+    'AI & Intelligence': false,
+    'Feedback & Utilities': false,
   });
   expandedItems = signal<Record<string, boolean>>({});
 
@@ -62,7 +62,7 @@ export class AppComponent {
     const parsed: any = {
       ...item,
       routePath,
-      queryParams
+      queryParams,
     };
     if (item.children) {
       parsed.children = item.children.map((child: any) => this.parseItemPath(child));
@@ -93,17 +93,24 @@ export class AppComponent {
     return this.navGroups
       .map(group => {
         const filteredItems: any[] = [];
-        for (const item of group.items) {
+        const sourceItems = group.items.flatMap(item =>
+          item.label === 'Charts & Graphs' && item.children ? this.getChartFamilyItems(item.children) : [item]
+        );
+        for (const item of sourceItems) {
           if (item.children) {
-            const matchingChildren = item.children.filter(child => {
+            const matchingChildren = item.children.filter((child: any) => {
               if (!query) return true;
               const haystack = `${child.label} ${child.desc} ${child.keywords ?? ''}`.toLowerCase();
               return haystack.includes(query);
             });
-            const parentMatches = query ? `${item.label} ${item.desc} ${item.keywords ?? ''}`.toLowerCase().includes(query) : false;
+            const parentMatches = query
+              ? `${item.label} ${item.desc} ${item.keywords ?? ''}`.toLowerCase().includes(query)
+              : false;
             if (matchingChildren.length > 0 || parentMatches) {
               const parsedParent = this.parseItemPath(item);
-              parsedParent.children = (parentMatches ? item.children : matchingChildren).map(child => this.parseItemPath(child));
+              parsedParent.children = (parentMatches ? item.children : matchingChildren).map((child: any) =>
+                this.parseItemPath(child)
+              );
               filteredItems.push(parsedParent);
             }
           } else {
@@ -119,7 +126,8 @@ export class AppComponent {
         }
         return {
           ...group,
-          items: filteredItems
+          items: filteredItems,
+          count: this.countNavLeaves(filteredItems),
         };
       })
       .filter(group => group.items.length > 0);
@@ -145,9 +153,8 @@ export class AppComponent {
   });
 
   currentTitle = computed(() => this.activeItem()?.label ?? 'Component Demo');
-  currentDescription = computed(
-    () => this.activeItem()?.desc ?? 'Explore the component demo library.'
-  );
+  currentDescription = computed(() => this.activeItem()?.desc ?? 'Explore the component demo library.');
+  totalDemoCount = computed(() => this.navGroups.reduce((total, group) => total + this.countNavLeaves(group.items), 0));
 
   isSearching = computed(() => this.searchQuery().trim().length > 0);
 
@@ -155,25 +162,25 @@ export class AppComponent {
     this.navGroups.map(group => ({
       title: group.title,
       icon: group.icon,
-      count: group.items.reduce((total, item) => total + (item.children?.length ?? 1), 0),
+      count: this.countNavLeaves(group.items),
     }))
   );
 
   searchSummary = computed(() => {
     const query = this.searchQuery().trim();
-    const visibleCount = this.visibleGroups().reduce((total, group) => total + group.items.length, 0);
+    const visibleCount = this.visibleGroups().reduce((total, group) => total + group.count, 0);
 
     if (query) {
       return `Showing ${visibleCount} match${visibleCount === 1 ? '' : 'es'} for “${query}”.`;
     }
 
-    return `Browse ${visibleCount} components across ${this.navGroups.length} categories.`;
+    return `Browse ${visibleCount} entries across ${this.navGroups.length} categories.`;
   });
 
   toggleGroup(title: string): void {
     this.expandedGroups.update(prev => ({
       ...prev,
-      [title]: !prev[title]
+      [title]: !prev[title],
     }));
   }
 
@@ -184,7 +191,7 @@ export class AppComponent {
   toggleItem(label: string): void {
     this.expandedItems.update(prev => ({
       ...prev,
-      [label]: !prev[label]
+      [label]: !prev[label],
     }));
   }
 
@@ -197,25 +204,69 @@ export class AppComponent {
     const traverse = (items: any[], groupTitle: string) => {
       for (const item of items) {
         if (item.children) {
-          const hasActiveChild = item.children.some((child: any) => {
-            const childDecoded = decodeURIComponent(child.path);
-            return childDecoded === url || this.normalizePath(childDecoded) === this.normalizePath(url);
-          });
+          const hasActiveChild = item.children.some((child: any) => this.matchesCurrentRoute(child.path, url));
           if (hasActiveChild) {
             this.expandedItems.update(prev => ({
               ...prev,
-              [item.label]: true
+              [item.label]: true,
             }));
             this.expandedGroups.update(prev => ({
               ...prev,
-              [groupTitle]: true
+              [groupTitle]: true,
             }));
+
+            if (item.label === 'Charts & Graphs') {
+              const activeChild = item.children.find((child: any) => {
+                return this.matchesCurrentRoute(child.path, url);
+              });
+              const tab = activeChild?.path.split('?')[1]
+                ? new URLSearchParams(activeChild.path.split('?')[1]).get('tab')
+                : null;
+              const category = tab ? getChartCategory(tab) : undefined;
+              if (category) {
+                this.expandedItems.update(prev => ({
+                  ...prev,
+                  [category.label]: true,
+                }));
+              }
+            }
           }
           traverse(item.children, groupTitle);
         }
       }
     };
     this.navGroups.forEach(group => traverse(group.items, group.title));
+  }
+
+  private getChartFamilyItems(chartItems: any[]): any[] {
+    return CHART_CATALOG_CATEGORIES.map(category => {
+      const children = chartItems.filter(item => {
+        const query = item.path.split('?')[1];
+        const tab = query ? new URLSearchParams(query).get('tab') : null;
+        return tab !== null && category.charts.includes(tab);
+      });
+
+      return {
+        path: '/charts',
+        label: category.label,
+        icon: category.icon,
+        desc: category.description,
+        keywords: `charts chart ${category.label} ${category.description}`,
+        children,
+      };
+    }).filter(category => category.children.length > 0);
+  }
+
+  private countNavLeaves(items: any[]): number {
+    return items.reduce((total, item) => total + (item.children?.length ? this.countNavLeaves(item.children) : 1), 0);
+  }
+
+  private matchesCurrentRoute(path: string, currentUrl: string): boolean {
+    const decodedPath = decodeURIComponent(path);
+    if (decodedPath.includes('?')) {
+      return decodedPath === currentUrl;
+    }
+    return this.normalizePath(decodedPath) === this.normalizePath(currentUrl);
   }
 
   toggleSidebar(): void {
@@ -247,7 +298,7 @@ export class AppComponent {
         if (sidebar && target) {
           sidebar.scrollTo({
             top: Math.max(target.offsetTop - 12, 0),
-            behavior: 'smooth'
+            behavior: 'smooth',
           });
           return;
         }

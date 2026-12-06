@@ -150,4 +150,19 @@ describe('BarChartComponent', () => {
     expect(bar.getAttribute('aria-label')).toBe('Revenue, Q1: 12');
     expect(selection).toHaveBeenCalledWith({ category: 'Q1', value: 12, seriesName: 'Revenue' });
   });
+
+  it('updates the shared category selection and highlights the selected column', () => {
+    const fixture = TestBed.createComponent(BarChartComponent);
+    fixture.componentRef.setInput('series', [{ name: 'Revenue', data: [12, 18] }]);
+    fixture.componentRef.setInput('categories', ['Q1', 'Q2']);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.onBarClick(1, 0, 18);
+    fixture.detectChanges();
+
+    expect(component.selectedCategory()).toBe('Q2');
+    expect(component.displayColumnIndex()).toBe(1);
+    expect(fixture.nativeElement.querySelector('.column-ruler')).toBeTruthy();
+  });
 });

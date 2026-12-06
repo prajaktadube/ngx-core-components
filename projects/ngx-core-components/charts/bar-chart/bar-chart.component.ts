@@ -10,6 +10,7 @@ import {
   DestroyRef,
   TemplateRef,
   output,
+  model,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChartExportService } from '../shared/chart-export.service';
@@ -103,9 +104,9 @@ import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
           }
 
           <!-- Column Highlight Ruler (Enterprise interactive UX) -->
-          @if (activeColumnIndex() !== null) {
+          @if (displayColumnIndex() !== null) {
             <rect
-              [attr.x]="colStartX(activeColumnIndex()!)"
+              [attr.x]="colStartX(displayColumnIndex()!)"
               [attr.y]="0"
               [attr.width]="groupW()"
               [attr.height]="innerH()"
@@ -135,6 +136,7 @@ import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
                   role="button"
                   tabindex="0"
                   [attr.aria-label]="barAccessibleLabel(ci, si, v)"
+                  [attr.aria-pressed]="selectedCategory() === categories()[ci]"
                   (click)="onBarClick(ci, si, v)"
                   (keydown.enter)="onBarClick(ci, si, v)"
                   (keydown.space)="onBarClick(ci, si, v); $event.preventDefault()"
@@ -418,6 +420,7 @@ export class BarChartComponent {
   colors = input<string[]>(CHART_COLORS);
   showExport = input<boolean>(false);
   stackMode = input<'none' | 'normal' | 'percent'>('none');
+  selectedCategory = model<string | null>(null);
   referenceLines = input<{ value: number; label: string; color?: string; strokeDasharray?: string }[]>([]);
   labelFormatter = input<((v: number) => string) | undefined>(undefined);
   tooltipTemplate = input<TemplateRef<any> | null>(null);
@@ -427,6 +430,13 @@ export class BarChartComponent {
   svgEl = viewChild<ElementRef<SVGElement>>('svgEl');
   animateState = signal(false);
   activeColumnIndex = signal<number | null>(null);
+  displayColumnIndex = computed(() => {
+    const hoveredIndex = this.activeColumnIndex();
+    if (hoveredIndex !== null) return hoveredIndex;
+    const selected = this.selectedCategory();
+    const selectedIndex = selected === null ? -1 : this.categories().indexOf(selected);
+    return selectedIndex >= 0 ? selectedIndex : null;
+  });
   containerWidth = signal<number>(600);
 
   tooltip = signal<{
@@ -534,6 +544,7 @@ export class BarChartComponent {
   onBarClick(ci: number, si: number, v: number): void {
     const s = this.series()[si];
     const cats = this.categories();
+    this.selectedCategory.set(cats[ci] ?? null);
     this.barClick.emit({
       category: cats[ci] ?? '',
       value: v,

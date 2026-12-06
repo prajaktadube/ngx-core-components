@@ -27,7 +27,9 @@ for (const path of ['README.md', 'projects/ngx-core-components/README.md']) {
   }
 }
 
-const libraryReadme = await readFile(new URL('../projects/ngx-core-components/README.md', import.meta.url), 'utf8');
+const libraryReadme = (
+  await readFile(new URL('../projects/ngx-core-components/README.md', import.meta.url), 'utf8')
+).replace(/\r\n/g, '\n');
 if (!libraryReadme.includes('[README](../../README.md) is the source of truth for the complete component list')) {
   throw new Error('The library README must point consumers to the root component catalogue.');
 }
@@ -43,7 +45,7 @@ for (const entry of await readdir(libraryRoot, { withFileTypes: true })) {
   }
 }
 
-const rootReadme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+const rootReadme = (await readFile(new URL('../README.md', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 const componentTable = rootReadme.split('## Components\n')[1]?.split('\n## ')[0];
 if (!componentTable) {
   throw new Error('README.md must include a Components table listing public entry points.');

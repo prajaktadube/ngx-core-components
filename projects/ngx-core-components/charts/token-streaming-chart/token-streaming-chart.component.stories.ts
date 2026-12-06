@@ -13,16 +13,24 @@ import { Component, OnInit, OnDestroy, viewChild } from '@angular/core';
         [title]="title"
         [windowSize]="windowSize"
         [height]="height"
+        [threshold]="threshold"
+        [showMovingAverage]="showMovingAverage"
+        [movingAverageWindow]="movingAverageWindow"
+        [streaming]="streaming"
         [showExport]="showExport"
       />
     </div>
-  `
+  `,
 })
 class TokenStreamSimComponent implements OnInit, OnDestroy {
   chart = viewChild<TokenStreamingChartComponent>('chart');
-  title = 'Live Agent Token Stream Speed (ms/token)';
+  title = 'Live Agent Token Latency (ms/token)';
   windowSize = 40;
   height = 240;
+  threshold = 80;
+  showMovingAverage = true;
+  movingAverageWindow = 5;
+  streaming = true;
   showExport = true;
   private timer: any;
 
@@ -34,9 +42,9 @@ class TokenStreamSimComponent implements OnInit, OnDestroy {
         // Appends points dynamically
         this.timer = setInterval(() => {
           const isAnomaly = Math.random() > 0.92;
-          const val = isAnomaly 
-            ? (90 + Math.random() * 60) // Anomaly spikes
-            : (15 + Math.random() * 25); // Standard generation speeds
+          const val = isAnomaly
+            ? 90 + Math.random() * 60 // Anomaly spikes
+            : 15 + Math.random() * 25; // Standard generation speeds
           chartEl.appendPoint(val);
         }, 120);
       }
@@ -55,16 +63,20 @@ const meta: Meta<TokenStreamingChartComponent> = {
   component: TokenStreamingChartComponent,
   decorators: [
     moduleMetadata({
-      imports: [TokenStreamSimComponent, TokenStreamingChartComponent]
-    })
+      imports: [TokenStreamSimComponent, TokenStreamingChartComponent],
+    }),
   ],
   tags: ['autodocs'],
   argTypes: {
     title: { control: 'text' },
     windowSize: { control: 'number' },
     height: { control: 'number' },
-    showExport: { control: 'boolean' }
-  }
+    threshold: { control: 'number' },
+    showMovingAverage: { control: 'boolean' },
+    movingAverageWindow: { control: 'number' },
+    streaming: { control: 'boolean' },
+    showExport: { control: 'boolean' },
+  },
 };
 
 export default meta;
@@ -72,15 +84,19 @@ type Story = StoryObj<TokenStreamingChartComponent>;
 
 export const Default: Story = {
   args: {
-    title: 'LLM Response Latency (ms)',
+    title: 'LLM Response Latency (ms/token)',
     windowSize: 35,
     height: 250,
-    showExport: true
-  }
+    threshold: 80,
+    showMovingAverage: true,
+    movingAverageWindow: 5,
+    streaming: true,
+    showExport: true,
+  },
 };
 
 export const LiveSimulation: Story = {
   render: () => ({
-    template: `<ngx-token-stream-sim />`
-  })
+    template: `<ngx-token-stream-sim />`,
+  }),
 };

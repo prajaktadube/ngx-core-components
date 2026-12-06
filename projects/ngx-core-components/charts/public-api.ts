@@ -179,7 +179,11 @@ export type { ChartFlag } from './flags/flags.component';
 
 // Batch 5: Geographical Maps
 export { MapChoroplethComponent } from './map-choropleth/map-choropleth.component';
-export type { ChoroplethDataPoint } from './map-choropleth/map-choropleth.component';
+export type {
+  ChoroplethBoundary,
+  ChoroplethDataPoint,
+  ChoroplethLocation,
+} from './map-choropleth/map-choropleth.component';
 export { MapBubbleComponent } from './map-bubble/map-bubble.component';
 export type { MapBubblePoint } from './map-bubble/map-bubble.component';
 export { MapLinePointComponent } from './map-line-point/map-line-point.component';
@@ -232,5 +236,3 @@ export type { OrgNode } from './org-chart/org-chart.component';
 // Multi-Needle Gauge
 export { MultiNeedleGaugeComponent } from './multi-needle-gauge/multi-needle-gauge.component';
 export type { GaugeNeedle as MultiGaugeNeedle } from './multi-needle-gauge/multi-needle-gauge.component';
-
-

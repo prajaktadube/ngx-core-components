@@ -1,6 +1,13 @@
 import {
-  Component, input, output, signal, computed, ChangeDetectionStrategy,
-  ElementRef, viewChild, HostListener
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+  ElementRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
@@ -15,16 +22,29 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
       <div class="chart-header" (mousemove)="$event.stopPropagation()">
         <div class="chart-title-space">
           <div class="stream-title">
-            <span class="pulse-indicator"></span>
+            <span
+              class="pulse-indicator"
+              [class.paused]="!streaming()"
+              [attr.aria-label]="streaming() ? 'Stream active' : 'Stream paused'"
+            ></span>
             {{ title() }}
           </div>
           <div class="stream-subtitle">
-            TPS: <span class="highlight-val">{{ currentTps() }}</span> | Total Tokens: <span class="highlight-val">{{ points().length }}</span>
+            TPS: <span class="highlight-val">{{ currentTps() }}</span> | Total Tokens:
+            <span class="highlight-val">{{ points().length }}</span>
+            @if (showMovingAverage()) {
+              <span class="average-legend">
+                <span [style.background]="colors()[1] || '#f59e0b'"></span>
+                {{ movingAverageWindow() }}-sample average
+              </span>
+            }
           </div>
         </div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -66,7 +86,9 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
               class="axis-label"
               text-anchor="end"
               dominant-baseline="middle"
-            >{{ tick.label }}</text>
+            >
+              {{ tick.label }}
+            </text>
           }
 
           <!-- X-axis tick labels -->
@@ -77,7 +99,9 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
               class="axis-label"
               text-anchor="middle"
               dominant-baseline="auto"
-            >{{ tick.index }}</text>
+            >
+              {{ tick.index }}
+            </text>
           }
 
           <!-- Threshold line -->
@@ -94,7 +118,9 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
               [attr.y]="thresholdY()"
               class="threshold-label"
               dominant-baseline="middle"
-            >{{ threshold() }}</text>
+            >
+              {{ threshold() }}
+            </text>
           }
 
           <!-- Area under path (linear gradient) -->
@@ -107,12 +133,8 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
 
           @if (points().length > 1) {
             <!-- Shaded Area -->
-            <path
-              [attr.d]="areaPath()"
-              [attr.fill]="'url(#stream-area-grad-' + instanceId + ')'"
-              stroke="none"
-            />
-            
+            <path [attr.d]="areaPath()" [attr.fill]="'url(#stream-area-grad-' + instanceId + ')'" stroke="none" />
+
             <!-- Stroke Path -->
             <path
               [attr.d]="linePath()"
@@ -122,17 +144,20 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
               stroke-linejoin="round"
               stroke-linecap="round"
             />
+
+            @if (showMovingAverage() && movingAveragePath()) {
+              <path
+                [attr.d]="movingAveragePath()"
+                class="moving-average-path"
+                [attr.stroke]="colors()[1] || '#f59e0b'"
+                [attr.aria-label]="'Moving average over ' + movingAverageWindow() + ' samples'"
+              />
+            }
           }
 
           <!-- Guide / Tracker elements -->
           @if (activePoint(); as ap) {
-            <line
-              [attr.x1]="ap.x"
-              [attr.x2]="ap.x"
-              [attr.y1]="0"
-              [attr.y2]="height()"
-              class="tracker-guide-line"
-            />
+            <line [attr.x1]="ap.x" [attr.x2]="ap.x" [attr.y1]="0" [attr.y2]="height()" class="tracker-guide-line" />
             <circle
               [attr.cx]="ap.x"
               [attr.cy]="ap.y"
@@ -154,268 +179,310 @@ import { smoothPath, niceTicks, fmtNum } from '../shared/chart-utils';
 
         <!-- Glassmorphic Tooltip -->
         @if (activePoint(); as ap) {
-          <div
-            class="stream-tooltip"
-            [style.left.px]="ap.screenX"
-            [style.top.px]="ap.screenY"
-          >
+          <div class="stream-tooltip" [style.left.px]="ap.screenX" [style.top.px]="ap.screenY">
             <div class="tt-cat">Token #{{ ap.index + 1 }}</div>
             <div class="tt-row">
               <span class="tt-dot" [style.background]="colors()[0]"></span>
-              <span class="tt-name">Speed / Value</span>
-              <span class="tt-val">{{ ap.val.toFixed(1) }} ms/tok</span>
+              <span class="tt-name">Latency</span>
+              <span class="tt-val">{{ ap.val.toFixed(1) }} ms/token</span>
             </div>
             <div class="tt-row action-row">
-              <button class="tt-action-btn" (click)="onTooltipAction(ap.index, ap.val)">
-                Ask Agent to Analyze
-              </button>
+              <button class="tt-action-btn" (click)="onTooltipAction(ap.index, ap.val)">Ask Agent to Analyze</button>
             </div>
           </div>
         }
       </div>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .ngx-token-stream-wrapper {
-      width: 100%;
-      height: 100%;
-      padding: 16px 20px;
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 12px;
-      box-shadow: var(--shadow-sm, 0 1px 2px rgba(0,0,0,0.05));
-      position: relative;
-    }
-    .ngx-token-stream-container {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-    }
-    .ngx-token-stream-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-      cursor: crosshair;
-    }
-    .grid-line {
-      stroke: var(--ngx-chart-grid, #e2e8f0);
-      stroke-width: 1px;
-      stroke-dasharray: 4,4;
-    }
-    .axis-label {
-      font-size: 9px;
-      fill: var(--ngx-chart-axis-text, #94a3b8);
-      font-family: monospace;
-    }
-    .threshold-line {
-      stroke: #ef4444;
-      stroke-width: 1.5px;
-      stroke-dasharray: 6,3;
-      stroke-opacity: 0.8;
-    }
-    .threshold-label {
-      font-size: 9px;
-      fill: #ef4444;
-      font-family: monospace;
-      font-weight: 600;
-    }
-    .tracker-guide-line {
-      stroke: rgba(99, 102, 241, 0.4);
-      stroke-width: 1px;
-      stroke-dasharray: 2,2;
-      pointer-events: none;
-    }
-    .tracker-glowing-ring {
-      pointer-events: none;
-      animation: ringPulse 1.2s infinite alternate;
-    }
-    @keyframes ringPulse {
-      from { r: 5px; fill-opacity: 0.2; }
-      to { r: 8px; fill-opacity: 0.5; }
-    }
-    
-    /* Header and Subtitles */
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .stream-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary, #1e293b);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stream-subtitle {
-      font-size: 11px;
-      color: var(--text-secondary, #64748b);
-      margin-top: 2px;
-    }
-    .highlight-val {
-      font-weight: 700;
-      color: #6366f1;
-      font-family: monospace;
-    }
-    .pulse-indicator {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-      animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-      0% {
-        transform: scale(0.95);
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .ngx-token-stream-wrapper {
+        width: 100%;
+        height: 100%;
+        padding: 16px 20px;
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        position: relative;
+      }
+      .ngx-token-stream-container {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+      }
+      .ngx-token-stream-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+        cursor: crosshair;
+      }
+      .grid-line {
+        stroke: var(--ngx-chart-grid, #e2e8f0);
+        stroke-width: 1px;
+        stroke-dasharray: 4, 4;
+      }
+      .axis-label {
+        font-size: 9px;
+        fill: var(--ngx-chart-axis-text, #94a3b8);
+        font-family: monospace;
+      }
+      .threshold-line {
+        stroke: #ef4444;
+        stroke-width: 1.5px;
+        stroke-dasharray: 6, 3;
+        stroke-opacity: 0.8;
+      }
+      .threshold-label {
+        font-size: 9px;
+        fill: #ef4444;
+        font-family: monospace;
+        font-weight: 600;
+      }
+      .moving-average-path {
+        fill: none;
+        stroke-width: 2;
+        stroke-dasharray: 6, 4;
+        stroke-linecap: round;
+        pointer-events: none;
+      }
+      .tracker-guide-line {
+        stroke: rgba(99, 102, 241, 0.4);
+        stroke-width: 1px;
+        stroke-dasharray: 2, 2;
+        pointer-events: none;
+      }
+      .tracker-glowing-ring {
+        pointer-events: none;
+        animation: ringPulse 1.2s infinite alternate;
+      }
+      @keyframes ringPulse {
+        from {
+          r: 5px;
+          fill-opacity: 0.2;
+        }
+        to {
+          r: 8px;
+          fill-opacity: 0.5;
+        }
+      }
+
+      /* Header and Subtitles */
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .stream-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary, #1e293b);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .stream-subtitle {
+        font-size: 11px;
+        color: var(--text-secondary, #64748b);
+        margin-top: 2px;
+      }
+      .average-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 10px;
+        white-space: nowrap;
+      }
+      .average-legend > span {
+        width: 9px;
+        height: 3px;
+        border-radius: 2px;
+      }
+      .highlight-val {
+        font-weight: 700;
+        color: #6366f1;
+        font-family: monospace;
+      }
+      .pulse-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
         box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        animation: pulse 1.5s infinite;
       }
-      70% {
-        transform: scale(1);
-        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+      .pulse-indicator.paused {
+        background: #94a3b8;
+        box-shadow: none;
+        animation: none;
       }
-      100% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      @keyframes pulse {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+        }
+        70% {
+          transform: scale(1);
+          box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+        }
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
       }
-    }
 
-    /* Glassmorphic Tooltip styling */
-    .stream-tooltip {
-      position: absolute;
-      z-index: 100;
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 11px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transform: translate(-50%, -115%);
-      min-width: 150px;
-      pointer-events: auto; /* Enable buttons inside tooltip */
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
-    .action-row {
-      margin-top: 8px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.15);
-      padding-top: 6px;
-      justify-content: center;
-    }
-    .tt-action-btn {
-      background: #4f46e5;
-      color: #ffffff;
-      border: none;
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.15s;
-      width: 100%;
-    }
-    .tt-action-btn:hover {
-      background: #6366f1;
-    }
+      /* Glassmorphic Tooltip styling */
+      .stream-tooltip {
+        position: absolute;
+        z-index: 100;
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 11px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transform: translate(-50%, -115%);
+        min-width: 150px;
+        pointer-events: auto; /* Enable buttons inside tooltip */
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
+      .action-row {
+        margin-top: 8px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.15);
+        padding-top: 6px;
+        justify-content: center;
+      }
+      .tt-action-btn {
+        background: #4f46e5;
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 8px;
+        font-size: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.15s;
+        width: 100%;
+      }
+      .tt-action-btn:hover {
+        background: #6366f1;
+      }
 
-    /* Export dropdown styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Export dropdown styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class TokenStreamingChartComponent {
   title = input<string>('Real-Time Token Stream');
   windowSize = input<number>(50);
   height = input<number>(300);
-  colors = input<string[]>(['#4a90d9', '#ff6358', '#27ae60', '#f39c12', '#8e44ad', '#1abc9c', '#e74c3c', '#3498db', '#2ecc71', '#e67e22']);
+  colors = input<string[]>([
+    '#4a90d9',
+    '#ff6358',
+    '#27ae60',
+    '#f39c12',
+    '#8e44ad',
+    '#1abc9c',
+    '#e74c3c',
+    '#3498db',
+    '#2ecc71',
+    '#e67e22',
+  ]);
   showExport = input<boolean>(true);
   threshold = input<number | null>(null);
+  showMovingAverage = input<boolean>(false);
+  movingAverageWindow = input<number>(5);
+  streaming = input<boolean>(true);
 
   streamTick = output<{ index: number; value: number }>();
   agentPromptRequest = output<{ index: number; value: number; prompt: string }>();
@@ -489,6 +556,29 @@ export class TokenStreamingChartComponent {
     return smoothPath(pts);
   });
 
+  movingAveragePath = computed(() => {
+    if (!this.showMovingAverage()) return '';
+    const points = this.points();
+    if (points.length < 2) return '';
+
+    const configuredWindow = this.movingAverageWindow();
+    const windowSize = Number.isFinite(configuredWindow) ? Math.max(1, Math.floor(configuredWindow)) : 5;
+    const min = this.yMin();
+    const max = this.yMax();
+    const range = max - min || 1;
+    const height = this.height();
+    const averagedPoints = points.map((_, index) => {
+      const start = Math.max(0, index - windowSize + 1);
+      const samples = points.slice(start, index + 1);
+      const average = samples.reduce((sum, value) => sum + value, 0) / samples.length;
+      const x = index * this.stepWidth;
+      const y = height - ((average - min) / range) * (height - 10) - 5;
+      return [x, y] as [number, number];
+    });
+
+    return smoothPath(averagedPoints);
+  });
+
   areaPath = computed(() => {
     const pts = this.scaledPoints();
     if (pts.length < 2) return '';
@@ -508,7 +598,7 @@ export class TokenStreamingChartComponent {
     return ticks.map(val => ({
       val,
       label: fmtNum(val),
-      y: h - ((val - min) / range) * (h - 10) - 5
+      y: h - ((val - min) / range) * (h - 10) - 5,
     }));
   });
 
@@ -543,10 +633,10 @@ export class TokenStreamingChartComponent {
       // Convert SVG coordinates to container relative screen positions for custom tooltip
       const svg = this.svgEl()?.nativeElement;
       if (!svg) return null;
-      
+
       const svgWidth = svg.clientWidth || this.chartWidth;
       const svgHeight = svg.clientHeight || this.height();
-      
+
       // Calculate where this point is within the current visible viewbox
       const startX = this.viewBoxX();
       const xRatio = (pt[0] - startX) / this.chartWidth;
@@ -558,7 +648,7 @@ export class TokenStreamingChartComponent {
         x: pt[0],
         y: pt[1],
         screenX: xRatio * svgWidth,
-        screenY: yRatio * svgHeight
+        screenY: yRatio * svgHeight,
       };
     }
     return null;
@@ -568,17 +658,16 @@ export class TokenStreamingChartComponent {
     // Populate some initial simulated data if none is provided
     const initData = [20, 25, 30, 28, 35, 45, 52, 48, 55, 60];
     this.points.set(initData);
-    this.currentTps.set(38.5);
+    this.currentTps.set(Math.round((1000 / initData[initData.length - 1]) * 10) / 10);
   }
 
   // Public API method to append dynamic points in real-time
   appendPoint(val: number): void {
     const current = this.points();
     this.points.set([...current, val]);
-    
-    // Simulate updating Tokens Per Second
-    const tps = Math.round((40 + Math.random() * 20 - (val / 15)) * 10) / 10;
-    this.currentTps.set(tps > 5 ? tps : 5);
+
+    const tokensPerSecond = val > 0 ? 1000 / val : 0;
+    this.currentTps.set(Math.round(tokensPerSecond * 10) / 10);
 
     this.streamTick.emit({ index: current.length, value: val });
   }
@@ -586,6 +675,8 @@ export class TokenStreamingChartComponent {
   // Public API: replace all points at once
   setPoints(newPoints: number[]): void {
     this.points.set(newPoints);
+    const latestLatency = newPoints[newPoints.length - 1];
+    this.currentTps.set(latestLatency > 0 ? Math.round((1000 / latestLatency) * 10) / 10 : 0);
   }
 
   // Public API: clear all data
@@ -616,7 +707,7 @@ export class TokenStreamingChartComponent {
     this.agentPromptRequest.emit({
       index,
       value,
-      prompt: `Analyze token generation performance anomaly at token index ${index} with speed ${value} ms/tok.`
+      prompt: `Analyze token generation performance anomaly at token index ${index} with speed ${value} ms/tok.`,
     });
   }
 

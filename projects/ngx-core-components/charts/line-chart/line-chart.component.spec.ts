@@ -76,6 +76,22 @@ describe('LineChartComponent', () => {
     expect(spaceKey.defaultPrevented).toBe(true);
   });
 
+  it('updates the shared category selection and highlights the selected point', () => {
+    const fixture = TestBed.createComponent(LineChartComponent);
+    fixture.componentRef.setInput('series', [{ name: 'Sales', data: [10, 20] }]);
+    fixture.componentRef.setInput('categories', ['Q1', 'Q2']);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.animateState.set(true);
+    component.onPointClick(1, 0, 20);
+    fixture.detectChanges();
+
+    expect(component.selectedCategory()).toBe('Q2');
+    const point = fixture.nativeElement.querySelectorAll('.marker-dot')[1] as SVGCircleElement;
+    expect(point.getAttribute('r')).toBe('6');
+  });
+
   it('should execute interaction handlers and export functions', () => {
     const fixture = TestBed.createComponent(LineChartComponent);
     const component = fixture.componentInstance;

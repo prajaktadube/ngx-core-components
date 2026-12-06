@@ -10,6 +10,7 @@ import {
   DestroyRef,
   TemplateRef,
   output,
+  model,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChartExportService } from '../shared/chart-export.service';
@@ -156,14 +157,21 @@ import {
                 <circle
                   [attr.cx]="xPos(ci)"
                   [attr.cy]="yPos(v)"
-                  [attr.r]="activeCategoryIndex() === ci ? 6 : 4"
+                  [attr.r]="activeCategoryIndex() === ci || selectedCategory() === categories()[ci] ? 6 : 4"
                   [attr.fill]="seriesColor(si, s)"
                   [attr.stroke]="activeCategoryIndex() === ci ? '#fff' : '#fff'"
-                  [attr.stroke-width]="activeCategoryIndex() === ci ? 2.5 : 2"
-                  [attr.filter]="activeCategoryIndex() === ci ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' : null"
+                  [attr.stroke-width]="
+                    activeCategoryIndex() === ci || selectedCategory() === categories()[ci] ? 2.5 : 2
+                  "
+                  [attr.filter]="
+                    activeCategoryIndex() === ci || selectedCategory() === categories()[ci]
+                      ? 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))'
+                      : null
+                  "
                   class="marker-dot"
                   [ngxChartAccessibleMark]="i18n.chart.linePointDescription(categories()[ci], s.name, fmtNum(v))"
                   [ngxChartAccessibleMarkInteractive]="true"
+                  [attr.aria-pressed]="selectedCategory() === categories()[ci]"
                   (activated)="onPointClick(ci, si, v)"
                   (click)="onPointClick(ci, si, v)"
                 />
@@ -452,6 +460,7 @@ export class LineChartComponent {
 
   zoomEnabled = input<boolean>(false);
   panEnabled = input<boolean>(false);
+  selectedCategory = model<string | null>(null);
 
   pointClick = output<{ category: string; value: number; seriesName: string }>();
 
@@ -610,6 +619,7 @@ export class LineChartComponent {
   onPointClick(ci: number, si: number, v: number): void {
     const s = this.series()[si];
     const cats = this.categories();
+    this.selectedCategory.set(cats[ci] ?? null);
     this.pointClick.emit({
       category: cats[ci] ?? '',
       value: v,
