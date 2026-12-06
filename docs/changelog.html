@@ -1,0 +1,273 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>ngx-core-components-workspace documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="./images/favicon.ico">
+	   <link rel="stylesheet" href="./styles/style.css">
+        <link rel="stylesheet" href="./styles/dark.css">
+        <link rel="stylesheet" href="./styles/material.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="./" class="navbar-brand">ngx-core-components-workspace documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content changelog">
+                   <div class="content-data">
+
+
+
+<h1>Changelog</h1>
+<p>All notable changes to <code>ngx-core-components</code> will be documented in this file.</p>
+<p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
+and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2>[Unreleased]</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>Unstyled / Headless Entry Point (<code>ngx-core-components/unstyled</code>)</strong>: Added signal-first, zero-CSS ARIA behavior directives with keyboard navigation and <code>ControlValueAccessor</code>: <code>NgxHeadlessSwitchDirective</code>, <code>NgxHeadlessDropdownDirective</code> (+ Trigger/Listbox/Option), and <code>NgxHeadlessAccordionDirective</code> (+ Item/Trigger/Panel), plus updated <code>UNSTYLED.md</code> to Angular signal primitives.</li>
+<li><strong>Enterprise Input Primitives (<code>ngx-core-components/inputs</code>)</strong>: Added <code>MaskedInputComponent</code> (phone, credit-card, date, SSN, custom patterns, and currency formatting), <code>OtpInputComponent</code> (multi-cell paste distribution, masking, RTL arrow navigation), <code>MarkdownEditorComponent</code> (write/preview/split modes, shortcuts, XSS-sanitized preview), and <code>TransferListComponent</code> (searchable dual-listbox with keyboard transfers).</li>
+<li><strong>Standalone Pagination &amp; Guided Feature Tour</strong>: Added <code>PaginatorComponent</code> (<code>ngx-core-components/navigation</code>) and <code>TourService</code> + <code>TourOverlayComponent</code> (<code>ngx-core-components/feedback</code>) for step-by-step spotlight onboarding with focus trapping and focus restoration.</li>
+<li><strong>Built-In Locale Presets &amp; RTL Infrastructure (<code>ngx-core-components/i18n</code>)</strong>: Shipped ready-to-import locale packs (<code>LOCALE_ES_I18N</code>, <code>LOCALE_FR_I18N</code>, <code>LOCALE_DE_I18N</code>, <code>LOCALE_JA_I18N</code>, <code>LOCALE_AR_I18N</code> with <code>dir: &#39;rtl&#39;</code>), <code>NGX_I18N_LOCALES</code>, <code>getNgxLocalePreset</code>, <code>provideNgxLocale</code>, <code>createNgxI18nLocale</code>, and <code>isElementRtl</code>, plus complete i18n keys (<code>buttons</code>, <code>feedback</code>, <code>navigation</code>, <code>views</code>, <code>tour</code>, <code>layout</code>).</li>
+<li><strong>Typed Component Test Harnesses (<code>ngx-core-components/testing</code>)</strong>: Added <code>NgxDataGridHarness</code>, <code>NgxDropdownHarness</code>, <code>NgxDatePickerHarness</code>, <code>NgxDialogHarness</code>, and <code>NgxFormBuilderHarness</code>.</li>
+<li><strong>Data Grid Power Features &amp; Modularization (<code>ngx-core-components/grid</code>)</strong>: Added windowed row &amp; column virtualization (<code>virtualScroll</code>, <code>virtualColumnScroll</code>), <code>Shift+Click</code> / <code>Shift+Arrow</code> cell range selection, TSV/CSV clipboard copy/paste (<code>Ctrl+C</code>/<code>Ctrl+V</code>, <code>copySelectedCells</code>, <code>pasteFromText</code>), and inline edit undo/redo history (<code>undoEdit</code>, <code>redoEdit</code>, <code>canUndo</code>, <code>canRedo</code>, <code>Ctrl+Z</code>/<code>Ctrl+Y</code>), while extracting pure grid view helpers into <code>utils/grid-view.util.ts</code> and <code>GridEditService</code> / <code>GridClipboardService</code> / <code>GridVirtualizationService</code>.</li>
+<li><strong>Expanded Generator Schematics</strong>: Added <code>crud-grid</code>, <code>form</code>, and <code>theme</code> schematics and refined <code>ng-add</code>, <code>grid</code>, and <code>dashboard</code> generators.</li>
+<li><strong>Demo Sandbox Integration &amp; Documentation</strong>: Added live <strong>StackBlitz</strong>, <strong>CodeSandbox</strong>, and <strong>CodePen</strong> launchers (<code>SandboxBarComponent</code> / <code>SandboxLauncherService</code>) across all demo routes alongside dedicated demos, interactive configurations, and &quot;How to Use&quot; guides for all new components.</li>
+<li><strong>Complete Storybook Coverage</strong>: Added Storybook stories and <code>argTypes</code> configurations for <code>MaskedInput</code>, <code>OtpInput</code>, <code>MarkdownEditor</code>, <code>TransferList</code>, <code>NgxMaskDirective</code>, <code>Paginator</code>, <code>FeatureTour</code>, all <code>ngx-core-components/unstyled</code> directives, <code>LocalePresetsAndRTL</code>, <code>DataGrid</code> power features, <code>GridFilterBuilder</code>, <code>GridStatusBar</code>, and previously uncovered chart &amp; shared chart utility components.</li>
+</ul>
+<h3>Changed &amp; Improved</h3>
+<ul>
+<li><strong>Accessibility, Focus Restoration &amp; RTL</strong>: Completed WCAG 2.2 AA focus restoration across <code>MenuComponent</code>, <code>ContextMenuComponent</code>, <code>DialogService</code>/<code>DialogContainerComponent</code>, <code>PopoverComponent</code>/<code>TooltipDirective</code>, <code>DrawerComponent</code>, <code>DatePickerComponent</code>, and <code>CarouselComponent</code>, extended RTL arrow-key mirroring across components, and ensured mobile/touch-target sizing.</li>
+<li><strong>Shared Chart Interactions (<code>chart-interactions.util.ts</code>)</strong>: Consolidated chart focus, keyboard navigation, and synchronization helpers across chart widgets and <code>ChartBrushZoomComponent</code> / <code>ChartSyncGroupDirective</code>.</li>
+<li><strong>CVA Signal Reactivity</strong>: Fixed computed value dependency tracking when switching between input bindings and <code>ControlValueAccessor</code> writes across <code>DropdownComponent</code>, <code>DatePickerComponent</code>, <code>OtpInputComponent</code>, <code>MaskedInputComponent</code>, and <code>MarkdownEditorComponent</code>.</li>
+</ul>
+<h2>[0.3.34] - 2026-12-05</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>Data Visualization Enhancements</strong>: Added hierarchical drill-down, zoom/pan, and location markers to <code>MapChoroplethComponent</code>, moving average and throughput calculations to <code>TokenStreamingChartComponent</code>, and <code>selectedCategory</code> signal model binding to <code>BarChartComponent</code> and <code>LineChartComponent</code>.</li>
+<li><strong>Data Grid Navigation &amp; Context Menu</strong>: Added keyboard boundary navigation and context menu enhancements across releases <code>0.3.23</code>–<code>0.3.34</code> along with expanded enterprise Form Builder fields (<code>FileUpload</code>, <code>TimePicker</code>, <code>DateRangePicker</code>, <code>FormDesigner</code>, async validation, and multi-step forms).</li>
+</ul>
+<h2>[0.3.22] - 2026-07-16</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>API Reference</strong>: Setup material-themed API docs using Compodoc with auto-deploy on GitHub Pages.</li>
+<li><strong>Developer Experience</strong>: Added rich JSDoc inline IDE documentation to <code>DataGrid</code> and <code>FormBuilder</code> inputs/outputs.</li>
+<li><strong>Accessibility</strong>: Added global <code>prefers-reduced-motion</code> and <code>forced-colors</code> high-contrast CSS overrides in <code>theme.css</code>.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><strong>CI/CD Hardening</strong>: Resolved peer-dependency conflicts with <code>--legacy-peer-deps</code> flags across all workflows.</li>
+<li><strong>SSR Compatibility</strong>: Wrapped <code>window</code> and <code>document</code> references in <code>BackToTopComponent</code> to prevent SSR/pre-render failures.</li>
+</ul>
+<h2>[0.3.21] - 2026-07-14</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>VirtualListComponent</strong>: Shipped high-performance list virtualization support with dynamic item templates, click event bindings, and viewport window mapping.</li>
+<li><strong>Internationalization (i18n)</strong>: Shipped full internationalization support via <code>NGX_CORE_I18N</code> token and <code>provideNgxI18n()</code> configuration helper.</li>
+</ul>
+<h2>[0.3.20] - 2026-06-29</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>Calendar</strong>: Enhanced calendar component with range selection and month/year picker views.</li>
+</ul>
+<h2>[0.3.19] - 2026-06-07</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>UI Enhancements</strong>: Enhanced global component layout responsiveness and optimized in-app search functionality.</li>
+</ul>
+<h2>[0.3.18] - 2026-06-05</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>TextBox</strong>: Added built-in validation status indicators (success, error, warning) and refreshed component styling.</li>
+</ul>
+<h2>[0.3.17] - 2026-06-05</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>Performance</strong>: Integrated <code>size-limit</code> bundle tracking to monitor compile assets weight.</li>
+</ul>
+<h2>[0.3.15] - 2026-06-03</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>Charts</strong>: Enhanced visual styling, layouts, and interactivity controls across SVG charting components.</li>
+</ul>
+<h2>[0.3.14] - 2026-06-01</h2>
+<h3>Added</h3>
+<ul>
+<li><strong>New Chart Types</strong>: Added Waterfall, Radial Bar, and Candlestick chart components.</li>
+<li><strong>Pie Chart</strong>: Added export to CSV/PDF/Image functionality.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 0;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'changelog';
+            var COMPODOC_CURRENT_PAGE_URL = 'changelog.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="./js/libs/custom-elements.min.js"></script>
+       <script src="./js/libs/lit-html.js"></script>
+
+       <script src="./js/menu-wc.js" defer></script>
+       <script nomodule src="./js/menu-wc_es5.js" defer></script>
+
+       <script src="./js/libs/bootstrap-native.js"></script>
+
+       <script src="./js/libs/es6-shim.min.js"></script>
+       <script src="./js/libs/EventDispatcher.js"></script>
+       <script src="./js/libs/promise.min.js"></script>
+
+       <script src="./js/compodoc.js"></script>
+
+       <script src="./js/tabs.js"></script>
+       <script src="./js/menu.js"></script>
+       <script src="./js/libs/clipboard.min.js"></script>
+       <script src="./js/libs/prism.js"></script>
+       <script src="./js/sourceCode.js"></script>
+          <script src="./js/search/search.js"></script>
+          <script src="./js/search/lunr.min.js"></script>
+          <script src="./js/search/search-lunr.js"></script>
+          <script src="./js/search/search_index.js"></script>
+       <script src="./js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>
