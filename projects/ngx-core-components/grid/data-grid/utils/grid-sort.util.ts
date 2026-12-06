@@ -34,9 +34,17 @@ export function compareValues(a: unknown, b: unknown): number {
   if (b === null || b === undefined) return 1;
 
   if (a instanceof Date && b instanceof Date) {
-    return a.getTime() - b.getTime();
+    const aTime = a.getTime();
+    const bTime = b.getTime();
+    if (!Number.isFinite(aTime) || !Number.isFinite(bTime)) {
+      return Number.isFinite(aTime) ? -1 : Number.isFinite(bTime) ? 1 : 0;
+    }
+    return aTime - bTime;
   }
   if (typeof a === 'number' && typeof b === 'number') {
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+      return Number.isFinite(a) ? -1 : Number.isFinite(b) ? 1 : 0;
+    }
     return a - b;
   }
   if (typeof a === 'string' && typeof b === 'string') {

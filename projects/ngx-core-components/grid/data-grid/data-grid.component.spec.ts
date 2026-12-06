@@ -46,6 +46,7 @@ describe('DataGridComponent', () => {
   });
 
   beforeEach(() => {
+    mockData[0].name = 'Alice';
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('data', mockData);

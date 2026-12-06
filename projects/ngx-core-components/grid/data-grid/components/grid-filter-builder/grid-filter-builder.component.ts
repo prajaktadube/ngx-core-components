@@ -8,6 +8,8 @@ import {
   output,
   signal,
   computed,
+  effect,
+  untracked,
 } from '@angular/core';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { CommonModule } from '@angular/common';
@@ -509,11 +511,10 @@ export class GridFilterBuilderComponent {
   filterableColumnsList = computed(() => this.columns().filter(c => c.filterable !== false));
 
   constructor() {
-    // Initialize from input expression when available
-    const expr = this.expression();
-    if (expr) {
-      this.editExpression.set(this.deepClone(expr));
-    }
+    effect(() => {
+      const expr = this.expression();
+      untracked(() => this.editExpression.set(expr ? this.deepClone(expr) : this.createEmptyGroup()));
+    });
   }
 
   /** Type guard for filter groups */
@@ -635,12 +636,28 @@ export class GridFilterBuilderComponent {
 
   /** Update condition field */
   updateConditionField(path: number[], field: string): void {
-    this.updateConditionProp(path, 'field', field);
+    if (path.length === 0) return;
+    this.editExpression.update(expr => {
+      const clone = this.deepClone(expr);
+      const parent = this.getGroupAtPath(clone, path.slice(0, -1));
+      const condition = parent?.conditions[path[path.length - 1]];
+      if (condition && !this.isGroup(condition)) {
+        condition.field = field;
+        const supportedOperators = this.getOperatorsForField(field);
+        if (!supportedOperators.some(operator => operator.value === condition.type)) {
+          condition.type = supportedOperators.find(operator => !this.isUnaryOperator(operator.value))
+            ?.value as FilterCondition['type'];
+        }
+        delete condition.valueTo;
+      }
+      return clone;
+    });
   }
 
   /** Update condition operator type */
   updateConditionType(path: number[], type: string): void {
-    this.updateConditionProp(path, 'type', type);
+    this.updateConditionProp(path, 'type', type as FilterCondition['type']);
+    if (type !== 'between') this.updateConditionProp(path, 'valueTo', undefined);
   }
 
   /** Update condition value */

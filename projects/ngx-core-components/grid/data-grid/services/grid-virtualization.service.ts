@@ -25,7 +25,7 @@ export class GridVirtualizationService {
   readonly colBuffer = signal<number>(2);
 
   // ─── Variable row height support ────────────────────────────────────
-  private readonly rowHeightCache = new Map<number, number>();
+  private readonly rowHeightCache = signal<Map<number, number>>(new Map());
   readonly useVariableHeight = signal<boolean>(false);
 
   // ─── Infinite scroll ────────────────────────────────────────────────
@@ -39,7 +39,7 @@ export class GridVirtualizationService {
   /** Index of the first visible row (0-based) */
   readonly startRowIndex = computed(() => {
     if (this.useVariableHeight()) {
-      return this.findRowAtOffset(this.scrollTop());
+      return Math.max(0, this.findRowAtOffset(this.scrollTop()) - this.rowBuffer());
     }
     const idx = Math.floor(this.scrollTop() / this.rowHeight());
     return Math.max(0, idx - this.rowBuffer());
@@ -157,20 +157,20 @@ export class GridVirtualizationService {
 
   /** Set or update the measured height for a specific row (variable height mode) */
   setRowHeight(rowIndex: number, height: number): void {
-    this.rowHeightCache.set(rowIndex, height);
+    this.rowHeightCache.update(cache => new Map(cache).set(rowIndex, height));
   }
 
   /** Get the height of a specific row */
   getRowHeight(rowIndex: number): number {
     if (this.useVariableHeight()) {
-      return this.rowHeightCache.get(rowIndex) ?? this.rowHeight();
+      return this.rowHeightCache().get(rowIndex) ?? this.rowHeight();
     }
     return this.rowHeight();
   }
 
   /** Clear the variable row height cache */
   clearHeightCache(): void {
-    this.rowHeightCache.clear();
+    this.rowHeightCache.set(new Map());
   }
 
   /** Scroll to a specific row index */
@@ -225,7 +225,7 @@ export class GridVirtualizationService {
     const total = this.totalRows();
     for (let i = 0; i < total; i++) {
       accumulated += this.getRowHeight(i);
-      if (accumulated >= offset) return i;
+      if (accumulated > Math.max(0, offset)) return i;
     }
     return Math.max(0, total - 1);
   }
@@ -236,7 +236,7 @@ export class GridVirtualizationService {
     const rowCount = this.totalRows();
     const defaultH = this.rowHeight();
     for (let i = 0; i < rowCount; i++) {
-      total += this.rowHeightCache.get(i) ?? defaultH;
+      total += this.rowHeightCache().get(i) ?? defaultH;
     }
     return total;
   }
@@ -246,7 +246,7 @@ export class GridVirtualizationService {
     let total = 0;
     const defaultH = this.rowHeight();
     for (let i = startIdx; i < endIdx; i++) {
-      total += this.rowHeightCache.get(i) ?? defaultH;
+      total += this.rowHeightCache().get(i) ?? defaultH;
     }
     return total;
   }

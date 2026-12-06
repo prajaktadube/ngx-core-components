@@ -31,6 +31,7 @@ import { GridStatusBarComponent } from './components/grid-status-bar/grid-status
 import { GridFilterBuilderComponent } from './components/grid-filter-builder/grid-filter-builder.component';
 import type { TreeDataConfig, FilterExpression, GridStatusBarAggregates, GridInfiniteScrollEvent } from './models';
 import { compareValues as compareGridValues } from './utils/grid-sort.util';
+import { applyFilterExpression } from './utils/grid-filter.util';
 import {
   PastedCellChange,
   applyTsvPasteToRows,
@@ -83,6 +84,70 @@ import type {
   GridDetailTemplateContext,
   GridFooterTemplateContext,
 } from './models';
+
+interface SavedGridState {
+  columnWidths?: Record<string, number>;
+  sortState?: GridSortState | null;
+  sortStates?: GridSortState[];
+  columnOrder?: string[];
+  currentPage?: number;
+  filters?: GridFilterState[];
+  searchText?: string;
+  hiddenColumns?: string[];
+  columnPinnedOverrides?: Record<string, 'left' | 'right' | null>;
+}
+
+function isSavedGridState(value: unknown): value is SavedGridState {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const state = value as Record<string, unknown>;
+  const isSort = (sort: unknown): sort is GridSortState =>
+    typeof sort === 'object' &&
+    sort !== null &&
+    typeof (sort as Record<string, unknown>)['field'] === 'string' &&
+    ((sort as Record<string, unknown>)['dir'] === 'asc' || (sort as Record<string, unknown>)['dir'] === 'desc');
+  const widths = state['columnWidths'];
+  const filters = state['filters'];
+  const pinned = state['columnPinnedOverrides'];
+  return (
+    (widths === undefined ||
+      (typeof widths === 'object' &&
+        widths !== null &&
+        !Array.isArray(widths) &&
+        Object.values(widths).every(width => typeof width === 'number' && Number.isFinite(width) && width > 0))) &&
+    (state['sortState'] === undefined || state['sortState'] === null || isSort(state['sortState'])) &&
+    (state['sortStates'] === undefined || (Array.isArray(state['sortStates']) && state['sortStates'].every(isSort))) &&
+    (state['columnOrder'] === undefined ||
+      (Array.isArray(state['columnOrder']) && state['columnOrder'].every(field => typeof field === 'string'))) &&
+    (state['currentPage'] === undefined ||
+      (Number.isInteger(state['currentPage']) && Number(state['currentPage']) >= 1)) &&
+    (filters === undefined ||
+      (Array.isArray(filters) &&
+        filters.every(
+          filter =>
+            typeof filter === 'object' &&
+            filter !== null &&
+            typeof (filter as Record<string, unknown>)['field'] === 'string' &&
+            typeof (filter as Record<string, unknown>)['value'] === 'string' &&
+            ((filter as Record<string, unknown>)['operator'] === undefined ||
+              ['contains', 'startsWith', 'endsWith', 'eq', 'in'].includes(
+                String((filter as Record<string, unknown>)['operator'])
+              )) &&
+            ((filter as Record<string, unknown>)['selectedValues'] === undefined ||
+              (Array.isArray((filter as Record<string, unknown>)['selectedValues']) &&
+                ((filter as Record<string, unknown>)['selectedValues'] as unknown[]).every(
+                  selected => typeof selected === 'string'
+                )))
+        ))) &&
+    (state['searchText'] === undefined || typeof state['searchText'] === 'string') &&
+    (state['hiddenColumns'] === undefined ||
+      (Array.isArray(state['hiddenColumns']) && state['hiddenColumns'].every(field => typeof field === 'string'))) &&
+    (pinned === undefined ||
+      (typeof pinned === 'object' &&
+        pinned !== null &&
+        !Array.isArray(pinned) &&
+        Object.values(pinned).every(pin => pin === 'left' || pin === 'right' || pin === null)))
+  );
+}
 
 @Directive({
   selector: '[ngxGridCellTemplate]',
@@ -284,8 +349,99 @@ export class NgxGridFooterTemplateDirective {
         </div>
       </div>
 
-      <div class="grid-table-wrap" #viewportEl (scroll)="onViewportScroll($event)" [attr.aria-busy]="loading()">
-        <table class="grid-table" [class.striped]="striped()">
+      <ng-template #pinnedRowTemplate let-row let-index="index" let-top="top">
+        <tr
+          class="grid-row grid-pinned-row"
+          [class.grid-pinned-top]="top"
+          [class.grid-pinned-bottom]="!top"
+          [style.top.px]="top ? getPinnedTopOffset(index) : null"
+        >
+          @if (rowReorderable()) {
+            <td class="grid-td grid-td-reorder pinned-left" style="left:0px; width:44px"></td>
+          }
+          @if (showDetailToggle()) {
+            <td class="grid-td grid-td-toggle pinned-left" [style.left.px]="rowReorderable() ? 44 : 0"></td>
+          }
+          @if (selectable()) {
+            <td
+              class="grid-td grid-td-check pinned-left"
+              [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
+            ></td>
+          }
+          @if (rowTemplate()) {
+            <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
+              <ng-container
+                *ngTemplateOutlet="
+                  rowTemplate();
+                  context: { $implicit: row, row: row, index: index, editing: false, expanded: false }
+                "
+              />
+            </td>
+          } @else {
+            @if (virtualColumnWindow().leftSpacerWidth > 0) {
+              <td
+                class="grid-td grid-virtual-spacer"
+                [style.width.px]="virtualColumnWindow().leftSpacerWidth"
+                aria-hidden="true"
+              ></td>
+            }
+            @for (col of displayedColumns(); track col.field) {
+              <td
+                class="grid-td"
+                [class.pinned-left]="col.pinned === 'left'"
+                [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
+                [class.pinned-right]="col.pinned === 'right'"
+                [class.pinned-right-first]="col.pinned === 'right' && firstPinnedRightColumnField() === col.field"
+                [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
+                [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
+                [style.text-align]="col.align ?? 'left'"
+                [style.width.px]="getColumnWidth(col)"
+              >
+                @if (resolveCellTemplate(col)) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      resolveCellTemplate(col)!;
+                      context: {
+                        $implicit: getCellValue(row, col.field),
+                        value: getCellValue(row, col.field),
+                        row: row,
+                        column: col,
+                        index: index,
+                        editing: false,
+                      }
+                    "
+                  />
+                } @else {
+                  {{ getCellValue(row, col.field) }}
+                }
+              </td>
+            }
+            @if (virtualColumnWindow().rightSpacerWidth > 0) {
+              <td
+                class="grid-td grid-virtual-spacer"
+                [style.width.px]="virtualColumnWindow().rightSpacerWidth"
+                aria-hidden="true"
+              ></td>
+            }
+            @if (editable()) {
+              <td
+                class="grid-td grid-actions"
+                [class.pinned-right]="firstPinnedRightColumnField() !== null"
+                [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
+              ></td>
+            }
+          }
+        </tr>
+      </ng-template>
+
+      <div
+        class="grid-table-wrap"
+        [class.virtual-scroll]="virtualScroll()"
+        #viewportEl
+        (scroll)="onViewportScroll($event)"
+        [attr.aria-busy]="loading()"
+      >
+        <table class="grid-table" [class.striped]="striped()" [class.virtual-columns]="virtualColumnScroll()">
           <colgroup>
             @if (rowReorderable()) {
               <col style="width: 44px" />
@@ -511,13 +667,21 @@ export class NgxGridFooterTemplateDirective {
             }
           </thead>
           <tbody>
+            @for (row of pinnedTopRows(); track getKey(row, $index); let i = $index) {
+              <ng-container *ngTemplateOutlet="pinnedRowTemplate; context: { $implicit: row, index: i, top: true }" />
+            }
             @if (loading()) {
               <tr>
                 <td [attr.colspan]="renderColumnCount()" class="grid-loading-cell">
                   <div class="grid-spinner"></div>
                 </td>
               </tr>
-            } @else if (flatRenderedRows().length === 0 && groupedRows().length === 0) {
+            } @else if (
+              flatRenderedRows().length === 0 &&
+              groupedRows().length === 0 &&
+              pinnedTopRows().length === 0 &&
+              pinnedBottomRows().length === 0
+            ) {
               <tr>
                 <td [attr.colspan]="renderColumnCount()" class="grid-empty-cell">{{ i18n.grid.noData }}</td>
               </tr>
@@ -555,7 +719,14 @@ export class NgxGridFooterTemplateDirective {
                         />
                       </td>
                     }
-                    @for (col of orderedColumns(); track col.field; let first = $first) {
+                    @if (virtualColumnWindow().leftSpacerWidth > 0) {
+                      <td
+                        class="grid-td grid-virtual-spacer"
+                        [style.width.px]="virtualColumnWindow().leftSpacerWidth"
+                        aria-hidden="true"
+                      ></td>
+                    }
+                    @for (col of displayedColumns(); track col.field; let first = $first) {
                       <td
                         class="grid-td"
                         [class.pinned-left]="col.pinned === 'left'"
@@ -588,6 +759,13 @@ export class NgxGridFooterTemplateDirective {
                         }
                       </td>
                     }
+                    @if (virtualColumnWindow().rightSpacerWidth > 0) {
+                      <td
+                        class="grid-td grid-virtual-spacer"
+                        [style.width.px]="virtualColumnWindow().rightSpacerWidth"
+                        aria-hidden="true"
+                      ></td>
+                    }
                     @if (editable()) {
                       <td
                         [class.pinned-right]="firstPinnedRightColumnField() !== null"
@@ -616,10 +794,10 @@ export class NgxGridFooterTemplateDirective {
                     <tr
                       [class]="'grid-row ' + getRowCustomClass(row)"
                       [class.selected]="isRowSelected(row)"
-                      [class.dragging-row]="draggingRowIndex() === i"
-                      [class.drag-over-row]="dragOverRowIndex() === i"
-                      (dragover)="onRowDragOver($event, i)"
-                      (drop)="onRowDrop($event, i)"
+                      [class.dragging-row]="draggingRowIndex() === getRenderedRowIndex(row)"
+                      [class.drag-over-row]="dragOverRowIndex() === getRenderedRowIndex(row)"
+                      (dragover)="onRowDragOver($event, getRenderedRowIndex(row))"
+                      (drop)="onRowDrop($event, getRenderedRowIndex(row))"
                       (dragend)="onRowDragEnd()"
                       (click)="onRowClick(row, i)"
                       (dblclick)="editable() ? beginEdit(row, i) : null"
@@ -633,7 +811,7 @@ export class NgxGridFooterTemplateDirective {
                           <span
                             class="row-drag-handle"
                             draggable="true"
-                            (dragstart)="onRowDragStart($event, i)"
+                            (dragstart)="onRowDragStart($event, getRenderedRowIndex(row))"
                             (dragend)="onRowDragEnd()"
                             [attr.title]="i18n.grid.dragRowToReorder"
                             [attr.aria-label]="i18n.grid.dragRowToReorder"
@@ -708,7 +886,7 @@ export class NgxGridFooterTemplateDirective {
                       }
 
                       @if (rowTemplate()) {
-                        <td class="grid-td" [attr.colspan]="orderedColumns().length + (editable() ? 1 : 0)">
+                        <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
                           <ng-container
                             *ngTemplateOutlet="
                               rowTemplate();
@@ -723,7 +901,7 @@ export class NgxGridFooterTemplateDirective {
                           />
                         </td>
                       } @else {
-                        @for (col of orderedColumns(); track col.field) {
+                        @for (col of displayedColumns(); track col.field) {
                           @if (getCellRowSpan(row, col.field, i, group.items) > 0) {
                             <td
                               class="grid-td"
@@ -757,6 +935,26 @@ export class NgxGridFooterTemplateDirective {
                               (contextmenu)="onCellContextMenu($event, row, col.field)"
                               (click)="onCellClick(row, col.field, $event)"
                             >
+                              @if (
+                                treeData() && displayedColumns().length > 0 && col.field === displayedColumns()[0].field
+                              ) {
+                                <span class="tree-indent" [style.width.px]="getTreeLevel(row) * 16"></span>
+                                @if (hasTreeChildren(row)) {
+                                  <button
+                                    class="tree-toggle"
+                                    type="button"
+                                    [attr.aria-expanded]="isTreeExpanded(row)"
+                                    [attr.aria-label]="
+                                      'Toggle child rows for ' + toStringSafe(getCellValue(row, col.field))
+                                    "
+                                    (click)="toggleTreeRow(row); $event.stopPropagation()"
+                                  >
+                                    {{ isTreeExpanded(row) ? '▾' : '▸' }}
+                                  </button>
+                                } @else {
+                                  <span class="tree-leaf-spacer"></span>
+                                }
+                              }
                               @if (isEditing(row) && editable() && col.editable) {
                                 @if (resolveEditCellTemplate(col); as activeEditTemplate) {
                                   <ng-container
@@ -969,7 +1167,7 @@ export class NgxGridFooterTemplateDirective {
                   }
 
                   @if (rowTemplate()) {
-                    <td class="grid-td" [attr.colspan]="orderedColumns().length + (editable() ? 1 : 0)">
+                    <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
                       <ng-container
                         *ngTemplateOutlet="
                           rowTemplate();
@@ -1025,6 +1223,26 @@ export class NgxGridFooterTemplateDirective {
                           (contextmenu)="onCellContextMenu($event, row, col.field)"
                           (click)="onCellClick(row, col.field, $event)"
                         >
+                          @if (
+                            treeData() && displayedColumns().length > 0 && col.field === displayedColumns()[0].field
+                          ) {
+                            <span class="tree-indent" [style.width.px]="getTreeLevel(row) * 16"></span>
+                            @if (hasTreeChildren(row)) {
+                              <button
+                                class="tree-toggle"
+                                type="button"
+                                [attr.aria-expanded]="isTreeExpanded(row)"
+                                [attr.aria-label]="
+                                  'Toggle child rows for ' + toStringSafe(getCellValue(row, col.field))
+                                "
+                                (click)="toggleTreeRow(row); $event.stopPropagation()"
+                              >
+                                {{ isTreeExpanded(row) ? '▾' : '▸' }}
+                              </button>
+                            } @else {
+                              <span class="tree-leaf-spacer"></span>
+                            }
+                          }
                           @if (isEditing(row) && editable() && col.editable) {
                             @if (resolveEditCellTemplate(col); as activeEditTemplate) {
                               <ng-container
@@ -1140,6 +1358,9 @@ export class NgxGridFooterTemplateDirective {
                 </tr>
               }
             }
+            @for (row of pinnedBottomRows(); track getKey(row, $index); let i = $index) {
+              <ng-container *ngTemplateOutlet="pinnedRowTemplate; context: { $implicit: row, index: i, top: false }" />
+            }
           </tbody>
           @if (hasAggregation()) {
             <tfoot>
@@ -1167,7 +1388,14 @@ export class NgxGridFooterTemplateDirective {
                     style="width:44px"
                   ></td>
                 }
-                @for (col of orderedColumns(); track col.field) {
+                @if (virtualColumnWindow().leftSpacerWidth > 0) {
+                  <td
+                    class="grid-td grid-virtual-spacer"
+                    [style.width.px]="virtualColumnWindow().leftSpacerWidth"
+                    aria-hidden="true"
+                  ></td>
+                }
+                @for (col of displayedColumns(); track col.field) {
                   <td
                     class="grid-td grid-footer-cell"
                     [class.pinned-left]="col.pinned === 'left'"
@@ -1196,6 +1424,13 @@ export class NgxGridFooterTemplateDirective {
                       <strong class="agg-value">{{ getAggregationValue(col) }}</strong>
                     }
                   </td>
+                }
+                @if (virtualColumnWindow().rightSpacerWidth > 0) {
+                  <td
+                    class="grid-td grid-virtual-spacer"
+                    [style.width.px]="virtualColumnWindow().rightSpacerWidth"
+                    aria-hidden="true"
+                  ></td>
                 }
                 @if (editable()) {
                   <td
@@ -1405,11 +1640,8 @@ export class NgxGridFooterTemplateDirective {
               <label class="checklist-item select-all">
                 <input
                   type="checkbox"
-                  [checked]="tempSelectedValues().size === getFilteredDistinctValues(pop.field).length"
-                  [indeterminate]="
-                    tempSelectedValues().size > 0 &&
-                    tempSelectedValues().size < getFilteredDistinctValues(pop.field).length
-                  "
+                  [checked]="areVisibleChecklistItemsSelected(pop.field)"
+                  [indeterminate]="someVisibleChecklistItemsSelected(pop.field)"
                   (change)="toggleSelectAllChecklist()"
                 />
                 <span>({{ i18n.grid.selectAll }})</span>
@@ -1661,6 +1893,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   showStatusBar = input<boolean>(false);
   showFilterBuilder = input<boolean>(false);
   treeData = input<TreeDataConfig | null>(null);
+  treeChildrenRequested = output<T>();
   pinnedTopRows = input<T[]>([]);
   pinnedBottomRows = input<T[]>([]);
   infiniteScroll = input<boolean>(false);
@@ -1685,7 +1918,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   /** Live selection aggregates for status bar */
   selectionAggregates = computed<GridStatusBarAggregates>(() => {
     const selectedText = this.getSelectedCellsText();
-    if (!selectedText) {
+    if (selectedText === null) {
       const selRows = this.selectedRows();
       return { count: selRows.size, sum: null, average: null, min: null, max: null };
     }
@@ -1695,10 +1928,22 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       .filter(str => str !== '' && !isNaN(Number(str)))
       .map(str => Number(str));
 
-    const count = numbers.length;
-    if (count === 0) return { count: 0, sum: null, average: null, min: null, max: null };
+    const rows = this.renderedRowsList();
+    const cols = this.orderedColumns();
+    const start = this.selectedCellStart();
+    const end = this.selectedCellEnd();
+    const rowCount = start && end ? Math.abs(rows.indexOf(start.row) - rows.indexOf(end.row)) + 1 : 0;
+    const columnCount =
+      start && end
+        ? Math.abs(
+            cols.findIndex(column => column.field === start.colField) -
+              cols.findIndex(column => column.field === end.colField)
+          ) + 1
+        : 0;
+    const count = rowCount * columnCount;
+    if (numbers.length === 0) return { count, sum: null, average: null, min: null, max: null };
     const sum = numbers.reduce((a, b) => a + b, 0);
-    const average = sum / count;
+    const average = sum / numbers.length;
     const min = Math.min(...numbers);
     const max = Math.max(...numbers);
     return { count, sum, average, min, max };
@@ -1706,7 +1951,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   onFilterExpressionChange(expr: FilterExpression | null): void {
     this.internalFilterExpression.set(expr);
+    this.currentPage.set(1);
     this.filterExpressionChange.emit(expr);
+    this.emitDataState();
   }
 
   exportToXlsx(filename = 'grid-data.xlsx'): void {
@@ -1801,6 +2048,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   selectionAnnouncement = signal('');
   expandedRows = signal<Set<string>>(new Set());
   collapsedGroups = signal<Set<string>>(new Set());
+  treeExpansionOverrides = signal<Map<string, boolean>>(new Map());
   editingRowKey = signal<string | null>(null);
   editingDraft = signal<Record<string, unknown>>({});
   internalPageSize = signal<number>(10);
@@ -1814,13 +2062,16 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   startIndex = computed(() => {
     if (!this.virtualScroll()) return 0;
-    return Math.max(0, Math.floor(this.scrollTop() / this.rowHeight()) - 3);
+    return Math.max(0, Math.floor(this.scrollTop() / Math.max(1, this.rowHeight())) - 3);
   });
 
   endIndex = computed(() => {
     const totalCount = this.flatRenderedRows().length;
     if (!this.virtualScroll()) return totalCount;
-    return Math.min(totalCount, Math.ceil((this.scrollTop() + this.viewportHeight()) / this.rowHeight()) + 3);
+    return Math.min(
+      totalCount,
+      Math.ceil((this.scrollTop() + this.viewportHeight()) / Math.max(1, this.rowHeight())) + 3
+    );
   });
 
   visibleRows = computed(() => {
@@ -1834,7 +2085,14 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (!this.virtualColumnScroll()) {
       return { columns: ordered, leftSpacerWidth: 0, rightSpacerWidth: 0 };
     }
-    return computeVirtualColumnSlice(ordered, this.columnWidths(), this.scrollLeft(), this.viewportWidth());
+    const leadingControlWidth =
+      (this.rowReorderable() ? 44 : 0) + (this.showDetailToggle() ? 44 : 0) + (this.selectable() ? 44 : 0);
+    return computeVirtualColumnSlice(
+      ordered,
+      this.columnWidths(),
+      Math.max(0, this.scrollLeft() - leadingControlWidth),
+      Math.max(200, this.viewportWidth() - leadingControlWidth - (this.editable() ? 120 : 0))
+    );
   });
 
   displayedColumns = computed(() => this.virtualColumnWindow().columns);
@@ -1878,7 +2136,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   private resizeStartWidth = 0;
   private resizeStartX = 0;
   private resizingField: string | null = null;
+  private resizeCleanup: (() => void) | null = null;
   private isInitialPageSync = true;
+  private lastInfiniteScrollEnd: number | null = null;
+  private previousDataReference: T[] | null = null;
 
   // Filter Popover state
   activeFilterPopover = signal<{ field: string; top: number; left: number } | null>(null);
@@ -1909,7 +2170,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
     effect(() => {
       const max = this.totalPages();
-      if (this.currentPage() > max) {
+      if (this.currentPage() > max && (this.pagingMode() !== 'server' || this.totalItems() > 0)) {
         this.currentPage.set(max);
       }
     });
@@ -1920,8 +2181,21 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     });
 
     effect(() => {
+      const currentData = this.data();
+      if (currentData !== this.previousDataReference) {
+        this.previousDataReference = currentData;
+        this.lastInfiniteScrollEnd = null;
+      }
+    });
+
+    effect(() => {
       const externalGroupBy = this.groupBy();
       untracked(() => this.internalGroupBy.set(externalGroupBy));
+    });
+
+    effect(() => {
+      const expression = this.filterExpression();
+      untracked(() => this.internalFilterExpression.set(expression));
     });
 
     effect(() => {
@@ -1943,26 +2217,23 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     });
 
     // Initialize hidden columns from definitions
-    effect(
-      () => {
-        const cols = this.columns();
-        untracked(() => {
-          const currentHidden = this.hiddenColumns();
-          if (currentHidden.size === 0 && !this.stateKey()) {
-            const initialHidden = new Set<string>();
-            cols.forEach(c => {
-              if (c.hidden) {
-                initialHidden.add(c.field);
-              }
-            });
-            if (initialHidden.size > 0) {
-              this.hiddenColumns.set(initialHidden);
+    effect(() => {
+      const cols = this.columns();
+      untracked(() => {
+        const currentHidden = this.hiddenColumns();
+        if (currentHidden.size === 0 && !this.stateKey()) {
+          const initialHidden = new Set<string>();
+          cols.forEach(c => {
+            if (c.hidden) {
+              initialHidden.add(c.field);
             }
+          });
+          if (initialHidden.size > 0) {
+            this.hiddenColumns.set(initialHidden);
           }
-        });
-      },
-      { allowSignalWrites: true }
-    );
+        }
+      });
+    });
 
     effect(() => {
       const key = this.stateKey();
@@ -1989,10 +2260,22 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
     // Window event listeners for closing popovers and copy behavior
     if (typeof window !== 'undefined') {
-      const clickListener = () => {
-        this.closeFilterPopover(false);
-        this.closeColumnChooser(false);
-        this.closeContextMenu(false);
+      const clickListener = (event: MouseEvent) => {
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        const host = this.elementRef.nativeElement as HTMLElement;
+        const insideFilter = host.querySelector('.grid-filter-popover')?.contains(target) ?? false;
+        const insideColumnChooser = host.querySelector('.grid-column-chooser-popover')?.contains(target) ?? false;
+        const insideContextMenu = host.querySelector('.grid-context-menu')?.contains(target) ?? false;
+        const insideFilterTrigger = this.filterPopoverTrigger?.contains(target) ?? false;
+        const insideColumnChooserTrigger =
+          host.querySelector(`[aria-controls="${this.instanceId}-column-chooser"]`)?.contains(target) ?? false;
+        const insideContextTrigger = this.contextMenuTrigger?.contains(target) ?? false;
+        if (this.activeFilterPopover() && !insideFilter && !insideFilterTrigger) this.closeFilterPopover(false);
+        if (this.activeColumnChooserPopover() && !insideColumnChooser && !insideColumnChooserTrigger) {
+          this.closeColumnChooser(false);
+        }
+        if (this.activeContextMenu() && !insideContextMenu && !insideContextTrigger) this.closeContextMenu(false);
       };
       const mouseUpListener = () => {
         if (this.isCellDragging()) {
@@ -2000,6 +2283,8 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         }
       };
       const keydownListener = (e: KeyboardEvent) => {
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (!activeEl || !this.elementRef.nativeElement.contains(activeEl)) return;
         if (e.key === 'Escape') {
           if (this.activeFilterPopover()) this.closeFilterPopover();
           if (this.activeColumnChooserPopover()) this.closeColumnChooser();
@@ -2007,7 +2292,6 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
           if (this.activeContextMenu()) this.closeContextMenu();
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && this.editable()) {
-          const activeEl = document.activeElement as HTMLElement | null;
           if (!activeEl?.closest('input, textarea, select') && this.elementRef.nativeElement.contains(activeEl)) {
             e.preventDefault();
             if (e.shiftKey) this.redoEdit();
@@ -2016,7 +2300,6 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
           }
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && this.editable()) {
-          const activeEl = document.activeElement as HTMLElement | null;
           if (!activeEl?.closest('input, textarea, select') && this.elementRef.nativeElement.contains(activeEl)) {
             e.preventDefault();
             this.redoEdit();
@@ -2025,19 +2308,19 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         }
         if (!this.cellSelection()) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          if (activeEl.closest('input, textarea, select, [contenteditable="true"]')) return;
           const start = this.selectedCellStart();
           const end = this.selectedCellEnd();
           if (!start || !end) return;
 
           const text = this.getSelectedCellsText();
-          if (text) {
+          if (text && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
             e.preventDefault();
             navigator.clipboard.writeText(text).catch(err => {
               console.error('Failed to copy grid cell range to clipboard', err);
             });
           }
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && this.editable()) {
-          const activeEl = document.activeElement as HTMLElement | null;
           if (activeEl?.closest('input, textarea, select')) return;
           if (!this.elementRef.nativeElement.contains(activeEl)) return;
           if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
@@ -2058,6 +2341,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         window.removeEventListener('click', clickListener);
         window.removeEventListener('mouseup', mouseUpListener);
         window.removeEventListener('keydown', keydownListener);
+        this.resizeCleanup?.();
       });
     }
   }
@@ -2076,7 +2360,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     try {
       const saved = localStorage.getItem(`ngx_grid_state_${key}`);
       if (saved) {
-        const state = JSON.parse(saved);
+        const parsed: unknown = JSON.parse(saved);
+        if (!isSavedGridState(parsed)) {
+          console.warn('Invalid saved grid state; persisted values were ignored');
+          return;
+        }
+        const state = parsed;
         if (state.columnWidths) {
           this.columnWidths.set(state.columnWidths);
         }
@@ -2095,7 +2384,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         }
         if (state.filters) {
           const map = new Map<string, GridFilterState>();
-          (state.filters as GridFilterState[]).forEach((f: GridFilterState) => {
+          state.filters.forEach((f: GridFilterState) => {
             map.set(f.field, f);
           });
           this.filterStates.set(map);
@@ -2327,13 +2616,11 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     for (const filter of this.activeFilters()) {
       if (filter.operator === 'in') {
         const selected = filter.selectedValues ?? [];
-        if (selected.length > 0) {
-          rows = rows.filter(row => {
-            const cellVal = String((row as Record<string, unknown>)[filter.field] ?? '');
-            const displayVal = cellVal === '' || cellVal == null ? '(Blank)' : cellVal;
-            return selected.includes(displayVal);
-          });
-        }
+        rows = rows.filter(row => {
+          const value = (row as Record<string, unknown>)[filter.field];
+          const displayValue = value === '' || value === null || value === undefined ? '(Blank)' : String(value);
+          return selected.includes(displayValue);
+        });
       } else {
         if (!filter.value) {
           continue;
@@ -2349,6 +2636,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         });
       }
     }
+    rows = applyFilterExpression(rows as (T & Record<string, unknown>)[], this.internalFilterExpression()) as T[];
     const searchVal = this.searchText().trim().toLowerCase();
     if (searchVal) {
       const cols = this.orderedColumns();
@@ -2387,17 +2675,39 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   });
 
   private baseFlatData = computed(() => {
-    if (this.sortMode() === 'server' || this.filterMode() === 'server') {
-      return this.data();
-    }
     return this.clientSortedData();
+  });
+
+  private treeView = computed(() => {
+    const config = this.treeData();
+    const roots = this.clientSortedData();
+    const levels = new Map<string, number>();
+    if (!config) return { rows: roots, levels };
+
+    const rows: T[] = [];
+    const overrides = this.treeExpansionOverrides();
+    const visit = (items: T[], level: number): void => {
+      for (const row of items) {
+        const key = this.keyOf(row);
+        const record = row as Record<string, unknown>;
+        const children = record[config.childrenField];
+        levels.set(key, level);
+        rows.push(row);
+        if (Array.isArray(children) && children.length > 0) {
+          const expanded = overrides.get(key) ?? config.expandedByDefault ?? false;
+          if (expanded) visit(children as T[], level + 1);
+        }
+      }
+    };
+    visit(roots, 0);
+    return { rows, levels };
   });
 
   totalItems = computed(() => {
     if (this.pagingMode() === 'server') {
       return this.total() > 0 ? this.total() : this.data().length;
     }
-    return this.baseFlatData().length;
+    return this.treeView().rows.length;
   });
 
   totalPages = computed(() => {
@@ -2411,12 +2721,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
 
     if (this.pagingMode() === 'server') {
-      return this.data();
+      return this.treeData() ? this.treeView().rows : this.data();
     }
 
     const pageSize = Math.max(1, this.internalPageSize());
     const start = (this.currentPage() - 1) * pageSize;
-    return this.baseFlatData().slice(start, start + pageSize);
+    return this.treeView().rows.slice(start, start + pageSize);
   });
 
   groupedRows = computed(() => {
@@ -2433,7 +2743,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       return [];
     }
 
-    const source = this.pagingMode() === 'server' ? this.data() : this.paginateRows(this.baseFlatData());
+    const source =
+      this.pagingMode() === 'server'
+        ? this.data()
+        : this.paginateRows(this.treeData() ? this.treeView().rows : this.baseFlatData());
 
     const map = new Map<string, GridGroupResult<T>>();
     for (const row of source) {
@@ -2500,10 +2813,20 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   renderColumnCount = computed(
     () =>
-      this.orderedColumns().length +
+      this.displayedColumns().length +
+      (this.virtualColumnWindow().leftSpacerWidth > 0 ? 1 : 0) +
+      (this.virtualColumnWindow().rightSpacerWidth > 0 ? 1 : 0) +
       (this.selectable() ? 1 : 0) +
       (this.showDetailToggle() ? 1 : 0) +
       (this.rowReorderable() ? 1 : 0) +
+      (this.editable() ? 1 : 0)
+  );
+
+  renderBodyColumnCount = computed(
+    () =>
+      this.displayedColumns().length +
+      (this.virtualColumnWindow().leftSpacerWidth > 0 ? 1 : 0) +
+      (this.virtualColumnWindow().rightSpacerWidth > 0 ? 1 : 0) +
       (this.editable() ? 1 : 0)
   );
 
@@ -2538,18 +2861,13 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     event.preventDefault();
     event.stopPropagation();
 
-    const gridEl = this.elementRef.nativeElement.querySelector('.ngx-data-grid') as HTMLElement;
-    const gridRect = gridEl.getBoundingClientRect();
-    const x = event.clientX - gridRect.left;
-    const y = event.clientY - gridRect.top;
-
     this.closeFilterPopover(false);
     this.closeColumnChooser(false);
     this.focusedCell.set({ row, colField });
     this.contextMenuTrigger = event.currentTarget as HTMLElement;
     this.activeContextMenu.set({
-      x: Math.min(x, gridRect.width - 190),
-      y,
+      x: Math.max(8, Math.min(event.clientX, window.innerWidth - 220)),
+      y: Math.max(8, Math.min(event.clientY, window.innerHeight - 360)),
       row,
       colField,
     });
@@ -2699,16 +3017,13 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     this.closeFilterPopover(false);
 
     const buttonEl = event.currentTarget as HTMLElement;
-    const gridEl = this.elementRef.nativeElement.querySelector('.ngx-data-grid') as HTMLElement;
     const buttonRect = buttonEl.getBoundingClientRect();
-    const gridRect = gridEl.getBoundingClientRect();
-
-    const top = buttonRect.bottom - gridRect.top;
-    const left = buttonRect.left - gridRect.left;
+    const top = buttonRect.bottom;
+    const left = Math.max(8, Math.min(buttonRect.left, window.innerWidth - 368));
 
     this.activeColumnChooserPopover.set({
       top,
-      left: Math.max(8, Math.min(left, gridRect.width - 368)),
+      left,
     });
     afterNextRender(
       () =>
@@ -2895,6 +3210,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   onResizeStart(event: MouseEvent, col: GridColumnDef<T>): void {
     event.stopPropagation();
     event.preventDefault();
+    this.resizeCleanup?.();
     this.resizingField = col.field;
     this.resizeStartX = event.clientX;
     this.resizeStartWidth = this.columnWidths()[col.field] ?? col.width ?? 120;
@@ -2913,10 +3229,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       this.resizingField = null;
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
+      this.resizeCleanup = null;
     };
 
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
+    this.resizeCleanup = onMouseUp;
   }
 
   onResizeDoubleClick(event: MouseEvent, col: GridColumnDef<T>): void {
@@ -2976,17 +3294,14 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
     const buttonEl = event.currentTarget as HTMLElement;
     this.filterPopoverTrigger = buttonEl;
-    const gridEl = this.elementRef.nativeElement.querySelector('.ngx-data-grid') as HTMLElement;
     const buttonRect = buttonEl.getBoundingClientRect();
-    const gridRect = gridEl.getBoundingClientRect();
-
-    const top = buttonRect.bottom - gridRect.top;
-    const left = buttonRect.left - gridRect.left;
+    const top = buttonRect.bottom;
+    const left = Math.max(8, Math.min(buttonRect.left, window.innerWidth - 260));
 
     this.activeFilterPopover.set({
       field,
       top,
-      left: Math.min(left, gridRect.width - 260),
+      left,
     });
     afterNextRender(
       () =>
@@ -3013,6 +3328,17 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     const search = this.filterSearchQuery().trim().toLowerCase();
     if (!search) return distinct;
     return distinct.filter(v => v.toLowerCase().includes(search));
+  }
+
+  areVisibleChecklistItemsSelected(field: string): boolean {
+    const values = this.getFilteredDistinctValues(field);
+    return values.length > 0 && values.every(value => this.tempSelectedValues().has(value));
+  }
+
+  someVisibleChecklistItemsSelected(field: string): boolean {
+    const values = this.getFilteredDistinctValues(field);
+    const selected = this.tempSelectedValues();
+    return values.some(value => selected.has(value)) && !values.every(value => selected.has(value));
   }
 
   toggleChecklistItem(val: string): void {
@@ -3124,7 +3450,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
 
     this.currentPage.set(1);
-    this.sortChange.emit({ sort: this.sortState(), sorts: this.sortStates() } as any);
+    this.sortChange.emit({ sort: this.sortState(), sorts: this.sortStates() });
     this.emitDataState();
   }
 
@@ -3218,6 +3544,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
   }
 
+  getRenderedRowIndex(row: T): number {
+    return this.renderedRowsList().indexOf(row);
+  }
+
   onRowDragOver(event: DragEvent, index: number): void {
     if (!this.rowReorderable() || this.draggingRowIndex() === index) return;
     event.preventDefault();
@@ -3228,7 +3558,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (!this.rowReorderable()) return;
     const sourceIndex = this.draggingRowIndex();
     if (sourceIndex !== null && sourceIndex !== targetIndex) {
-      const rendered = this.flatRenderedRows();
+      const rendered = this.renderedRowsList();
       const sourceItem = rendered[sourceIndex];
       const targetItem = rendered[targetIndex];
 
@@ -3236,12 +3566,13 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       const actualSourceIdx = currentData.indexOf(sourceItem);
       const actualTargetIdx = currentData.indexOf(targetItem);
 
-      if (actualSourceIdx !== -1 && actualTargetIdx !== -1) {
+      if (actualSourceIdx !== -1 && actualTargetIdx !== -1 && actualSourceIdx !== actualTargetIdx) {
         currentData.splice(actualSourceIdx, 1);
-        currentData.splice(actualTargetIdx, 0, sourceItem);
+        const destinationIndex = actualSourceIdx < actualTargetIdx ? actualTargetIdx - 1 : actualTargetIdx;
+        currentData.splice(destinationIndex, 0, sourceItem);
         this.rowReorder.emit({
           previousIndex: actualSourceIdx,
-          currentIndex: actualTargetIdx,
+          currentIndex: destinationIndex,
           data: currentData,
         });
       }
@@ -3263,6 +3594,25 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
     this.virtualizationService.onScroll(target.scrollTop, target.scrollLeft);
     this.virtualizationService.updateViewportSize(target.clientWidth || 1200, target.clientHeight || 400);
+    if (
+      this.infiniteScroll() &&
+      target.scrollHeight - target.scrollTop - target.clientHeight <= 200 &&
+      (this.total() <= 0 || this.data().length < this.total())
+    ) {
+      const startRow = this.data().length;
+      const endRow = startRow + Math.max(1, this.internalPageSize());
+      if (endRow !== this.lastInfiniteScrollEnd) {
+        this.lastInfiniteScrollEnd = endRow;
+        const group = this.internalGroupBy();
+        this.infiniteScrollLoad.emit({
+          startRow,
+          endRow,
+          sortModel: this.sortStates(),
+          filterModel: this.activeFilters(),
+          groupModel: group ? [group] : [],
+        });
+      }
+    }
   }
 
   onRowDragEnd(): void {
@@ -3327,6 +3677,52 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       next.add(key);
     }
     this.collapsedGroups.set(next);
+  }
+
+  hasTreeChildren(row: T): boolean {
+    const config = this.treeData();
+    if (!config) return false;
+    const record = row as Record<string, unknown>;
+    const children = record[config.childrenField];
+    return (
+      (Array.isArray(children) && children.length > 0) ||
+      (!!config.hasChildrenField && Boolean(record[config.hasChildrenField]))
+    );
+  }
+
+  isTreeExpanded(row: T): boolean {
+    const config = this.treeData();
+    if (!config || !this.hasTreeChildren(row)) return false;
+    return this.treeExpansionOverrides().get(this.keyOf(row)) ?? config.expandedByDefault ?? false;
+  }
+
+  toggleTreeRow(row: T): void {
+    if (!this.hasTreeChildren(row)) return;
+    const expanded = !this.isTreeExpanded(row);
+    const overrides = new Map(this.treeExpansionOverrides());
+    overrides.set(this.keyOf(row), expanded);
+    this.treeExpansionOverrides.set(overrides);
+
+    const config = this.treeData();
+    const record = row as Record<string, unknown>;
+    const children = config ? record[config.childrenField] : undefined;
+    if (
+      expanded &&
+      config?.hasChildrenField &&
+      Boolean(record[config.hasChildrenField]) &&
+      (!Array.isArray(children) || children.length === 0)
+    ) {
+      this.treeChildrenRequested.emit(row);
+    }
+  }
+
+  getTreeLevel(row: T): number {
+    return this.treeView().levels.get(this.keyOf(row)) ?? 0;
+  }
+
+  getPinnedTopOffset(index: number): number {
+    const headerHeight = (this.hasColumnCategories() ? 2 : 1) * 49;
+    return headerHeight + index * Math.max(1, this.rowHeight());
   }
 
   isGroupCollapsed(key: string): boolean {
@@ -3635,6 +4031,8 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       sort: this.sortState(),
       filters: this.activeFilters(),
       group: overrideGroup === undefined ? this.internalGroupBy() : overrideGroup,
+      sorts: this.sortStates(),
+      filterExpression: this.internalFilterExpression(),
     });
   }
 

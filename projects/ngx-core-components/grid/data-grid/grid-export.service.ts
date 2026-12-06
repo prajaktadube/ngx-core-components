@@ -7,7 +7,6 @@ import { GridColumnDef, GridGroupState } from './models';
  */
 @Injectable({ providedIn: 'root' })
 export class GridExportService {
-
   /**
    * Export data as a JSON file download.
    */
@@ -27,7 +26,7 @@ export class GridExportService {
     groupBy?: GridGroupState | null
   ): void {
     if (data.length === 0 || typeof window === 'undefined' || typeof document === 'undefined') return;
-    const headers = columns.map(c => c.title);
+    const headers = columns.map(c => this.csvValue(c.title));
     const fields = columns.map(c => c.field);
     const lines: string[] = [headers.join(',')];
 
@@ -43,13 +42,17 @@ export class GridExportService {
       });
 
       groupsMap.forEach((items, key) => {
-        lines.push(`"${groupBy.field.toUpperCase()}: ${key} (${items.length} items)"` + ','.repeat(columns.length - 1));
+        lines.push(
+          [
+            this.csvValue(`${groupBy.field.toUpperCase()}: ${key} (${items.length} items)`),
+            ...Array(Math.max(0, columns.length - 1)).fill(''),
+          ].join(',')
+        );
         items.forEach(row => {
           const r = row as Record<string, unknown>;
           const rowVals = fields.map(f => {
             const val = r[f] ?? '';
-            const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
-            return `"${valStr.replace(/"/g, '""')}"`;
+            return this.csvValue(val);
           });
           lines.push(rowVals.join(','));
         });
@@ -59,8 +62,7 @@ export class GridExportService {
         const r = row as Record<string, unknown>;
         return fields.map(field => {
           const val = r[field] ?? '';
-          const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
-          return `"${valStr.replace(/"/g, '""')}"`;
+          return this.csvValue(val);
         });
       });
       lines.push(...rows.map(e => e.join(',')));
@@ -85,7 +87,7 @@ export class GridExportService {
 
     let tableHtml = '<table><thead><tr>';
     columns.forEach(c => {
-      tableHtml += `<th>${c.title}</th>`;
+      tableHtml += `<th>${this.escapeHtml(c.title)}</th>`;
     });
     tableHtml += '</tr></thead><tbody>';
 
@@ -104,7 +106,7 @@ export class GridExportService {
         tableHtml += `
           <tr class="group-header">
             <td colspan="${columns.length}" style="background-color: #e2e8f0; font-weight: 700; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px;">
-              ${groupBy.field.toUpperCase()}: ${key} (${items.length} items)
+              ${this.escapeHtml(`${groupBy.field.toUpperCase()}: ${key} (${items.length} items)`)}
             </td>
           </tr>
         `;
@@ -113,7 +115,7 @@ export class GridExportService {
           tableHtml += '<tr>';
           columns.forEach(c => {
             const val = r[c.field] ?? '';
-            const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
+            const valStr = this.escapeHtml(this.valueToString(val));
             const alignClass = c.align ? ` class="text-${c.align}"` : '';
             const indentStyle = c === columns[0] ? ' style="padding-left: 20px;"' : '';
             tableHtml += `<td${alignClass}${indentStyle}>${valStr}</td>`;
@@ -127,7 +129,7 @@ export class GridExportService {
         tableHtml += '<tr>';
         columns.forEach(c => {
           const val = r[c.field] ?? '';
-          const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
+          const valStr = this.escapeHtml(this.valueToString(val));
           const alignClass = c.align ? ` class="text-${c.align}"` : '';
           tableHtml += `<td${alignClass}>${valStr}</td>`;
         });
@@ -190,7 +192,7 @@ export class GridExportService {
 
     let tableHtml = '<table><thead><tr>';
     columns.forEach(c => {
-      tableHtml += `<th>${c.title}</th>`;
+      tableHtml += `<th>${this.escapeHtml(c.title)}</th>`;
     });
     tableHtml += '</tr></thead><tbody>';
 
@@ -209,7 +211,7 @@ export class GridExportService {
         tableHtml += `
           <tr class="group-header">
             <td colspan="${columns.length}" style="background-color: #f1f5f9; font-weight: bold; color: #1e293b; border: 1px solid #cbd5e1; padding: 10px 8px;">
-              ${groupBy.field.toUpperCase()}: ${key} (${items.length} items)
+              ${this.escapeHtml(`${groupBy.field.toUpperCase()}: ${key} (${items.length} items)`)}
             </td>
           </tr>
         `;
@@ -218,7 +220,7 @@ export class GridExportService {
           tableHtml += '<tr>';
           columns.forEach(c => {
             const val = r[c.field] ?? '';
-            const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
+            const valStr = this.escapeHtml(this.valueToString(val));
             const alignClass = c.align ? ` class="text-${c.align}"` : '';
             const indentStyle = c === columns[0] ? ' style="padding-left: 24px;"' : '';
             tableHtml += `<td${alignClass}${indentStyle}>${valStr}</td>`;
@@ -232,7 +234,7 @@ export class GridExportService {
         tableHtml += '<tr>';
         columns.forEach(c => {
           const val = r[c.field] ?? '';
-          const valStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
+          const valStr = this.escapeHtml(this.valueToString(val));
           const alignClass = c.align ? ` class="text-${c.align}"` : '';
           tableHtml += `<td${alignClass}>${valStr}</td>`;
         });
@@ -244,7 +246,7 @@ export class GridExportService {
     const printTemplate = `
       <html>
       <head>
-        <title>${title}</title>
+        <title>${this.escapeHtml(title)}</title>
         <style>
           body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 24px; color: #0f172a; }
           .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 24px; }
@@ -293,5 +295,28 @@ export class GridExportService {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    if (href.startsWith('blob:')) {
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    }
+  }
+
+  private valueToString(value: unknown): string {
+    if (value === null || value === undefined) return '';
+    return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  }
+
+  private csvValue(value: unknown): string {
+    const text = this.valueToString(value);
+    const safeText = typeof value === 'string' && /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+    return `"${safeText.replace(/"/g, '""')}"`;
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 }

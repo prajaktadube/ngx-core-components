@@ -52,6 +52,7 @@ export interface GridPageChangeEvent {
 
 export interface GridSortChangeEvent {
   sort: GridSortState | null;
+  sorts?: GridSortState[];
 }
 
 export interface GridFilterChangeEvent {
@@ -68,6 +69,8 @@ export interface GridDataStateChangeEvent {
   sort: GridSortState | null;
   filters: GridFilterState[];
   group: GridGroupState | null;
+  sorts?: GridSortState[];
+  filterExpression?: FilterExpression | null;
 }
 
 export interface GridRowClickEvent<T = Record<string, unknown>> {
@@ -153,9 +156,24 @@ export interface FilterExpression {
 
 export interface FilterCondition {
   field: string;
-  type: 'contains' | 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'between' |
-        'startsWith' | 'endsWith' | 'in' | 'before' | 'after' | 'isTrue' | 'isFalse' |
-        'isEmpty' | 'isNotEmpty';
+  type:
+    | 'contains'
+    | 'eq'
+    | 'neq'
+    | 'gt'
+    | 'gte'
+    | 'lt'
+    | 'lte'
+    | 'between'
+    | 'startsWith'
+    | 'endsWith'
+    | 'in'
+    | 'before'
+    | 'after'
+    | 'isTrue'
+    | 'isFalse'
+    | 'isEmpty'
+    | 'isNotEmpty';
   value: unknown;
   valueTo?: unknown;
 }

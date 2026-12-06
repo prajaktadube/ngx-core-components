@@ -41,9 +41,28 @@ function isGridPersistedState(value: unknown): value is GridPersistedState {
       sort => isRecord(sort) && typeof sort['field'] === 'string' && (sort['dir'] === 'asc' || sort['dir'] === 'desc')
     ) &&
     Array.isArray(value['filters']) &&
-    value['filters'].every(filter => isRecord(filter) && typeof filter['field'] === 'string') &&
+    value['filters'].every(
+      filter =>
+        isRecord(filter) &&
+        typeof filter['field'] === 'string' &&
+        typeof filter['value'] === 'string' &&
+        (filter['operator'] === undefined ||
+          filter['operator'] === 'contains' ||
+          filter['operator'] === 'startsWith' ||
+          filter['operator'] === 'endsWith' ||
+          filter['operator'] === 'eq' ||
+          filter['operator'] === 'in') &&
+        (filter['selectedValues'] === undefined ||
+          (Array.isArray(filter['selectedValues']) &&
+            filter['selectedValues'].every(selected => typeof selected === 'string')))
+    ) &&
     Array.isArray(value['groups']) &&
-    value['groups'].every(group => isRecord(group) && typeof group['field'] === 'string') &&
+    value['groups'].every(
+      group =>
+        isRecord(group) &&
+        typeof group['field'] === 'string' &&
+        (group['dir'] === undefined || group['dir'] === 'asc' || group['dir'] === 'desc')
+    ) &&
     Array.isArray(value['hiddenColumns']) &&
     value['hiddenColumns'].every(column => typeof column === 'string') &&
     isRecord(value['columnWidths']) &&
@@ -95,8 +114,9 @@ export class GridStateService {
    * @param state The state object to persist
    */
   saveState(key: string, state: GridPersistedState): void {
+    if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      window.localStorage.setItem(key, JSON.stringify(state));
     } catch (e) {
       console.warn('GridStateService: Failed to save state to localStorage', e);
     }
@@ -108,10 +128,13 @@ export class GridStateService {
    * @returns The persisted state or null if not found
    */
   loadState(key: string): GridPersistedState | null {
+    if (typeof window === 'undefined') return null;
     try {
-      const stateStr = localStorage.getItem(key);
+      const stateStr = window.localStorage.getItem(key);
       if (stateStr) {
-        return JSON.parse(stateStr) as GridPersistedState;
+        const parsed: unknown = JSON.parse(stateStr);
+        if (isGridPersistedState(parsed)) return parsed;
+        console.warn('GridStateService: Ignoring invalid persisted grid state');
       }
     } catch (e) {
       console.warn('GridStateService: Failed to load state from localStorage', e);
@@ -124,8 +147,9 @@ export class GridStateService {
    * @param key Storage key
    */
   clearState(key: string): void {
+    if (typeof window === 'undefined') return;
     try {
-      localStorage.removeItem(key);
+      window.localStorage.removeItem(key);
     } catch (e) {
       console.warn('GridStateService: Failed to clear state', e);
     }
@@ -163,18 +187,19 @@ export class GridStateService {
     // Apply column ordering
     if (state.columnOrder && state.columnOrder.length > 0) {
       const orderedCols: GridColumnDef[] = [];
-      const orderSet = new Set(state.columnOrder);
 
       // Add columns in the saved order
+      const appliedFields = new Set<string>();
       for (const field of state.columnOrder) {
-        if (colMap.has(field)) {
+        if (!appliedFields.has(field) && colMap.has(field)) {
           orderedCols.push(colMap.get(field)!);
+          appliedFields.add(field);
         }
       }
 
       // Add any new columns that weren't in the saved order
       for (const col of columns) {
-        if (!orderSet.has(col.field) && colMap.has(col.field)) {
+        if (!appliedFields.has(col.field) && colMap.has(col.field)) {
           orderedCols.push(colMap.get(col.field)!);
         }
       }

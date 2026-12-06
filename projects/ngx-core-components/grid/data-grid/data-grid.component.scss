@@ -162,12 +162,50 @@
 .grid-table-wrap {
   overflow-x: auto;
   overflow-y: hidden;
+  max-height: none;
+}
+.grid-table-wrap.virtual-scroll {
+  overflow-y: auto;
+  max-height: 600px;
 }
 .grid-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   table-layout: fixed;
+}
+.grid-table.virtual-columns {
+  width: max-content;
+  min-width: 100%;
+}
+.grid-pinned-row {
+  position: sticky;
+  z-index: 20;
+  background: var(--ngx-grid-header-bg, #f8fafc);
+}
+.grid-pinned-bottom {
+  bottom: 0;
+}
+.tree-indent,
+.tree-leaf-spacer {
+  display: inline-block;
+  height: 1px;
+}
+.tree-toggle {
+  width: 20px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ngx-grid-text-secondary, #64748b);
+  cursor: pointer;
+}
+.tree-toggle:hover,
+.tree-toggle:focus-visible {
+  background: var(--ngx-grid-hover-bg, #e2e8f0);
+  color: var(--ngx-input-focus, #4f46e5);
 }
 /* Compact Mode styling */
 .ngx-data-grid.compact .grid-td {
@@ -296,12 +334,12 @@
 .grid-filter-popover,
 .grid-column-chooser-popover,
 .grid-context-menu {
-  position: absolute;
+  position: fixed;
   width: 250px;
   background: var(--ngx-grid-bg-glass, rgba(255, 255, 255, 0.8));
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--ngx-grid-border, #e2e8f0);
   border-radius: 14px;
   box-shadow:
     0 20px 25px -5px rgba(0, 0, 0, 0.08),
@@ -312,6 +350,8 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   gap: 12px;
   font-family: inherit;
   animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -443,7 +483,7 @@
   border: 1px solid var(--ngx-grid-border, #e2e8f0);
   border-radius: 8px;
   padding: 8px;
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--ngx-grid-bg, #ffffff);
 }
 .checklist-item {
   display: flex;
@@ -1056,7 +1096,7 @@ th.pinned-right {
 }
 
 .grid-context-menu {
-  position: absolute;
+  position: fixed;
   width: 215px;
   background: var(--ngx-grid-bg, rgba(255, 255, 255, 0.95));
   backdrop-filter: blur(8px);

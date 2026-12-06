@@ -81,8 +81,9 @@ export function computeColumnAggregateText<T extends object>(rows: T[], col: Gri
   }
   const hasNumeric = rows.some(row => {
     const val = (row as Record<string, unknown>)[col.field];
-    const num = typeof val === 'number' ? val : Number(val);
-    return !isNaN(num);
+    if (typeof val === 'number') return Number.isFinite(val);
+    if (typeof val !== 'string' || val.trim() === '') return false;
+    return Number.isFinite(Number(val));
   });
   if (!hasNumeric) return '-';
   const res = computeAggregate(rows as Record<string, unknown>[], col.field, col.aggregation);
@@ -182,18 +183,27 @@ export function computeVirtualColumnSlice<T>(
   }
 
   const colWidths = unpinned.map(c => widths[c.field] ?? c.width ?? 120);
+  const pinnedLeftWidth = pinnedLeft.reduce((total, col) => total + (widths[col.field] ?? col.width ?? 120), 0);
+  const pinnedRightWidth = pinnedRight.reduce((total, col) => total + (widths[col.field] ?? col.width ?? 120), 0);
+  const unpinnedScrollLeft = Math.max(0, scrollLeft - pinnedLeftWidth);
+  const unpinnedViewportWidth = Math.max(200, viewportWidth - pinnedLeftWidth - pinnedRightWidth);
   let startIdx = 0;
   let offset = 0;
+  let foundStart = false;
   for (let i = 0; i < colWidths.length; i++) {
-    if (offset + colWidths[i] > scrollLeft) {
+    if (offset + colWidths[i] > unpinnedScrollLeft) {
       startIdx = Math.max(0, i - buffer);
+      foundStart = true;
       break;
     }
     offset += colWidths[i];
   }
+  if (!foundStart) {
+    startIdx = Math.max(0, colWidths.length - buffer - 1);
+  }
 
   let endIdx = colWidths.length;
-  const endOffset = scrollLeft + Math.max(200, viewportWidth);
+  const endOffset = unpinnedScrollLeft + unpinnedViewportWidth;
   offset = 0;
   for (let i = 0; i < colWidths.length; i++) {
     offset += colWidths[i];

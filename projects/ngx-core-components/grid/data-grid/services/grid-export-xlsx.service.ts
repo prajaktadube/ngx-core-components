@@ -8,7 +8,6 @@ import { GridColumnDef, GridGroupState } from '../models';
  */
 @Injectable()
 export class GridExportXlsxService {
-
   /**
    * Export data as a native .xlsx binary workbook.
    * Supports: styled headers, auto-column widths, frozen header pane,
@@ -81,11 +80,7 @@ export class GridExportXlsxService {
    * Export data as a native vector PDF document.
    * Supports: title, page numbers, column alignment, landscape/portrait.
    */
-  exportToPdf<T extends object>(
-    data: T[],
-    columns: GridColumnDef<T>[],
-    options?: PdfExportOptions
-  ): void {
+  exportToPdf<T extends object>(data: T[], columns: GridColumnDef<T>[], options?: PdfExportOptions): void {
     if (!data.length || typeof window === 'undefined') return;
 
     const opts: Required<PdfExportOptions> = {
@@ -117,7 +112,7 @@ export class GridExportXlsxService {
     const html = `<!DOCTYPE html>
 <html>
 <head>
-  <title>${opts.title}</title>
+  <title>${this.escapeHtml(opts.title)}</title>
   <style>
     @page {
       size: ${opts.pageSize} ${opts.orientation};
@@ -195,7 +190,7 @@ export class GridExportXlsxService {
 </head>
 <body>
   <div class="pdf-header">
-    <div class="pdf-title">${opts.title}</div>
+    <div class="pdf-title">${this.escapeHtml(opts.title)}</div>
     <div class="pdf-meta">
       ${opts.showDate ? `Generated: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}` : ''}
       <br>Total Records: ${data.length}
@@ -257,9 +252,12 @@ export class GridExportXlsxService {
     xml += '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">';
     xml += '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>';
     xml += '<Default Extension="xml" ContentType="application/xml"/>';
-    xml += '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
-    xml += '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
-    xml += '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>';
+    xml +=
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>';
+    xml +=
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+    xml +=
+      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>';
     sheets.forEach((_, i) => {
       xml += `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
     });
@@ -268,15 +266,18 @@ export class GridExportXlsxService {
   }
 
   private buildRootRels(): string {
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    return (
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
-      '</Relationships>';
+      '</Relationships>'
+    );
   }
 
   private buildWorkbookXml(sheets: XlsxSheet[]): string {
     let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-    xml += '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+    xml +=
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
     xml += '<sheets>';
     sheets.forEach((sheet, i) => {
       xml += `<sheet name="${this.escapeXml(sheet.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`;
@@ -298,36 +299,38 @@ export class GridExportXlsxService {
   }
 
   private buildStyles(): string {
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    return (
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts>' +
       '<fonts count="2">' +
-        '<font><sz val="11"/><color theme="1"/><name val="Calibri"/></font>' +
-        '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+      '<font><sz val="11"/><color theme="1"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
       '</fonts>' +
       '<fills count="3">' +
-        '<fill><patternFill patternType="none"/></fill>' +
-        '<fill><patternFill patternType="gray125"/></fill>' +
-        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>' +
+      '<fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>' +
       '</fills>' +
       '<borders count="2">' +
-        '<border><left/><right/><top/><bottom/><diagonal/></border>' +
-        '<border>' +
-          '<left style="thin"><color rgb="FFCBD5E1"/></left>' +
-          '<right style="thin"><color rgb="FFCBD5E1"/></right>' +
-          '<top style="thin"><color rgb="FFCBD5E1"/></top>' +
-          '<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>' +
-          '<diagonal/>' +
-        '</border>' +
+      '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+      '<border>' +
+      '<left style="thin"><color rgb="FFCBD5E1"/></left>' +
+      '<right style="thin"><color rgb="FFCBD5E1"/></right>' +
+      '<top style="thin"><color rgb="FFCBD5E1"/></top>' +
+      '<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>' +
+      '<diagonal/>' +
+      '</border>' +
       '</borders>' +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
       '<cellXfs count="4">' +
-        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
-        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
-        '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
       '</cellXfs>' +
-      '</styleSheet>';
+      '</styleSheet>'
+    );
   }
 
   private buildSheetXml(sheet: XlsxSheet, sst: SharedStringTable, opts: Required<XlsxExportOptions>): string {
@@ -407,7 +410,9 @@ export class GridExportXlsxService {
 
     // Colgroup for column widths
     html += '<colgroup>';
-    colWidths.forEach(w => { html += `<col style="width:${w}%">`; });
+    colWidths.forEach(w => {
+      html += `<col style="width:${w}%">`;
+    });
     html += '</colgroup>';
 
     // Header
@@ -503,7 +508,7 @@ export class GridExportXlsxService {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
 
@@ -515,7 +520,7 @@ export class GridExportXlsxService {
  * without compression (STORE method) for simplicity and zero dependencies.
  */
 class XlsxZipBuilder {
-  private files: { name: string; content: Uint8Array; }[] = [];
+  private files: { name: string; content: Uint8Array }[] = [];
 
   addFile(name: string, content: string): void {
     this.files.push({ name, content: new TextEncoder().encode(content) });
@@ -534,16 +539,16 @@ class XlsxZipBuilder {
       const localHeader = new Uint8Array(30 + nameBytes.length);
       const lhView = new DataView(localHeader.buffer);
       lhView.setUint32(0, 0x04034b50, true); // signature
-      lhView.setUint16(4, 20, true);          // version needed
-      lhView.setUint16(6, 0, true);           // flags
-      lhView.setUint16(8, 0, true);           // compression (STORE)
-      lhView.setUint16(10, 0, true);          // mod time
-      lhView.setUint16(12, 0, true);          // mod date
-      lhView.setUint32(14, crc, true);        // crc32
+      lhView.setUint16(4, 20, true); // version needed
+      lhView.setUint16(6, 0, true); // flags
+      lhView.setUint16(8, 0, true); // compression (STORE)
+      lhView.setUint16(10, 0, true); // mod time
+      lhView.setUint16(12, 0, true); // mod date
+      lhView.setUint32(14, crc, true); // crc32
       lhView.setUint32(18, file.content.length, true); // compressed size
       lhView.setUint32(22, file.content.length, true); // uncompressed size
-      lhView.setUint16(26, nameBytes.length, true);    // name length
-      lhView.setUint16(28, 0, true);                   // extra length
+      lhView.setUint16(26, nameBytes.length, true); // name length
+      lhView.setUint16(28, 0, true); // extra length
       localHeader.set(nameBytes, 30);
 
       parts.push(localHeader);
@@ -552,23 +557,23 @@ class XlsxZipBuilder {
       // Central directory entry
       const cdEntry = new Uint8Array(46 + nameBytes.length);
       const cdView = new DataView(cdEntry.buffer);
-      cdView.setUint32(0, 0x02014b50, true);  // signature
-      cdView.setUint16(4, 20, true);           // version made by
-      cdView.setUint16(6, 20, true);           // version needed
-      cdView.setUint16(8, 0, true);            // flags
-      cdView.setUint16(10, 0, true);           // compression
-      cdView.setUint16(12, 0, true);           // mod time
-      cdView.setUint16(14, 0, true);           // mod date
-      cdView.setUint32(16, crc, true);         // crc32
+      cdView.setUint32(0, 0x02014b50, true); // signature
+      cdView.setUint16(4, 20, true); // version made by
+      cdView.setUint16(6, 20, true); // version needed
+      cdView.setUint16(8, 0, true); // flags
+      cdView.setUint16(10, 0, true); // compression
+      cdView.setUint16(12, 0, true); // mod time
+      cdView.setUint16(14, 0, true); // mod date
+      cdView.setUint32(16, crc, true); // crc32
       cdView.setUint32(20, file.content.length, true); // compressed size
       cdView.setUint32(24, file.content.length, true); // uncompressed size
-      cdView.setUint16(28, nameBytes.length, true);    // name length
-      cdView.setUint16(30, 0, true);           // extra length
-      cdView.setUint16(32, 0, true);           // comment length
-      cdView.setUint16(34, 0, true);           // disk number start
-      cdView.setUint16(36, 0, true);           // internal attrs
-      cdView.setUint32(38, 0, true);           // external attrs
-      cdView.setUint32(42, offset, true);      // local header offset
+      cdView.setUint16(28, nameBytes.length, true); // name length
+      cdView.setUint16(30, 0, true); // extra length
+      cdView.setUint16(32, 0, true); // comment length
+      cdView.setUint16(34, 0, true); // disk number start
+      cdView.setUint16(36, 0, true); // internal attrs
+      cdView.setUint32(38, 0, true); // external attrs
+      cdView.setUint32(42, offset, true); // local header offset
       cdEntry.set(nameBytes, 46);
       centralDir.push(cdEntry);
 
@@ -587,13 +592,13 @@ class XlsxZipBuilder {
     const eocd = new Uint8Array(22);
     const eocdView = new DataView(eocd.buffer);
     eocdView.setUint32(0, 0x06054b50, true); // signature
-    eocdView.setUint16(4, 0, true);          // disk number
-    eocdView.setUint16(6, 0, true);          // disk with CD
-    eocdView.setUint16(8, this.files.length, true);  // entries on disk
+    eocdView.setUint16(4, 0, true); // disk number
+    eocdView.setUint16(6, 0, true); // disk with CD
+    eocdView.setUint16(8, this.files.length, true); // entries on disk
     eocdView.setUint16(10, this.files.length, true); // total entries
-    eocdView.setUint32(12, cdSize, true);    // CD size
-    eocdView.setUint32(16, cdOffset, true);  // CD offset
-    eocdView.setUint16(20, 0, true);         // comment length
+    eocdView.setUint32(12, cdSize, true); // CD size
+    eocdView.setUint32(16, cdOffset, true); // CD offset
+    eocdView.setUint16(20, 0, true); // comment length
     parts.push(eocd);
 
     return new Blob(parts, { type: 'application/zip' });
@@ -601,14 +606,14 @@ class XlsxZipBuilder {
 
   /** CRC-32 computation (IEEE 802.3 polynomial) */
   private crc32(data: Uint8Array): number {
-    let crc = 0xFFFFFFFF;
+    let crc = 0xffffffff;
     for (let i = 0; i < data.length; i++) {
       crc ^= data[i];
       for (let j = 0; j < 8; j++) {
-        crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
       }
     }
-    return (crc ^ 0xFFFFFFFF) >>> 0;
+    return (crc ^ 0xffffffff) >>> 0;
   }
 }
 

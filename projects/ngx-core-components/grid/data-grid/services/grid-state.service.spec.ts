@@ -33,4 +33,19 @@ describe('GridStateService saved views', () => {
     expect(() => service.importSavedView('{broken')).toThrow();
     expect(() => service.exportSavedView(' ', state)).toThrowError('A saved grid view must have a non-empty name.');
   });
+
+  it('ignores malformed local state and prevents duplicate columns when applying a saved order', () => {
+    const service = new GridStateService();
+    const columns = [
+      { field: 'name', title: 'Name' },
+      { field: 'role', title: 'Role' },
+    ];
+    const ordered = service.applyState({ ...state, columnOrder: ['role', 'role', 'unknown'] }, columns);
+    expect(ordered.map(column => column.field)).toEqual(['role', 'name']);
+
+    spyOn(window.localStorage, 'getItem').and.returnValue('{"page":"invalid"}');
+    spyOn(console, 'warn');
+    expect(service.loadState('grid')).toBeNull();
+    expect(console.warn).toHaveBeenCalled();
+  });
 });
