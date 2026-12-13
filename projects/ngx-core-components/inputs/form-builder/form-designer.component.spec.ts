@@ -42,7 +42,7 @@ describe('FormDesignerComponent', () => {
     fixture.detectChanges();
 
     component.applyTemplate('employee-onboarding');
-    expect(component.designerFields().length).toBe(8);
+    expect(component.designerFields().length).toBe(9);
     expect(component.availableSteps()).toEqual([0, 1]);
     expect(component.stepDisplayName(0, 0)).toBe('1. Applicant Info');
 
@@ -55,7 +55,7 @@ describe('FormDesignerComponent', () => {
 
     component.activeStepFilter.set('all');
     component.duplicateField(0);
-    expect(component.designerFields().length).toBe(9);
+    expect(component.designerFields().length).toBe(10);
     expect(component.designerFields()[1].key).toBe('sec_1_copy');
 
     component.moveField(1, 1);
@@ -81,7 +81,7 @@ describe('FormDesignerComponent', () => {
     expect(component.selectedField()?.pattern).toBe('^https?:\\/\\/.+');
 
     component.updateSelectedProp('key', component.designerFields()[0].key);
-    expect(component.schemaWarnings().some(w => w.includes('Duplicate field key'))).toBeTrue();
+    expect(component.schemaWarnings().some(w => w.includes('Duplicate form field key'))).toBeTrue();
 
     component.updateSelectedProp('key', 'website');
     component.addCondition();

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { NGX_CORE_I18N, type NgxCoreI18n } from 'ngx-core-components/i18n';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { DateRangePickerComponent } from '../date-range-picker/date-range-picker.component';
@@ -693,7 +693,14 @@ export class FormBuilderComponent {
         });
 
         this.formState.set(next);
-        if (this.stepIndex() >= this.steps().length && this.steps().length > 0) {
+      },
+      { allowSignalWrites: true }
+    );
+
+    effect(
+      () => {
+        const stepCount = this.steps().length;
+        if (stepCount > 0 && untracked(() => this.stepIndex()) >= stepCount) {
           this.stepIndex.set(0);
         }
       },
