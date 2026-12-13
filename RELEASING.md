@@ -56,14 +56,18 @@ CI additionally runs the packed-consumer compatibility check against Angular
 
 Every branch push runs CI; a local commit starts GitHub Actions only after the
 branch is pushed. To release accumulated commits, first ensure the desired
-version is committed in the root `package.json`, `package-lock.json`, and
-library `package.json`, then open **Actions → Release Package → Run workflow**,
-select the branch to release, and enter that exact version (without the `v`).
-The workflow verifies the branch and version, runs the full checks and Angular
-compatibility matrix, publishes the verified tarball to npm, and creates a
-`vX.Y.Z` GitHub Release with generated notes after a successful publish. The
-workflow run therefore releases the selected branch's current commit,
-including all commits already pushed to it.
+version is not already published, then open **Actions → Release Package → Run
+workflow**, select the branch to release, and enter the new version (without
+the `v`). The workflow updates the root and library package versions and lock
+file, then commits that version bump to the selected branch. It runs the full
+checks and Angular compatibility matrix on the versioned commit, publishes the
+verified tarball to npm, and creates a `vX.Y.Z` GitHub Release with generated
+notes after a successful publish. The workflow run therefore releases the
+selected branch's current commit, including all commits already pushed to it.
+
+The Actions `GITHUB_TOKEN` must be allowed to push to the selected branch. If
+the checks fail after the version bump, that bump commit remains on the branch;
+fix the failure, push the fix, and rerun using the same version.
 
 Pushing a `vX.Y.Z` tag remains supported and runs the same verification and
 publishing checks. The workflow checks formatting for changed project source

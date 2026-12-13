@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version; must match the committed package version (for example 0.3.38)'
+        description: 'New version to release; package metadata will be updated automatically (for example 0.3.38)'
         required: true
         type: string
 
@@ -19,26 +19,113 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    outputs:
-      release_tag: ${{ steps.release-tag.outputs.tag }}
+  prepare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_tag: ${{ steps.release.outputs.tag }}
+      commit_sha: ${{ steps.release.outputs.sha }}
     steps:
-      - name: Checkout tagged commit
+      - name: Checkout selected branch or release tag
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set release tag
-        id: release-tag
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Bump package version and push release commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          node <<'NODE'
+          const workspace = require('./package.json');
+          const library = require('./projects/ngx-core-components/package.json');
+          const lock = require('./package-lock.json');
+          const current = library.version;
+          const requested = process.env.RELEASE_VERSION;
+          const pattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+          if (!pattern.test(requested)) {
+            throw new Error('Enter a stable semantic version such as 0.3.38 (without the v prefix).');
+          }
+          if (
+            workspace.version !== current ||
+            lock.version !== current ||
+            lock.packages?.['']?.version !== current
+          ) {
+            throw new Error('Workspace, library, and lockfile versions must match before releasing.');
+          }
+
+          const compare = (left, right) => {
+            const a = left.split('.').map(Number);
+            const b = right.split('.').map(Number);
+            for (let index = 0; index < 3; index += 1) {
+              if (a[index] !== b[index]) return a[index] - b[index];
+            }
+            return 0;
+          };
+
+          if (!pattern.test(current)) {
+            throw new Error(`Current package version ${current} is not a stable semantic version.`);
+          }
+          if (compare(requested, current) < 0) {
+            throw new Error(`Requested version ${requested} must not be older than the current package version ${current}.`);
+          }
+          NODE
+
+          release_tag="v$RELEASE_VERSION"
+          if git show-ref --verify --quiet "refs/tags/$release_tag"; then
+            echo "Release tag $release_tag already exists."
+            exit 1
+          fi
+          if npm view "ngx-core-components@$RELEASE_VERSION" version >/dev/null 2>&1; then
+            echo "Version $RELEASE_VERSION is already published."
+            exit 1
+          fi
+
+          current_version="$(node -p "require('./projects/ngx-core-components/package.json').version")"
+          if [ "$RELEASE_VERSION" != "$current_version" ]; then
+            npm version "$RELEASE_VERSION" --no-git-tag-version
+            npm pkg set "version=$RELEASE_VERSION" --prefix projects/ngx-core-components
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json projects/ngx-core-components/package.json
+            git commit -m "chore(release): $release_tag"
+            git push origin "HEAD:$GITHUB_REF"
+          else
+            echo "Version $RELEASE_VERSION is already committed; reusing the selected branch commit."
+          fi
+
+      - name: Set release tag and commit
+        id: release
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             echo "tag=v$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           else
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           fi
+
+  verify:
+    needs: prepare
+    outputs:
+      release_tag: ${{ needs.prepare.outputs.release_tag }}
+      commit_sha: ${{ needs.prepare.outputs.commit_sha }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout prepared release commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit_sha }}
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -51,7 +138,7 @@ jobs:
 
       - name: Verify tag and package version
         env:
-          RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
         run: |
           if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             echo "Release version must use semantic version format, such as v1.2.3."
@@ -70,10 +157,12 @@ jobs:
         run: npm run lint
 
       - name: Check formatting since previous release
+        env:
+          RELEASE_COMMIT: ${{ needs.prepare.outputs.commit_sha }}
         run: |
-          previous_tag="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
+          previous_tag="$(git describe --tags --abbrev=0 "${RELEASE_COMMIT}^" 2>/dev/null || true)"
           if [ -n "$previous_tag" ]; then
-            mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z "$previous_tag...${GITHUB_SHA}" -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
+            mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z "$previous_tag...${RELEASE_COMMIT}" -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
             node scripts/check-changed-format.mjs "$previous_tag" "${files[@]}"
           else
             echo "No previous release tag exists; skipping the incremental formatting check for this first tagged release."
@@ -111,14 +200,17 @@ jobs:
           if-no-files-found: error
 
   angular-compatibility:
+    needs: prepare
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         angular: [20, 21]
     steps:
-      - name: Checkout tagged commit
+      - name: Checkout prepared release commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.commit_sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -135,7 +227,7 @@ jobs:
         run: npm run test:consumer
 
   publish:
-    needs: [verify, angular-compatibility]
+    needs: [prepare, verify, angular-compatibility]
     runs-on: ubuntu-latest
     environment: npm-release
     permissions:
@@ -156,7 +248,7 @@ jobs:
       - name: Publish verified artifact
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          RELEASE_TAG: ${{ needs.verify.outputs.release_tag }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
             echo "The NPM_TOKEN repository or environment secret is required."
@@ -175,7 +267,7 @@ jobs:
           npm publish "$1" --access public
 
   create-release:
-    needs: [verify, angular-compatibility, publish]
+    needs: [prepare, verify, angular-compatibility, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -183,7 +275,7 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.verify.outputs.release_tag }}
-          target_commitish: ${{ github.sha }}
+          tag_name: ${{ needs.prepare.outputs.release_tag }}
+          target_commitish: ${{ needs.prepare.outputs.commit_sha }}
           generate_release_notes: true
-          name: ${{ needs.verify.outputs.release_tag }}
+          name: ${{ needs.prepare.outputs.release_tag }}

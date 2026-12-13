@@ -2,11 +2,11 @@
 
 ## Completed in this pass
 
-- Replaced the push-to-main npm publishing workflow with a version-matched
-  release workflow. It supports pushed tags and a **Run workflow** button in
-  GitHub Actions; the manual run validates the selected branch/version, runs
-  all checks, publishes the verified tarball, and creates the GitHub Release
-  behind the `npm-release` GitHub environment.
+- Replaced the push-to-main npm publishing workflow with a release workflow.
+  It supports pushed tags and a **Run workflow** button in GitHub Actions; the
+  manual run bumps and commits the requested package version to the selected
+  branch, runs all checks, publishes the verified tarball, and creates the
+  GitHub Release behind the `npm-release` GitHub environment.
 - Configured CI to run on pushes to every branch, as well as pull requests
   targeting `main` or `master`. A local commit triggers CI once pushed.
 - Aligned the workspace Node/npm requirements, ESLint major, Angular Forms peer
