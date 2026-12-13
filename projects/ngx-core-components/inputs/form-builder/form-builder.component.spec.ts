@@ -206,4 +206,62 @@ describe('FormBuilderComponent', () => {
     expect(submitted).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
   });
+
+  it('enforces minLength, pattern, and cross-field matchField validation', async () => {
+    const fixture = TestBed.createComponent(FormBuilderComponent);
+    fixture.componentRef.setInput('fields', [
+      {
+        key: 'code',
+        label: 'Code',
+        minLength: 4,
+        pattern: '^[A-Z0-9]+$',
+        patternMessage: 'Uppercase alphanumeric only',
+      },
+      { key: 'email', label: 'Email', type: 'email', value: 'a@b.com' },
+      {
+        key: 'confirmEmail',
+        label: 'Confirm Email',
+        type: 'email',
+        matchField: 'email',
+        matchFieldMessage: 'Emails must match.',
+      },
+    ]);
+    fixture.componentRef.setInput('value', { code: 'ab', email: 'a@b.com', confirmEmail: 'x@y.com' });
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    await component.submit(new Event('submit'));
+    expect(component.validationErrors()['code']).toBe('Minimum length is 4 characters.');
+    expect(component.validationErrors()['confirmEmail']).toBe('Emails must match.');
+
+    component.updateValue('code', 'abcd');
+    await component.submit(new Event('submit'));
+    expect(component.validationErrors()['code']).toBe('Uppercase alphanumeric only');
+
+    component.updateValue('code', 'ABCD');
+    component.updateValue('confirmEmail', 'a@b.com');
+    const submitted = jasmine.createSpy('submitted');
+    component.formSubmit.subscribe(submitted);
+    await component.submit(new Event('submit'));
+    expect(submitted).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders rich controls and skips sections from validation', async () => {
+    const fixture = TestBed.createComponent(FormBuilderComponent);
+    fixture.componentRef.setInput('fields', [
+      { key: 'sec', label: 'Rich Section', type: 'section', hint: 'Details' },
+      { key: 'rating', label: 'Rating', type: 'rating', max: 5 },
+      { key: 'tags', label: 'Tags', type: 'tag-input' },
+      { key: 'slider', label: 'Slider', type: 'slider', min: 0, max: 100 },
+      { key: 'mode', label: 'Mode', type: 'segmented-control', options: [{ label: 'Fast', value: 'fast' }] },
+    ]);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('.form-section-header')?.textContent).toContain('Rich Section');
+    expect(el.querySelector('ngx-rating')).not.toBeNull();
+    expect(el.querySelector('ngx-tag-input')).not.toBeNull();
+    expect(el.querySelector('ngx-slider')).not.toBeNull();
+    expect(el.querySelector('ngx-segmented-control')).not.toBeNull();
+  });
 });

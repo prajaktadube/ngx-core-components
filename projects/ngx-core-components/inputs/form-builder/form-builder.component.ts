@@ -1,6 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { NGX_CORE_I18N, type NgxCoreI18n } from 'ngx-core-components/i18n';
+import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
+import { DateRangePickerComponent } from '../date-range-picker/date-range-picker.component';
+import { type DropdownOption } from '../dropdown/dropdown.component';
+import { FileUploadComponent } from '../file-upload/file-upload.component';
+import { MultiSelectComponent } from '../multi-select/multi-select.component';
+import { RatingComponent } from '../rating/rating.component';
+import { SegmentedControlComponent, type SegmentedOption } from '../segmented-control/segmented-control.component';
+import { SignaturePadComponent } from '../signature-pad/signature-pad.component';
+import { SliderComponent } from '../slider/slider.component';
+import { TagInputComponent } from '../tag-input/tag-input.component';
 
 export interface FormBuilderOption {
   label: string;
@@ -38,23 +48,35 @@ export interface FormBuilderField {
     | 'slider'
     | 'range'
     | 'autocomplete'
-    | 'tag-input';
+    | 'tag-input'
+    | 'section';
   placeholder?: string;
   required?: boolean;
+  requiredMessage?: string;
   disabled?: boolean;
   options?: FormBuilderOption[];
   value?: unknown;
   min?: number | string;
   max?: number | string;
   step?: number;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  patternMessage?: string;
+  matchField?: string;
+  matchFieldMessage?: string;
+  accept?: string;
+  multiple?: boolean;
+  maxSize?: number;
   colSpan?: number; // 1 to 12 column span
   conditions?: FormBuilderCondition[];
   hint?: string;
   formStep?: number;
+  stepTitle?: string;
   asyncValidator?: (value: unknown, formValue: Readonly<Record<string, unknown>>) => Promise<string | null>;
 }
 
-function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n['formBuilder']): string[] {
+export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n['formBuilder']): string[] {
   const fieldKeys = new Set<string>();
   const errors: string[] = [];
 
@@ -105,9 +127,20 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
 @Component({
   selector: 'ngx-form-builder',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    MultiSelectComponent,
+    AutocompleteComponent,
+    DateRangePickerComponent,
+    FileUploadComponent,
+    RatingComponent,
+    SegmentedControlComponent,
+    SignaturePadComponent,
+    SliderComponent,
+    TagInputComponent,
+  ],
   template: `
-    <form class="ngx-form-builder" (submit)="submit($event)">
+    <form class="ngx-form-builder" [attr.dir]="activeI18n().dir || 'ltr'" (submit)="submit($event)">
       @if (schemaErrors().length > 0) {
         <ul class="form-schema-errors" role="alert">
           @for (error of schemaErrors(); track error) {
@@ -115,128 +148,260 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
           }
         </ul>
       }
+
+      @if (steps().length > 1) {
+        <div class="form-step-header" role="list" [attr.aria-label]="activeI18n().formBuilder.steps">
+          @for (step of steps(); track step; let idx = $index) {
+            <button
+              type="button"
+              class="step-chip"
+              [class.active]="idx === stepIndex()"
+              [class.completed]="idx < stepIndex()"
+              (click)="goToStep(idx)"
+            >
+              <span class="step-num">{{ idx + 1 }}</span>
+              <span class="step-name">{{ stepTitleFor(step, idx) }}</span>
+            </button>
+          }
+        </div>
+      }
+
       <div class="form-grid">
         @for (field of currentStepFields(); track field.key) {
-          <div
-            class="form-field-wrap"
-            [style.grid-column]="'span ' + (field.colSpan || 12)"
-            [class.checkbox-field]="field.type === 'checkbox'"
-          >
-            @if (field.type !== 'checkbox') {
-              <label class="field-label" [attr.for]="field.key">
-                {{ field.label }}
-                @if (field.required) {
-                  <strong class="req-star">*</strong>
-                }
-              </label>
-            }
-
-            @switch (field.type || 'text') {
-              @case ('textarea') {
-                <textarea
-                  [id]="field.key"
-                  [placeholder]="field.placeholder || ''"
-                  [required]="field.required || false"
-                  [disabled]="isFieldDisabled(field)"
-                  [value]="valueFor(field.key)"
-                  (input)="updateValue(field.key, $any($event.target).value)"
-                ></textarea>
+          @if (field.type === 'section') {
+            <div class="form-section-header" [style.grid-column]="'span ' + (field.colSpan || 12)">
+              <h4>{{ field.label }}</h4>
+              @if (field.hint) {
+                <p>{{ field.hint }}</p>
               }
-              @case ('select') {
-                <select
-                  [id]="field.key"
-                  [required]="field.required || false"
-                  [disabled]="isFieldDisabled(field)"
-                  [value]="valueFor(field.key)"
-                  (change)="updateValue(field.key, readOptionValue(field, $any($event.target).value))"
-                >
-                  <option value="">{{ i18n.dropdown.selectPlaceholder }}</option>
-                  @for (option of field.options || []; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+            </div>
+          } @else {
+            <div
+              class="form-field-wrap"
+              [style.grid-column]="'span ' + (field.colSpan || 12)"
+              [class.checkbox-field]="field.type === 'checkbox'"
+            >
+              @if (field.type !== 'checkbox' && field.type !== 'switch') {
+                <label class="field-label" [attr.for]="field.key">
+                  {{ field.label }}
+                  @if (field.required) {
+                    <strong class="req-star">*</strong>
                   }
-                </select>
+                </label>
               }
-              @case ('checkbox') {
-                <label class="checkbox-label">
-                  <input
-                    type="checkbox"
+
+              @switch (field.type || 'text') {
+                @case ('textarea') {
+                  <textarea
                     [id]="field.key"
-                    [checked]="!!valueFor(field.key)"
+                    [placeholder]="field.placeholder || ''"
                     [required]="field.required || false"
                     [disabled]="isFieldDisabled(field)"
-                    (change)="updateValue(field.key, $any($event.target).checked)"
-                  />
-                  <span class="field-label"
-                    >{{ field.label }}
-                    @if (field.required) {
-                      <strong class="req-star">*</strong>
-                    }
-                  </span>
-                </label>
-              }
-              @case ('switch') {
-                <label class="switch-wrap">
-                  <input
-                    type="checkbox"
+                    [value]="valueFor(field.key)"
+                    (input)="updateValue(field.key, $any($event.target).value)"
+                  ></textarea>
+                }
+                @case ('select') {
+                  <select
                     [id]="field.key"
-                    [checked]="!!valueFor(field.key)"
+                    [required]="field.required || false"
                     [disabled]="isFieldDisabled(field)"
-                    (change)="updateValue(field.key, $any($event.target).checked)"
+                    [value]="valueFor(field.key)"
+                    (change)="updateValue(field.key, readOptionValue(field, $any($event.target).value))"
+                  >
+                    <option value="" [selected]="valueFor(field.key) === ''">
+                      {{ activeI18n().dropdown.selectPlaceholder }}
+                    </option>
+                    @for (option of field.options || []; track option.value) {
+                      <option [value]="option.value" [selected]="'' + option.value === '' + valueFor(field.key)">
+                        {{ option.label }}
+                      </option>
+                    }
+                  </select>
+                }
+                @case ('multi-select') {
+                  <ngx-multi-select
+                    [options]="dropdownOptionsFor(field)"
+                    [values]="arrayValueFor(field.key)"
+                    [placeholder]="field.placeholder || null"
+                    [disabled]="isFieldDisabled(field)"
+                    [filterable]="true"
+                    (valuesChange)="updateValue(field.key, $event)"
                   />
-                  <span class="switch-slider"></span>
-                  <span class="field-label">{{ field.label }}</span>
-                </label>
+                }
+                @case ('autocomplete') {
+                  <ngx-autocomplete
+                    [options]="dropdownOptionsFor(field)"
+                    [value]="valueFor(field.key)"
+                    [placeholder]="field.placeholder || null"
+                    [disabled]="isFieldDisabled(field)"
+                    (valueChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('segmented-control') {
+                  <ngx-segmented-control
+                    [options]="segmentedOptionsFor(field)"
+                    [value]="valueFor(field.key) || null"
+                    [disabled]="isFieldDisabled(field)"
+                    (valueChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('checkbox') {
+                  <label class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      [id]="field.key"
+                      [checked]="!!valueFor(field.key)"
+                      [required]="field.required || false"
+                      [disabled]="isFieldDisabled(field)"
+                      (change)="updateValue(field.key, $any($event.target).checked)"
+                    />
+                    <span class="field-label">
+                      {{ field.label }}
+                      @if (field.required) {
+                        <strong class="req-star">*</strong>
+                      }
+                    </span>
+                  </label>
+                }
+                @case ('switch') {
+                  <label class="switch-wrap">
+                    <input
+                      type="checkbox"
+                      [id]="field.key"
+                      [checked]="!!valueFor(field.key)"
+                      [disabled]="isFieldDisabled(field)"
+                      (change)="updateValue(field.key, $any($event.target).checked)"
+                    />
+                    <span class="switch-slider"></span>
+                    <span class="field-label">
+                      {{ field.label }}
+                      @if (field.required) {
+                        <strong class="req-star">*</strong>
+                      }
+                    </span>
+                  </label>
+                }
+                @case ('rating') {
+                  <ngx-rating
+                    [max]="numericBound(field.max, 5)"
+                    [value]="numberValueFor(field.key, 0)"
+                    [readonly]="isFieldDisabled(field)"
+                    [showValue]="true"
+                    (ratingChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('slider') {
+                  @for (gen of [resetGeneration()]; track gen) {
+                    <ngx-slider
+                      [min]="numericBound(field.min, 0)"
+                      [max]="numericBound(field.max, 100)"
+                      [step]="field.step || 1"
+                      [initialValue]="numberValueFor(field.key, numericBound(field.min, 0))"
+                      [disabled]="isFieldDisabled(field)"
+                      (valueChange)="updateValue(field.key, $event)"
+                    />
+                  }
+                }
+                @case ('range') {
+                  @for (gen of [resetGeneration()]; track gen) {
+                    <ngx-slider
+                      [min]="numericBound(field.min, 0)"
+                      [max]="numericBound(field.max, 100)"
+                      [step]="field.step || 1"
+                      [initialValue]="numberValueFor(field.key, numericBound(field.min, 0))"
+                      [disabled]="isFieldDisabled(field)"
+                      (valueChange)="updateValue(field.key, $event)"
+                    />
+                  }
+                }
+                @case ('tag-input') {
+                  <ngx-tag-input
+                    [tags]="stringArrayValueFor(field.key)"
+                    [placeholder]="field.placeholder || 'Add tag...'"
+                    [disabled]="isFieldDisabled(field)"
+                    (tagsChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('date-range') {
+                  <ngx-date-range-picker
+                    [start]="dateRangePart(field.key, 'start')"
+                    [end]="dateRangePart(field.key, 'end')"
+                    [disabled]="isFieldDisabled(field)"
+                    (rangeChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('file-upload') {
+                  @for (gen of [resetGeneration()]; track gen) {
+                    <ngx-file-upload
+                      [accept]="field.accept || ''"
+                      [multiple]="!!field.multiple"
+                      [maxSize]="field.maxSize || 0"
+                      [disabled]="isFieldDisabled(field)"
+                      (filesSelected)="onFilesSelected(field.key, $event)"
+                    />
+                  }
+                }
+                @case ('signature-pad') {
+                  @for (gen of [resetGeneration()]; track gen) {
+                    <ngx-signature-pad
+                      [width]="300"
+                      [height]="130"
+                      (signatureChange)="updateValue(field.key, $event)"
+                      (cleared)="updateValue(field.key, '')"
+                    />
+                  }
+                }
+                @case ('color-picker') {
+                  <input
+                    type="color"
+                    [id]="field.key"
+                    [value]="valueFor(field.key) || '#4f46e5'"
+                    [disabled]="isFieldDisabled(field)"
+                    (change)="updateValue(field.key, $any($event.target).value)"
+                  />
+                }
+                @default {
+                  <input
+                    [id]="field.key"
+                    [type]="field.type || 'text'"
+                    [placeholder]="field.placeholder || ''"
+                    [required]="field.required || false"
+                    [disabled]="isFieldDisabled(field)"
+                    [min]="field.min ?? null"
+                    [max]="field.max ?? null"
+                    [step]="field.step ?? null"
+                    [value]="valueFor(field.key)"
+                    (input)="updateValue(field.key, coerceInputValue(field, $any($event.target).value))"
+                  />
+                }
               }
-              @case ('range') {}
-              @case ('color-picker') {
-                <input
-                  type="color"
-                  [id]="field.key"
-                  [value]="valueFor(field.key) || '#4f46e5'"
-                  [disabled]="isFieldDisabled(field)"
-                  (change)="updateValue(field.key, $any($event.target).value)"
-                />
-              }
-              @default {
-                <input
-                  [id]="field.key"
-                  [type]="field.type || 'text'"
-                  [placeholder]="field.placeholder || ''"
-                  [required]="field.required || false"
-                  [disabled]="isFieldDisabled(field)"
-                  [min]="field.min ?? null"
-                  [max]="field.max ?? null"
-                  [step]="field.step ?? null"
-                  [value]="valueFor(field.key)"
-                  (input)="updateValue(field.key, coerceInputValue(field, $any($event.target).value))"
-                />
-              }
-            }
 
-            @if (field.hint) {
-              <div class="field-hint">{{ field.hint }}</div>
-            }
-            @if (validationErrors()[field.key]; as validationError) {
-              <div class="field-error" role="alert">{{ validationError }}</div>
-            }
-          </div>
+              @if (field.hint) {
+                <div class="field-hint">{{ field.hint }}</div>
+              }
+              @if (validationErrors()[field.key]; as validationError) {
+                <div class="field-error" role="alert">{{ validationError }}</div>
+              }
+            </div>
+          }
         }
       </div>
 
       @if (steps().length > 1) {
-        <nav class="form-step-actions" [attr.aria-label]="i18n.formBuilder.steps">
+        <nav class="form-step-actions" [attr.aria-label]="activeI18n().formBuilder.steps">
           <button type="button" (click)="previousStep()" [disabled]="stepIndex() === 0 || pending()">
-            {{ i18n.formBuilder.previousStep }}
+            {{ activeI18n().formBuilder.previousStep }}
           </button>
-          <span aria-live="polite">{{ i18n.formBuilder.stepProgress(stepIndex() + 1, steps().length) }}</span>
+          <span aria-live="polite">{{ activeI18n().formBuilder.stepProgress(stepIndex() + 1, steps().length) }}</span>
           @if (!isLastStep()) {
             <button type="button" (click)="nextStep()" [disabled]="pending() || schemaErrors().length > 0">
-              {{ i18n.formBuilder.nextStep }}
+              {{ activeI18n().formBuilder.nextStep }}
             </button>
           }
         </nav>
       }
-      @if (showSubmit() && isLastStep()) {
+      @if (showSubmit() && !readOnly() && isLastStep()) {
         <div class="form-actions">
           <button
             type="submit"
@@ -250,7 +415,7 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
       }
       <div class="form-status" aria-live="polite">
         @if (pending()) {
-          {{ i18n.formBuilder.validating }}
+          {{ activeI18n().formBuilder.validating }}
         }
       </div>
     </form>
@@ -264,10 +429,70 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
         font-family: var(--ngx-font-family, inherit);
         color: var(--text-primary, #0f172a);
       }
+      .form-step-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--ngx-input-border, #e2e8f0);
+      }
+      .step-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--ngx-input-border, #cbd5e1);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .step-chip.active {
+        border-color: var(--ngx-btn-primary-bg, #4f46e5);
+        background: rgba(79, 70, 229, 0.1);
+        color: var(--ngx-btn-primary-bg, #4f46e5);
+      }
+      .step-chip.completed {
+        border-color: #10b981;
+        color: #059669;
+      }
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: currentColor;
+        color: #fff;
+        font-size: 10px;
+        -webkit-text-fill-color: #fff;
+      }
+      .step-chip:not(.active):not(.completed) .step-num {
+        background: #94a3b8;
+      }
       .form-grid {
         display: grid;
         grid-template-columns: repeat(12, 1fr);
         gap: 14px;
+      }
+      .form-section-header {
+        padding: 8px 0 4px;
+        border-bottom: 1px solid var(--ngx-input-border, #e2e8f0);
+      }
+      .form-section-header h4 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .form-section-header p {
+        margin: 3px 0 0;
+        font-size: 12px;
+        color: #64748b;
       }
       .form-schema-errors {
         color: var(--ngx-input-error, #b91c1c);
@@ -276,6 +501,7 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
         display: flex;
         flex-direction: column;
         gap: 6px;
+        min-width: 0;
       }
       .field-label {
         font-size: 12px;
@@ -323,7 +549,7 @@ function findSchemaErrors(fields: FormBuilderField[], translations: NgxCoreI18n[
       .form-step-actions button:last-child {
         margin-left: auto;
       }
-      input:not([type='checkbox']):not([type='color']),
+      input:not([type='checkbox']):not([type='color']):not([type='range']),
       textarea,
       select {
         width: 100%;
@@ -411,15 +637,21 @@ export class FormBuilderComponent {
   value = input<Record<string, unknown>>({});
   submitLabel = input<string>('Submit');
   showSubmit = input<boolean>(true);
+  readOnly = input<boolean>(false);
+  stepTitles = input<Record<number, string>>({});
+  i18nOverride = input<NgxCoreI18n | null>(null);
 
   formSubmit = output<Record<string, unknown>>();
   formChange = output<Record<string, unknown>>();
 
+  readonly activeI18n = computed(() => this.i18nOverride() ?? this.i18n);
   private formState = signal<Record<string, unknown>>({});
+  readonly currentValue = computed(() => this.formState());
   readonly validationErrors = signal<Record<string, string>>({});
   readonly pending = signal(false);
   readonly stepIndex = signal(0);
-  readonly schemaErrors = computed(() => findSchemaErrors(this.fields(), this.i18n.formBuilder));
+  readonly resetGeneration = signal(0);
+  readonly schemaErrors = computed(() => findSchemaErrors(this.fields(), this.activeI18n().formBuilder));
   private validationRun = 0;
 
   visibleFields = computed(() => {
@@ -455,15 +687,25 @@ export class FormBuilderComponent {
         const next: Record<string, unknown> = { ...initial };
 
         fields.forEach(f => {
-          if (next[f.key] === undefined && f.value !== undefined) {
+          if (f.type !== 'section' && next[f.key] === undefined && f.value !== undefined) {
             next[f.key] = f.value;
           }
         });
 
         this.formState.set(next);
+        if (this.stepIndex() >= this.steps().length && this.steps().length > 0) {
+          this.stepIndex.set(0);
+        }
       },
       { allowSignalWrites: true }
     );
+  }
+
+  stepTitleFor(step: number, index: number): string {
+    const custom = this.stepTitles()[step];
+    if (custom?.trim()) return custom;
+    const fromField = this.fields().find(f => (f.formStep ?? 0) === step && f.stepTitle?.trim())?.stepTitle;
+    return fromField?.trim() || `Step ${index + 1}`;
   }
 
   valueFor(key: string): unknown {
@@ -471,8 +713,55 @@ export class FormBuilderComponent {
     return val ?? '';
   }
 
+  arrayValueFor(key: string): unknown[] {
+    const val = this.formState()[key];
+    return Array.isArray(val) ? val : [];
+  }
+
+  stringArrayValueFor(key: string): string[] {
+    const val = this.formState()[key];
+    return Array.isArray(val) ? val.map(v => String(v)) : [];
+  }
+
+  numberValueFor(key: string, fallback: number): number {
+    const val = this.formState()[key];
+    if (typeof val === 'number' && !isNaN(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '' && !isNaN(Number(val))) return Number(val);
+    return fallback;
+  }
+
+  numericBound(bound: number | string | undefined, fallback: number): number {
+    if (typeof bound === 'number' && !isNaN(bound)) return bound;
+    if (typeof bound === 'string' && bound.trim() !== '' && !isNaN(Number(bound))) return Number(bound);
+    return fallback;
+  }
+
+  dateRangePart(key: string, part: 'start' | 'end'): string | null {
+    const val = this.formState()[key];
+    if (val && typeof val === 'object' && part in val) {
+      const raw = (val as Record<string, unknown>)[part];
+      return raw ? String(raw) : null;
+    }
+    return null;
+  }
+
+  dropdownOptionsFor(field: FormBuilderField): DropdownOption[] {
+    return (field.options ?? []).map(o => ({ label: o.label, value: o.value }));
+  }
+
+  segmentedOptionsFor(field: FormBuilderField): SegmentedOption[] {
+    return (field.options ?? []).map(o => ({ label: o.label, value: o.value }));
+  }
+
+  onFilesSelected(key: string, files: File[]): void {
+    this.updateValue(
+      key,
+      files.map(file => file.name)
+    );
+  }
+
   isFieldDisabled(field: FormBuilderField): boolean {
-    if (field.disabled) return true;
+    if (this.readOnly() || field.disabled) return true;
     if (!field.conditions) return false;
 
     const state = this.formState();
@@ -496,6 +785,32 @@ export class FormBuilderComponent {
     this.formChange.emit(updated);
   }
 
+  resetForm(values: Record<string, unknown> = {}): void {
+    this.validationRun++;
+    this.pending.set(false);
+    this.validationErrors.set({});
+    this.stepIndex.set(0);
+    const next: Record<string, unknown> = { ...values };
+    for (const field of this.fields()) {
+      if (field.type !== 'section' && next[field.key] === undefined && field.value !== undefined) {
+        next[field.key] = field.value;
+      }
+    }
+    this.formState.set(next);
+    this.resetGeneration.update(n => n + 1);
+    this.formChange.emit(next);
+  }
+
+  async goToStep(targetIndex: number): Promise<void> {
+    if (targetIndex === this.stepIndex()) return;
+    if (targetIndex < this.stepIndex()) {
+      this.stepIndex.set(Math.max(0, targetIndex));
+      return;
+    }
+    if (this.schemaErrors().length > 0 || !(await this.validateFields(this.currentStepFields()))) return;
+    this.stepIndex.set(Math.min(targetIndex, this.steps().length - 1));
+  }
+
   async nextStep(): Promise<void> {
     if (this.schemaErrors().length > 0 || this.isLastStep() || !(await this.validateFields(this.currentStepFields())))
       return;
@@ -508,7 +823,7 @@ export class FormBuilderComponent {
 
   async submit(event: Event): Promise<void> {
     event.preventDefault();
-    if (this.schemaErrors().length > 0) return;
+    if (this.readOnly() || this.schemaErrors().length > 0) return;
     if (await this.validateFields(this.visibleFields())) {
       this.formSubmit.emit(this.formState());
     }
@@ -518,26 +833,27 @@ export class FormBuilderComponent {
     const run = ++this.validationRun;
     const state = this.formState();
     const errors: Record<string, string> = {};
-    const enabledFields = fields.filter(field => !this.isFieldDisabled(field));
+    const enabledFields = fields.filter(field => field.type !== 'section' && !this.isFieldDisabled(field));
     this.pending.set(true);
 
     for (const field of enabledFields) {
       const value = state[field.key];
-      const missing =
-        value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
-      if (field.required && missing) errors[field.key] = this.i18n.formBuilder.required;
+      const error = this.validateSyncField(field, value, state);
+      if (error) {
+        errors[field.key] = error;
+      }
     }
 
     await Promise.all(
       enabledFields
-        .filter(field => field.asyncValidator)
+        .filter(field => !errors[field.key] && field.asyncValidator)
         .map(async field => {
           try {
             const message = await field.asyncValidator!(state[field.key], state);
             if (message) errors[field.key] = message;
           } catch (error) {
             errors[field.key] =
-              error instanceof Error && error.message ? error.message : this.i18n.formBuilder.validationFailed;
+              error instanceof Error && error.message ? error.message : this.activeI18n().formBuilder.validationFailed;
           }
         })
     );
@@ -549,6 +865,63 @@ export class FormBuilderComponent {
     this.validationErrors.set(nextErrors);
     this.pending.set(false);
     return Object.keys(errors).length === 0;
+  }
+
+  private validateSyncField(
+    field: FormBuilderField,
+    value: unknown,
+    state: Readonly<Record<string, unknown>>
+  ): string | null {
+    const missing =
+      value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+    if (field.required && missing) {
+      return field.requiredMessage?.trim() || this.activeI18n().formBuilder.required;
+    }
+    if (missing) return null;
+
+    if (typeof value === 'string') {
+      if (field.minLength !== undefined && field.minLength > 0 && value.length < field.minLength) {
+        return `Minimum length is ${field.minLength} characters.`;
+      }
+      if (field.maxLength !== undefined && field.maxLength > 0 && value.length > field.maxLength) {
+        return `Maximum length is ${field.maxLength} characters.`;
+      }
+      if (field.pattern) {
+        try {
+          if (!new RegExp(field.pattern).test(value)) {
+            return field.patternMessage?.trim() || 'Value does not match the required format.';
+          }
+        } catch {
+          // Ignore invalid user-entered regex patterns
+        }
+      }
+    }
+
+    const isNumericType =
+      field.type === 'number' || field.type === 'slider' || field.type === 'range' || field.type === 'rating';
+    const numericVal =
+      typeof value === 'number'
+        ? value
+        : isNumericType && typeof value === 'string' && value.trim() !== ''
+          ? Number(value)
+          : NaN;
+
+    if (isNumericType && !isNaN(numericVal)) {
+      if (field.min !== undefined && field.min !== '' && !isNaN(Number(field.min)) && numericVal < Number(field.min)) {
+        return `Minimum value is ${field.min}.`;
+      }
+      if (field.max !== undefined && field.max !== '' && !isNaN(Number(field.max)) && numericVal > Number(field.max)) {
+        return `Maximum value is ${field.max}.`;
+      }
+    }
+
+    if (field.matchField) {
+      if (value !== state[field.matchField]) {
+        return field.matchFieldMessage?.trim() || `Must match "${field.matchField}".`;
+      }
+    }
+
+    return null;
   }
 
   coerceInputValue(field: FormBuilderField, val: string): unknown {
@@ -565,7 +938,7 @@ export class FormBuilderComponent {
     return opt ? opt.value : valStr;
   }
 
-  private evaluateCondition(actualVal: unknown, cond: FormBuilderCondition): boolean {
+  evaluateCondition(actualVal: unknown, cond: FormBuilderCondition): boolean {
     switch (cond.operator) {
       case 'eq':
         return String(actualVal) === String(cond.value);
