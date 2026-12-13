@@ -1,119 +1,74 @@
-export interface JourneyCard {
-  catalogId: string;
+export interface FeaturedComponent {
+  path: string;
+  title: string;
   description: string;
-  tags: string[];
+  icon: string;
+  preview: 'grid' | 'timeline' | 'chart' | 'form';
 }
 
-export interface CompareTrack {
-  name: string;
-  bestFor: string;
-  route: string;
-  queryParams?: Record<string, string>;
-  note: string;
+export interface ExampleCard {
+  path: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  kind: 'dashboard' | 'project' | 'ai';
+  icon: string;
 }
 
-export const BUILD_CARDS: JourneyCard[] = [
+export const FEATURED_COMPONENTS: FeaturedComponent[] = [
   {
-    catalogId: '/getting-started',
-    description: 'Install the library and render your first standalone component.',
-    tags: ['Install', 'Setup', 'First render'],
+    path: '/grid',
+    title: 'Data Grid',
+    description: 'Flexible tables with sorting, filtering, and inline editing.',
+    icon: '▦',
+    preview: 'grid',
   },
   {
-    catalogId: '/inputs',
-    description: 'Build forms with textbox, dropdown, slider, date, and multiselect controls.',
-    tags: ['Forms', 'Validation', 'CVA'],
+    path: '/gantt',
+    title: 'Gantt',
+    description: 'Visualize project plans with interactive timelines.',
+    icon: '▤',
+    preview: 'timeline',
   },
   {
-    catalogId: '/buttons',
-    description: 'Define action hierarchy with primary, secondary, split, and chip interactions.',
-    tags: ['Action hierarchy', 'States', 'A11y'],
+    path: '/charts',
+    title: 'Charts',
+    description: 'Interactive native SVG charts for complex datasets.',
+    icon: '▥',
+    preview: 'chart',
   },
   {
-    catalogId: '/layout',
-    description: 'Compose page structure with cards, tabs, accordions, and stepper flow.',
-    tags: ['Structure', 'Progressive disclosure'],
-  },
-];
-
-export const EXPLORE_CARDS: JourneyCard[] = [
-  {
-    catalogId: '/charts',
-    description: 'Inspect line, bar, pie, sparkline, and timeline visualization patterns.',
-    tags: ['Data viz', 'Tooltips', 'Legends'],
-  },
-  {
-    catalogId: '/grid',
-    description: 'Test sorting, filtering, grouping, paging, templates, and editing.',
-    tags: ['Server mode', 'Editing', 'Grouping'],
-  },
-  {
-    catalogId: '/tree-list',
-    description: 'Evaluate hierarchical navigation, selection states, and keyboard control.',
-    tags: ['Hierarchy', 'Keyboard', 'Selection'],
-  },
-  {
-    catalogId: '/tooltip',
-    description: 'Preview lightweight hinting versus rich contextual overlays.',
-    tags: ['Overlay', 'Positioning', 'Discoverability'],
+    path: '/inputs',
+    title: 'Form Builder',
+    description: 'Compose dynamic forms with accessible Angular controls.',
+    icon: '▣',
+    preview: 'form',
   },
 ];
 
-export const COMPARE_TRACKS: CompareTrack[] = [
+export const EXAMPLE_CARDS: ExampleCard[] = [
   {
-    name: 'Gantt Basic',
-    bestFor: 'Simple scheduling walkthroughs',
-    route: '/gantt',
-    queryParams: { tab: 'basic' },
-    note: 'Fast intro to timeline interactions',
+    path: '/dashboard-layout',
+    title: 'Enterprise dashboard',
+    description: 'Build interactive dashboards with draggable grid widgets.',
+    ctaLabel: 'Explore example',
+    kind: 'dashboard',
+    icon: '▥',
   },
   {
-    name: 'Gantt Large Dataset',
-    bestFor: 'Performance and virtualization checks',
-    route: '/gantt',
-    queryParams: { tab: 'performance' },
-    note: 'Useful for enterprise-scale scenarios',
+    path: '/kanban',
+    title: 'Project management',
+    description: 'Streamline workflows with Kanban boards and task tracking.',
+    ctaLabel: 'View example',
+    kind: 'project',
+    icon: '▦',
   },
   {
-    name: 'Gantt Interactive',
-    bestFor: 'Edit-heavy workflows with drag and dependencies',
-    route: '/gantt',
-    queryParams: { tab: 'interactive' },
-    note: 'Best for power-user behavior validation',
-  },
-  {
-    name: 'Transport Gantt',
-    bestFor: 'Real-time vehicle logistics and multi-segment tracking',
-    route: '/gantt',
-    queryParams: { tab: 'fleet' },
-    note: 'Allows multiple task blocks per row',
-  },
-  {
-    name: 'Theming',
-    bestFor: 'Visual consistency and token alignment',
-    route: '/theming',
-    note: 'Validate brand fit across components',
-  },
-];
-
-export const INTEGRATE_CARDS: JourneyCard[] = [
-  {
-    catalogId: '/dialog',
-    description: 'Embed form and confirmation flows in overlay-driven interactions.',
-    tags: ['Modal flow', 'Backdrop', 'Programmatic open'],
-  },
-  {
-    catalogId: '/feedback',
-    description: 'Add status communication with badge, progress, skeleton, and notifications.',
-    tags: ['Async UX', 'Load states', 'Alerts'],
-  },
-  {
-    catalogId: '/navigation',
-    description: 'Connect routes with breadcrumb and menu structures.',
-    tags: ['Information architecture', 'Wayfinding'],
-  },
-  {
-    catalogId: '/barcodes',
-    description: 'Integrate utility rendering for labels, inventory, and scan workflows.',
-    tags: ['Utility', 'Print', 'Scan ready'],
+    path: '/ai',
+    title: 'AI-powered interfaces',
+    description: 'Integrate conversational UI and prompt studios into Angular.',
+    ctaLabel: 'Discover more',
+    kind: 'ai',
+    icon: '✦',
   },
 ];

@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
+import StackBlitzSDK from '@stackblitz/sdk';
 import { SandboxRecipe } from './sandbox-recipes.config';
-
-export type SandboxProvider = 'stackblitz' | 'codesandbox' | 'codepen';
 
 @Injectable({ providedIn: 'root' })
 export class SandboxLauncherService {
@@ -32,14 +31,15 @@ export class AppComponent {${classBody}}
       name: `ngx-core-demo-${recipe.id}`,
       private: true,
       version: '0.0.0',
-      scripts: { start: 'ng serve', build: 'ng build' },
+      scripts: { start: 'ng serve --host 0.0.0.0', build: 'ng build' },
+      stackblitz: { installDependencies: true, startCommand: 'npm start' },
       dependencies: {
         '@angular/common': '^19.2.0',
         '@angular/compiler': '^19.2.0',
         '@angular/core': '^19.2.0',
         '@angular/forms': '^19.2.0',
         '@angular/platform-browser': '^19.2.0',
-        'ngx-core-components': '^0.3.34',
+        'ngx-core-components': '^0.3.38',
         rxjs: '~7.8.0',
         'zone.js': '~0.15.0',
       },
@@ -128,32 +128,27 @@ bootstrapApplication(AppComponent).catch(err => console.error(err));
     };
   }
 
-  openInSandbox(recipe: SandboxRecipe, provider: SandboxProvider): void {
-    if (typeof document === 'undefined') return;
-    if (provider === 'stackblitz') {
-      this.submitPostForm('https://stackblitz.com/run', this.buildStackBlitzFields(recipe));
-      return;
-    }
-    if (provider === 'codesandbox') {
-      const files = this.buildProjectFiles(recipe);
-      const csFiles: Record<string, { content: string }> = {};
-      for (const [path, content] of Object.entries(files)) {
-        csFiles[path] = { content };
-      }
-      const parameters = compressToBase64(JSON.stringify({ files: csFiles }));
-      this.submitPostForm('https://codesandbox.io/api/v1/sandboxes/define', { parameters });
-      return;
-    }
-    const payload = {
-      title: `${recipe.title} (ngx-core-components)`,
-      description: recipe.description,
-      html: `<!-- Install: npm install ngx-core-components -->\n<!-- Import from: ${recipe.packageImport} -->\n\n${recipe.templateCode}`,
-      css:
-        recipe.stylesCode ??
-        `.demo-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  max-width: 720px;\n  margin: 24px auto;\n  font-family: system-ui, sans-serif;\n}`,
-      js: `/* Complete Angular Standalone Component */\n\n${this.buildAppComponentSource(recipe)}`,
-    };
-    this.submitPostForm('https://codepen.io/pen/define', { data: JSON.stringify(payload) });
+  openInStackBlitz(recipe: SandboxRecipe): void {
+    this.openProjectInStackBlitz(
+      `${recipe.title} — ngx-core-components`,
+      recipe.description,
+      this.buildProjectFiles(recipe),
+      'src/app/app.component.ts'
+    );
+  }
+
+  openProjectInStackBlitz(title: string, description: string, files: Record<string, string>, openFile: string): void {
+    if (typeof window === 'undefined') return;
+    StackBlitzSDK.openProject(
+      {
+        title,
+        description,
+        template: 'node',
+        files,
+        settings: { compile: { trigger: 'auto' } },
+      },
+      { newWindow: true, openFile, view: 'default' }
+    );
   }
 
   downloadBundle(recipe: SandboxRecipe): void {
@@ -166,37 +161,6 @@ bootstrapApplication(AppComponent).catch(err => console.error(err));
     anchor.download = `ngx-core-${recipe.id}-sandbox.json`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  private buildStackBlitzFields(recipe: SandboxRecipe): Record<string, string> {
-    const files = this.buildProjectFiles(recipe);
-    const fields: Record<string, string> = {
-      'project[title]': `${recipe.title} — ngx-core-components`,
-      'project[description]': recipe.description,
-      'project[template]': 'angular-cli',
-    };
-    for (const [path, content] of Object.entries(files)) {
-      fields[`project[files][${path}]`] = content;
-    }
-    return fields;
-  }
-
-  private submitPostForm(action: string, fields: Record<string, string>): void {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = action;
-    form.target = '_blank';
-    form.style.display = 'none';
-    for (const [name, value] of Object.entries(fields)) {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = name;
-      input.value = value;
-      form.appendChild(input);
-    }
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
   }
 
   private extractImportedSymbols(imports: string[]): string[] {
@@ -218,153 +182,3 @@ bootstrapApplication(AppComponent).catch(err => console.error(err));
   }
 }
 
-const KEY_STR = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
-
-function compressToBase64(input: string): string {
-  if (!input) return '';
-  let res = compressLzw(input, 6, a => KEY_STR.charAt(a));
-  switch (res.length % 4) {
-    case 1:
-      res += '===';
-      break;
-    case 2:
-      res += '==';
-      break;
-    case 3:
-      res += '=';
-      break;
-  }
-  return res.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function compressLzw(uncompressed: string, bitsPerChar: number, getCharFromInt: (n: number) => string): string {
-  const dictionary = new Map<string, number>();
-  const dictToCreate = new Set<string>();
-  let c = '';
-  let wc = '';
-  let w = '';
-  let enlargeIn = 2;
-  let dictSize = 3;
-  let numBits = 2;
-  const data: string[] = [];
-  let dataVal = 0;
-  let dataPos = 0;
-
-  const pushBits = (count: number, val: number): void => {
-    for (let i = 0; i < count; i++) {
-      dataVal = (dataVal << 1) | (val & 1);
-      if (dataPos === bitsPerChar - 1) {
-        dataPos = 0;
-        data.push(getCharFromInt(dataVal));
-        dataVal = 0;
-      } else {
-        dataPos++;
-      }
-      val >>= 1;
-    }
-  };
-
-  const writeCode = (code: number): void => {
-    let val = code;
-    for (let i = 0; i < numBits; i++) {
-      dataVal = (dataVal << 1) | (val & 1);
-      if (dataPos === bitsPerChar - 1) {
-        dataPos = 0;
-        data.push(getCharFromInt(dataVal));
-        dataVal = 0;
-      } else {
-        dataPos++;
-      }
-      val >>= 1;
-    }
-  };
-
-  const decrementEnlarge = (): void => {
-    enlargeIn--;
-    if (enlargeIn === 0) {
-      enlargeIn = Math.pow(2, numBits);
-      numBits++;
-    }
-  };
-
-  for (let ii = 0; ii < uncompressed.length; ii++) {
-    c = uncompressed.charAt(ii);
-    if (!dictionary.has(c)) {
-      dictionary.set(c, dictSize++);
-      dictToCreate.add(c);
-    }
-    wc = w + c;
-    if (dictionary.has(wc)) {
-      w = wc;
-    } else {
-      if (dictToCreate.has(w)) {
-        const charCode = w.charCodeAt(0);
-        if (charCode < 256) {
-          writeCode(0);
-          pushBits(8, charCode);
-        } else {
-          let val = 1;
-          for (let i = 0; i < numBits; i++) {
-            dataVal = (dataVal << 1) | val;
-            if (dataPos === bitsPerChar - 1) {
-              dataPos = 0;
-              data.push(getCharFromInt(dataVal));
-              dataVal = 0;
-            } else {
-              dataPos++;
-            }
-            val = 0;
-          }
-          pushBits(16, charCode);
-        }
-        decrementEnlarge();
-        dictToCreate.delete(w);
-      } else {
-        writeCode(dictionary.get(w) ?? 0);
-      }
-      decrementEnlarge();
-      dictionary.set(wc, dictSize++);
-      w = c;
-    }
-  }
-
-  if (w !== '') {
-    if (dictToCreate.has(w)) {
-      const charCode = w.charCodeAt(0);
-      if (charCode < 256) {
-        writeCode(0);
-        pushBits(8, charCode);
-      } else {
-        let val = 1;
-        for (let i = 0; i < numBits; i++) {
-          dataVal = (dataVal << 1) | val;
-          if (dataPos === bitsPerChar - 1) {
-            dataPos = 0;
-            data.push(getCharFromInt(dataVal));
-            dataVal = 0;
-          } else {
-            dataPos++;
-          }
-          val = 0;
-        }
-        pushBits(16, charCode);
-      }
-      decrementEnlarge();
-      dictToCreate.delete(w);
-    } else {
-      writeCode(dictionary.get(w) ?? 0);
-    }
-    decrementEnlarge();
-  }
-
-  writeCode(2);
-  while (true) {
-    dataVal = dataVal << 1;
-    if (dataPos === bitsPerChar - 1) {
-      data.push(getCharFromInt(dataVal));
-      break;
-    }
-    dataPos++;
-  }
-  return data.join('');
-}

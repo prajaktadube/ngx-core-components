@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { SandboxLauncherService } from '../../core/sandbox-launcher.service';
 import {
   BarChartComponent,
   LineChartComponent,
@@ -156,7 +157,7 @@ interface ApiRow {
   description: string;
 }
 
-const SANDBOX_LIBRARY_VERSION = '^0.3.33';
+const SANDBOX_LIBRARY_VERSION = '^0.3.38';
 
 @Component({
   selector: 'app-charts-demo',
@@ -1541,8 +1542,7 @@ const SANDBOX_LIBRARY_VERSION = '^0.3.33';
             <div class="config-header">
               <h3>Configuration</h3>
               <div class="sandbox-buttons">
-                <button class="stackblitz-btn" (click)="editInStackBlitz()">⚡ StackBlitz</button>
-                <button class="codesandbox-btn" (click)="editInCodeSandbox()">📦 CodeSandbox</button>
+                <button class="stackblitz-btn" (click)="editInStackBlitz()">⚡ Open in StackBlitz</button>
               </div>
             </div>
 
@@ -2607,7 +2607,7 @@ const SANDBOX_LIBRARY_VERSION = '^0.3.33';
 
       .sandbox-buttons {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 8px;
         width: 100%;
       }
@@ -2636,32 +2636,6 @@ const SANDBOX_LIBRARY_VERSION = '^0.3.33';
       .stackblitz-btn:active {
         transform: scale(0.98);
       }
-      .codesandbox-btn {
-        width: 100%;
-        background: #151515;
-        color: #ffffff;
-        border: none;
-        padding: 10px;
-        font-weight: 700;
-        font-size: 11px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-family: inherit;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        transition:
-          background 0.2s,
-          transform 0.1s;
-      }
-      .codesandbox-btn:hover {
-        background: #252525;
-      }
-      .codesandbox-btn:active {
-        transform: scale(0.98);
-      }
-
       .config-body {
         display: flex;
         flex-direction: column;
@@ -3108,6 +3082,7 @@ const SANDBOX_LIBRARY_VERSION = '^0.3.33';
 export class ChartsDemoComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private sandbox = inject(SandboxLauncherService);
   private streamInterval: ReturnType<typeof setInterval> | undefined;
   private chartPickerInput = viewChild<ElementRef<HTMLInputElement>>('chartPickerInput');
 
@@ -5966,288 +5941,12 @@ bootstrapApplication(App).catch(err => console.error(err));`,
       ),
     };
 
-    // Build and submit form POSTing to StackBlitz programmatic compiler
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = 'https://stackblitz.com/run';
-    form.target = '_blank';
-
-    const dependencies = {
-      '@angular/common': '^19.2.0',
-      '@angular/compiler': '^19.2.0',
-      '@angular/core': '^19.2.0',
-      '@angular/forms': '^19.2.0',
-      '@angular/platform-browser': '^19.2.0',
-      '@angular/platform-browser-dynamic': '^19.2.0',
-      '@angular/router': '^19.2.0',
-      'ngx-core-components': SANDBOX_LIBRARY_VERSION,
-      rxjs: '~7.8.0',
-      'zone.js': '~0.15.0',
-      tslib: '^2.3.0',
-    };
-
-    const metadata = {
-      title: `${chartType} Standalone Sandbox`,
-      description: `Programmatic showcase of ${chartType} from ngx-core-components library.`,
-      tags: 'angular,svg,charting,enterprise',
-      template: 'node',
-      dependencies: JSON.stringify(dependencies),
-    };
-
-    for (const [key, value] of Object.entries(metadata)) {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = `project[${key}]`;
-      input.value = value;
-      form.appendChild(input);
-    }
-
-    for (const [path, content] of Object.entries(files)) {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = `project[files][${path}]`;
-      input.value = content;
-      form.appendChild(input);
-    }
-
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
-  }
-
-  editInCodeSandbox() {
-    const chartType = this.activeTab();
-    const sandboxTarget = `codesandbox-${Date.now()}`;
-    const sandboxWindow = window.open('about:blank', sandboxTarget);
-
-    if (!sandboxWindow) {
-      window.alert('Please allow pop-ups to open this example in CodeSandbox.');
-      return;
-    }
-
-    // Base files
-    const files: Record<string, any> = {
-      'src/index.html': {
-        content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Angular Chart Demo</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body style="margin: 0; background-color: #f8fafc;">
-  <app-root></app-root>
-</body>
-</html>`,
-      },
-      'src/main.ts': {
-        content: `import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ${this.getComponentClass(chartType)} } from 'ngx-core-components';
-
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, ${this.getComponentClass(chartType)}],
-  template: \`
-    <div style="padding: 32px; font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto;">
-      <h2 style="color: #0f172a; margin-bottom: 4px; font-weight: 800;">${chartType} Sandbox</h2>
-      <p style="color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 24px;">
-        Bootstrap 5 inspired, zero-dependency SVG component compiled standalone.
-      </p>
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-        ${this.getPlaygroundTemplate(chartType)}
-      </div>
-      ${this.getPlaygroundTooltipTemplate(chartType)}
-    </div>
-  \`
-})
-export class App {
-  chartType = '${chartType}';
-  data = ${this.getMockDataString(chartType)};
-  ${this.getExtraStateVariables(chartType)}
-}
-
-bootstrapApplication(App).catch(err => console.error(err));`,
-      },
-      'src/styles.css': {
-        content: `/* Global styles */`,
-      },
-      'angular.json': {
-        content: JSON.stringify(
-          {
-            $schema: './node_modules/@angular/cli/lib/config/schema.json',
-            version: 1,
-            newProjectRoot: 'projects',
-            projects: {
-              demo: {
-                projectType: 'application',
-                root: '',
-                sourceRoot: 'src',
-                prefix: 'app',
-                architect: {
-                  build: {
-                    builder: '@angular-devkit/build-angular:application',
-                    options: {
-                      outputPath: 'dist/demo',
-                      index: 'src/index.html',
-                      browser: 'src/main.ts',
-                      polyfills: ['zone.js'],
-                      tsConfig: 'tsconfig.app.json',
-                      styles: ['src/styles.css'],
-                    },
-                    configurations: {
-                      production: {
-                        optimization: true,
-                        outputHashing: 'all',
-                        sourceMap: false,
-                      },
-                      development: {
-                        optimization: false,
-                        sourceMap: true,
-                      },
-                    },
-                    defaultConfiguration: 'development',
-                  },
-                  serve: {
-                    builder: '@angular-devkit/build-angular:dev-server',
-                    configurations: {
-                      production: {
-                        buildTarget: 'demo:build:production',
-                      },
-                      development: {
-                        buildTarget: 'demo:build:development',
-                      },
-                    },
-                    defaultConfiguration: 'development',
-                  },
-                },
-              },
-            },
-          },
-          null,
-          2
-        ),
-      },
-      'package.json': {
-        content: JSON.stringify(
-          {
-            name: `ngx-chart-${chartType.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-demo`,
-            version: '1.0.0',
-            private: true,
-            scripts: {
-              start: 'ng serve',
-            },
-            dependencies: {
-              '@angular/common': '^19.2.0',
-              '@angular/compiler': '^19.2.0',
-              '@angular/core': '^19.2.0',
-              '@angular/forms': '^19.2.0',
-              '@angular/platform-browser': '^19.2.0',
-              '@angular/platform-browser-dynamic': '^19.2.0',
-              '@angular/router': '^19.2.0',
-              'ngx-core-components': SANDBOX_LIBRARY_VERSION,
-              rxjs: '~7.8.0',
-              'zone.js': '~0.15.0',
-              tslib: '^2.3.0',
-            },
-            devDependencies: {
-              '@angular-devkit/build-angular': '^19.2.23',
-              '@angular/cli': '^19.2.23',
-              '@angular/compiler-cli': '^19.2.0',
-              typescript: '~5.7.2',
-            },
-          },
-          null,
-          2
-        ),
-      },
-      'tsconfig.json': {
-        content: JSON.stringify(
-          {
-            compileOnSave: false,
-            compilerOptions: {
-              target: 'ES2022',
-              module: 'ES2022',
-              moduleResolution: 'bundler',
-              esModuleInterop: true,
-              experimentalDecorators: true,
-              skipLibCheck: true,
-              allowSyntheticDefaultImports: true,
-              baseUrl: './',
-            },
-          },
-          null,
-          2
-        ),
-      },
-      'tsconfig.app.json': {
-        content: JSON.stringify(
-          {
-            extends: './tsconfig.json',
-            compilerOptions: {
-              outDir: './out-tsc/app',
-              types: [],
-            },
-            files: ['src/main.ts'],
-            include: ['src/**/*.ts', 'src/**/*.d.ts'],
-          },
-          null,
-          2
-        ),
-      },
-    };
-
-    // Load LZString dynamically from CDN on demand to create CodeSandbox parameters
-    const loadLZString = (): Promise<any> => {
-      return new Promise((resolve, reject) => {
-        if ((window as any).LZString) {
-          resolve((window as any).LZString);
-          return;
-        }
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js';
-        script.onload = () => resolve((window as any).LZString);
-        script.onerror = err => reject(err);
-        document.head.appendChild(script);
-      });
-    };
-
-    loadLZString()
-      .then(LZString => {
-        const payload = {
-          files,
-          template: 'node',
-        };
-
-        const jsonStr = JSON.stringify(payload);
-        const compressed = LZString.compressToBase64(jsonStr)
-          .replace(/\+/g, '-')
-          .replace(/\//g, '_')
-          .replace(/=+$/, '');
-
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = 'https://codesandbox.io/api/v1/sandboxes/define';
-        form.target = sandboxTarget;
-
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'parameters';
-        input.value = compressed;
-        form.appendChild(input);
-
-        document.body.appendChild(form);
-        form.submit();
-        document.body.removeChild(form);
-      })
-      .catch(err => {
-        console.error('Failed to load LZ-String compression library from CDN:', err);
-        sandboxWindow.close();
-        window.alert('Unable to prepare the CodeSandbox example. Please try again.');
-      });
+    this.sandbox.openProjectInStackBlitz(
+      `${chartType} Standalone Sandbox`,
+      `Programmatic showcase of ${chartType} from ngx-core-components library.`,
+      files,
+      'src/main.ts'
+    );
   }
 
   Number(v: any): number {

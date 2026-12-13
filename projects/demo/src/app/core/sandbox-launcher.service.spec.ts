@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import StackBlitzSDK from '@stackblitz/sdk';
 import { SandboxBarComponent } from './sandbox-bar.component';
 import { SandboxLauncherService } from './sandbox-launcher.service';
 import { DEMO_SANDBOX_RECIPES, getRecipesForRoute } from './sandbox-recipes.config';
@@ -14,10 +15,31 @@ describe('SandboxLauncherService', () => {
     for (const recipe of DEMO_SANDBOX_RECIPES) {
       const files = service.buildProjectFiles(recipe);
       expect(files['package.json']).toContain('"ngx-core-components"');
+      expect(files['package.json']).toContain('"startCommand": "npm start"');
+      expect(files['package.json']).toContain('"ngx-core-components": "^0.3.38"');
       expect(files['src/main.ts']).toContain('bootstrapApplication');
       expect(files['src/app/app.component.ts']).toContain(recipe.templateCode.slice(0, 16));
       expect(files['src/styles.css']).toContain('ngx-core-components/themes/theme.css');
     }
+  });
+
+  it('opens generated Angular examples through StackBlitz WebContainers', () => {
+    const openProjectSpy = spyOn(StackBlitzSDK, 'openProject');
+    const recipe = DEMO_SANDBOX_RECIPES[0];
+
+    service.openInStackBlitz(recipe);
+
+    expect(openProjectSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        title: jasmine.stringContaining(recipe.title),
+        template: 'node',
+        files: jasmine.objectContaining({
+          'package.json': jasmine.stringContaining('ng serve --host 0.0.0.0'),
+          'src/app/app.component.ts': jasmine.stringContaining(recipe.templateCode.slice(0, 16)),
+        }),
+      }),
+      jasmine.objectContaining({ newWindow: true, openFile: 'src/app/app.component.ts' })
+    );
   });
 
   it('resolves component recipes for specific demo routes including fallback routes', () => {
@@ -43,19 +65,19 @@ describe('SandboxBarComponent', () => {
     fixture.detectChanges();
   });
 
-  it('renders StackBlitz, CodeSandbox, CodePen, Copy, How-to-Use, and Export actions', () => {
+  it('renders StackBlitz, Copy, How-to-Use, and Export actions', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('StackBlitz');
-    expect(text).toContain('CodeSandbox');
-    expect(text).toContain('CodePen');
+    expect(text).not.toContain('CodeSandbox');
+    expect(text).not.toContain('CodePen');
     expect(text).toContain('Copy Code');
     expect(text).toContain('How to Use');
     expect(text).toContain('Export');
   });
 
-  it('toggles inline usage drawer and opens sandbox providers via form submission', () => {
+  it('toggles inline usage drawer and opens the StackBlitz example', () => {
     const launcher = TestBed.inject(SandboxLauncherService);
-    const openSpy = spyOn(launcher, 'openInSandbox');
+    const openSpy = spyOn(launcher, 'openInStackBlitz');
 
     const toggleBtn = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
@@ -66,16 +88,8 @@ describe('SandboxBarComponent', () => {
       'npm install ngx-core-components'
     );
 
-    const sbBtn = fixture.nativeElement.querySelector('.sb-blitz') as HTMLButtonElement;
-    sbBtn.click();
-    expect(openSpy).toHaveBeenCalledWith(jasmine.any(Object), 'stackblitz');
-
-    const csbBtn = fixture.nativeElement.querySelector('.sb-csb') as HTMLButtonElement;
-    csbBtn.click();
-    expect(openSpy).toHaveBeenCalledWith(jasmine.any(Object), 'codesandbox');
-
-    const penBtn = fixture.nativeElement.querySelector('.sb-pen') as HTMLButtonElement;
-    penBtn.click();
-    expect(openSpy).toHaveBeenCalledWith(jasmine.any(Object), 'codepen');
+    const stackBlitzButton = fixture.nativeElement.querySelector('.sb-blitz') as HTMLButtonElement;
+    stackBlitzButton.click();
+    expect(openSpy).toHaveBeenCalledWith(jasmine.any(Object));
   });
 });

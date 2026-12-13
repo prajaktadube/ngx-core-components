@@ -81,4 +81,26 @@ describe('AppComponent', () => {
       'Violin Plot',
     ]);
   });
+
+  it('toggles dark-theme body class when toggleTheme is called', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const initial = app.isDarkMode();
+    app.toggleTheme();
+    expect(app.isDarkMode()).toBe(!initial);
+    expect(document.body.classList.contains('dark-theme')).toBe(!initial);
+    app.toggleTheme();
+    expect(document.body.classList.contains('dark-theme')).toBe(initial);
+  });
+
+  it('renders All Components link when not searching', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.all-components-link')?.textContent).toContain('All Components');
+
+    fixture.componentInstance.searchQuery.set('grid');
+    fixture.detectChanges();
+    expect(el.querySelector('.all-components-link')).toBeNull();
+  });
 });

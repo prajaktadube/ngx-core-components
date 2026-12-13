@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
@@ -14,6 +14,7 @@ import { SandboxBarComponent } from './core/sandbox-bar.component';
 })
 export class AppComponent {
   private readonly isBrowser = typeof window !== 'undefined';
+  readonly contentBody = viewChild<ElementRef<HTMLElement>>('contentBody');
   isDarkMode = signal(false);
   sidebarOpen = signal(true);
   searchQuery = signal('');
@@ -36,7 +37,7 @@ export class AppComponent {
       if (event instanceof NavigationEnd) {
         this.currentUrl.set(this.normalizePath(event.urlAfterRedirects));
         this.autoExpandActive();
-        this.onRouteChanged();
+        this.onRouteChanged(event.urlAfterRedirects);
       }
     });
 
@@ -70,24 +71,6 @@ export class AppComponent {
     }
     return parsed;
   }
-
-  featuredItems = computed(() => {
-    const flatLeafs: any[] = [];
-    const traverse = (items: any[]) => {
-      for (const item of items) {
-        if (item.children) {
-          traverse(item.children);
-        } else {
-          flatLeafs.push(item);
-        }
-      }
-    };
-    this.navGroups.forEach(group => traverse(group.items));
-    return flatLeafs
-      .filter(item => item.featured)
-      .map(item => this.parseItemPath(item))
-      .slice(0, 6);
-  });
 
   visibleGroups = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -158,14 +141,6 @@ export class AppComponent {
   totalDemoCount = computed(() => this.navGroups.reduce((total, group) => total + this.countNavLeaves(group.items), 0));
 
   isSearching = computed(() => this.searchQuery().trim().length > 0);
-
-  quickGroups = computed(() =>
-    this.navGroups.map(group => ({
-      title: group.title,
-      icon: group.icon,
-      count: this.countNavLeaves(group.items),
-    }))
-  );
 
   searchSummary = computed(() => {
     const query = this.searchQuery().trim();
@@ -286,33 +261,6 @@ export class AppComponent {
     return this.slugify(title);
   }
 
-  jumpToGroup(title: string): void {
-    this.searchQuery.set('');
-    this.expandedGroups.update(prev => ({ ...prev, [title]: true }));
-
-    if (this.isBrowser) {
-      const groupId = this.slugify(title);
-      requestAnimationFrame(() => {
-        const target = document.getElementById(`group-${groupId}`);
-        const sidebar = document.querySelector('.sidebar-content') as HTMLElement | null;
-
-        if (sidebar && target) {
-          sidebar.scrollTo({
-            top: Math.max(target.offsetTop - 12, 0),
-            behavior: 'smooth',
-          });
-          return;
-        }
-
-        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-
-    if (this.isMobileView()) {
-      this.closeSidebar();
-    }
-  }
-
   onSearchInput(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
@@ -323,10 +271,38 @@ export class AppComponent {
     }
   }
 
-  private onRouteChanged(): void {
+  onFragmentLinkClick(fragment: string): void {
+    if (this.currentUrl() === '/home') {
+      this.scrollToFragment(fragment);
+    }
+    this.onNavClick();
+  }
+
+  private onRouteChanged(urlAfterRedirects: string): void {
     if (this.isMobileView()) {
       this.closeSidebar();
     }
+    if (!this.isBrowser) return;
+
+    const fragment = this.router.parseUrl(urlAfterRedirects).fragment;
+    if (fragment) {
+      this.scrollToFragment(fragment);
+    } else {
+      const container = this.contentBody()?.nativeElement;
+      if (container) {
+        container.scrollTo({ top: 0 });
+      }
+    }
+  }
+
+  private scrollToFragment(fragment: string): void {
+    if (!this.isBrowser) return;
+    window.setTimeout(() => {
+      const container = this.contentBody()?.nativeElement;
+      const target =
+        container?.querySelector<HTMLElement>(`#${CSS.escape(fragment)}`) ?? document.getElementById(fragment);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   }
 
   toggleTheme(): void {

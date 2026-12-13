@@ -1,36 +1,86 @@
 <div class="app-shell">
   <header class="app-navbar">
     <div class="navbar-start">
-      <button class="nav-toggle" (click)="toggleSidebar()" title="Toggle sidebar">
-        <span class="hamburger">☰</span>
-      </button>
-      <div class="nav-brand-section">
-        <div class="nav-brand-main">
-          <span class="nav-brand">ngx-core-components</span>
-        </div>
-        <span class="nav-subtitle-text">UX-first demo workspace</span>
-      </div>
-    </div>
-    <div class="navbar-end">
-      <a routerLink="/getting-started" class="nav-link">Start</a>
-      <a routerLink="/charts" class="nav-link">Components</a>
-      <a
-        href="https://github.com/prajaktadube/ngx-core-components"
-        target="_blank"
-        class="nav-link"
-        title="GitHub Repository"
+      <button
+        class="nav-toggle"
+        type="button"
+        (click)="toggleSidebar()"
+        [attr.aria-expanded]="sidebarOpen()"
+        aria-label="Toggle component navigation"
       >
-        <span>GitHub</span>
+        <span class="hamburger" aria-hidden="true">☰</span>
+      </button>
+      <a routerLink="/home" class="nav-brand-section" aria-label="ngx-core-components home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <path d="M16 2.5 28 9.25v13.5L16 29.5 4 22.75V9.25L16 2.5Z" />
+            <path d="m16 2.5 0 13.7m12-7-12 7-12-7m12 7v13.3m0-13.3 12 6.8" />
+          </svg>
+        </span>
+        <span class="nav-brand">ngx-core-components</span>
       </a>
+    </div>
+    <div class="navbar-actions">
+      <nav class="navbar-end" aria-label="Main navigation">
+        <a
+          routerLink="/home"
+          fragment="featured-components"
+          class="nav-link"
+          (click)="onFragmentLinkClick('featured-components')"
+        >
+          Components
+        </a>
+        <a
+          routerLink="/home"
+          fragment="explore-examples"
+          class="nav-link"
+          (click)="onFragmentLinkClick('explore-examples')"
+        >
+          Examples
+        </a>
+        <a
+          href="https://prajaktadube.github.io/ngx-core-components/storybook/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+        >
+          Storybook
+        </a>
+        <a
+          href="https://prajaktadube.github.io/ngx-core-components/docs/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+        >
+          API
+        </a>
+        <a
+          href="https://github.com/prajaktadube/ngx-core-components"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+          title="GitHub Repository"
+        >
+          <svg class="github-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.49-2.7-.95-2.7-.95-.36-.93-.9-1.18-.9-1.18-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.9-3.65-3.98 0-.88.31-1.6.82-2.17-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.83A7.7 7.7 0 0 1 8 5.94c.68 0 1.36.09 2 .27 1.53-1.05 2.2-.83 2.2-.83.44 1.11.16 1.93.08 2.13.51.57.82 1.29.82 2.17 0 3.09-1.87 3.77-3.66 3.97.29.25.54.74.54 1.5v2.23c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"
+            />
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
       <button
         class="theme-toggle-btn"
+        type="button"
         (click)="toggleTheme()"
         [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
       >
         @if (isDarkMode()) {
-          <span class="theme-icon">☀️</span>
+          <span class="theme-icon" aria-hidden="true">☀️</span>
         } @else {
-          <span class="theme-icon">🌙</span>
+          <span class="theme-icon" aria-hidden="true">🌙</span>
         }
       </button>
     </div>
@@ -45,7 +95,7 @@
       <div class="sidebar-search">
         <div class="search-header">
           <div>
-            <div class="search-label">Discover components</div>
+            <div class="search-label">Component Categories</div>
             <p class="search-caption">{{ searchSummary() }}</p>
           </div>
           @if (isSearching()) {
@@ -56,30 +106,27 @@
           <input
             type="text"
             class="search-input"
-            placeholder="Search components, charts, or capabilities..."
+            placeholder="Search components..."
+            aria-label="Search component categories"
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
         </div>
       </div>
 
-      @if (!isSearching()) {
-        <section class="featured-nav">
-          <div class="featured-title">Start here</div>
-          <div class="featured-list single-row">
-            <a class="featured-item" routerLink="/home" routerLinkActive="active" (click)="onNavClick()">
-              <span>🏠</span>
-              <span>Overview</span>
-            </a>
-            <a class="featured-item" routerLink="/getting-started" routerLinkActive="active" (click)="onNavClick()">
-              <span>⚙️</span>
-              <span>Getting Started</span>
-            </a>
-          </div>
-        </section>
-      }
-
       <div class="sidebar-content">
+        @if (!isSearching()) {
+          <a
+            routerLink="/home"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="all-components-link"
+            (click)="onNavClick()"
+          >
+            <span class="all-components-icon" aria-hidden="true">⊞</span>
+            <span>All Components</span>
+          </a>
+        }
         @for (group of visibleGroups(); track group.title) {
           <div class="nav-group" [id]="'group-' + groupId(group.title)">
             <button
@@ -162,6 +209,41 @@
         }
       </div>
 
+      <div class="mobile-nav-links" aria-label="Quick resources">
+        <a
+          routerLink="/home"
+          fragment="featured-components"
+          class="mobile-resource-link"
+          (click)="onFragmentLinkClick('featured-components')"
+        >
+          Components
+        </a>
+        <a
+          routerLink="/home"
+          fragment="explore-examples"
+          class="mobile-resource-link"
+          (click)="onFragmentLinkClick('explore-examples')"
+        >
+          Examples
+        </a>
+        <a
+          href="https://prajaktadube.github.io/ngx-core-components/storybook/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mobile-resource-link"
+        >
+          Storybook
+        </a>
+        <a
+          href="https://prajaktadube.github.io/ngx-core-components/docs/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mobile-resource-link"
+        >
+          API
+        </a>
+      </div>
+
       <div class="sidebar-footer">
         <div class="footer-text">{{ totalDemoCount() }} searchable pages</div>
         <div class="footer-version">Signals + Standalone + Typed</div>
@@ -169,8 +251,10 @@
     </nav>
 
     <main class="app-content">
-      <section class="content-body">
-        <app-sandbox-bar [routePath]="currentUrl()" />
+      <section class="content-body" #contentBody [class.home-route]="currentUrl() === '/home'">
+        @if (currentUrl() !== '/home') {
+          <app-sandbox-bar [routePath]="currentUrl()" />
+        }
         <router-outlet />
       </section>
     </main>

@@ -1,5 +1,5 @@
 import { routes } from '../app.routes';
-import { BUILD_CARDS, EXPLORE_CARDS, INTEGRATE_CARDS } from '../pages/home/home.data';
+import { EXAMPLE_CARDS, FEATURED_COMPONENTS } from '../pages/home/home.data';
 import { DEMO_NAV_GROUPS, getDemoNavItem, type DemoNavItem } from './demo-nav.config';
 
 function collectItems(items: DemoNavItem[]): DemoNavItem[] {
@@ -20,11 +20,11 @@ describe('demo component catalogue', () => {
     }
   });
 
-  it('resolves every home journey card through the navigation catalogue', () => {
-    const cards = [...BUILD_CARDS, ...EXPLORE_CARDS, ...INTEGRATE_CARDS];
+  it('resolves every home showcase card through the navigation catalogue', () => {
+    const cards = [...FEATURED_COMPONENTS, ...EXAMPLE_CARDS];
     for (const card of cards) {
-      expect(getDemoNavItem(card.catalogId)).toBeDefined();
-      expect(items.some(item => item.path === card.catalogId)).toBeTrue();
+      expect(getDemoNavItem(card.path)).toBeDefined();
+      expect(items.some(item => item.path === card.path)).toBeTrue();
     }
   });
 });

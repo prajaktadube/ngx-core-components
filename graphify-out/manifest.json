@@ -1,17 +1,17 @@
 {
   "C:\\Work\\ngx-core-components\\angular.json": {
-    "mtime": 1784176818.6668444,
+    "mtime": 1792307382.8263927,
     "ast_hash": "46bcf6894f05632d7bf776e91e4aa7b3",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\package.json": {
-    "mtime": 1784631271.068653,
-    "ast_hash": "f4507d397d39847424efcc24c125976a",
+    "mtime": 1797148234.1604805,
+    "ast_hash": "2ce3e2f5cae123893f7540fff122c7a3",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\tsconfig.json": {
-    "mtime": 1783089901.9935555,
-    "ast_hash": "16e1c3068ee476406c037458e872af9f",
+    "mtime": 1796540761.02863,
+    "ast_hash": "299dcde7d665a0cccbc8269c305a8448",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.vscode\\extensions.json": {
@@ -45,13 +45,13 @@
     "semantic_hash": "b5c1d106e573fea21ef1ad9e4360e77a"
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\app.component.spec.ts": {
-    "mtime": 1779789071.0991364,
-    "ast_hash": "270c9751dc4e7401b87609e62e0111cb",
+    "mtime": 1796539583.827534,
+    "ast_hash": "7ff17f7d9a47aaa6b159b7ed7bdb86b3",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\app.component.ts": {
-    "mtime": 1782708568.6631908,
-    "ast_hash": "568b4a4dffbf5ad331c03cfa2144439f",
+    "mtime": 1797147492.8971944,
+    "ast_hash": "b6ad2dc4f3ec298fdbc79783f22edf43",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\app.config.ts": {
@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\app.routes.ts": {
-    "mtime": 1780683079.2655523,
-    "ast_hash": "663d9a0d560677b3d57812626c81f6c2",
+    "mtime": 1796541579.1123862,
+    "ast_hash": "4af847a536b86a2534287d17676fe6b9",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\data\\sample-tasks.ts": {
@@ -80,18 +80,18 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\charts-demo\\charts-demo.component.ts": {
-    "mtime": 1784482631.7454996,
-    "ast_hash": "c12e36b3cf9f5c3a4e2bdf6b109d6e26",
+    "mtime": 1797156104.5947142,
+    "ast_hash": "ea37bb12b0bdaec016e8e71fea1778ec",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\dialog-demo\\dialog-demo.component.ts": {
-    "mtime": 1780504016.5375192,
-    "ast_hash": "68f3f6448f7fcb4f664c1c23440771a5",
+    "mtime": 1797057753.498923,
+    "ast_hash": "215fd588ffd68f693df615c9df6253d6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\feedback-demo\\feedback-demo.component.ts": {
-    "mtime": 1780138082.8876436,
-    "ast_hash": "dcffa71ae02719b0649fd3302fa30936",
+    "mtime": 1796544851.5988216,
+    "ast_hash": "465c3cc4faf426955e41d47a74421a34",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\getting-started\\getting-started.component.ts": {
@@ -100,18 +100,18 @@
     "semantic_hash": "306318969798347811baba17d54c76db"
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\grid-demo\\grid-demo.component.ts": {
-    "mtime": 1784618597.725947,
-    "ast_hash": "31b598856c99437b361ce91d337b0fb5",
+    "mtime": 1796544852.0966122,
+    "ast_hash": "94f513020ffd6af35098ef091b9225e7",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\home\\home.component.ts": {
-    "mtime": 1784710922.2131014,
-    "ast_hash": "dd1f49dda901953fddae183fef61e5cb",
+    "mtime": 1797146982.826985,
+    "ast_hash": "2ba649a3859881802c5956ce969ece22",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\inputs-demo\\inputs-demo.component.ts": {
-    "mtime": 1784262770.5945249,
-    "ast_hash": "677ed603506c24c8875e9799c0be12fd",
+    "mtime": 1796544852.801826,
+    "ast_hash": "ec71d89c53d1c2c64937656deb1bd2c4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\layout-demo\\layout-demo.component.ts": {
@@ -120,8 +120,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\navigation-demo\\navigation-demo.component.ts": {
-    "mtime": 1780580451.9408095,
-    "ast_hash": "93de50ac905558abdfb83fb268eb57f7",
+    "mtime": 1796544853.1594675,
+    "ast_hash": "fb8aedefc27cfdee65b7e8556c98d62b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\theming-demo\\theming-demo.component.ts": {
@@ -140,17 +140,17 @@
     "semantic_hash": "51f2c5d181ed76ac54ab9c8b7c06f7cc"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ng-package.json": {
-    "mtime": 1784180939.7195609,
+    "mtime": 1792307383.0089245,
     "ast_hash": "73fa0f6acb1be24b250d2f7fcb85e91c",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\package.json": {
-    "mtime": 1784631271.0691593,
-    "ast_hash": "b9362f9e87dbbbed8cb5b9d269c9f8a0",
+    "mtime": 1797146585.6967707,
+    "ast_hash": "4b3e217e8c29f41e1c9c182a63ceece7",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\tsconfig.lib.json": {
-    "mtime": 1776666340.5677938,
+    "mtime": 1792307383.0132153,
     "ast_hash": "62891dde70d08cc645ff9453da9e026b",
     "semantic_hash": "62891dde70d08cc645ff9453da9e026b"
   },
@@ -170,14 +170,14 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\public-api.ts": {
-    "mtime": 1776671130.0393357,
-    "ast_hash": "3160ffaa4783f8f14a2343dedf8dc2e6",
-    "semantic_hash": "3160ffaa4783f8f14a2343dedf8dc2e6"
+    "mtime": 1792320548.9578085,
+    "ast_hash": "7add34017599df8b8c1ad5ec9bc25e93",
+    "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\barcode\\barcode.component.ts": {
-    "mtime": 1776671130.0393357,
-    "ast_hash": "af4464e7d4db85cd3efb3f75ed2c924f",
-    "semantic_hash": "af4464e7d4db85cd3efb3f75ed2c924f"
+    "mtime": 1792318680.1472952,
+    "ast_hash": "d329a1da3608a0dfd8936a29739eaf2b",
+    "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\qr-code\\qr-code.component.ts": {
     "mtime": 1776671130.0393357,
@@ -205,8 +205,8 @@
     "semantic_hash": "b8447997290273d5d6cbc3208ee1a04b"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\buttons\\chip\\chip.component.ts": {
-    "mtime": 1779769764.853471,
-    "ast_hash": "0618296861d681b9d000bc9edb3ac867",
+    "mtime": 1796541588.1282868,
+    "ast_hash": "d69a4e9b5bfce5c892e26c7633fc4d53",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\buttons\\dropdown-button\\dropdown-button.component.ts": {
@@ -225,17 +225,17 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\public-api.ts": {
-    "mtime": 1784466190.2003694,
-    "ast_hash": "e8caf306778113d23e6c3a92f7610673",
+    "mtime": 1796541410.4658556,
+    "ast_hash": "f27717d0ce43c166820aad7c7c78aa0c",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bar-chart\\bar-chart.component.ts": {
-    "mtime": 1784468207.7153065,
-    "ast_hash": "e2176c6ece0d5ca1b7c676b19537e9da",
+    "mtime": 1796537525.180506,
+    "ast_hash": "3e514bf1e164b5f51122de4957c5cf3f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\gantt-chart.component.ts": {
-    "mtime": 1784020387.0868454,
+    "mtime": 1792307382.9790037,
     "ast_hash": "fa69d39fd68f4f40f4c338a09c85e878",
     "semantic_hash": ""
   },
@@ -305,18 +305,18 @@
     "semantic_hash": "8c8de6e42be304272eff3e0839cf0864"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\line-chart\\line-chart.component.ts": {
-    "mtime": 1784468207.7305095,
-    "ast_hash": "beb5ed756abd06d0819820135871047e",
+    "mtime": 1796537580.6907527,
+    "ast_hash": "06c866532e129344f3248b95405ba396",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pie-chart\\pie-chart.component.ts": {
-    "mtime": 1784466840.2247825,
-    "ast_hash": "78585ebf55253d32be177b59eacb7ffa",
+    "mtime": 1792340117.4343097,
+    "ast_hash": "82a3c1e02ce51f12d29f7a07df113b34",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-utils.ts": {
-    "mtime": 1784466636.008826,
-    "ast_hash": "6cc172704d2407a016c44cc00fef1f58",
+    "mtime": 1792307382.98486,
+    "ast_hash": "32346b0c6e81c338fd37d0980678cde1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\sparkline\\sparkline.component.ts": {
@@ -325,13 +325,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\dialog\\dialog-container.component.ts": {
-    "mtime": 1783578871.9067037,
-    "ast_hash": "e42e0a519f99a85f804faf08ff635f9a",
+    "mtime": 1796541612.352826,
+    "ast_hash": "c1fcd5dcf94b567967abc2987b06c208",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\dialog\\dialog.service.ts": {
-    "mtime": 1783578918.645647,
-    "ast_hash": "fd10a6af294b9863c0b839b4ec92ec27",
+    "mtime": 1796541615.5808146,
+    "ast_hash": "777995779353cb14483009e48694de3b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\dialog\\ng-package.json": {
@@ -350,8 +350,8 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\public-api.ts": {
-    "mtime": 1780205445.5526285,
-    "ast_hash": "589be287b1d641cd5b91854aec2e6cf6",
+    "mtime": 1796541624.852439,
+    "ast_hash": "95eeee1713dea98a623adc31806c6d28",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\badge\\badge.component.ts": {
@@ -360,7 +360,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\notification\\notification.service.ts": {
-    "mtime": 1783698124.6122668,
+    "mtime": 1792307382.9893415,
     "ast_hash": "03f2aa69d15686416e0b37f2df0c10db",
     "semantic_hash": ""
   },
@@ -380,13 +380,13 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\public-api.ts": {
-    "mtime": 1783698143.139033,
-    "ast_hash": "ecd142f031a79f1a4fee6deca43bc6e5",
+    "mtime": 1792320548.9741492,
+    "ast_hash": "2ac64b00ebb760894c6d97ab7c6316b3",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\data-grid.component.ts": {
-    "mtime": 1784618584.3866155,
-    "ast_hash": "6016ebddb8b0fcbfac84c5f9a03718e7",
+    "mtime": 1797057650.7185984,
+    "ast_hash": "eaa677c3ba9fbc757d67dcc66d074f67",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\ng-package.json": {
@@ -395,8 +395,8 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\public-api.ts": {
-    "mtime": 1784020571.681096,
-    "ast_hash": "6b8694866b4f1fadb1b093133e7609a1",
+    "mtime": 1796541653.5674765,
+    "ast_hash": "2c9daa94fe59023e5a0530f9bf5f2c3d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\autocomplete\\autocomplete.component.ts": {
@@ -415,28 +415,28 @@
     "semantic_hash": "5ac3c6ef79bf68b5c8e32b4e780bb7de"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-picker\\date-picker.component.ts": {
-    "mtime": 1783698069.6611724,
-    "ast_hash": "f4515eaaf06ab40d81e386db74c4132c",
+    "mtime": 1796543614.3915915,
+    "ast_hash": "22485ea326ec57722ddf0a4303526ccf",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-range-picker\\date-range-picker.component.ts": {
-    "mtime": 1780221690.2449808,
-    "ast_hash": "72e7d14a6a97265ae6169bcae963116b",
+    "mtime": 1792318679.9162414,
+    "ast_hash": "c40a5b59399898c6586cf6ed99bb30c5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\dropdown\\dropdown.component.ts": {
-    "mtime": 1783698050.143474,
-    "ast_hash": "53f6dd3b0322d42ed14ba0592ac69206",
+    "mtime": 1796543627.9805312,
+    "ast_hash": "d84e1429254ba8974830a7464cec9ac8",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\multi-select\\multi-select.component.ts": {
-    "mtime": 1783684900.8942468,
+    "mtime": 1792307383.0039115,
     "ast_hash": "852416a85deb3ef8f3f3a854ebc400c1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\numeric-textbox\\numeric-textbox.component.ts": {
-    "mtime": 1780681809.2088504,
-    "ast_hash": "3b2bd9c7ba5fdff16bfe7254ffdad71f",
+    "mtime": 1785062814.3399184,
+    "ast_hash": "da82c22da02a5146bb977f15be95ef9e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\radio\\radio-group.component.ts": {
@@ -465,8 +465,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\textbox\\textbox.component.ts": {
-    "mtime": 1780681792.3243825,
-    "ast_hash": "9dfbaa9eac4ee7f275e31a3f2274ae29",
+    "mtime": 1785062637.7136538,
+    "ast_hash": "68dd7ec31c5daef0b2c9a52be4753ada",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\time-picker\\time-picker.component.ts": {
@@ -505,8 +505,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\tab-strip\\tab-strip.component.ts": {
-    "mtime": 1783698099.778803,
-    "ast_hash": "fd780644e7eb365fcfced0bb3f2edd1d",
+    "mtime": 1793782350.332738,
+    "ast_hash": "aa6c045576aa80a5dfd9797a14e1490b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\ng-package.json": {
@@ -515,34 +515,34 @@
     "semantic_hash": "ae7461dbe62bfb51f56a83e6389cba48"
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\public-api.ts": {
-    "mtime": 1780222377.2970395,
-    "ast_hash": "1691fc9bb84fedcd5e5cd2106d41510a",
+    "mtime": 1796541694.4705489,
+    "ast_hash": "1d53b243130ba767d804c2917fe31e35",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\breadcrumb\\breadcrumb.component.ts": {
-    "mtime": 1780580328.7949877,
-    "ast_hash": "8c5a34c0a58fc729d60db99fb86508cb",
+    "mtime": 1796542498.678568,
+    "ast_hash": "cc8a4390f1850b624f5226c8c22ab959",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\menu\\menu.component.ts": {
-    "mtime": 1780580336.9101565,
-    "ast_hash": "09fd6bb47ee6c4a150ea1c60c62238b9",
+    "mtime": 1796542693.3171427,
+    "ast_hash": "bd0bf90b3abf96d71c7ac190b2e96f03",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\public-api.ts": {
-    "mtime": 1784442920.4391253,
-    "ast_hash": "3f2c65012862e0de20ab3606ede8bc0a",
+    "mtime": 1796540990.7438922,
+    "ast_hash": "0bd63aed629cc3b1c4a9973b9e5ecc12",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\tooltip\\popover.component.ts": {
-    "mtime": 1776666340.5647578,
-    "ast_hash": "10767653ffe0b14ea306b88427280ce2",
-    "semantic_hash": "10767653ffe0b14ea306b88427280ce2"
+    "mtime": 1796541700.3039105,
+    "ast_hash": "a589a45b91a903211c17158672c4eb2b",
+    "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\tooltip\\tooltip.directive.ts": {
-    "mtime": 1776666340.5657682,
-    "ast_hash": "21c707355edcae1d505614e8f86f6943",
-    "semantic_hash": "21c707355edcae1d505614e8f86f6943"
+    "mtime": 1796541105.4381895,
+    "ast_hash": "b146a0008e0ed21fd8a1589d844a9830",
+    "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\ng-package.json": {
     "mtime": 1776666340.5726545,
@@ -565,8 +565,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\README.md": {
-    "mtime": 1784466255.0174644,
-    "ast_hash": "6a47f09067ba1329c1f212a533b0a577",
+    "mtime": 1797060163.3989396,
+    "ast_hash": "6baee99db805a50a3ed0b5ea634dd21e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.agents\\rules\\graphify.md": {
@@ -580,13 +580,8 @@
     "semantic_hash": "84de69efd46ab0b8430393bd4188f8f2"
   },
   "C:\\Work\\ngx-core-components\\.github\\workflows\\deploy-pages.yml": {
-    "mtime": 1784177990.3682415,
-    "ast_hash": "f2c77607772b66e53b7c9ed8c8c9fe32",
-    "semantic_hash": ""
-  },
-  "C:\\Work\\ngx-core-components\\.github\\workflows\\publish.yml": {
-    "mtime": 1784179158.6317246,
-    "ast_hash": "657b2371c734ed0b4edb85601a7990c6",
+    "mtime": 1797056982.3865097,
+    "ast_hash": "dc964e9935199c5bd644cbd7af5ef595",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\index.html": {
@@ -595,33 +590,33 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\app.component.html": {
-    "mtime": 1780815106.1404753,
-    "ast_hash": "e76d5667f6ce098bc9c1a9bc59a336a0",
+    "mtime": 1797147492.8871782,
+    "ast_hash": "94a411622275234eadc29d48670fa344",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\README.md": {
-    "mtime": 1784607372.7656784,
-    "ast_hash": "34e5ce14931ca726a8fcec4df3ed0a49",
+    "mtime": 1797055017.2438722,
+    "ast_hash": "440faf09f0e30bd0c14e7a2c280b3035",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\demo-nav.config.ts": {
-    "mtime": 1784442573.3124094,
-    "ast_hash": "d6c5400f1ea2c4630104bf540d1fc842",
+    "mtime": 1797059119.6702032,
+    "ast_hash": "8a4cb90b800bd0fc2d64097f473ef4c4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\home\\home.data.ts": {
-    "mtime": 1779892863.9255807,
-    "ast_hash": "09096285eec6b3c519cf5d3fda4b32d2",
+    "mtime": 1797147766.979442,
+    "ast_hash": "9c77709dad7389df80d26453d54b01e0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\AGENTS.md": {
-    "mtime": 1779784237.8186584,
-    "ast_hash": "c8a97ee53910979f759e56420391fcf2",
+    "mtime": 1797058730.4018595,
+    "ast_hash": "1262eeff158da185b54cac1617a47dd6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\ai-demo\\ai-demo.component.ts": {
-    "mtime": 1780658925.8325796,
-    "ast_hash": "664415bccd5cbbca0137150d27512818",
+    "mtime": 1792307382.9527235,
+    "ast_hash": "beff5d204c5264e1275cc3fe16d1f435",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ng-package.json": {
@@ -635,8 +630,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-chat\\ai-chat.component.ts": {
-    "mtime": 1784020476.2578087,
-    "ast_hash": "7c385b9e0d416e4c18f811212e52bb72",
+    "mtime": 1792307382.9603803,
+    "ast_hash": "5eed6aab5043c0c5ed65d9075fdfbb08",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-chat\\models.ts": {
@@ -655,8 +650,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\kanban\\kanban.component.ts": {
-    "mtime": 1783684103.1940494,
-    "ast_hash": "989b3c87b911ed9d9461e4cddb5c1e3b",
+    "mtime": 1792342763.6625383,
+    "ast_hash": "b0119b82ef13cbcff4e9c4e53263843c",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\kanban\\models.ts": {
@@ -670,48 +665,48 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gauge-chart\\gauge-chart.component.ts": {
-    "mtime": 1784711412.261408,
-    "ast_hash": "05271e6d1c5c00a0d92bcab064e03cf3",
+    "mtime": 1793783745.1737578,
+    "ast_hash": "75222575f97abb3cb29b7e0327475b80",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\radar-chart\\radar-chart.component.ts": {
-    "mtime": 1784466900.967263,
-    "ast_hash": "e89e45b4ee3f5619384ff39114a43089",
+    "mtime": 1793782254.3701682,
+    "ast_hash": "ec5896df709ae947498473e12711c1f4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\command-palette\\command-palette.component.ts": {
-    "mtime": 1780629147.2485979,
-    "ast_hash": "2c26dbc4c0ba200bb05f148df2bbfde8",
+    "mtime": 1792307383.0079217,
+    "ast_hash": "a1c4dae4d843b0497cfc6b6510c28316",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-chat-widget\\ai-chat-widget.component.ts": {
-    "mtime": 1780124582.5850768,
-    "ast_hash": "8a988fa04d4d655ca8c1bd42dabdd1e9",
+    "mtime": 1784896424.9077995,
+    "ast_hash": "166b991dd8d1612b2e5ba0a16f8c4c88",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-prompt-editor\\ai-prompt-editor.component.ts": {
-    "mtime": 1780124592.152532,
-    "ast_hash": "e61a5c73478a9a58e34952b9496c8e84",
+    "mtime": 1784896450.4438162,
+    "ast_hash": "ec8463c5c48f8ffe65cb59946211c0e2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-chart\\area-chart.component.ts": {
-    "mtime": 1784467906.5638127,
-    "ast_hash": "83b2fe1112c5ac19a3412d0734ad236e",
+    "mtime": 1793782859.0619862,
+    "ast_hash": "ff9c0c72b4453fbab8d756dce6e116b0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\funnel-chart\\funnel-chart.component.ts": {
-    "mtime": 1784466511.8227942,
-    "ast_hash": "e292adcf281fe0d4af77328fd69e5df3",
+    "mtime": 1792344336.6112573,
+    "ast_hash": "9043d517e81962c185631900dd6b5b2e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\heatmap-chart\\heatmap-chart.component.ts": {
-    "mtime": 1784466523.067108,
-    "ast_hash": "a09f454f871a8165ceaf2a4392e22c2b",
+    "mtime": 1792342497.7542293,
+    "ast_hash": "0c53abcf98c30dc97437cda28a8e53f1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\treemap-chart\\treemap-chart.component.ts": {
-    "mtime": 1784466511.8746743,
-    "ast_hash": "90e792315b49f9992be436d2225f50ef",
+    "mtime": 1792341876.9424355,
+    "ast_hash": "0dc55362feea39bf8c33d8ecae7a191e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\timeline-demo\\timeline-demo.component.ts": {
@@ -720,13 +715,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-audio-wave\\ai-audio-wave.component.ts": {
-    "mtime": 1780658867.8804631,
-    "ast_hash": "507a580040f343583f2b15a26a9230ef",
+    "mtime": 1792307382.956922,
+    "ast_hash": "f947ed798ded7f5d0e1ef753fc060bb2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-code-editor\\ai-code-editor.component.ts": {
-    "mtime": 1780671392.0980837,
-    "ast_hash": "770ef983b394846ed891d8fa098391f1",
+    "mtime": 1792307382.9626913,
+    "ast_hash": "76d7d1b14d240d81b1ad61eb1b2af434",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-model-compare\\ai-model-compare.component.ts": {
@@ -735,8 +730,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\alert\\alert.component.ts": {
-    "mtime": 1780138062.5122259,
-    "ast_hash": "1580841d46d4a3c070b6080c40193f8e",
+    "mtime": 1796541619.779818,
+    "ast_hash": "357e91d34642800d230245e9a9198014",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\file-upload\\file-upload.component.ts": {
@@ -760,8 +755,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\scheduler.component.ts": {
-    "mtime": 1783682724.956527,
-    "ast_hash": "8f766d5ccf8774718b009875d572fcc9",
+    "mtime": 1792307383.0194106,
+    "ast_hash": "af5312ed506efe89f37f7f776ddd5a7f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\dashboard-layout-demo\\dashboard-layout-demo.component.ts": {
@@ -845,8 +840,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\carousel\\carousel.component.ts": {
-    "mtime": 1780205792.2217562,
-    "ast_hash": "aedc4661bfffed582ce83667a27057aa",
+    "mtime": 1796541659.3272495,
+    "ast_hash": "1a93750d5fe965b135814037b0dc765b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\drawer-demo\\drawer-demo.component.ts": {
@@ -870,13 +865,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\drawer\\drawer.component.ts": {
-    "mtime": 1783684796.2378325,
-    "ast_hash": "18efbfccf99473a857bfde72dad8290f",
+    "mtime": 1796541664.8284073,
+    "ast_hash": "20323ec4a7e942b0bdf4374ebba97bad",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\image-compare\\image-compare.component.ts": {
-    "mtime": 1780205902.9763608,
-    "ast_hash": "098989b8f2f14502f31f770babcb5db6",
+    "mtime": 1792307383.014889,
+    "ast_hash": "433dfb4c98348a80cd860b8de688f0c8",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\back-to-top-demo\\back-to-top-demo.component.ts": {
@@ -900,23 +895,23 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\back-to-top\\back-to-top.component.ts": {
-    "mtime": 1784177476.2888465,
-    "ast_hash": "dff9d2daa44018028d34a2807d36fb89",
+    "mtime": 1796541670.9394915,
+    "ast_hash": "875429b50de581abcd65fe44f8db0e79",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\key-value-list\\key-value-list.component.ts": {
-    "mtime": 1780205422.3708968,
-    "ast_hash": "4a9283b4639937b9cd095d7d2788f4a6",
+    "mtime": 1792307383.0169187,
+    "ast_hash": "ab0420856d603e351948c5b3334128fc",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\combo-chart\\combo-chart.component.ts": {
-    "mtime": 1784467906.6012814,
-    "ast_hash": "0be0f63494deac5c31a134f9523040cc",
+    "mtime": 1793782753.1361413,
+    "ast_hash": "5ad85c6db9a19ded0d66bb51059dcddc",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\scatter-plot\\scatter-plot.component.ts": {
-    "mtime": 1784467006.397155,
-    "ast_hash": "b0d03bcf4d17b7d4d408bd21de0e3045",
+    "mtime": 1792340117.6272967,
+    "ast_hash": "d1ab395e893ff1a86b37a921ef92aba6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\charts-demo\\charts-demo.component.spec.ts": {
@@ -930,23 +925,23 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\pivot-grid\\pivot-grid.component.ts": {
-    "mtime": 1780222274.3507376,
-    "ast_hash": "672502d043c72e4f541d229e00bb1e24",
+    "mtime": 1784903061.7292264,
+    "ast_hash": "fd7945a91a1fedce566615d489d3d11a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\form-builder\\form-builder.component.ts": {
-    "mtime": 1784177442.336798,
-    "ast_hash": "3a45431933fa7d9e7ccac1d3750e9184",
+    "mtime": 1792319410.9116993,
+    "ast_hash": "f650cbf39c2f4d999acb0591fce92785",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\signature-pad\\signature-pad.component.ts": {
-    "mtime": 1780222337.0216355,
-    "ast_hash": "7c2d238992175f2d03be045874dce0b8",
+    "mtime": 1792307383.0049217,
+    "ast_hash": "58b3b6d0c9c816a4aabaaa9b03ffc38a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\context-menu\\context-menu.component.ts": {
-    "mtime": 1780580358.8145025,
-    "ast_hash": "46b8bc5f05cf60e976350173b48df47a",
+    "mtime": 1796542874.4524124,
+    "ast_hash": "d6151dc49d4c2498f52b34b3a51dd08f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\json-viewer\\json-viewer.component.ts": {
@@ -1000,43 +995,43 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\box-plot-chart\\box-plot-chart.component.ts": {
-    "mtime": 1784468139.0560393,
-    "ast_hash": "ed39bc5f539f8bcd32ebe627c192f4bb",
+    "mtime": 1792344805.3378553,
+    "ast_hash": "dae57fc8584d6bcc49c473c7fb74948f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\candlestick-chart\\candlestick-chart.component.ts": {
-    "mtime": 1784468009.5048707,
-    "ast_hash": "8e3d35137ed02a781c2c6cab346d31a7",
+    "mtime": 1793784230.6736934,
+    "ast_hash": "cd77fe0a7d31f1ce957cfa56fcfe150a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\radial-bar-chart\\radial-bar-chart.component.ts": {
-    "mtime": 1784466901.3683412,
-    "ast_hash": "009a1557bd57a5eb7a49aac94fbf01e5",
+    "mtime": 1792345131.4294415,
+    "ast_hash": "2a3f1a8a592e6a3e4ed6d80e3d2a65be",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\waterfall-chart\\waterfall-chart.component.ts": {
-    "mtime": 1784466771.7123258,
-    "ast_hash": "17f4c6a9ebc82292d844cf1f62ee9aa0",
+    "mtime": 1792341619.5588627,
+    "ast_hash": "92ed11fc35c38c8dc23231321e9ffe0e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.size-limit.json": {
-    "mtime": 1780656840.873778,
-    "ast_hash": "2093b3fa9dfc7f78088f6bdabefbcccb",
+    "mtime": 1796541434.0255873,
+    "ast_hash": "221d89683831454e8f0f3d89ca997716",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\collection.json": {
-    "mtime": 1784180445.8928351,
-    "ast_hash": "7893ebfa13079ec078be757d8bb33e20",
+    "mtime": 1796541481.8241394,
+    "ast_hash": "be67120b429750b2d53c442984c75bfe",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\ng-add\\index.js": {
-    "mtime": 1783698010.6165261,
-    "ast_hash": "a69ddf56e59a476ba85466f79672cadb",
+    "mtime": 1796541478.111491,
+    "ast_hash": "9e81f900175c05fa14896034f43e8528",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\CONTRIBUTING.md": {
-    "mtime": 1783087862.8649025,
-    "ast_hash": "35e20873d960b0b651cf9d1ade083a93",
+    "mtime": 1797059840.9534407,
+    "ast_hash": "9048d205edb2e81defc2183a1e0ab86d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\THEMING.md": {
@@ -1050,18 +1045,18 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.github\\workflows\\ci.yml": {
-    "mtime": 1784179323.9958043,
-    "ast_hash": "b526e0341cf834b9cd94af78b760cda6",
+    "mtime": 1797097238.5626209,
+    "ast_hash": "90b122fa560c807221e40d2aa12a221f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\ai-demo\\ai-components.spec.ts": {
-    "mtime": 1780671941.0473602,
-    "ast_hash": "09fe8155020378f0905c53e9e09e3e6b",
+    "mtime": 1792307382.9507334,
+    "ast_hash": "5e5b46aec3d9ec3628b42d6e6c699fb4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-rag-inspector\\ai-rag-inspector.component.ts": {
-    "mtime": 1780658810.4635723,
-    "ast_hash": "71d633365ac2e1664206ae6b7d9a0c73",
+    "mtime": 1784896487.3835728,
+    "ast_hash": "d96310e5bf6b3d6c0d340d1e1e8ab41e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-rag-inspector\\models.ts": {
@@ -1070,13 +1065,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bubble-chart\\bubble-chart.component.ts": {
-    "mtime": 1784467906.582217,
-    "ast_hash": "647f6dca8ab19bc514393f9e1a6dfa8f",
+    "mtime": 1792342497.985698,
+    "ast_hash": "9997d1d9b4454376aa3a81fb7eea3995",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\sunburst-chart\\sunburst-chart.component.ts": {
-    "mtime": 1784466511.8600452,
-    "ast_hash": "cc18d076c52ebc983ae1adc5e92e33b9",
+    "mtime": 1792341877.1580493,
+    "ast_hash": "e86ca39c2a9faca7fe0b0472acd0439f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\calendar-demo\\calendar-demo.component.ts": {
@@ -1105,13 +1100,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bullet-chart\\bullet-chart.component.ts": {
-    "mtime": 1784468013.5973046,
-    "ast_hash": "def285558f1f485e76e87fbae030edb0",
+    "mtime": 1792344951.3272302,
+    "ast_hash": "8be7f39c3d81ebeddfd229d1738a1a69",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\polar-area-chart\\polar-area-chart.component.ts": {
-    "mtime": 1784466900.9356258,
-    "ast_hash": "79726690511d358d74e1ed1ebea3ab78",
+    "mtime": 1793782254.3621824,
+    "ast_hash": "b1e4a56545ae351c01ac8c2acae41782",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\charts-demo\\more-charts.component.spec.ts": {
@@ -1120,23 +1115,23 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\dumbbell-chart\\dumbbell-chart.component.ts": {
-    "mtime": 1784466511.808686,
-    "ast_hash": "a07438c3b6a98136a58908a471658ef2",
+    "mtime": 1792343788.6387901,
+    "ast_hash": "9f4ce91e0247dd00c6f7c24617adddd5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\lollipop-chart\\lollipop-chart.component.ts": {
-    "mtime": 1784466703.6928034,
-    "ast_hash": "feea1473e2562b57cf3c2e177570d11a",
+    "mtime": 1792343788.2436767,
+    "ast_hash": "c2972a221cbf119239fe3e01738cf08f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\sankey-chart\\sankey-chart.component.ts": {
-    "mtime": 1784466962.9830163,
-    "ast_hash": "06f7ef416093cd6afcaddd1c852766af",
+    "mtime": 1793786291.7592793,
+    "ast_hash": "f4c6673b91dde129eb88af8a787bf21d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\slope-chart\\slope-chart.component.ts": {
-    "mtime": 1784467006.735646,
-    "ast_hash": "4fb53460214e7f74a99de681cd645f2f",
+    "mtime": 1793783454.3922138,
+    "ast_hash": "1bf2d9f0af7d2558dace67ac276e37c4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\charts-demo\\stage1-charts.component.spec.ts": {
@@ -1155,63 +1150,63 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\adjacency-matrix\\adjacency-matrix.component.ts": {
-    "mtime": 1784467906.5475795,
-    "ast_hash": "7cd8b8b209f07e157582d0876a8de916",
+    "mtime": 1793787416.7916377,
+    "ast_hash": "55bac8a9b494dc4f65ab07646afc88e1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\biplot\\biplot.component.ts": {
-    "mtime": 1784466863.4660206,
+    "mtime": 1788169507.5966601,
     "ast_hash": "96835601535e33b5f61d7020337387c8",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\chord-diagram\\chord-diagram.component.ts": {
-    "mtime": 1784467906.5929904,
-    "ast_hash": "12ba31bb4869b1058e021dd857f678bb",
+    "mtime": 1793790004.5411189,
+    "ast_hash": "5bdef277a7ff6e8daf290ed76ceb4ac7",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\dependency-wheel\\dependency-wheel.component.ts": {
-    "mtime": 1784467906.6036377,
-    "ast_hash": "15420e2eac04903c2da82f07c1158d35",
+    "mtime": 1793790077.4006457,
+    "ast_hash": "85af87bc4d0e415811f00204418bf86a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\kagi-chart\\kagi-chart.component.ts": {
-    "mtime": 1784468207.7294173,
-    "ast_hash": "fd41b220272e7d6dca0bf8c387b63acd",
+    "mtime": 1793785892.6920671,
+    "ast_hash": "032e7f2649bcc0a9cff240fedcf41bd6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\marimekko-chart\\marimekko-chart.component.ts": {
-    "mtime": 1784466786.5444787,
-    "ast_hash": "591766253c46835e4f9f0d55a0b638f6",
+    "mtime": 1792345298.0274246,
+    "ast_hash": "5d622be28e3a8780d0372cd3f40ad252",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pareto-chart\\pareto-chart.component.ts": {
-    "mtime": 1784466778.3551285,
-    "ast_hash": "584e60c57d53389ca829c15056082240",
+    "mtime": 1793782445.475435,
+    "ast_hash": "b2ac9687113aca5efcbc5e2849d8882a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\point-figure-chart\\point-figure-chart.component.ts": {
-    "mtime": 1784468207.7349389,
-    "ast_hash": "c322f592b33facf3db261d6f8a603170",
+    "mtime": 1793785892.684067,
+    "ast_hash": "dfb2b5d9670dee771d8b5ce1c98a55f4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\renko-chart\\renko-chart.component.ts": {
-    "mtime": 1784468207.736689,
-    "ast_hash": "650a40b4975be0fbe1c2bf944d39aa37",
+    "mtime": 1793785892.6740668,
+    "ast_hash": "7ed9316e1daadc63d6461658faa924aa",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\ridgeline-chart\\ridgeline-chart.component.ts": {
-    "mtime": 1784466962.9071276,
-    "ast_hash": "cb37918b8744306dee0d7b66780c9a0d",
+    "mtime": 1793784052.7429922,
+    "ast_hash": "206e9999861780e3a69e41a5a1105aa3",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\violin-plot\\violin-plot.component.ts": {
-    "mtime": 1784466511.8841465,
+    "mtime": 1788169507.7261064,
     "ast_hash": "0674c246e9c2c295b8bf8996539aa4da",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\wind-rose\\wind-rose.component.ts": {
-    "mtime": 1784468207.741543,
-    "ast_hash": "781d21337be556c796e3ac40971cd5e0",
+    "mtime": 1793786598.5519412,
+    "ast_hash": "a4de4ae72bc81b7f7de3288066542ffe",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\ng-package.json": {
@@ -1220,18 +1215,18 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\ngx-core-i18n.ts": {
-    "mtime": 1783088272.3102286,
-    "ast_hash": "977fecac30963af62f7b65cc64730fc6",
+    "mtime": 1796541815.7825146,
+    "ast_hash": "a17d253d08706b66977df60f70bb6a67",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\public-api.ts": {
-    "mtime": 1783088602.5270133,
-    "ast_hash": "f1bbfbcdf83c304c41f4f7211af94136",
+    "mtime": 1796540990.6514115,
+    "ast_hash": "cd1ae9dad68e8d2dbd9552984ed62ed2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\dropdown\\dropdown.component.spec.ts": {
-    "mtime": 1784630233.5298495,
-    "ast_hash": "7fb83df59aa88f79d0852a6299119dfc",
+    "mtime": 1792307382.9997013,
+    "ast_hash": "234d983d40f41d3068e721a340a717bf",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\i18n\\ngx-core-i18n.ts": {
@@ -1240,13 +1235,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\ARCHITECTURE.md": {
-    "mtime": 1783087649.8206036,
-    "ast_hash": "349e3dc43e0dd61c4ce892901aaae2ed",
+    "mtime": 1797055017.2548718,
+    "ast_hash": "dfe527c2cd40e7bb53816c72ba209cc2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\dialog\\dialog.service.spec.ts": {
-    "mtime": 1784630233.507436,
-    "ast_hash": "91699f335579548c51884715470ccf5a",
+    "mtime": 1792307382.9873424,
+    "ast_hash": "46614004d07d6fb31d3deddc222214f0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-picker\\date-picker.component.spec.ts": {
@@ -1265,13 +1260,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\gantt-chart.component.spec.ts": {
-    "mtime": 1784630233.4044826,
-    "ast_hash": "0128275a9faec3ce64794faf9d81e429",
+    "mtime": 1788169507.6354084,
+    "ast_hash": "0f746682f8eec65244431911aed9980b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\data-grid.component.spec.ts": {
-    "mtime": 1784631490.7524815,
-    "ast_hash": "d95b17d8486a8f8595ba0a41f13359e2",
+    "mtime": 1796552237.0238092,
+    "ast_hash": "5b836bed0a49b32a6601e992b416d323",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\autocomplete\\autocomplete.component.spec.ts": {
@@ -1285,13 +1280,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\kanban\\kanban.component.spec.ts": {
-    "mtime": 1784630233.5666165,
-    "ast_hash": "bfd879ba6816cb61192bd61f0eadc58f",
+    "mtime": 1792342886.668576,
+    "ast_hash": "32d708d576f22befef11a31051ab7313",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\multi-select\\multi-select.component.spec.ts": {
-    "mtime": 1784630233.5366127,
-    "ast_hash": "377d0a8c8b0781e8d312d997048adde5",
+    "mtime": 1792307383.0024734,
+    "ast_hash": "15143765b6d0eb8b229247142bed57ba",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\accordion\\accordion.component.spec.ts": {
@@ -1320,8 +1315,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\line-chart\\line-chart.component.spec.ts": {
-    "mtime": 1784630233.450235,
-    "ast_hash": "e85fd88521d2cdc0cb5e4400aa55379f",
+    "mtime": 1796538084.2584362,
+    "ast_hash": "43a04192c26dccc136ab558d70884a05",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.storybook\\main.ts": {
@@ -1330,18 +1325,18 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.storybook\\preview.ts": {
-    "mtime": 1784022240.5227058,
-    "ast_hash": "b2a619daad82a6369f4147a50c4b8331",
+    "mtime": 1796544804.1293318,
+    "ast_hash": "d593dd69b97a9b34426bb6f96cf1519f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\grid-export.service.ts": {
-    "mtime": 1784627256.7624612,
-    "ast_hash": "a8e61b3396e8561d8ef09a2b8678b7a7",
+    "mtime": 1796552489.4228368,
+    "ast_hash": "06114ffa0016c2fdc650650c7cc63d19",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\models.ts": {
-    "mtime": 1783698083.4312222,
-    "ast_hash": "bd12e06ab579ae459adfbb0246ae9286",
+    "mtime": 1796552501.6724048,
+    "ast_hash": "d28399d3d6fa864c156ff6f3f4a00e9d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\switch\\switch.component.stories.ts": {
@@ -1350,13 +1345,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\grid\\index.js": {
-    "mtime": 1783697884.1683738,
-    "ast_hash": "47750b3c4adc660e1dc3d7b787393abe",
+    "mtime": 1796541478.5524063,
+    "ast_hash": "1e31ce3a23e0fa52681690284612fe7e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\grid\\schema.json": {
-    "mtime": 1783697880.485329,
-    "ast_hash": "36f83791a78d9ee2e0566e29da402d6f",
+    "mtime": 1796545961.8126247,
+    "ast_hash": "6956d20d6535d7a99656ca356d7cd83e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\ng-add\\schema.json": {
@@ -1365,13 +1360,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\UNSTYLED.md": {
-    "mtime": 1784019456.0467277,
-    "ast_hash": "dace4becf02e2be5ca5314b56a41bcba",
+    "mtime": 1796543172.0091789,
+    "ast_hash": "63939eb7dbf9dd018469d0e35dc182bd",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.github\\workflows\\visual-testing.yml": {
-    "mtime": 1784630690.095908,
-    "ast_hash": "d9b96cffd48d150c7a733db71e13b0e7",
+    "mtime": 1797056982.405509,
+    "ast_hash": "78e7a9fb6d5567d9338c42f09fff54d0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ngx-web-llm.service.spec.ts": {
@@ -1395,8 +1390,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\documentation.json": {
-    "mtime": 1784443024.3609636,
-    "ast_hash": "a4f2ca5835703c931c18c37bb919ac0b",
+    "mtime": 1797060418.2543325,
+    "ast_hash": "a92abf195208fba8c0049a96f87898ca",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\.storybook\\tsconfig.json": {
@@ -1490,8 +1485,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bar-chart\\bar-chart.component.stories.ts": {
-    "mtime": 1784090224.135421,
-    "ast_hash": "2b92e8dc8044714c78ac107bdd216005",
+    "mtime": 1796544853.2070892,
+    "ast_hash": "42ea51ceeb1824d25c1fac1a18895563",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\biplot\\biplot.component.stories.ts": {
@@ -1565,8 +1560,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\line-chart\\line-chart.component.stories.ts": {
-    "mtime": 1784090224.138443,
-    "ast_hash": "1a1b31f71b2ad89e0a76d78510170a3d",
+    "mtime": 1796544853.2358487,
+    "ast_hash": "d591bba6cf41c7e148792d61de0a749d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\lollipop-chart\\lollipop-chart.component.stories.ts": {
@@ -1715,8 +1710,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\data-grid.component.stories.ts": {
-    "mtime": 1784090224.160501,
-    "ast_hash": "358b643c71a3482ab598c2309c3f6361",
+    "mtime": 1796544853.3465734,
+    "ast_hash": "a8b0ebf46f6a72e870ad7c13a906c053",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\pivot-grid\\pivot-grid.component.stories.ts": {
@@ -1740,8 +1735,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-picker\\date-picker.component.stories.ts": {
-    "mtime": 1784023648.5137777,
-    "ast_hash": "c3191de0c5bdf79474d9dbccb071254f",
+    "mtime": 1785262159.346647,
+    "ast_hash": "2cda13bd421cf057fe334fe3161d813a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-range-picker\\date-range-picker.component.stories.ts": {
@@ -1835,8 +1830,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\carousel\\carousel.component.stories.ts": {
-    "mtime": 1784089337.718266,
-    "ast_hash": "e72a3327ec26da5d8d7d91ef36cff2ce",
+    "mtime": 1796544853.3849862,
+    "ast_hash": "c850655ad6396daa71b149f530a4a107",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\dashboard-layout\\dashboard-layout.component.stories.ts": {
@@ -1845,8 +1840,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\drawer\\drawer.component.stories.ts": {
-    "mtime": 1784090613.9876852,
-    "ast_hash": "a807ad92a8a855add93f345c9a231767",
+    "mtime": 1796544853.4211776,
+    "ast_hash": "3298966d76b24e82bc6a6b214cbc5e16",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\splitter\\splitter.component.stories.ts": {
@@ -1965,13 +1960,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\karma.conf.js": {
-    "mtime": 1784176909.6823251,
-    "ast_hash": "ed3c5c68a98fbafc11711a2840341115",
+    "mtime": 1792320548.8452263,
+    "ast_hash": "97739a026200ebb7b50938ea3d1ee157",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\CHANGELOG.md": {
-    "mtime": 1784178933.8773541,
-    "ast_hash": "5419fd90330bc4c4dcd14e227a533e87",
+    "mtime": 1796544850.719264,
+    "ast_hash": "e140c3e5d10045e918954c41e48af0b7",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\CODE_OF_CONDUCT.md": {
@@ -2000,8 +1995,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\dashboard\\index.js": {
-    "mtime": 1784180618.794114,
-    "ast_hash": "d379f125d159b351a0d9440b8fe9b648",
+    "mtime": 1796541478.9972937,
+    "ast_hash": "253cb73ac67cef7bb498e2244f2c21e9",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\dashboard\\schema.json": {
@@ -2020,8 +2015,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\arc-diagram\\arc-diagram.component.ts": {
-    "mtime": 1784467906.5603597,
-    "ast_hash": "ac015504cfad45820f2515cc2161e84b",
+    "mtime": 1793788725.421107,
+    "ast_hash": "97720f335f79feaa46eab73672a49f32",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-range-chart\\area-range-chart.component.stories.ts": {
@@ -2035,8 +2030,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-range-chart\\area-range-chart.component.ts": {
-    "mtime": 1784467906.5691519,
-    "ast_hash": "dda4c384d3ef5c0fb066534bed29b66a",
+    "mtime": 1793785892.656066,
+    "ast_hash": "fe14c0ce2ec94ce0908b643ee0b95ab9",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-range-chart\\area-range-chart.component.ts.metadata.json": {
@@ -2055,8 +2050,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-spline-range-chart\\area-spline-range-chart.component.ts": {
-    "mtime": 1784467906.5733008,
-    "ast_hash": "4be58c9c4caeb629e917ba04fa0d4f91",
+    "mtime": 1793785892.6650667,
+    "ast_hash": "5cc0c37db612e1bc4138aa8f8414879d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-spline-range-chart\\area-spline-range-chart.component.ts.metadata.json": {
@@ -2070,7 +2065,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bell-curve-chart\\bell-curve-chart.component.ts": {
-    "mtime": 1784468207.7227726,
+    "mtime": 1792307382.966278,
     "ast_hash": "bc8aeab786610b7b6a72749aa3f65737",
     "semantic_hash": ""
   },
@@ -2085,8 +2080,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-pyramid-chart\\column-pyramid-chart.component.ts": {
-    "mtime": 1784467906.5958467,
-    "ast_hash": "9c548358f75cc1051eab0540a2990c20",
+    "mtime": 1793782263.0597692,
+    "ast_hash": "48569d191ef1b6211154bbb7b9a41244",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-pyramid-chart\\column-pyramid-chart.component.ts.metadata.json": {
@@ -2105,8 +2100,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-range-chart\\column-range-chart.component.ts": {
-    "mtime": 1784467906.5988686,
-    "ast_hash": "0384939b1c5a245498037ec164bab757",
+    "mtime": 1792344500.3985198,
+    "ast_hash": "a527f226175959174a8ae4aedb8811e1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-range-chart\\column-range-chart.component.ts.metadata.json": {
@@ -2120,7 +2115,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\error-bar\\error-bar.component.ts": {
-    "mtime": 1784468207.7260706,
+    "mtime": 1792307382.9741902,
     "ast_hash": "b30cbfd168e6ee573ed1af3d5c9b979d",
     "semantic_hash": ""
   },
@@ -2130,7 +2125,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\flags\\flags.component.ts": {
-    "mtime": 1784466511.8180847,
+    "mtime": 1792307382.9751923,
     "ast_hash": "861eb368ff01ebe6628fd5e32cd53c0f",
     "semantic_hash": ""
   },
@@ -2145,7 +2140,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\flowmap\\flowmap.component.ts": {
-    "mtime": 1784466511.820175,
+    "mtime": 1788169507.6294012,
     "ast_hash": "eb89005349effca28cfcebde3198cae3",
     "semantic_hash": ""
   },
@@ -2165,8 +2160,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\geo-heatmap\\geo-heatmap.component.ts": {
-    "mtime": 1784466523.041802,
-    "ast_hash": "4131cc6e1d5cfc67ac45b71beaf65fb2",
+    "mtime": 1793787753.7164297,
+    "ast_hash": "1e626985b7e1674162c55e11d67698a5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\geo-heatmap\\geo-heatmap.component.ts.metadata.json": {
@@ -2180,8 +2175,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\heikin-ashi-chart\\heikin-ashi-chart.component.ts": {
-    "mtime": 1784467149.5189693,
-    "ast_hash": "3c8deb22d9af32ade8ad11ced04ecc1b",
+    "mtime": 1793784230.6876924,
+    "ast_hash": "2657c4db377bc123dcfd9911788dca87",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\histogram\\histogram.component.stories.ts": {
@@ -2190,8 +2185,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\histogram\\histogram.component.ts": {
-    "mtime": 1784468207.7282448,
-    "ast_hash": "92bdfb1ed2d1689e4030b588399bd3ba",
+    "mtime": 1793786390.4518704,
+    "ast_hash": "41080c20fc60a40c61ba9ce2ea017bff",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hlc-chart\\hlc-chart.component.stories.ts": {
@@ -2200,8 +2195,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hlc-chart\\hlc-chart.component.ts": {
-    "mtime": 1784466613.7077732,
-    "ast_hash": "f6e511cb59a77a5eef4129c8a16ebb01",
+    "mtime": 1793784986.3770032,
+    "ast_hash": "3e3fa59394e9c9141ae425843eabe1a1",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hollow-candlestick-chart\\hollow-candlestick-chart.component.stories.ts": {
@@ -2210,8 +2205,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hollow-candlestick-chart\\hollow-candlestick-chart.component.ts": {
-    "mtime": 1784466613.735376,
-    "ast_hash": "830ec54e11a2b95ed04bbddaa8cb973e",
+    "mtime": 1793784230.682695,
+    "ast_hash": "42e4246d2cc9688d111cef1ba64935dc",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-bubble\\map-bubble.component.stories.ts": {
@@ -2225,8 +2220,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-bubble\\map-bubble.component.ts": {
-    "mtime": 1784466703.7298539,
-    "ast_hash": "3776c4453d32594148880e1705e54c75",
+    "mtime": 1793787595.956924,
+    "ast_hash": "4bd8b6060803894dc26a707045a9a0f2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-bubble\\map-bubble.component.ts.metadata.json": {
@@ -2235,8 +2230,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.component.stories.ts": {
-    "mtime": 1784702318.9047928,
-    "ast_hash": "32f565aa11d22e3783840bc25cd36d28",
+    "mtime": 1796544825.6142535,
+    "ast_hash": "26e80d61c85f6a184f34e671b53ae5a8",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.component.stories.ts.metadata.json": {
@@ -2245,8 +2240,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.component.ts": {
-    "mtime": 1784466704.1357193,
-    "ast_hash": "2e36fe379150bfd7a3c7d8a9c4465331",
+    "mtime": 1796455636.2797108,
+    "ast_hash": "b650c987f9e568b51ec057b10d21c280",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.component.ts.metadata.json": {
@@ -2265,8 +2260,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-line-point\\map-line-point.component.ts": {
-    "mtime": 1784466796.1439679,
-    "ast_hash": "0756e0886a29bd3c413581dd2ddcccb5",
+    "mtime": 1793787673.2142396,
+    "ast_hash": "7512f6abd53fa707c7daf55cf3154f06",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-line-point\\map-line-point.component.ts.metadata.json": {
@@ -2280,8 +2275,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\network-graph\\network-graph.component.ts": {
-    "mtime": 1784466709.246355,
-    "ast_hash": "d685788727736418f31318e96ada9c1a",
+    "mtime": 1793788127.484325,
+    "ast_hash": "e5c42911fb3616e7dbc0ce4ba6d5ba4e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\ohlc-chart\\ohlc-chart.component.stories.ts": {
@@ -2290,8 +2285,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\ohlc-chart\\ohlc-chart.component.ts": {
-    "mtime": 1784466709.602448,
-    "ast_hash": "ea0f89dfe5c3b23acaaeb0b11c824a86",
+    "mtime": 1793784230.677695,
+    "ast_hash": "20c42fb4265c424e09ec4371e170b991",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\packed-bubble-chart\\packed-bubble-chart.component.stories.ts": {
@@ -2300,8 +2295,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\packed-bubble-chart\\packed-bubble-chart.component.ts": {
-    "mtime": 1784466777.9437766,
-    "ast_hash": "1a50eb421f089be47457a720a697979e",
+    "mtime": 1793787254.1885302,
+    "ast_hash": "24f575cf7f944580c5fa1d3c86878a46",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\parallel-coordinates\\parallel-coordinates.component.stories.ts": {
@@ -2310,8 +2305,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\parallel-coordinates\\parallel-coordinates.component.ts": {
-    "mtime": 1784468207.732706,
-    "ast_hash": "9e045fbb53089db274fd1ae7a88df2d9",
+    "mtime": 1793788761.7796805,
+    "ast_hash": "17273c77f6c5be4d0fc955d8a303e53f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pictorial-chart\\pictorial-chart.component.stories.ts": {
@@ -2320,13 +2315,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pictorial-chart\\pictorial-chart.component.ts": {
-    "mtime": 1784468207.7338798,
-    "ast_hash": "851aa565ba9e5856bacc19e2df868e8f",
+    "mtime": 1793787254.1985278,
+    "ast_hash": "43ca39e3378189c479bac3583d41c2c5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\map-data.ts": {
-    "mtime": 1784352265.369929,
-    "ast_hash": "5c185d2e61ee27f2680cfd2ba3c705e4",
+    "mtime": 1796454589.6646724,
+    "ast_hash": "bfd31898fd4d85deeefb6d622c132cd6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\streamgraph\\streamgraph.component.stories.ts": {
@@ -2340,7 +2335,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\streamgraph\\streamgraph.component.ts": {
-    "mtime": 1784466190.2208893,
+    "mtime": 1788169507.7008271,
     "ast_hash": "349a1a62049f2dd1c0291352543f7adb",
     "semantic_hash": ""
   },
@@ -2360,7 +2355,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\tiled-web-map\\tiled-web-map.component.ts": {
-    "mtime": 1784466511.8621929,
+    "mtime": 1788169507.7051241,
     "ast_hash": "cd95fa752176ff9095217a021547b4f4",
     "semantic_hash": ""
   },
@@ -2375,7 +2370,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\tilemap\\tilemap.component.ts": {
-    "mtime": 1784468207.738297,
+    "mtime": 1788169507.7071471,
     "ast_hash": "6bb95fb1a18500ee8a7b339e49ada8d7",
     "semantic_hash": ""
   },
@@ -2385,7 +2380,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\treegraph\\treegraph.component.ts": {
-    "mtime": 1784466511.8709717,
+    "mtime": 1788169507.7136374,
     "ast_hash": "940d5d0ee27f38d94fcb4f577681c01a",
     "semantic_hash": ""
   },
@@ -2395,8 +2390,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variable-pie-chart\\variable-pie-chart.component.ts": {
-    "mtime": 1784466511.8766837,
-    "ast_hash": "6e163b9278d66a5b07bc783fba72e35f",
+    "mtime": 1793783594.110041,
+    "ast_hash": "d768bd170cabce2e74a8bd3a9c674d45",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variwide-chart\\variwide-chart.component.stories.ts": {
@@ -2410,8 +2405,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variwide-chart\\variwide-chart.component.ts": {
-    "mtime": 1784466511.877697,
-    "ast_hash": "dda7904fb9e7ceaf3d166f39953bedcc",
+    "mtime": 1793782558.7558641,
+    "ast_hash": "6d330fe9093871d79974af365e117e13",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variwide-chart\\variwide-chart.component.ts.metadata.json": {
@@ -2425,7 +2420,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\vector-plot\\vector-plot.component.ts": {
-    "mtime": 1784468207.739911,
+    "mtime": 1788169507.7220018,
     "ast_hash": "7a3351be73ea3f6a7100f7488e234770",
     "semantic_hash": ""
   },
@@ -2435,7 +2430,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\venn-diagram\\venn-diagram.component.ts": {
-    "mtime": 1784468207.740445,
+    "mtime": 1788169507.7241023,
     "ast_hash": "8e2f342ec1040827cb64733049880904",
     "semantic_hash": ""
   },
@@ -2445,8 +2440,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\word-cloud\\word-cloud.component.ts": {
-    "mtime": 1784468207.742162,
-    "ast_hash": "810167b18b796fce71b8f46d93e50da1",
+    "mtime": 1793786854.1710818,
+    "ast_hash": "a4f3655256cae11c660a86c81bd4b3b4",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\agentic-cognitive-topology\\agentic-cognitive-topology.component.stories.ts": {
@@ -2455,8 +2450,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\agentic-cognitive-topology\\agentic-cognitive-topology.component.ts": {
-    "mtime": 1784631121.2417562,
-    "ast_hash": "4a7c59b9a9722c994a18d645d47c8e89",
+    "mtime": 1793790743.6532695,
+    "ast_hash": "3cb55b676678888a8df2a51aadd5eed0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\embedding-space-projection\\embedding-space-projection.component.stories.ts": {
@@ -2465,7 +2460,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\embedding-space-projection\\embedding-space-projection.component.ts": {
-    "mtime": 1784466511.8126304,
+    "mtime": 1788169507.6223989,
     "ast_hash": "1033cc766133cbe90e16d7a33291ff08",
     "semantic_hash": ""
   },
@@ -2475,7 +2470,7 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\transformer-attention-heatmap\\transformer-attention-heatmap.component.ts": {
-    "mtime": 1784466511.8689744,
+    "mtime": 1788169507.7115266,
     "ast_hash": "bede229ebe4ea4ad0e01d1e94de853fe",
     "semantic_hash": ""
   },
@@ -2485,8 +2480,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bar-chart\\bar-chart.component.spec.ts": {
-    "mtime": 1784630233.3593473,
-    "ast_hash": "24238df03f1d1a1edd9b5752e01ab87c",
+    "mtime": 1796538081.3476665,
+    "ast_hash": "181646020ea95c4ec09b402f618e9611",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gauge-chart\\gauge-chart.component.spec.ts": {
@@ -2495,23 +2490,23 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\heatmap-chart\\heatmap-chart.component.spec.ts": {
-    "mtime": 1784630233.4397743,
-    "ast_hash": "e9342917f2fd78d863aee3aefbb22923",
+    "mtime": 1792342497.7927446,
+    "ast_hash": "a7760362d2e853d97847a075aa7e5949",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pie-chart\\pie-chart.component.spec.ts": {
-    "mtime": 1784630233.4675088,
-    "ast_hash": "91012b7e75c47ec8d44c60af9d63e4f0",
+    "mtime": 1792321245.0067945,
+    "ast_hash": "207995a42bf376da1dd40deffeb55b0c",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\scatter-plot\\scatter-plot.component.spec.ts": {
-    "mtime": 1784630233.4777133,
-    "ast_hash": "0532ef138bdda1cb856d79ea2aa7f33f",
+    "mtime": 1792323021.1321847,
+    "ast_hash": "f56ff673dc2775c2e66d8065740a4751",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-export-menu.component.ts": {
-    "mtime": 1784630620.1248138,
-    "ast_hash": "9564d6c0d7e9ae7cc82ff21fd5577e14",
+    "mtime": 1792320287.644621,
+    "ast_hash": "1281892acc0604947fd7ca215d27a396",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-export.service.ts": {
@@ -2530,8 +2525,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-chat\\ai-chat.component.spec.ts": {
-    "mtime": 1784630233.331649,
-    "ast_hash": "cab181c762f7c07291bab3cdac8c2b8f",
+    "mtime": 1792307382.9582343,
+    "ast_hash": "b1989d7639b4db6a0316c02532c2d23a",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\ai\\ai-chat-widget\\ai-chat-widget.component.spec.ts": {
@@ -2565,8 +2560,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\barcode\\barcode.component.spec.ts": {
-    "mtime": 1784630233.3421433,
-    "ast_hash": "956e9b446159bd3b850b0aa3a616a8eb",
+    "mtime": 1792318680.1682937,
+    "ast_hash": "3e8a11271f3c876571117aeb77ad577f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\qr-code\\qr-code.component.spec.ts": {
@@ -2640,18 +2635,18 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\box-plot-chart\\box-plot-chart.component.spec.ts": {
-    "mtime": 1784630233.3648694,
-    "ast_hash": "9f9ffdc0f06f818bf2db8d3420132a0c",
+    "mtime": 1792344805.399584,
+    "ast_hash": "e409fe970183f28be9b80002b85a869b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bubble-chart\\bubble-chart.component.spec.ts": {
-    "mtime": 1784630233.3663738,
-    "ast_hash": "4fc23bfae7fe4ffccd9d988b5971c8f1",
+    "mtime": 1792342498.020698,
+    "ast_hash": "ad54d19073d5cef64408049d5ac2a42b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\bullet-chart\\bullet-chart.component.spec.ts": {
-    "mtime": 1784630233.3677614,
-    "ast_hash": "d6d3b340a0d9f4d1f47650bd5ce18f53",
+    "mtime": 1792344951.3797655,
+    "ast_hash": "b2c52a782c1e3cf8fc91646b7a26a3e0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\candlestick-chart\\candlestick-chart.component.spec.ts": {
@@ -2670,8 +2665,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-range-chart\\column-range-chart.component.spec.ts": {
-    "mtime": 1784630233.373592,
-    "ast_hash": "2ba47591a4024a5ef7cf928601436775",
+    "mtime": 1792344500.4485168,
+    "ast_hash": "060ae5b1b31a84d6b72818d42ec177b5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\combo-chart\\combo-chart.component.spec.ts": {
@@ -2685,8 +2680,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\dumbbell-chart\\dumbbell-chart.component.spec.ts": {
-    "mtime": 1784630233.3786829,
-    "ast_hash": "be2313b45c03699ce63453fbf552f0c0",
+    "mtime": 1792343758.9613101,
+    "ast_hash": "b2776b4be9f53ba9988b244370762d29",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\embedding-space-projection\\embedding-space-projection.component.spec.ts": {
@@ -2695,8 +2690,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\error-bar\\error-bar.component.spec.ts": {
-    "mtime": 1784630233.386039,
-    "ast_hash": "ebcb6bb4465ae0b561d57932951ed1f5",
+    "mtime": 1792307382.9721913,
+    "ast_hash": "eb6d6a675536d9be4bdd2e2586bcc480",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\flags\\flags.component.spec.ts": {
@@ -2710,13 +2705,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\funnel-chart\\funnel-chart.component.spec.ts": {
-    "mtime": 1784630233.3956168,
-    "ast_hash": "7532678fcae6649a32caca6e6df1a114",
+    "mtime": 1792344336.6707842,
+    "ast_hash": "1537ea8f5a89b6a00036afcbf590aa97",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\services\\gantt-keyboard.service.spec.ts": {
-    "mtime": 1784630233.4054968,
-    "ast_hash": "6437f604bdc9f713b45e328a397057c3",
+    "mtime": 1792307382.980015,
+    "ast_hash": "46cf7e861226f3c4343014fdb0a965f8",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\services\\gantt-layout.service.spec.ts": {
@@ -2725,13 +2720,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\services\\gantt-print.service.spec.ts": {
-    "mtime": 1784630233.4085078,
-    "ast_hash": "c66c3df0f57bcb28a5a12be5e6ecc012",
+    "mtime": 1792307382.9813013,
+    "ast_hash": "8cc99795dc0febfa9514599057a6174b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gantt-chart\\services\\gantt-scale.service.spec.ts": {
-    "mtime": 1784630233.410506,
-    "ast_hash": "7ad4a25c8f9585bdb14a21cfb4be926f",
+    "mtime": 1792307382.9823105,
+    "ast_hash": "12de21d882609c3fb1c58260d30fb86f",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\geo-heatmap\\geo-heatmap.component.spec.ts": {
@@ -2765,8 +2760,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\lollipop-chart\\lollipop-chart.component.spec.ts": {
-    "mtime": 1784630233.4530404,
-    "ast_hash": "8caa60365833dea031dfbcc33c48b5b0",
+    "mtime": 1792343500.522669,
+    "ast_hash": "64f1ed36d639e6707c98ba7a99cf88d5",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-bubble\\map-bubble.component.spec.ts": {
@@ -2775,8 +2770,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.component.spec.ts": {
-    "mtime": 1784630233.4557254,
-    "ast_hash": "46a9ccc76cb161e851a506a95ea9db0b",
+    "mtime": 1796455636.3242095,
+    "ast_hash": "59ad903699e51c3faa222ab9d927f631",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-line-point\\map-line-point.component.spec.ts": {
@@ -2785,8 +2780,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\marimekko-chart\\marimekko-chart.component.spec.ts": {
-    "mtime": 1784630233.458684,
-    "ast_hash": "dc421eec477d11164cfdd62e7faca897",
+    "mtime": 1792345298.0794594,
+    "ast_hash": "200b7d72f3a51dfee2392923fcd5ee60",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\network-graph\\network-graph.component.spec.ts": {
@@ -2835,8 +2830,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\radial-bar-chart\\radial-bar-chart.component.spec.ts": {
-    "mtime": 1784630233.472644,
-    "ast_hash": "d5655247ee59342d7ad90aa32fd7e5c8",
+    "mtime": 1792345131.4969728,
+    "ast_hash": "2af19f7d0977800fa371a5ce0a36420d",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\renko-chart\\renko-chart.component.spec.ts": {
@@ -2855,13 +2850,13 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-export-menu.component.spec.ts": {
-    "mtime": 1784630494.2482255,
-    "ast_hash": "e8f06277d5a2e8a7da5f27003cdf00ec",
+    "mtime": 1792320017.6228526,
+    "ast_hash": "6ab1025e549c243a045411f603fbab32",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-export.service.spec.ts": {
-    "mtime": 1784630233.4792144,
-    "ast_hash": "930dcf44b4f7c05ba730d9a1daa807c9",
+    "mtime": 1792307382.9823105,
+    "ast_hash": "0ee3d9802478b861d4113272b4bbaf4e",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\slope-chart\\slope-chart.component.spec.ts": {
@@ -2880,8 +2875,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\sunburst-chart\\sunburst-chart.component.spec.ts": {
-    "mtime": 1784630233.4847505,
-    "ast_hash": "f5c1f2f5146ea434d7d851109f4567ed",
+    "mtime": 1792341744.950831,
+    "ast_hash": "9257d7383a1026861335e4ab7087bf40",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\tiled-web-map\\tiled-web-map.component.spec.ts": {
@@ -2905,8 +2900,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\treemap-chart\\treemap-chart.component.spec.ts": {
-    "mtime": 1784630233.4949684,
-    "ast_hash": "b200f2a5f62d9c67c13920d9a60fc904",
+    "mtime": 1792341573.6230178,
+    "ast_hash": "7b7e829d1f2cfa853ca5b597a075d4ff",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variable-pie-chart\\variable-pie-chart.component.spec.ts": {
@@ -2935,8 +2930,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\waterfall-chart\\waterfall-chart.component.spec.ts": {
-    "mtime": 1784630233.5029035,
-    "ast_hash": "4a48bf6cb1c6f2711d2e0808eaea4cc2",
+    "mtime": 1792341602.016924,
+    "ast_hash": "a2fc66def3b85d176c9bb8ec32669fe2",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\wind-rose\\wind-rose.component.spec.ts": {
@@ -2950,8 +2945,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\dialog\\dialog-container.component.spec.ts": {
-    "mtime": 1784630233.5064313,
-    "ast_hash": "debdc84663b9538f8d170aa5013116bf",
+    "mtime": 1792307382.98486,
+    "ast_hash": "cd95f8d7355126e2e9ec19f2add85d1b",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\alert\\alert.component.spec.ts": {
@@ -2980,8 +2975,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\notification\\notification.service.spec.ts": {
-    "mtime": 1784630233.5125632,
-    "ast_hash": "fa1c41925ada57607d3d25a475530889",
+    "mtime": 1792307382.9883442,
+    "ast_hash": "1fbfe01a86a93f322fbd10a77d8464e0",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\progress-bar\\progress-bar.component.spec.ts": {
@@ -3005,8 +3000,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\pivot-grid\\pivot-grid.component.spec.ts": {
-    "mtime": 1784630233.5238311,
-    "ast_hash": "7d8f7089455f99a96edc113da7643f24",
+    "mtime": 1792307382.9973397,
+    "ast_hash": "f49a54b99f1eca460d9cb186d9479876",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\checkbox\\checkbox.component.spec.ts": {
@@ -3020,8 +3015,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\date-range-picker\\date-range-picker.component.spec.ts": {
-    "mtime": 1784630233.528839,
-    "ast_hash": "65ea23e09115681b2d74050e9e7aca2c",
+    "mtime": 1792318679.9322393,
+    "ast_hash": "ef4f41763036e34fe2edc295bf0d1cca",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\file-preview\\file-preview.component.spec.ts": {
@@ -3030,8 +3025,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\form-builder\\form-builder.component.spec.ts": {
-    "mtime": 1784630233.5341086,
-    "ast_hash": "da3e4bdc82eebcd56049e5dc56592621",
+    "mtime": 1792319499.7514005,
+    "ast_hash": "66de5851bc869b842f3a9a3ea43345ea",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\numeric-textbox\\numeric-textbox.component.spec.ts": {
@@ -3110,8 +3105,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\layout\\tab-strip\\tab-strip.component.spec.ts": {
-    "mtime": 1784630233.5559618,
-    "ast_hash": "f4fbec1fcf4e3bd5b79d6d79b90f01ed",
+    "mtime": 1793782159.4750285,
+    "ast_hash": "35979939076b00025059e0b17a52bc69",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\back-to-top\\back-to-top.component.spec.ts": {
@@ -3135,8 +3130,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\tooltip\\tooltip.directive.spec.ts": {
-    "mtime": 1784630233.5615902,
-    "ast_hash": "fac3491975b082b93a2157edb2ad6eb8",
+    "mtime": 1792307383.0112176,
+    "ast_hash": "794989893d35a2aba6c2465132829db6",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\calendar\\calendar.component.spec.ts": {
@@ -3182,6 +3177,801 @@
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\virtual-list\\virtual-list.component.spec.ts": {
     "mtime": 1784630233.5776207,
     "ast_hash": "8e4cd64306e184b99bbdcdcf59fd2070",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\chart-catalog.config.ts": {
+    "mtime": 1796539584.0031548,
+    "ast_hash": "2be7edfaf758c9dc60fc2fb0ccd24724",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\demo-nav.config.spec.ts": {
+    "mtime": 1797146796.2317512,
+    "ast_hash": "f720b2ebb03b37d76f2164f61c5c8739",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\sandbox-bar.component.ts": {
+    "mtime": 1797148353.5338628,
+    "ast_hash": "240f33961afddd94cb9d4289b2757eb4",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\sandbox-launcher.service.spec.ts": {
+    "mtime": 1797148353.5479155,
+    "ast_hash": "6dd3c3db02db5fd9d4b8e0e4ae02d04a",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\sandbox-launcher.service.ts": {
+    "mtime": 1797156104.5272396,
+    "ast_hash": "86eef1c17a14c95cd5a3f95cc67d4283",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\core\\sandbox-recipes.config.ts": {
+    "mtime": 1796544853.7334049,
+    "ast_hash": "85d4dfcbd87bfbd9ab0a1331fe8a7a0e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\enterprise-showcase-demo\\enterprise-showcase-demo.component.spec.ts": {
+    "mtime": 1796545978.9964354,
+    "ast_hash": "4420c10405c56fab8b63d4e63d2edd2d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\enterprise-showcase-demo\\enterprise-showcase-demo.component.ts": {
+    "mtime": 1796544657.899872,
+    "ast_hash": "a724be8b7df0abc95a4e6bfa39a0c5d5",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\barcode\\barcode-encoding.spec.ts": {
+    "mtime": 1792321245.0287943,
+    "ast_hash": "bbd22c035128ded8abf558daa0d63ede",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\barcodes\\barcode\\barcode-encoding.ts": {
+    "mtime": 1792317863.8346617,
+    "ast_hash": "d0d3adf430df7942cdab50e1f7b610d3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\adjacency-matrix\\adjacency-matrix.accessibility.spec.ts": {
+    "mtime": 1793787335.2098093,
+    "ast_hash": "79febfd85ec95e292033cecde97df2d3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\agentic-cognitive-topology\\agentic-cognitive-topology.accessibility.spec.ts": {
+    "mtime": 1793790743.6986105,
+    "ast_hash": "b88b4a4068229c078b0bb89b9d6fc246",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\arc-diagram\\arc-diagram.accessibility.spec.ts": {
+    "mtime": 1793788725.46711,
+    "ast_hash": "8b84244211e43affc60fec1fdb7aaca1",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-chart\\area-chart.accessibility.spec.ts": {
+    "mtime": 1793782859.0969844,
+    "ast_hash": "e4527c884590ba7b024d492b86003ba9",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-range-chart\\area-range-chart.accessibility.spec.ts": {
+    "mtime": 1793785867.8088877,
+    "ast_hash": "0d1edae6546ae639c900f95a356d4da2",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\area-spline-range-chart\\area-spline-range-chart.accessibility.spec.ts": {
+    "mtime": 1793785868.0675573,
+    "ast_hash": "48fc886b14c03f704b262b13a2682796",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\calendar-heatmap\\calendar-heatmap.accessibility.spec.ts": {
+    "mtime": 1793787064.9690742,
+    "ast_hash": "ab1e7f5e7c04632035e39f2612159798",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\calendar-heatmap\\calendar-heatmap.component.stories.ts": {
+    "mtime": 1796544779.2775612,
+    "ast_hash": "6931649ecec4b15b157c90b8b62e326f",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\calendar-heatmap\\calendar-heatmap.component.ts": {
+    "mtime": 1793786854.153078,
+    "ast_hash": "2ffcabec5af3ff77d5f68cde0a8ba2e3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\candlestick-chart\\candlestick-chart.accessibility.spec.ts": {
+    "mtime": 1793783893.2887518,
+    "ast_hash": "924d5c11a0672aae3cbeee478f17a3c1",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\chord-diagram\\chord-diagram.accessibility.spec.ts": {
+    "mtime": 1793789683.8326201,
+    "ast_hash": "589b3d98799fa938a132537d1f5994cd",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\column-pyramid-chart\\column-pyramid-chart.accessibility.spec.ts": {
+    "mtime": 1793782012.1986053,
+    "ast_hash": "f30da52a603f48378dea1aee37d5bf36",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\combo-chart\\combo-chart.accessibility.spec.ts": {
+    "mtime": 1793782753.1786625,
+    "ast_hash": "69945ee861477aa07655081de2bc0dc4",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\dependency-wheel\\dependency-wheel.accessibility.spec.ts": {
+    "mtime": 1793790049.2003603,
+    "ast_hash": "ff570660a64cecc4b5fbc202b46deac0",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\gauge-chart\\gauge-chart.accessibility.spec.ts": {
+    "mtime": 1793783702.9640326,
+    "ast_hash": "a93d781dea2de37beb46228677b2656f",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\geo-heatmap\\geo-heatmap.accessibility.spec.ts": {
+    "mtime": 1793787793.038089,
+    "ast_hash": "3f4d2d8a2ab0d901d9ad8abbcbec0abf",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\heikin-ashi-chart\\heikin-ashi-chart.accessibility.spec.ts": {
+    "mtime": 1793783996.276615,
+    "ast_hash": "e05c13245c50ef3395a1ff3fd8bebc03",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\histogram\\histogram.accessibility.spec.ts": {
+    "mtime": 1793786390.4787142,
+    "ast_hash": "1dbefd0b4130b27eeff9c8d05cd61190",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hlc-chart\\hlc-chart.accessibility.spec.ts": {
+    "mtime": 1793784491.4677799,
+    "ast_hash": "79a4079e5d3a93d20c7365a368b66af8",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\hollow-candlestick-chart\\hollow-candlestick-chart.accessibility.spec.ts": {
+    "mtime": 1793783957.0261686,
+    "ast_hash": "d7bf1a3c4d8db64e06eb10b3b0533558",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\kagi-chart\\kagi-chart.accessibility.spec.ts": {
+    "mtime": 1793785627.9952118,
+    "ast_hash": "198e7ed57ae6655e157413c10f0c4116",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-bubble\\map-bubble.accessibility.spec.ts": {
+    "mtime": 1793787595.9984646,
+    "ast_hash": "e1a72544d782b3b213548fd19778b5ef",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-choropleth\\map-choropleth.accessibility.spec.ts": {
+    "mtime": 1793787804.2657933,
+    "ast_hash": "33cf17ebac88d609b9b95ad617145a67",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\map-line-point\\map-line-point.accessibility.spec.ts": {
+    "mtime": 1793787596.3128798,
+    "ast_hash": "3b182b52ec2a4f9195d839fade490d6d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\multi-needle-gauge\\multi-needle-gauge.accessibility.spec.ts": {
+    "mtime": 1793788771.9392996,
+    "ast_hash": "a60aa0939eed8418ca99120dbdd32bda",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\multi-needle-gauge\\multi-needle-gauge.component.stories.ts": {
+    "mtime": 1796544779.3543682,
+    "ast_hash": "bba1cb5429f2af25d4684ec5fa87b221",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\multi-needle-gauge\\multi-needle-gauge.component.ts": {
+    "mtime": 1793788761.747664,
+    "ast_hash": "3a384ca8c4dcbe39dfbb299cad9ec7d8",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\nested-donut-chart\\nested-donut-chart.accessibility.spec.ts": {
+    "mtime": 1793783539.9295025,
+    "ast_hash": "6558011df7b87eb05193bf1bac148e54",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\nested-donut-chart\\nested-donut-chart.component.stories.ts": {
+    "mtime": 1796544779.429404,
+    "ast_hash": "049392c6b8058f5fc9d45498b28e77a5",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\nested-donut-chart\\nested-donut-chart.component.ts": {
+    "mtime": 1793783539.9033892,
+    "ast_hash": "193f995780aa88fad26532122c92c7f8",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\network-graph\\network-graph.accessibility.spec.ts": {
+    "mtime": 1793787983.3470592,
+    "ast_hash": "3873087e056f513333c7d8444b3806df",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\ohlc-chart\\ohlc-chart.accessibility.spec.ts": {
+    "mtime": 1793783893.2957513,
+    "ast_hash": "b1bd936f1b8befa0e128af45d939a4f6",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\org-chart\\org-chart.accessibility.spec.ts": {
+    "mtime": 1793787491.2152524,
+    "ast_hash": "ffffa2da0d8788ffaf024268aa5826fb",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\org-chart\\org-chart.component.stories.ts": {
+    "mtime": 1796544779.519039,
+    "ast_hash": "fd348e217af5d26ea9f1d6b1e9bcfc61",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\org-chart\\org-chart.component.ts": {
+    "mtime": 1793787335.540662,
+    "ast_hash": "833e60941f1df4ef183815155cd09cbe",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\packed-bubble-chart\\packed-bubble-chart.accessibility.spec.ts": {
+    "mtime": 1793787175.705579,
+    "ast_hash": "085033357f02ddd52c9c53cbf49513b8",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\parallel-coordinates\\parallel-coordinates.accessibility.spec.ts": {
+    "mtime": 1793788493.6123316,
+    "ast_hash": "d396f943695ecd793ba5863bf2d59de0",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pareto-chart\\pareto-chart.accessibility.spec.ts": {
+    "mtime": 1793782394.9946365,
+    "ast_hash": "1c17161e106c7036ae6951cad7ca0e2f",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pictorial-chart\\pictorial-chart.accessibility.spec.ts": {
+    "mtime": 1793787175.3593118,
+    "ast_hash": "8fd55bd2a17cdce9e784cf9e52db9281",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\point-figure-chart\\point-figure-chart.accessibility.spec.ts": {
+    "mtime": 1793785447.3793635,
+    "ast_hash": "2166dbcd5cbdf1bb9ed2ffc5ef59e489",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\polar-area-chart\\polar-area-chart.accessibility.spec.ts": {
+    "mtime": 1793781878.8790083,
+    "ast_hash": "564135af30ac8abafcc9d57140774e89",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pyramid-chart\\pyramid-chart.component.spec.ts": {
+    "mtime": 1792344091.7229943,
+    "ast_hash": "dfdcacaa5739363993a9e5688f7ee453",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pyramid-chart\\pyramid-chart.component.stories.ts": {
+    "mtime": 1796544779.588175,
+    "ast_hash": "6b439ceee21ef89d0804b67a71fe73a3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\pyramid-chart\\pyramid-chart.component.ts": {
+    "mtime": 1792344091.6704414,
+    "ast_hash": "77bc77ae7c63e7f90d8f71ebde5019fa",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\radar-chart\\radar-chart.accessibility.spec.ts": {
+    "mtime": 1793781879.2259114,
+    "ast_hash": "75c2e6b5c6398f12463b49e4a16be11e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\range-bar-chart\\range-bar-chart.component.spec.ts": {
+    "mtime": 1792343953.6323678,
+    "ast_hash": "f9651c23f5115be2e161e7afbda01f3e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\range-bar-chart\\range-bar-chart.component.stories.ts": {
+    "mtime": 1796544779.6229768,
+    "ast_hash": "61a3b5f3c8f471f2a50559c091a6e962",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\range-bar-chart\\range-bar-chart.component.ts": {
+    "mtime": 1792343953.583268,
+    "ast_hash": "76c7c9eddba995a4c931844968bc7601",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\renko-chart\\renko-chart.accessibility.spec.ts": {
+    "mtime": 1793785300.436823,
+    "ast_hash": "69f06808b2752194e16cf9aba9870365",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\ridgeline-chart\\ridgeline-chart.accessibility.spec.ts": {
+    "mtime": 1793784052.7779944,
+    "ast_hash": "898d7d33c8b49916a7a76299a55480b5",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\sankey-chart\\sankey-chart.accessibility.spec.ts": {
+    "mtime": 1793786166.1318839,
+    "ast_hash": "fcf44b36d05eb3b8b68ba212e7ffa6b3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-accessible-mark.directive.ts": {
+    "mtime": 1792340263.6908214,
+    "ast_hash": "ef6eb0ad683b403953c40eeb1a93f7b2",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-annotations.ts": {
+    "mtime": 1785223566.2333517,
+    "ast_hash": "6041fceb774d49e8d0e851bea0ac46b8",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-brush-zoom.component.stories.ts": {
+    "mtime": 1796544779.8078732,
+    "ast_hash": "5e735839de7892f0b483abda4b6b48cf",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-brush-zoom.component.ts": {
+    "mtime": 1796541597.339308,
+    "ast_hash": "608fcf7f4c8208e5d0dfec5486b8717d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-export-menu.component.stories.ts": {
+    "mtime": 1796544779.9020624,
+    "ast_hash": "fb35c82b9774315ba2d0ac1fbc906c00",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-interactions.spec.ts": {
+    "mtime": 1796541400.2616518,
+    "ast_hash": "e8cd7e49cdc3560a43964885e40da042",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-interactions.util.ts": {
+    "mtime": 1796541386.5166667,
+    "ast_hash": "e3dd92881e4680110fe2d27758111fe7",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-skeleton.component.stories.ts": {
+    "mtime": 1796544779.86266,
+    "ast_hash": "5526ee70e5d0bbc1d2ee806241954b69",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-skeleton.component.ts": {
+    "mtime": 1796541602.9045103,
+    "ast_hash": "ab2cb39f1d9a0dd26706dee42b994ceb",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-sync-group.directive.stories.ts": {
+    "mtime": 1796544779.9665644,
+    "ast_hash": "7fe698eeb20a1ac146da82b2146c58b5",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-sync-group.directive.ts": {
+    "mtime": 1796541387.9094262,
+    "ast_hash": "31abfe28f20c68e292223f6d4488e873",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-theme.service.ts": {
+    "mtime": 1785223562.2445197,
+    "ast_hash": "a5ef2f315102075d45a35c7306122996",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\chart-tooltip.service.ts": {
+    "mtime": 1785232570.161208,
+    "ast_hash": "9f201c16af59bcc1d9ddc5b88fb00e11",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\shared\\map-data.spec.ts": {
+    "mtime": 1796454736.9260256,
+    "ast_hash": "e38f773b113b070e4ab4d9e7997d6874",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\slope-chart\\slope-chart.accessibility.spec.ts": {
+    "mtime": 1793783454.4232197,
+    "ast_hash": "af756eb198de240df788de16370c9268",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\step-line-chart\\step-line-chart.accessibility.spec.ts": {
+    "mtime": 1793783057.9453242,
+    "ast_hash": "29eee250f031580600faac8719ecf2ab",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\step-line-chart\\step-line-chart.component.stories.ts": {
+    "mtime": 1796544779.6697574,
+    "ast_hash": "f5894c9df1b3bc6fceda7f9408672017",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\step-line-chart\\step-line-chart.component.ts": {
+    "mtime": 1793783057.8883233,
+    "ast_hash": "6271954c6226e2eb7e1f89d0f0efa4d1",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\timeline-chart\\timeline-chart.accessibility.spec.ts": {
+    "mtime": 1793786323.429255,
+    "ast_hash": "4988a07a2e54e96901ebd8a9895cffe6",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\timeline-chart\\timeline-chart.component.stories.ts": {
+    "mtime": 1796544854.0536785,
+    "ast_hash": "37827f8145e9f0e2315285f1b1369226",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\timeline-chart\\timeline-chart.component.ts": {
+    "mtime": 1793786166.1053493,
+    "ast_hash": "125da17e6a5191a5874af0f1d48a8637",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variable-pie-chart\\variable-pie-chart.accessibility.spec.ts": {
+    "mtime": 1793783539.7226512,
+    "ast_hash": "4e43e743d64a9a4a50d1feada2bf64dc",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\variwide-chart\\variwide-chart.accessibility.spec.ts": {
+    "mtime": 1793782637.372,
+    "ast_hash": "c3626554c3d8f665555d8bdaed1bbb81",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\wind-rose\\wind-rose.accessibility.spec.ts": {
+    "mtime": 1793786520.7829094,
+    "ast_hash": "c938e03b24375ab6cca07db655c45e4b",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\charts\\word-cloud\\word-cloud.accessibility.spec.ts": {
+    "mtime": 1793786767.113534,
+    "ast_hash": "abe3f20886e793263e94b80e219854b6",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\tour\\tour-overlay.component.stories.ts": {
+    "mtime": 1796544854.084046,
+    "ast_hash": "b8887b21418bace283523d74a096a0c2",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\tour\\tour-overlay.component.ts": {
+    "mtime": 1796542101.8385315,
+    "ast_hash": "2e0e11c769b4ed20700071880d46f221",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\tour\\tour.service.ts": {
+    "mtime": 1796541725.3652942,
+    "ast_hash": "db8b837efc7e13800523dd95832bbdfd",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\feedback\\tour\\tour.spec.ts": {
+    "mtime": 1796540893.6997347,
+    "ast_hash": "6af10d071a77c2682186ed0ffe35691a",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\data-grid-power.spec.ts": {
+    "mtime": 1796552635.6342905,
+    "ast_hash": "1eb2b0f243d2f7a998fac7802f075877",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\grid-data-source.spec.ts": {
+    "mtime": 1792317863.4244785,
+    "ast_hash": "91f136730b9f249eab3cb83431559b6f",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\grid-data-source.ts": {
+    "mtime": 1792318679.783803,
+    "ast_hash": "607bf190f252d4defcdbd51960201383",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\components\\grid-filter-builder\\grid-filter-builder.component.stories.ts": {
+    "mtime": 1796545379.3885071,
+    "ast_hash": "5397291f378b1028f125ef04c4db0089",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\components\\grid-filter-builder\\grid-filter-builder.component.ts": {
+    "mtime": 1796552465.8184438,
+    "ast_hash": "ead647c6ccc2f7d4720198d04afd88a4",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\components\\grid-status-bar\\grid-status-bar.component.stories.ts": {
+    "mtime": 1796544789.2224438,
+    "ast_hash": "f1e678522bb554029f57391ed34472de",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\components\\grid-status-bar\\grid-status-bar.component.ts": {
+    "mtime": 1785053638.2406332,
+    "ast_hash": "0cfb482dad62b8eb893d8c961a865171",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-clipboard.service.ts": {
+    "mtime": 1796552489.5119824,
+    "ast_hash": "83dcb8e65154144426ecfbf4d64ff048",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-edit.service.ts": {
+    "mtime": 1785053659.1455672,
+    "ast_hash": "166399b2f6fbdf131f0776dda7992bc6",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-export-xlsx.service.ts": {
+    "mtime": 1796552501.7574027,
+    "ast_hash": "34672d6fb922256ba1d9e11783edac18",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-keyboard.service.ts": {
+    "mtime": 1792309577.055594,
+    "ast_hash": "585212ab3ee52e6cba3ceceaf5c91341",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-selection.service.ts": {
+    "mtime": 1796552501.7824025,
+    "ast_hash": "16704405490df4a7cb673fe9c1b4558d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-state.service.spec.ts": {
+    "mtime": 1796552466.6197846,
+    "ast_hash": "94e138d86c4fc28b74276e8951abded1",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-state.service.ts": {
+    "mtime": 1796551466.3325458,
+    "ast_hash": "4f5c082a903ba1013cadf6577307b9ca",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\services\\grid-virtualization.service.ts": {
+    "mtime": 1796551416.7314029,
+    "ast_hash": "c62e334ee4c3bcc90562ecf5a891b83b",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\utils\\grid-aggregate.util.ts": {
+    "mtime": 1796552501.8584962,
+    "ast_hash": "991ac8f09254834067c7ebf3fcb8796a",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\utils\\grid-filter.util.ts": {
+    "mtime": 1796552489.5832427,
+    "ast_hash": "cead53b20b3daa2d1f4f9b3ff929d617",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\utils\\grid-sort.util.ts": {
+    "mtime": 1796550960.5430377,
+    "ast_hash": "15ffbf354584bbee790bea3d5d3b3a57",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\grid\\data-grid\\utils\\grid-view.util.ts": {
+    "mtime": 1796551448.6088269,
+    "ast_hash": "9a1674f4bc78e50833d8b7aece0894fd",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\locales.ts": {
+    "mtime": 1796540990.5420046,
+    "ast_hash": "8aaa74ceb95f4e3f33b22aca0710a5fb",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\ngx-core-i18n.spec.ts": {
+    "mtime": 1796541636.1343298,
+    "ast_hash": "be46622d3f23e8115415b7c07fc42cd3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\ngx-core-i18n.stories.ts": {
+    "mtime": 1796544753.6442833,
+    "ast_hash": "15edb0cd2df27b79219c61a1cb3d1d33",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\i18n\\rtl.util.ts": {
+    "mtime": 1796540951.5128953,
+    "ast_hash": "91c919e8ec229bd114e63c6aceaf1e3e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\new-inputs.spec.ts": {
+    "mtime": 1796541725.8521214,
+    "ast_hash": "5676fa698ed632e78b13762d0e172d01",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\directives\\mask.directive.stories.ts": {
+    "mtime": 1796544751.2930734,
+    "ast_hash": "90af994a23d087e774640c6f6263971e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\directives\\mask.directive.ts": {
+    "mtime": 1785062636.6573648,
+    "ast_hash": "9192b0e06c13f2997a2b17bef098c3cf",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\markdown-editor\\markdown-editor.component.stories.ts": {
+    "mtime": 1796544750.4789035,
+    "ast_hash": "5abfbdf4e9e5bb1eb7fdb2c1b54a947e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\markdown-editor\\markdown-editor.component.ts": {
+    "mtime": 1796543614.3123398,
+    "ast_hash": "d3fb901d3f5664cad82323f72c123e04",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\masked-input\\masked-input.component.stories.ts": {
+    "mtime": 1796544750.1853187,
+    "ast_hash": "f4f98792648674c97d5cc93970b0cc86",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\masked-input\\masked-input.component.ts": {
+    "mtime": 1796543614.235782,
+    "ast_hash": "19f08473d77c3cd4f1cd9ea872670e8b",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\otp-input\\otp-input.component.stories.ts": {
+    "mtime": 1796544750.3383088,
+    "ast_hash": "d19fe38d6cef6981b0e3670ab38f4cfe",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\otp-input\\otp-input.component.ts": {
+    "mtime": 1796543614.2067933,
+    "ast_hash": "2b7970b40354ba4808943fc81ca37c23",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\pipes\\form-error.pipe.ts": {
+    "mtime": 1785062636.5718372,
+    "ast_hash": "ab4a30819342082cd0c95dd777a9b802",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\services\\form-error.service.ts": {
+    "mtime": 1785062635.0312903,
+    "ast_hash": "9983696558f450a4ca16b4b4886bccfd",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\transfer-list\\transfer-list.component.stories.ts": {
+    "mtime": 1796544750.694942,
+    "ast_hash": "9ae9f520932aaeb589f8b7a5e72914d3",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\transfer-list\\transfer-list.component.ts": {
+    "mtime": 1796541726.1278608,
+    "ast_hash": "1c2dddc33a5fc230d5a602b74ff679af",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\inputs\\utils\\mask.util.ts": {
+    "mtime": 1785062636.6156456,
+    "ast_hash": "6aae5c5866fe41d693d077dab0f66b84",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\paginator\\paginator.component.spec.ts": {
+    "mtime": 1796543614.4352615,
+    "ast_hash": "54a5e43fdd9ed4b63b0a543c59b239cc",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\paginator\\paginator.component.stories.ts": {
+    "mtime": 1796544751.9624789,
+    "ast_hash": "2826a8c2824dc0f7035f6ce6a362fb27",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\navigation\\paginator\\paginator.component.ts": {
+    "mtime": 1796541726.2859285,
+    "ast_hash": "f6206b04f664b34254b8794e42bedbbc",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\crud-grid\\index.js": {
+    "mtime": 1796541479.4304225,
+    "ast_hash": "94e40e433e317dc18a8f3c9cffd2c361",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\crud-grid\\schema.json": {
+    "mtime": 1796541479.9948673,
+    "ast_hash": "fcf24261b5d18177fd3784661cc694ed",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\form\\index.js": {
+    "mtime": 1796541480.5082572,
+    "ast_hash": "e2ea6f0921d79ddeacd16a0a86e68c9e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\form\\schema.json": {
+    "mtime": 1796541480.879385,
+    "ast_hash": "ccaba523564127ed453546c4ae870745",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\theme\\index.js": {
+    "mtime": 1796541481.3257992,
+    "ast_hash": "d391d04ff35e9b5270417c9e96dd83a1",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\schematics\\theme\\schema.json": {
+    "mtime": 1796541481.6601307,
+    "ast_hash": "931173fec251f80b1e72a8328645741d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\a11y-rtl.spec.ts": {
+    "mtime": 1796541726.3538034,
+    "ast_hash": "55601fe506175e37f0c67dc3f0dc1307",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\testing\\component-test-harness.spec.ts": {
+    "mtime": 1796543614.4867795,
+    "ast_hash": "9950dc4af7d83d7ca5c885e520fcc806",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\testing\\component-test-harness.ts": {
+    "mtime": 1792318360.6903298,
+    "ast_hash": "d6897c96d6e77e3f59ee1fb9a6a0059e",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\testing\\ng-package.json": {
+    "mtime": 1792318175.5094688,
+    "ast_hash": "ae7461dbe62bfb51f56a83e6389cba48",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\testing\\public-api.ts": {
+    "mtime": 1796541433.6071742,
+    "ast_hash": "d1945525bdeb74ab499f02253bfc3b9c",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\testing\\typed-harnesses.ts": {
+    "mtime": 1796541726.4242792,
+    "ast_hash": "cdd0f29c4202631b238d8b892355e49d",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-accordion.directive.stories.ts": {
+    "mtime": 1796544753.3435018,
+    "ast_hash": "95670740a4ca00d9baf498847af0133f",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-accordion.directive.ts": {
+    "mtime": 1796540746.0141714,
+    "ast_hash": "8991c377e543b99fdfe81c9252bb3154",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-dropdown.directive.stories.ts": {
+    "mtime": 1796544753.0428188,
+    "ast_hash": "d327182bcf3166514d6b90915fbc5c80",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-dropdown.directive.ts": {
+    "mtime": 1796540746.143307,
+    "ast_hash": "dba55e31ba5e7b8ae7a05896079a3b20",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-switch.directive.stories.ts": {
+    "mtime": 1796544752.7028022,
+    "ast_hash": "0369f5d6fbd3d4fe052f5b9c805943ad",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless-switch.directive.ts": {
+    "mtime": 1796540731.4766932,
+    "ast_hash": "6e37ed5c887a764794ff94e6584ebb83",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\headless.spec.ts": {
+    "mtime": 1796541948.7353463,
+    "ast_hash": "41b102b9458aba78ba101da631aaf348",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\ng-package.json": {
+    "mtime": 1796540731.4479933,
+    "ast_hash": "7373d55559b46e11b75b77568bead584",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\unstyled\\public-api.ts": {
+    "mtime": 1796540731.5946174,
+    "ast_hash": "f56e6302959fde971a5c7be97a0ed9a4",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\scripts\\check-changed-format.mjs": {
+    "mtime": 1797058730.141934,
+    "ast_hash": "ed9cf2824c710752ae309cbe82bc5026",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\scripts\\check-public-metadata.mjs": {
+    "mtime": 1796539414.8298745,
+    "ast_hash": "3fdf98cdca788ffdfd1d180b3c694204",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\scripts\\test-package-consumer.mjs": {
+    "mtime": 1797058781.4726422,
+    "ast_hash": "7546a53ae2c546f46181e0511d95f623",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\AGENT_PROGRESS.md": {
+    "mtime": 1797142335.384717,
+    "ast_hash": "bad7f9806927fa0a509d07a0a5c0233c",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\FEATURE_ROADMAP.md": {
+    "mtime": 1796543171.4621558,
+    "ast_hash": "ca50038de9ed1d5551e5372ab65ccbea",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\RELEASING.md": {
+    "mtime": 1797142392.757943,
+    "ast_hash": "7a745a344d9e8f82bad67945cf788636",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\SUPPORT.md": {
+    "mtime": 1797059840.8897698,
+    "ast_hash": "8e4c74c0bc8297dd4a70c0df02f529b7",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\.github\\workflows\\release.yml": {
+    "mtime": 1797142392.7494082,
+    "ast_hash": "6b0100aa8ef2dfda08c870beb72d25e6",
     "semantic_hash": ""
   }
 }

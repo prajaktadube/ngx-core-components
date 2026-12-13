@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SandboxLauncherService, SandboxProvider } from './sandbox-launcher.service';
+import { SandboxLauncherService } from './sandbox-launcher.service';
 import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-recipes.config';
 
 @Component({
@@ -31,9 +31,7 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
         </div>
 
         <div class="sandbox-actions">
-          <button type="button" class="sb-btn sb-blitz" (click)="launch(recipe, 'stackblitz')">⚡ StackBlitz</button>
-          <button type="button" class="sb-btn sb-csb" (click)="launch(recipe, 'codesandbox')">📦 CodeSandbox</button>
-          <button type="button" class="sb-btn sb-pen" (click)="launch(recipe, 'codepen')">✒️ CodePen</button>
+          <button type="button" class="sb-btn sb-blitz" (click)="launch(recipe)">⚡ Open in StackBlitz</button>
           <button type="button" class="sb-btn" (click)="copyCode(recipe)">
             {{ copied() ? 'Copied ✓' : '📋 Copy Code' }}
           </button>
@@ -144,17 +142,6 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
       .sb-blitz:hover {
         background: #0b74de;
       }
-      .sb-csb {
-        background: #111827;
-        border-color: #111827;
-        color: #ffffff;
-      }
-      .sb-csb:hover {
-        background: #1f2937;
-      }
-      .sb-pen {
-        border-color: #334155;
-      }
       .sandbox-code-drawer {
         margin: -8px 0 16px;
         padding: 14px 16px;
@@ -187,10 +174,6 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
           background: #111827;
           border-color: #374151;
           color: #f3f4f6;
-        }
-        .sb-csb {
-          background: #4f46e5;
-          border-color: #4f46e5;
         }
       }
     `,
@@ -237,8 +220,8 @@ export class SandboxBarComponent {
     });
   }
 
-  launch(recipe: SandboxRecipe, provider: SandboxProvider): void {
-    this.sandbox.openInSandbox(recipe, provider);
+  launch(recipe: SandboxRecipe): void {
+    this.sandbox.openInStackBlitz(recipe);
   }
 
   toggleUsage(): void {
@@ -247,10 +230,38 @@ export class SandboxBarComponent {
 
   async copyCode(recipe: SandboxRecipe): Promise<void> {
     const text = this.sandbox.buildAppComponentSource(recipe);
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        this.copyWithFallback(text);
+      }
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 1800);
+    } catch {
+      try {
+        this.copyWithFallback(text);
+        this.copied.set(true);
+        setTimeout(() => this.copied.set(false), 1800);
+      } catch {
+        this.copied.set(false);
+      }
     }
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 1800);
+  }
+
+  private copyWithFallback(text: string): void {
+    if (typeof document === 'undefined') return;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(field);
+    if (!ok) {
+      throw new Error('Clipboard copy failed');
+    }
   }
 }

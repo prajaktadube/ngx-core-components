@@ -34,19 +34,74 @@ import { Component } from '@angular/core';
           <pre class="code-block"><code>{{ configCode }}</code></pre>
           <table class="prop-table">
             <thead>
-              <tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+              <tr>
+                <th>Property</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>zoomLevel</td><td>ZoomLevel</td><td>Day</td><td>Timeline zoom level (Day, Week, Month)</td></tr>
-              <tr><td>rowHeight</td><td>number</td><td>40</td><td>Height of each task row in pixels</td></tr>
-              <tr><td>columnWidth</td><td>number</td><td>40</td><td>Width of each column in pixels</td></tr>
-              <tr><td>sidebarWidth</td><td>number</td><td>280</td><td>Width of the left tree panel</td></tr>
-              <tr><td>headerHeight</td><td>number</td><td>60</td><td>Height of the timeline header</td></tr>
-              <tr><td>showTodayMarker</td><td>boolean</td><td>true</td><td>Show today marker line</td></tr>
-              <tr><td>showGrid</td><td>boolean</td><td>true</td><td>Show background grid</td></tr>
-              <tr><td>snapTo</td><td>'day' | 'none'</td><td>'day'</td><td>Snap mode for drag operations</td></tr>
-              <tr><td>collapsible</td><td>boolean</td><td>true</td><td>Allow collapsing parent tasks</td></tr>
-              <tr><td>locale</td><td>string</td><td>'en-US'</td><td>Date format locale</td></tr>
+              <tr>
+                <td>zoomLevel</td>
+                <td>ZoomLevel</td>
+                <td>Day</td>
+                <td>Timeline zoom level (Day, Week, Month)</td>
+              </tr>
+              <tr>
+                <td>rowHeight</td>
+                <td>number</td>
+                <td>40</td>
+                <td>Height of each task row in pixels</td>
+              </tr>
+              <tr>
+                <td>columnWidth</td>
+                <td>number</td>
+                <td>40</td>
+                <td>Width of each column in pixels</td>
+              </tr>
+              <tr>
+                <td>sidebarWidth</td>
+                <td>number</td>
+                <td>280</td>
+                <td>Width of the left tree panel</td>
+              </tr>
+              <tr>
+                <td>headerHeight</td>
+                <td>number</td>
+                <td>60</td>
+                <td>Height of the timeline header</td>
+              </tr>
+              <tr>
+                <td>showTodayMarker</td>
+                <td>boolean</td>
+                <td>true</td>
+                <td>Show today marker line</td>
+              </tr>
+              <tr>
+                <td>showGrid</td>
+                <td>boolean</td>
+                <td>true</td>
+                <td>Show background grid</td>
+              </tr>
+              <tr>
+                <td>snapTo</td>
+                <td>'day' | 'none'</td>
+                <td>'day'</td>
+                <td>Snap mode for drag operations</td>
+              </tr>
+              <tr>
+                <td>collapsible</td>
+                <td>boolean</td>
+                <td>true</td>
+                <td>Allow collapsing parent tasks</td>
+              </tr>
+              <tr>
+                <td>locale</td>
+                <td>string</td>
+                <td>'en-US'</td>
+                <td>Date format locale</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -55,14 +110,38 @@ import { Component } from '@angular/core';
           <h2>6. Events</h2>
           <table class="prop-table">
             <thead>
-              <tr><th>Event</th><th>Payload</th><th>Description</th></tr>
+              <tr>
+                <th>Event</th>
+                <th>Payload</th>
+                <th>Description</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>(taskChange)</td><td>GanttTaskChangeEvent</td><td>Fired when a task is dragged or resized</td></tr>
-              <tr><td>(taskClick)</td><td>GanttTaskClickEvent</td><td>Fired when a task is clicked</td></tr>
-              <tr><td>(taskDblClick)</td><td>GanttTaskClickEvent</td><td>Fired on double-click</td></tr>
-              <tr><td>(dependencyClick)</td><td>GanttDependencyClickEvent</td><td>Fired when a dependency line is clicked</td></tr>
-              <tr><td>(zoomChange)</td><td>ZoomLevel</td><td>Fired when zoom level changes</td></tr>
+              <tr>
+                <td>(taskChange)</td>
+                <td>GanttTaskChangeEvent</td>
+                <td>Fired when a task is dragged or resized</td>
+              </tr>
+              <tr>
+                <td>(taskClick)</td>
+                <td>GanttTaskClickEvent</td>
+                <td>Fired when a task is clicked</td>
+              </tr>
+              <tr>
+                <td>(taskDblClick)</td>
+                <td>GanttTaskClickEvent</td>
+                <td>Fired on double-click</td>
+              </tr>
+              <tr>
+                <td>(dependencyClick)</td>
+                <td>GanttDependencyClickEvent</td>
+                <td>Fired when a dependency line is clicked</td>
+              </tr>
+              <tr>
+                <td>(zoomChange)</td>
+                <td>ZoomLevel</td>
+                <td>Fired when zoom level changes</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -71,13 +150,28 @@ import { Component } from '@angular/core';
           <h2>7. Public Methods</h2>
           <table class="prop-table">
             <thead>
-              <tr><th>Method</th><th>Description</th></tr>
+              <tr>
+                <th>Method</th>
+                <th>Description</th>
+              </tr>
             </thead>
             <tbody>
-              <tr><td>scrollToDate(date)</td><td>Scroll the timeline to a specific date</td></tr>
-              <tr><td>scrollToTask(taskId)</td><td>Scroll vertically to a specific task</td></tr>
-              <tr><td>expandAll()</td><td>Expand all collapsed parent tasks</td></tr>
-              <tr><td>collapseAll()</td><td>Collapse all parent tasks</td></tr>
+              <tr>
+                <td>scrollToDate(date)</td>
+                <td>Scroll the timeline to a specific date</td>
+              </tr>
+              <tr>
+                <td>scrollToTask(taskId)</td>
+                <td>Scroll vertically to a specific task</td>
+              </tr>
+              <tr>
+                <td>expandAll()</td>
+                <td>Expand all collapsed parent tasks</td>
+              </tr>
+              <tr>
+                <td>collapseAll()</td>
+                <td>Collapse all parent tasks</td>
+              </tr>
             </tbody>
           </table>
         </section>
@@ -111,30 +205,94 @@ import { Component } from '@angular/core';
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; height: 100%; overflow-y: auto; }
-    .docs-page { padding: 24px 32px; max-width: 900px; }
-    .docs-content h1 { font-size: 24px; font-weight: 700; margin: 0 0 24px; color: #212529; }
-    .doc-section { margin-bottom: 28px; }
-    .doc-section h2 { font-size: 16px; font-weight: 600; color: #212529; margin: 0 0 8px; }
-    .doc-section p { font-size: 14px; color: #495057; margin: 4px 0 8px; }
-    .code-block {
-      background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 6px;
-      font-size: 13px; font-family: 'SF Mono', Monaco, Consolas, monospace;
-      overflow-x: auto; white-space: pre; line-height: 1.5;
-    }
-    .prop-table {
-      width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px;
-    }
-    .prop-table th {
-      text-align: left; padding: 8px 12px; background: #f1f3f5;
-      border: 1px solid #dee2e6; font-weight: 600; color: #495057;
-    }
-    .prop-table td {
-      padding: 8px 12px; border: 1px solid #dee2e6; color: #212529;
-    }
-    .prop-table td:first-child { font-family: monospace; color: #e74c3c; }
-  `]
+  styles: [
+    `
+      :host {
+        display: block;
+        height: 100%;
+        overflow-y: auto;
+      }
+      .docs-page {
+        padding: 24px 32px;
+        max-width: 900px;
+      }
+      .docs-content h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 24px;
+        color: #212529;
+      }
+      .doc-section {
+        margin-bottom: 28px;
+      }
+      .doc-section h2 {
+        font-size: 16px;
+        font-weight: 600;
+        color: #212529;
+        margin: 0 0 8px;
+      }
+      .doc-section p {
+        font-size: 14px;
+        color: #495057;
+        margin: 4px 0 8px;
+      }
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-family: 'SF Mono', Monaco, Consolas, monospace;
+        overflow-x: auto;
+        white-space: pre;
+        line-height: 1.5;
+      }
+      .prop-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .prop-table th {
+        text-align: left;
+        padding: 8px 12px;
+        background: #f1f3f5;
+        border: 1px solid #dee2e6;
+        font-weight: 600;
+        color: #495057;
+      }
+      .prop-table td {
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        color: #212529;
+      }
+      .prop-table td:first-child {
+        font-family: monospace;
+        color: #e74c3c;
+      }
+      :host-context(body.dark-theme) {
+        .docs-content h1,
+        .doc-section h2 {
+          color: #f8fafc;
+        }
+        .doc-section p {
+          color: #cbd5e1;
+        }
+        .prop-table th {
+          background: #1e293b;
+          border-color: #334155;
+          color: #e2e8f0;
+        }
+        .prop-table td {
+          border-color: #334155;
+          color: #cbd5e1;
+        }
+        .prop-table td:first-child {
+          color: #fb7185;
+        }
+      }
+    `,
+  ],
 })
 export class GettingStartedComponent {
   importCode = `import { Component } from '@angular/core';
