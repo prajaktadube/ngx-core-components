@@ -5,9 +5,16 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build ngx-core-components && ng build demo",
+    "build:lib": "ng build ngx-core-components",
+    "build:demo": "ng build demo",
     "watch": "ng build ngx-core-components --watch --configuration development",
-    "test": "ng test demo",
+    "test": "npm run test:all",
     "test:lib": "ng test ngx-core-components",
+    "test:demo": "ng test demo",
+    "test:all": "npm run test:lib:ci && npm run test:demo:ci",
+    "test:lib:ci": "ng test ngx-core-components --watch=false --browsers=ChromeHeadless --code-coverage",
+    "test:demo:ci": "ng test demo --watch=false --browsers=ChromeHeadless --code-coverage",
+    "test:consumer": "node scripts/test-package-consumer.mjs",
     "size": "size-limit",
     "metadata:check": "node scripts/check-public-metadata.mjs",
     "storybook": "ng run demo:storybook",
@@ -17,6 +24,10 @@
     "docs": "npx compodoc -p projects/ngx-core-components/tsconfig.lib.json -d dist/demo/browser/docs --theme material"
   },
   "private": true,
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=10.9.0"
+  },
   "dependencies": {
     "@angular/common": "^19.2.0",
     "@angular/compiler": "^19.2.0",
@@ -45,8 +56,7 @@
     "@types/jasmine": "~5.1.0",
     "@zxing/library": "^0.21.3",
     "angular-cli-ghpages": "^3.0.2",
-    "angular-eslint": "21.0.1",
-    "chokidar": "^5.0.0",
+    "angular-eslint": "^19.8.1",
     "eslint": "^9.39.1",
     "jasmine-core": "~5.6.0",
     "karma": "~6.4.0",

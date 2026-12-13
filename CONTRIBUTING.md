@@ -7,14 +7,19 @@ Thank you for your interest in contributing to `ngx-core-components`! We want to
 ## 🛠️ Local Environment Setup
 
 ### 1. Prerequisites
-Ensure you have **Node.js 18+** and **npm** installed on your system.
+
+Use **Node.js 22.13.0** and **npm 10.9+**. This is the workspace toolchain used by CI
+and satisfies the Angular/ESLint tool requirements. The library's Angular peer
+range is validated separately from this workspace requirement.
 
 ### 2. Clone and Install
+
 Clone the repository and install the Node package dependencies:
+
 ```bash
 git clone https://github.com/prajaktadube/ngx-core-components.git
 cd ngx-core-components
-npm install
+npm ci
 ```
 
 ---
@@ -22,14 +27,19 @@ npm install
 ## 💻 Running the Project
 
 ### Start Live Demo Server
+
 To serve the interactive demo app locally for testing your changes:
+
 ```bash
 npm start
 ```
+
 This runs `ng serve` and makes the application available at `http://localhost:4200/`.
 
 ### Watch Build Loop
+
 To compile the library in watch mode so that the demo automatically updates as you make changes to library source code:
+
 ```bash
 npm run watch
 ```
@@ -39,20 +49,40 @@ npm run watch
 ## 🧪 Testing and Verification
 
 ### Run Jasmine Unit Tests
-We use **Karma** and **Jasmine** for unit testing. Verify that all specs pass before submitting a Pull Request:
+
+We use **Karma** and **Jasmine** for unit testing. `npm test` is retained as an
+alias for both suites; it runs the library and demo tests once in headless mode:
+
 ```bash
 npm test
 ```
-To run tests in headless mode (perfect for CI or local terminal-only verification):
+
+For watch mode, run one suite at a time:
+
 ```bash
-npx ng test demo --watch=false --browsers=ChromeHeadless
+npm run test:lib
+npm run test:demo
 ```
 
 ### Production Package Compilation
-To compile the production build for publishing or release verification:
+
+To build the library and demo separately:
+
 ```bash
-npm run build
+npm run build:lib
+npm run build:demo
 ```
+
+To verify that the packed npm artifact resolves outside workspace TypeScript
+aliases, install it in a temporary Angular consumer and run a production build:
+
+```bash
+npm run test:consumer
+```
+
+CI also runs this packed-consumer check for Angular 20 and 21 using the
+`ANGULAR_MAJOR` environment variable. See [SUPPORT.md](SUPPORT.md) for the
+validated versions and platform-status notes.
 
 ---
 
@@ -61,11 +91,11 @@ npm run build
 When adding or modifying components, please adhere to our strict design standards:
 
 1. **Signals-First**: Use the signals API for reactive programming. Use `input()` instead of `@Input()`, `output()` instead of `@Output()`, and `model()` for two-way bindings.
-2. **OnPush Change Detection**: Always use `changeDetection: ChangeDetectionStrategy.OnPush` in component decorators to ensure high performance and zoneless support.
+2. **OnPush Change Detection**: Use `changeDetection: ChangeDetectionStrategy.OnPush` in component decorators. This does not by itself imply zoneless support.
 3. **No Direct DOM Access**: Do not reference `document` or `window` globally. Wrap browser-specific code in `afterNextRender()` or inject `PLATFORM_ID` to support Server-Side Rendering (SSR).
 4. **Style with CSS Custom Properties**: Scope your component styling with CSS custom properties using the `--ngx-` prefix to allow theme customization. Add fallbacks, e.g. `color: var(--ngx-color-text, #0f172a)`.
 5. **Implement Accessibility (a11y)**: Include keyboard navigation and ARIA attributes (`role`, `aria-expanded`, etc.) on all interactive components.
-6. **Zero Runtime Dependencies**: Do not introduce third-party libraries. All components must be written natively.
+6. **Runtime Dependencies**: Avoid adding third-party runtime dependencies. Angular packages used by library code must be declared as peers.
 
 ---
 
@@ -78,4 +108,3 @@ When adding or modifying components, please adhere to our strict design standard
    - Verify that `npm test` runs with 100% success.
    - Check styling compatibility with light/dark theme CSS tokens.
    - Verify keyboard focus accessibility visual rings.
-

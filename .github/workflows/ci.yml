@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - '**'
+      - '!gh-pages'
   pull_request:
     branches: [main, master]
 
@@ -19,11 +21,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm ci --legacy-peer-deps
+        run: npm ci
 
       - name: Verify public metadata
         run: npm run metadata:check
@@ -38,33 +40,60 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
+            base_revision="$BASE_SHA"
             diff_range="$BASE_SHA...HEAD"
           elif [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            base_revision="$BASE_SHA"
             diff_range="$BASE_SHA HEAD"
           else
+            base_revision="HEAD^"
             diff_range="HEAD^ HEAD"
           fi
           mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z $diff_range -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
-          if ((${#files[@]})); then
-            npx prettier --check "${files[@]}"
-          else
-            echo "No changed project source files to format-check."
-          fi
+          node scripts/check-changed-format.mjs "$base_revision" "${files[@]}"
 
       - name: Run Production Build
-        run: npm run build
+        run: npm run build:lib
+
+      - name: Build Demo
+        run: npm run build:demo
 
       - name: Run Bundle Size Check
         run: npm run size
 
       - name: Run Demo Unit Tests
-        run: npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
+        run: npm run test:demo:ci
 
       - name: Run Library Unit Tests
-        run: npx ng test ngx-core-components --watch=false --browsers=ChromeHeadless --code-coverage
+        run: npm run test:lib:ci
 
       - name: Build Storybook
         run: npm run build-storybook
 
       - name: Verify npm package contents
-        run: cd dist/ngx-core-components && npm pack --dry-run
+        run: npm run test:consumer
+
+  angular-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [20, 21]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build packed consumer for Angular ${{ matrix.angular }}
+        env:
+          ANGULAR_MAJOR: ${{ matrix.angular }}
+        run: npm run test:consumer

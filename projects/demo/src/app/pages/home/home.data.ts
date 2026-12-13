@@ -1,8 +1,6 @@
 export interface JourneyCard {
-  icon: string;
-  title: string;
+  catalogId: string;
   description: string;
-  route: string;
   tags: string[];
 }
 
@@ -16,62 +14,46 @@ export interface CompareTrack {
 
 export const BUILD_CARDS: JourneyCard[] = [
   {
-    icon: '🚀',
-    title: 'Getting Started',
+    catalogId: '/getting-started',
     description: 'Install the library and render your first standalone component.',
-    route: '/getting-started',
     tags: ['Install', 'Setup', 'First render'],
   },
   {
-    icon: '📝',
-    title: 'Inputs',
+    catalogId: '/inputs',
     description: 'Build forms with textbox, dropdown, slider, date, and multiselect controls.',
-    route: '/inputs',
     tags: ['Forms', 'Validation', 'CVA'],
   },
   {
-    icon: '🔘',
-    title: 'Buttons And Chips',
+    catalogId: '/buttons',
     description: 'Define action hierarchy with primary, secondary, split, and chip interactions.',
-    route: '/buttons',
     tags: ['Action hierarchy', 'States', 'A11y'],
   },
   {
-    icon: '📐',
-    title: 'Layout',
+    catalogId: '/layout',
     description: 'Compose page structure with cards, tabs, accordions, and stepper flow.',
-    route: '/layout',
     tags: ['Structure', 'Progressive disclosure'],
   },
 ];
 
 export const EXPLORE_CARDS: JourneyCard[] = [
   {
-    icon: '📈',
-    title: 'Charts',
+    catalogId: '/charts',
     description: 'Inspect line, bar, pie, sparkline, and timeline visualization patterns.',
-    route: '/charts',
     tags: ['Data viz', 'Tooltips', 'Legends'],
   },
   {
-    icon: '📑',
-    title: 'Data Grid',
+    catalogId: '/grid',
     description: 'Test sorting, filtering, grouping, paging, templates, and editing.',
-    route: '/grid',
     tags: ['Server mode', 'Editing', 'Grouping'],
   },
   {
-    icon: '🌳',
-    title: 'Tree And List',
+    catalogId: '/tree-list',
     description: 'Evaluate hierarchical navigation, selection states, and keyboard control.',
-    route: '/tree-list',
     tags: ['Hierarchy', 'Keyboard', 'Selection'],
   },
   {
-    icon: '💬',
-    title: 'Tooltip And Popover',
+    catalogId: '/tooltip',
     description: 'Preview lightweight hinting versus rich contextual overlays.',
-    route: '/tooltip',
     tags: ['Overlay', 'Positioning', 'Discoverability'],
   },
 ];
@@ -115,31 +97,23 @@ export const COMPARE_TRACKS: CompareTrack[] = [
 
 export const INTEGRATE_CARDS: JourneyCard[] = [
   {
-    icon: '🪟',
-    title: 'Dialog',
+    catalogId: '/dialog',
     description: 'Embed form and confirmation flows in overlay-driven interactions.',
-    route: '/dialog',
     tags: ['Modal flow', 'Backdrop', 'Programmatic open'],
   },
   {
-    icon: '📣',
-    title: 'Feedback',
+    catalogId: '/feedback',
     description: 'Add status communication with badge, progress, skeleton, and notifications.',
-    route: '/feedback',
     tags: ['Async UX', 'Load states', 'Alerts'],
   },
   {
-    icon: '🧭',
-    title: 'Navigation',
+    catalogId: '/navigation',
     description: 'Connect routes with breadcrumb and menu structures.',
-    route: '/navigation',
     tags: ['Information architecture', 'Wayfinding'],
   },
   {
-    icon: '▦',
-    title: 'Barcodes And QR',
+    catalogId: '/barcodes',
     description: 'Integrate utility rendering for labels, inventory, and scan workflows.',
-    route: '/barcodes',
     tags: ['Utility', 'Print', 'Scan ready'],
   },
 ];

@@ -17,7 +17,7 @@ Angular 19–21 standalone component library with enterprise-ready UI building b
 - **Feedback components** including badge, progress bar, skeleton, and notifications
 - **Barcode and QR code generation** with no external runtime dependency
 - **Fully themeable** via CSS custom properties
-- **Zero runtime dependencies** — only Angular peer dependencies
+- **Explicit runtime contract** — Angular packages are peers and `tslib` is declared as a runtime dependency
 - **OnPush change detection** + Angular Signals
 - **Standalone components** (no NgModules)
 

@@ -3568,7 +3568,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
       if (actualSourceIdx !== -1 && actualTargetIdx !== -1 && actualSourceIdx !== actualTargetIdx) {
         currentData.splice(actualSourceIdx, 1);
-        const destinationIndex = actualSourceIdx < actualTargetIdx ? actualTargetIdx - 1 : actualTargetIdx;
+        const destinationIndex = actualTargetIdx;
         currentData.splice(destinationIndex, 0, sourceItem);
         this.rowReorder.emit({
           previousIndex: actualSourceIdx,

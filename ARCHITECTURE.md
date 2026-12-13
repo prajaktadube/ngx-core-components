@@ -48,7 +48,7 @@
 
 ## 4. Secondary Entry Points (Tree-Shaking)
 
-**Decision:** The library is organized into 12 secondary entry points: `charts`, `inputs`, `grid`, `views`, `buttons`, `dialog`, `feedback`, `layout`, `navigation`, `ai`, `barcodes`, `schematics`.
+**Decision:** The library is organized into 14 secondary entry points: `charts`, `inputs`, `grid`, `views`, `buttons`, `dialog`, `feedback`, `layout`, `navigation`, `ai`, `barcodes`, `i18n`, `testing`, and `unstyled`.
 
 **Rationale:**
 - Consumers only pay (in bundle size) for what they import

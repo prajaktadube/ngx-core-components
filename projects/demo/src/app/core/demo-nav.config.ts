@@ -823,3 +823,20 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
     ],
   },
 ];
+
+export function getDemoNavItem(path: string): DemoNavItem | undefined {
+  const findItem = (items: DemoNavItem[]): DemoNavItem | undefined => {
+    for (const item of items) {
+      if (item.path === path) return item;
+      const child = item.children ? findItem(item.children) : undefined;
+      if (child) return child;
+    }
+    return undefined;
+  };
+
+  for (const group of DEMO_NAV_GROUPS) {
+    const item = findItem(group.items);
+    if (item) return item;
+  }
+  return undefined;
+}

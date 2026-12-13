@@ -39,23 +39,40 @@ API changes and must be called out explicitly.
 Run the same checks required by CI before publishing:
 
 ```bash
-npm ci --legacy-peer-deps
+npm ci
 npm run metadata:check
 npm run lint
-npm run build
+npm run build:lib
+npm run build:demo
 npm run size
-npm test -- --watch=false --browsers=ChromeHeadless --code-coverage
-npm run test:lib -- --watch=false --browsers=ChromeHeadless --code-coverage
+npm run test:lib:ci
+npm run test:demo:ci
 npm run build-storybook
+npm run test:consumer
 ```
 
-After the build, inspect the package contents from the generated library:
+CI additionally runs the packed-consumer compatibility check against Angular
+20 and 21; Angular 19 is covered by the default `test:consumer` command.
 
-```bash
-cd dist/ngx-core-components
-npm pack --dry-run
-```
+Every branch push runs CI; a local commit starts GitHub Actions only after the
+branch is pushed. To release accumulated commits, first ensure the desired
+version is committed in the root `package.json`, `package-lock.json`, and
+library `package.json`, then open **Actions → Release Package → Run workflow**,
+select the branch to release, and enter that exact version (without the `v`).
+The workflow verifies the branch and version, runs the full checks and Angular
+compatibility matrix, publishes the verified tarball to npm, and creates a
+`vX.Y.Z` GitHub Release with generated notes after a successful publish. The
+workflow run therefore releases the selected branch's current commit,
+including all commits already pushed to it.
 
-Check formatting for changed project source files with Prettier. The CI formatting
-step applies to changed source files because the repository still has legacy
-formatting debt outside the scope of an individual release.
+Pushing a `vX.Y.Z` tag remains supported and runs the same verification and
+publishing checks. The workflow checks formatting for changed project source
+files since the previous release; if there is no previous release tag, that
+incremental check is skipped. The incremental formatter reports and skips files
+that were already unformatted at the baseline, so existing formatting debt is
+not treated as a new regression. Configure the GitHub `npm-release` environment
+for maintainer approval and provide an `NPM_TOKEN` environment or repository
+secret. CI does not automatically publish or change package versions. This
+project does not currently use npm trusted publishing/OIDC.
+
+No release or publication is performed by these local verification commands.

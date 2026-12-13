@@ -1,7 +1,8 @@
 import { Component, HostListener, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { StatCardComponent, SparklineComponent } from 'ngx-core-components';
+import { StatCardComponent } from 'ngx-core-components';
+import { getDemoNavItem, type DemoNavItem } from '../../core/demo-nav.config';
 import {
   BUILD_CARDS,
   EXPLORE_CARDS,
@@ -12,94 +13,56 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, CommonModule, StatCardComponent, SparklineComponent],
+  imports: [RouterLink, CommonModule, StatCardComponent],
   template: `
     <div class="home-page">
       <!-- Premium Hero Section -->
       <section class="hero-card">
         <div class="hero-glow"></div>
-        <div class="hero-badge">Next-Gen Angular UI Suite</div>
-        <h1>Pick a Goal. Reach the Right Demo Fast.</h1>
+        <div class="hero-badge">Angular UI Components</div>
+        <h1>Explore components for data-rich Angular applications</h1>
         <p class="hero-subtext">
-          A high-performance component workspace built with modern Angular principles.
-          Zero external dependencies, built-in virtualization, and 100% reactive state management.
+          Build dashboards, forms, data tables, schedules, and visualizations with standalone Angular components.
+          Browse live examples, inspect configuration, and copy package usage.
         </p>
 
-        <!-- Live Library Performance Metrics Showcase -->
+        <!-- Verified package facts, presented with the library's stat-card component. -->
         <div class="kpi-dashboard-row">
           <ngx-stat-card
-            label="Total Components"
-            value="56+"
-            subtitle="Charts, Grid, Views, Inputs"
-            trend="up"
-            trendValue="12% new"
+            label="Secondary entry points"
+            value="14"
+            subtitle="Modular package imports"
             icon="💎"
             variant="info"
             [theme]="isDark() ? 'dark' : 'light'"
           />
 
           <ngx-stat-card
-            label="State Management"
-            value="100% Signals"
-            subtitle="Fully Reactive Data Flows"
-            trend="neutral"
-            trendValue="Stable"
+            label="Angular versions"
+            value="19–21"
+            subtitle="Packed-consumer builds verified"
             icon="⚡"
             variant="success"
             [theme]="isDark() ? 'dark' : 'light'"
           />
 
           <ngx-stat-card
-            label="Performance Rate"
-            value="60 FPS"
-            subtitle="Smooth virtualization scroll"
-            trend="up"
-            trendValue="Optimized"
-            icon="🏎️"
+            label="Component model"
+            value="Standalone"
+            subtitle="Use components without NgModules"
+            icon="📦"
             variant="default"
             [theme]="isDark() ? 'dark' : 'light'"
           />
 
           <ngx-stat-card
-            label="External Footprint"
-            value="0 Deps"
-            subtitle="Pure SVG & CSS elements"
-            trend="neutral"
-            trendValue="Micro-bundle"
-            icon="📦"
+            label="License"
+            value="MIT"
+            subtitle="Open-source package"
+            icon="⚖️"
             variant="warning"
             [theme]="isDark() ? 'dark' : 'light'"
           />
-        </div>
-
-        <!-- Telemetry Telemetry Sparkline Graphs -->
-        <div class="sparkline-showcase-row ux-surface ux-surface-accent">
-          <div class="sparkline-card">
-            <div class="sl-title">Rendering Thread Latency</div>
-            <div class="sl-metric-row">
-              <span class="sl-val">0.8ms</span>
-              <ngx-sparkline [data]="tpsTrendData" type="area" color="#10b981" [width]="120" [height]="28" />
-            </div>
-            <span class="sl-sub">60fps target met</span>
-          </div>
-          
-          <div class="sparkline-card">
-            <div class="sl-title">Workspace bundle size</div>
-            <div class="sl-metric-row">
-              <span class="sl-val">33.2kB</span>
-              <ngx-sparkline [data]="bundleSizeData" type="line" color="#6366f1" [width]="120" [height]="28" />
-            </div>
-            <span class="sl-sub">Tree-shaken index bundle</span>
-          </div>
-
-          <div class="sparkline-card">
-            <div class="sl-title">Active Suite Completeness</div>
-            <div class="sl-metric-row">
-              <span class="sl-val">56 APIs</span>
-              <ngx-sparkline [data]="activityData" type="bar" color="#f59e0b" [width]="120" [height]="28" />
-            </div>
-            <span class="sl-sub">All components covered</span>
-          </div>
         </div>
 
         <div class="hero-actions">
@@ -146,11 +109,12 @@ import {
         </div>
         
         <div class="lane-grid">
-          @for (card of filteredBuildCards(); track card.title) {
-            <a class="journey-card-modern" [routerLink]="card.route">
-              <div class="card-icon-wrapper">{{ card.icon }}</div>
+          @for (card of filteredBuildCards(); track card.catalogId) {
+            @let item = getCardCatalogItem(card.catalogId);
+            <a class="journey-card-modern" [routerLink]="item.path">
+              <div class="card-icon-wrapper">{{ item.icon }}</div>
               <div class="card-body">
-                <h3>{{ card.title }}</h3>
+                <h3>{{ item.label }}</h3>
                 <p>{{ card.description }}</p>
                 <div class="card-tags">
                   @for (tag of card.tags; track tag) {
@@ -172,11 +136,12 @@ import {
         </div>
         
         <div class="lane-grid">
-          @for (card of filteredExploreCards(); track card.title) {
-            <a class="journey-card-modern" [routerLink]="card.route">
-              <div class="card-icon-wrapper">{{ card.icon }}</div>
+          @for (card of filteredExploreCards(); track card.catalogId) {
+            @let item = getCardCatalogItem(card.catalogId);
+            <a class="journey-card-modern" [routerLink]="item.path">
+              <div class="card-icon-wrapper">{{ item.icon }}</div>
               <div class="card-body">
-                <h3>{{ card.title }}</h3>
+                <h3>{{ item.label }}</h3>
                 <p>{{ card.description }}</p>
                 <div class="card-tags">
                   @for (tag of card.tags; track tag) {
@@ -224,11 +189,12 @@ import {
         </div>
         
         <div class="lane-grid">
-          @for (card of filteredIntegrateCards(); track card.title) {
-            <a class="journey-card-modern" [routerLink]="card.route">
-              <div class="card-icon-wrapper">{{ card.icon }}</div>
+          @for (card of filteredIntegrateCards(); track card.catalogId) {
+            @let item = getCardCatalogItem(card.catalogId);
+            <a class="journey-card-modern" [routerLink]="item.path">
+              <div class="card-icon-wrapper">{{ item.icon }}</div>
               <div class="card-body">
-                <h3>{{ card.title }}</h3>
+                <h3>{{ item.label }}</h3>
                 <p>{{ card.description }}</p>
                 <div class="card-tags">
                   @for (tag of card.tags; track tag) {
@@ -345,57 +311,6 @@ import {
       margin-top: 24px;
       position: relative;
       z-index: 1;
-    }
-
-    /* Sparkline Showcase Row */
-    .sparkline-showcase-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-      padding: 20px;
-      border-radius: 14px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .sparkline-card {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 14px;
-      border-radius: 10px;
-      background: var(--bg-primary, #ffffff);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-sm);
-
-      .sl-title {
-        font-size: 10px;
-        font-weight: 750;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--text-secondary);
-      }
-
-      .sl-metric-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-
-        .sl-val {
-          font-size: 22px;
-          font-weight: 850;
-          color: var(--text-primary);
-          font-family: var(--ngx-heading-font-family);
-        }
-      }
-
-      .sl-sub {
-        font-size: 10px;
-        color: var(--text-secondary);
-        opacity: 0.8;
-      }
     }
 
     .hero-actions {
@@ -918,11 +833,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   searchText = signal('');
 
-  // Sparkline simulated metric data
-  tpsTrendData = [10, 15, 8, 20, 25, 18, 30, 42, 38, 55, 60];
-  bundleSizeData = [35, 34.8, 34.5, 34.2, 34.0, 33.8, 33.5, 33.2];
-  activityData = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 56];
-
   // Theme tracking
   isDark = signal(false);
   private observer?: MutationObserver;
@@ -951,14 +861,23 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   hasAnyVisibleCards = computed(() => this.visibleCount() > 0);
 
-  private filterCards(cards: Array<{ title: string; description: string; icon?: string; route?: string[] | string; tags?: string[] }>) {
+  getCardCatalogItem(path: string): DemoNavItem {
+    const item = getDemoNavItem(path);
+    if (!item) {
+      throw new Error(`Home card references unknown demo catalogue path "${path}".`);
+    }
+    return item;
+  }
+
+  private filterCards(cards: typeof BUILD_CARDS) {
     const query = this.searchText().trim().toLowerCase();
     if (!query) {
       return cards;
     }
 
     return cards.filter(card => {
-      const haystack = [card.title, card.description, ...(card.tags || [])].join(' ').toLowerCase();
+      const item = this.getCardCatalogItem(card.catalogId);
+      const haystack = [item.label, item.desc, card.description, ...card.tags].join(' ').toLowerCase();
       return haystack.includes(query);
     });
   }

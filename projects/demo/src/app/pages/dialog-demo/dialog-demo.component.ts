@@ -29,7 +29,7 @@ import { DialogService, DialogRef, DialogConfig } from 'ngx-core-components';
     .btn-danger:hover { background: #c0392b; }
   `],
 })
-export class ConfirmDialogContent {
+export class ConfirmDialogContentComponent {
   dialogData: Record<string, unknown> | null = null;
   dialogRef: DialogRef | null = null;
 }
@@ -65,7 +65,7 @@ export class ConfirmDialogContent {
     .btn-primary:hover { background: #1557b0; }
   `],
 })
-export class InfoDialogContent {
+export class InfoDialogContentComponent {
   dialogData: Record<string, unknown> | null = null;
   dialogRef: DialogRef | null = null;
 }
@@ -230,7 +230,7 @@ export class DialogDemoComponent {
 
   openConfirm(): void {
     this.confirmResult.set('');
-    const ref = this.dialog.open(ConfirmDialogContent, {
+    const ref = this.dialog.open(ConfirmDialogContentComponent, {
       data: { name: 'Project Alpha' },
       maxWidth: '420px',
     });
@@ -246,7 +246,7 @@ export class DialogDemoComponent {
 
   openInfo(): void {
     this.infoResult.set('');
-    const ref = this.dialog.open(InfoDialogContent, {
+    const ref = this.dialog.open(InfoDialogContentComponent, {
       data: { title: 'About DialogService', message: 'DialogService opens Angular components programmatically.' },
       maxWidth: '560px',
     });
@@ -261,7 +261,7 @@ export class DialogDemoComponent {
 
   openPersistent(): void {
     this.persistentResult.set(null);
-    const ref = this.dialog.open(InfoDialogContent, {
+    const ref = this.dialog.open(InfoDialogContentComponent, {
       data: { title: 'Persistent Dialog', message: 'Click "Got it" to close. The backdrop click is disabled.' },
       closeOnBackdrop: false,
       maxWidth: '480px',

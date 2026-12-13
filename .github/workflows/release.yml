@@ -1,0 +1,189 @@
+name: Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version; must match the committed package version (for example 0.3.38)'
+        required: true
+        type: string
+
+concurrency:
+  group: npm-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    outputs:
+      release_tag: ${{ steps.release-tag.outputs.tag }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set release tag
+        id: release-tag
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "tag=v$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify tag and package version
+        env:
+          RELEASE_TAG: ${{ steps.release-tag.outputs.tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release version must use semantic version format, such as v1.2.3."
+            exit 1
+          fi
+          node -e "const p=require('./projects/ngx-core-components/package.json'); const expected=process.env.RELEASE_TAG.replace(/^v/, ''); if (p.version !== expected) { console.error('Release version must match the committed library package version:', process.env.RELEASE_TAG, p.version); process.exit(1); }"
+          if npm view "ngx-core-components@${RELEASE_TAG#v}" version >/dev/null 2>&1; then
+            echo "This package version is already published."
+            exit 1
+          fi
+
+      - name: Verify public metadata
+        run: npm run metadata:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting since previous release
+        run: |
+          previous_tag="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
+          if [ -n "$previous_tag" ]; then
+            mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z "$previous_tag...${GITHUB_SHA}" -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
+            node scripts/check-changed-format.mjs "$previous_tag" "${files[@]}"
+          else
+            echo "No previous release tag exists; skipping the incremental formatting check for this first tagged release."
+          fi
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Build demo
+        run: npm run build:demo
+
+      - name: Run library tests
+        run: npm run test:lib:ci
+
+      - name: Run demo tests
+        run: npm run test:demo:ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Check bundle size
+        run: npm run size
+
+      - name: Test packed npm consumer
+        run: npm run test:consumer
+
+      - name: Pack release artifact
+        run: npm pack ./dist/ngx-core-components --pack-destination "$RUNNER_TEMP"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngx-core-components-package
+          path: ${{ runner.temp }}/ngx-core-components-*.tgz
+          if-no-files-found: error
+
+  angular-compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [20, 21]
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build packed consumer for Angular ${{ matrix.angular }}
+        env:
+          ANGULAR_MAJOR: ${{ matrix.angular }}
+        run: npm run test:consumer
+
+  publish:
+    needs: [verify, angular-compatibility]
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          registry-url: https://registry.npmjs.org
+
+      - name: Download verified artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ngx-core-components-package
+          path: ${{ runner.temp }}/package
+
+      - name: Publish verified artifact
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_TAG: ${{ needs.verify.outputs.release_tag }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "The NPM_TOKEN repository or environment secret is required."
+            exit 1
+          fi
+          expected_version="${RELEASE_TAG#v}"
+          if npm view "ngx-core-components@$expected_version" version >/dev/null 2>&1; then
+            echo "This package version is already published."
+            exit 1
+          fi
+          set -- "$RUNNER_TEMP"/package/ngx-core-components-*.tgz
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Expected exactly one verified package tarball."
+            exit 1
+          fi
+          npm publish "$1" --access public
+
+  create-release:
+    needs: [verify, angular-compatibility, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.verify.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          name: ${{ needs.verify.outputs.release_tag }}

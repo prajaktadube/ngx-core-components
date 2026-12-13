@@ -1,6 +1,6 @@
 # ngx-core-components
 
-> Angular 19–21 component library — production-ready UI components built with signals, OnPush change detection, and zero runtime dependencies.
+> Standalone Angular component library for data-rich applications, with interactive grids, charts, workflow views, and form controls.
 
 [![npm version](https://img.shields.io/npm/v/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
 [![CI](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml/badge.svg)](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml)
@@ -11,11 +11,11 @@
 ## ✨ Highlights
 
 - **Broad component catalog** — charts, Data Grid, Gantt, Kanban, AI Chat, Scheduler, and more
-- **Zero runtime dependencies** — Pure SVG charts, no D3 or Chart.js required
-- **Signals-first** — Built entirely with `input()`, `output()`, `signal()`, `computed()`
+- **Native SVG charts** — No D3 or Chart.js dependency
+- **Signals-first** — Uses Angular `input()`, `output()`, `signal()`, and `computed()` APIs
 - **Tree-shakable** — 14 secondary entry points, import only what you need
 - **Themeable** — CSS custom properties (design tokens) with light/dark mode
-- **Angular 19–21** — Supports current and next Angular versions
+- **Angular compatibility** — The Angular 19–21 peer range is checked with packed-consumer builds; see [support status](SUPPORT.md)
 
 ## 🚀 Interactive Playground & Docs
 

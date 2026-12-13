@@ -2,7 +2,7 @@
   "name": "ngx-core-components",
   "version": "0.3.37",
   "schematics": "./schematics/collection.json",
-  "description": "Angular component library with standalone UI components including Data Grid, Gantt Chart, SVG charts, AI Chat, Kanban, Form Builder, and more. Signals-first, zero runtime dependencies.",
+  "description": "Angular component library with standalone UI components including Data Grid, Gantt Chart, SVG charts, AI Chat, Kanban, Form Builder, and more. Signals-first with no additional UI framework dependencies.",
   "keywords": [
     "angular",
     "components",
@@ -41,7 +41,8 @@
   "homepage": "https://prajaktadube.github.io/ngx-core-components/home",
   "peerDependencies": {
     "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0",
-    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0"
+    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0",
+    "@angular/forms": "^19.0.0 || ^20.0.0 || ^21.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
