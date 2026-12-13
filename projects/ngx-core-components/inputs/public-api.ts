@@ -68,6 +68,7 @@ export type { SegmentedOption } from './segmented-control/segmented-control.comp
 export { FormBuilderComponent } from './form-builder/form-builder.component';
 export type { FormBuilderField, FormBuilderOption, FormBuilderCondition } from './form-builder/form-builder.component';
 export { FormDesignerComponent } from './form-builder/form-designer.component';
+export type { FormDesignerSnapshot } from './form-builder/form-designer.component';
 
 // Signature Pad
 export { SignaturePadComponent } from './signature-pad/signature-pad.component';

@@ -1068,7 +1068,7 @@ interface ApiRow {
       @if (activeTab() === 'FormDesigner') {
         <div class="tab-content">
           <div class="section-label">Drag & Drop Form Designer with local AI Co-Pilot Form Filler</div>
-          <div style="height: 600px; margin-bottom: 24px;">
+          <div style="min-height: 660px; height: 700px; margin-bottom: 24px;">
             <ngx-form-designer #designer>
               <ngx-ai-form-copilot
                 copilot

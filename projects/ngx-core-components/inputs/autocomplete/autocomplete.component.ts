@@ -1,6 +1,15 @@
 import {
-  Component, ChangeDetectionStrategy, input, output, signal, computed,
-  forwardRef, HostListener, ElementRef, inject
+  Component,
+  ChangeDetectionStrategy,
+  effect,
+  input,
+  output,
+  signal,
+  computed,
+  forwardRef,
+  HostListener,
+  ElementRef,
+  inject,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
@@ -44,7 +53,9 @@ import { DropdownOption } from '../dropdown/dropdown.component';
           aria-haspopup="listbox"
         />
         @if (_inputText()) {
-          <button class="ngx-ac-clear" (click)="clear()" [attr.aria-label]="i18n.autocomplete.clearSelection">&#10005;</button>
+          <button class="ngx-ac-clear" (click)="clear()" [attr.aria-label]="i18n.autocomplete.clearSelection">
+            &#10005;
+          </button>
         }
       </div>
 
@@ -60,10 +71,16 @@ import { DropdownOption } from '../dropdown/dropdown.component';
               [attr.aria-selected]="isSelected(opt)"
               (mousedown)="selectOption(opt)"
               (mouseenter)="focusedIndex.set(i)"
-            >{{ opt.label }}</div>
+            >
+              {{ opt.label }}
+            </div>
           }
           @if (filteredOptions().length === 0) {
-            <div class="ngx-ac-empty" role="status" style="padding: 12px; text-align: center; color: #767b83; font-size: 13px;">
+            <div
+              class="ngx-ac-empty"
+              role="status"
+              style="padding: 12px; text-align: center; color: #767b83; font-size: 13px;"
+            >
               {{ i18n.autocomplete.noResults }}
             </div>
           }
@@ -75,49 +92,101 @@ import { DropdownOption } from '../dropdown/dropdown.component';
       }
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ngx-autocomplete { position: relative; font-family: inherit; }
-    .ngx-ac-label { display: block; font-size: 13px; color: var(--ngx-input-label, #6c757d); margin-bottom: 4px; font-weight: 500; }
-    .ngx-ac-wrap {
-      display: flex; align-items: center;
-      border: 1px solid var(--ngx-input-border, #ced4da);
-      border-radius: var(--ngx-input-radius, 4px);
-      background: var(--ngx-input-bg, #fff);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .focused .ngx-ac-wrap {
-      border-color: var(--ngx-input-focus, #4a90d9);
-      box-shadow: 0 0 0 2px rgba(74,144,217,0.18);
-    }
-    .has-error .ngx-ac-wrap { border-color: var(--ngx-input-error, #e74c3c); }
-    .disabled .ngx-ac-wrap { background: #f8f9fa; }
-    .ngx-ac-input {
-      flex: 1; padding: 8px 12px; border: none; outline: none;
-      background: transparent; font-size: 14px; color: var(--ngx-input-text, #212529);
-      font-family: inherit;
-    }
-    .ngx-ac-input:disabled { cursor: not-allowed; color: var(--ngx-color-text-disabled, #767b83); }
-    .ngx-ac-clear {
-      padding: 0 10px; background: none; border: none; cursor: pointer;
-      color: var(--ngx-color-text-disabled, #767b83); font-size: 14px; line-height: 1;
-    }
-    .ngx-ac-panel {
-      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1000;
-      background: var(--ngx-input-bg, #fff);
-      border: 1px solid var(--ngx-input-border, #ced4da);
-      border-radius: var(--ngx-input-radius, 4px);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-      max-height: 240px; overflow-y: auto;
-    }
-    .ngx-ac-item {
-      padding: 8px 12px; font-size: 14px; cursor: pointer;
-      color: var(--ngx-input-text, #212529); transition: background 0.1s;
-    }
-    .ngx-ac-item:hover, .ngx-ac-item.focused { background: var(--ngx-input-hover-bg, #f1f3f5); }
-    .ngx-ac-item.disabled { color: var(--ngx-color-text-disabled, #767b83); cursor: not-allowed; pointer-events: none; }
-    .ngx-ac-error { font-size: 12px; color: var(--ngx-input-error, #e74c3c); margin-top: 4px; }
-  `],
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-autocomplete {
+        position: relative;
+        font-family: inherit;
+      }
+      .ngx-ac-label {
+        display: block;
+        font-size: 13px;
+        color: var(--ngx-input-label, #6c757d);
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+      .ngx-ac-wrap {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--ngx-input-border, #ced4da);
+        border-radius: var(--ngx-input-radius, 4px);
+        background: var(--ngx-input-bg, #fff);
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .focused .ngx-ac-wrap {
+        border-color: var(--ngx-input-focus, #4a90d9);
+        box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.18);
+      }
+      .has-error .ngx-ac-wrap {
+        border-color: var(--ngx-input-error, #e74c3c);
+      }
+      .disabled .ngx-ac-wrap {
+        background: #f8f9fa;
+      }
+      .ngx-ac-input {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: var(--ngx-input-text, #212529);
+        font-family: inherit;
+      }
+      .ngx-ac-input:disabled {
+        cursor: not-allowed;
+        color: var(--ngx-color-text-disabled, #767b83);
+      }
+      .ngx-ac-clear {
+        padding: 0 10px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--ngx-color-text-disabled, #767b83);
+        font-size: 14px;
+        line-height: 1;
+      }
+      .ngx-ac-panel {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: var(--ngx-input-bg, #fff);
+        border: 1px solid var(--ngx-input-border, #ced4da);
+        border-radius: var(--ngx-input-radius, 4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        max-height: 240px;
+        overflow-y: auto;
+      }
+      .ngx-ac-item {
+        padding: 8px 12px;
+        font-size: 14px;
+        cursor: pointer;
+        color: var(--ngx-input-text, #212529);
+        transition: background 0.1s;
+      }
+      .ngx-ac-item:hover,
+      .ngx-ac-item.focused {
+        background: var(--ngx-input-hover-bg, #f1f3f5);
+      }
+      .ngx-ac-item.disabled {
+        color: var(--ngx-color-text-disabled, #767b83);
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .ngx-ac-error {
+        font-size: 12px;
+        color: var(--ngx-input-error, #e74c3c);
+        margin-top: 4px;
+      }
+    `,
+  ],
 })
 export class AutocompleteComponent implements ControlValueAccessor {
   options = input<DropdownOption[]>([]);
@@ -126,6 +195,7 @@ export class AutocompleteComponent implements ControlValueAccessor {
   disabled = input<boolean>(false);
   error = input<string>('');
   minLength = input<number>(1);
+  value = input<unknown>(undefined);
 
   valueChange = output<unknown>();
 
@@ -141,6 +211,18 @@ export class AutocompleteComponent implements ControlValueAccessor {
   private _onChange: (val: unknown) => void = () => {};
   private _onTouched: () => void = () => {};
   private el = inject(ElementRef);
+
+  constructor() {
+    effect(
+      () => {
+        const val = this.value();
+        if (val !== undefined) {
+          this.writeValue(val);
+        }
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   filteredOptions = computed(() => {
     const text = this._inputText().toLowerCase();
@@ -216,7 +298,7 @@ export class AutocompleteComponent implements ControlValueAccessor {
 
   // ControlValueAccessor
   writeValue(val: unknown): void {
-    if (val === null || val === undefined) {
+    if (val === null || val === undefined || val === '') {
       this._inputText.set('');
       this._selectedValue.set(null);
       return;
