@@ -118,14 +118,18 @@ jobs:
     needs: prepare
     outputs:
       release_tag: ${{ needs.prepare.outputs.release_tag }}
-      commit_sha: ${{ needs.prepare.outputs.commit_sha }}
+      commit_sha: ${{ steps.checked_out.outputs.sha }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout prepared release commit
+      - name: Checkout release branch or tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.commit_sha }}
+          ref: ${{ github.ref }}
           fetch-depth: 0
+
+      - name: Resolve checked out commit
+        id: checked_out
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -156,12 +160,11 @@ jobs:
         run: npm run lint
 
       - name: Check formatting since previous release
-        env:
-          RELEASE_COMMIT: ${{ needs.prepare.outputs.commit_sha }}
         run: |
-          previous_tag="$(git describe --tags --abbrev=0 "${RELEASE_COMMIT}^" 2>/dev/null || true)"
+          release_commit="$(git rev-parse HEAD)"
+          previous_tag="$(git describe --tags --abbrev=0 "${release_commit}^" 2>/dev/null || true)"
           if [ -n "$previous_tag" ]; then
-            mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z "$previous_tag...${RELEASE_COMMIT}" -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
+            mapfile -d "" files < <(git diff --diff-filter=ACMR --name-only -z "$previous_tag...${release_commit}" -- "projects/**/*.ts" "projects/**/*.html" "projects/**/*.css" "projects/**/*.scss")
             node scripts/check-changed-format.mjs "$previous_tag" "${files[@]}"
           else
             echo "No previous release tag exists; skipping the incremental formatting check for this first tagged release."
@@ -209,10 +212,10 @@ jobs:
       matrix:
         angular: [20, 21]
     steps:
-      - name: Checkout prepared release commit
+      - name: Checkout release branch or tag
         uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.commit_sha }}
+          ref: ${{ github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
