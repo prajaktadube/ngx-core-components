@@ -1297,9 +1297,7 @@ const ENTERPRISE_TEMPLATES: FormTemplate[] = [
         <div class="designer-modal-overlay">
           <div class="designer-modal-card" role="dialog" aria-modal="true" aria-label="Import JSON Schema">
             <h4 class="modal-title">Import Schema</h4>
-            <p class="modal-subtitle">
-              Paste a FormBuilderField[] JSON array or a JSON Schema (Draft 2020-12) object:
-            </p>
+            <p class="modal-subtitle">Paste a FormBuilderField[] JSON array or a JSON Schema (Draft 2020-12) object:</p>
             <textarea
               class="modal-textarea"
               placeholder='{ "type": "object", "properties": { "name": { "type": "string" } } }'
