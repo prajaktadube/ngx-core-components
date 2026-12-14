@@ -1,5 +1,17 @@
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilderComponent } from './form-builder.component';
+import { NGX_FORM_FIELD_CONTEXT, provideNgxFormFields } from './form-field-registry';
+
+@Component({
+  standalone: true,
+  template: `<button type="button" class="custom-badge-widget" (click)="ctx.setValue('VIP')">
+    {{ ctx.field.label }}:{{ ctx.value() }}
+  </button>`,
+})
+class CustomBadgeFieldComponent {
+  readonly ctx = inject(NGX_FORM_FIELD_CONTEXT);
+}
 
 describe('FormBuilderComponent', () => {
   beforeEach(async () => {
@@ -263,5 +275,61 @@ describe('FormBuilderComponent', () => {
     expect(el.querySelector('ngx-tag-input')).not.toBeNull();
     expect(el.querySelector('ngx-slider')).not.toBeNull();
     expect(el.querySelector('ngx-segmented-control')).not.toBeNull();
+  });
+
+  it('evaluates computed formulas, repeater arrays, currency, and phone fields', async () => {
+    const fixture = TestBed.createComponent(FormBuilderComponent);
+    fixture.componentRef.setInput('fields', [
+      { key: 'qty', label: 'Quantity', type: 'number', value: 2 },
+      { key: 'price', label: 'Unit Price', type: 'currency', value: 25 },
+      { key: 'total', label: 'Total', type: 'number', formula: 'qty * price' },
+      { key: 'contactPhone', label: 'Phone', type: 'phone', value: '+14155550100' },
+      {
+        key: 'lineItems',
+        label: 'Line',
+        type: 'repeater',
+        minItems: 1,
+        itemFields: [{ key: 'sku', label: 'SKU', type: 'text', required: true }],
+      },
+    ]);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    expect(component.currentValue()['total']).toBe(50);
+    component.updateValue('qty', 4);
+    expect(component.currentValue()['total']).toBe(100);
+
+    await component.submit(new Event('submit'));
+    component.addRepeaterRow(component.fields()[4]);
+    fixture.detectChanges();
+    expect(component.repeaterRowsFor('lineItems').length).toBe(1);
+
+    component.updateRepeaterCell('lineItems', 0, { key: 'sku', label: 'SKU', type: 'text', required: true }, 'SKU-9');
+    expect(component.repeaterRowsFor('lineItems')[0]['sku']).toBe('SKU-9');
+  });
+
+  it('renders custom registered components via provideNgxFormFields', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [FormBuilderComponent],
+      providers: [
+        provideNgxFormFields({
+          type: 'tier-badge',
+          label: 'Tier Badge',
+          component: CustomBadgeFieldComponent,
+        }),
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(FormBuilderComponent);
+    fixture.componentRef.setInput('fields', [{ key: 'tier', label: 'Tier', type: 'tier-badge', value: 'Standard' }]);
+    fixture.detectChanges();
+
+    const widgetBtn = fixture.nativeElement.querySelector('.custom-badge-widget') as HTMLButtonElement | null;
+    expect(widgetBtn).not.toBeNull();
+    expect(widgetBtn?.textContent).toContain('Tier:Standard');
+    widgetBtn?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentValue()['tier']).toBe('VIP');
   });
 });

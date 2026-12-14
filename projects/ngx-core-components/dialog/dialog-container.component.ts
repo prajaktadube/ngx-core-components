@@ -9,6 +9,7 @@ import {
   ElementRef,
   HostListener,
 } from '@angular/core';
+import { NgxOverlayService } from './overlay.service';
 
 /**
  * DialogContainerComponent — the floating shell rendered by DialogService.
@@ -25,7 +26,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ngx-dialog-backdrop" (click)="onBackdropClick()" role="presentation">
+    <div class="ngx-dialog-backdrop" [style.z-index]="zIndex" (click)="onBackdropClick()" role="presentation">
       <div
         class="ngx-dialog-panel"
         [class]="panelClass"
@@ -57,7 +58,8 @@ import {
         animation: ngx-fade-in 0.15s ease;
       }
       .ngx-dialog-panel {
-        background: var(--ngx-dialog-bg, #fff);
+        background: var(--ngx-dialog-bg, var(--ngx-color-surface, #fff));
+        color: var(--ngx-dialog-text, var(--ngx-color-text, #0f172a));
         border-radius: var(--ngx-dialog-radius, 8px);
         box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22);
         width: min(100%, calc(100vw - 24px));
@@ -93,10 +95,13 @@ export class DialogContainerComponent {
   ariaLabel = 'Dialog';
   maxWidth = '560px';
   panelClass = '';
+  zIndex = 1000;
+  overlayId = '';
   backdropClick: (() => void) | null = null;
 
   private cdr = inject(ChangeDetectorRef);
   private elRef = inject(ElementRef);
+  private overlay = inject(NgxOverlayService);
 
   attachContent(view: ViewRef): void {
     this.contentOutlet.insert(view);
@@ -120,7 +125,10 @@ export class DialogContainerComponent {
 
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
+    if (this.overlayId && !this.overlay.isTopMost(this.overlayId)) {
+      return;
+    }
+    if (event.key === 'Escape' && !this.overlayId) {
       event.preventDefault();
       this.backdropClick?.();
     } else if (event.key === 'Tab') {

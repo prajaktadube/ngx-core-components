@@ -8,6 +8,7 @@
     "schematics/**/*.json",
     "schematics/**/*.js",
     "themes/**/*.css",
-    "themes/**/*.js"
+    "themes/**/*.js",
+    "themes/**/*.json"
   ]
 }

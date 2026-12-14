@@ -69,6 +69,14 @@ export { FormBuilderComponent } from './form-builder/form-builder.component';
 export type { FormBuilderField, FormBuilderOption, FormBuilderCondition } from './form-builder/form-builder.component';
 export { FormDesignerComponent } from './form-builder/form-designer.component';
 export type { FormDesignerSnapshot } from './form-builder/form-designer.component';
+export {
+  NGX_FORM_FIELD_CONTEXT,
+  NGX_FORM_FIELD_REGISTRY,
+  provideNgxFormFields,
+} from './form-builder/form-field-registry';
+export type { NgxFormFieldContext, NgxFormFieldRegistryEntry } from './form-builder/form-field-registry';
+export { evaluateFormFormula } from './form-builder/form-formula.util';
+export { jsonSchemaToFormFields } from './form-builder/json-schema.util';
 
 // Signature Pad
 export { SignaturePadComponent } from './signature-pad/signature-pad.component';
@@ -96,3 +104,7 @@ export { MarkdownEditorComponent, renderSafeMarkdown } from './markdown-editor/m
 export type { MarkdownEditorMode } from './markdown-editor/markdown-editor.component';
 export { TransferListComponent } from './transfer-list/transfer-list.component';
 export type { TransferListItem } from './transfer-list/transfer-list.component';
+export { CurrencyInputComponent } from './currency-input/currency-input.component';
+export { PhoneInputComponent, DEFAULT_PHONE_COUNTRIES } from './phone-input/phone-input.component';
+export type { PhoneCountryCode } from './phone-input/phone-input.component';
+export { InlineEditComponent } from './inline-edit/inline-edit.component';

@@ -2,6 +2,10 @@
   "name": "ngx-core-components",
   "version": "0.3.39",
   "schematics": "./schematics/collection.json",
+  "ng-update": {
+    "migrations": "./schematics/migrations.json"
+  },
+  "web-types": "./web-types.json",
   "description": "Angular component library with standalone UI components including Data Grid, Gantt Chart, SVG charts, AI Chat, Kanban, Form Builder, and more. Signals-first with no additional UI framework dependencies.",
   "keywords": [
     "angular",

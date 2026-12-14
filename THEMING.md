@@ -130,3 +130,27 @@ Older versions of `ngx-core-components` relied directly on specific variables li
 ```
 
 Legacy overrides will continue to function seamlessly, but we recommend transitioning to the `--ngx-` prefixed design token variables for consistency.
+
+---
+
+## ⚡ 6. Runtime Theme, Density & Tailwind v4 (`provideNgxTheme`)
+
+Configure theme (`light` / `dark` / `auto`), density (`compact` / `comfortable` / `spacious`), and high contrast at application startup or toggle dynamically at runtime:
+
+```typescript
+import { provideNgxTheme } from 'ngx-core-components';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideNgxTheme({
+      theme: 'auto',
+      density: 'comfortable',
+      storageKey: 'my-app-theme',
+    }),
+  ],
+};
+```
+
+For Tailwind v4 CSS-first apps or Figma / Style Dictionary token pipelines:
+- Tailwind v4 CSS bridge: `@import 'ngx-core-components/themes/tailwind-v4.css';`
+- W3C Design Tokens JSON: `ngx-core-components/themes/design-tokens.json`

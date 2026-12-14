@@ -15,6 +15,8 @@ import {
   FormBuilderOption,
   findSchemaErrors,
 } from './form-builder.component';
+import { NGX_FORM_FIELD_REGISTRY } from './form-field-registry';
+import { jsonSchemaToFormFields } from './json-schema.util';
 
 interface ToolboxGroup {
   title: string;
@@ -73,6 +75,8 @@ const TOOLBOX_GROUPS: ToolboxGroup[] = [
       { type: 'number', label: 'Number', key: 'number', placeholder: '0', colSpan: 6 },
       { type: 'email', label: 'Email', key: 'email', placeholder: 'name@company.com', colSpan: 6 },
       { type: 'password', label: 'Password', key: 'password', placeholder: 'Enter password...', colSpan: 6 },
+      { type: 'currency', label: 'Currency', key: 'amount', currency: 'USD', colSpan: 6 },
+      { type: 'phone', label: 'Phone (Intl)', key: 'phone', colSpan: 6 },
     ],
   },
   {
@@ -143,6 +147,17 @@ const TOOLBOX_GROUPS: ToolboxGroup[] = [
       { type: 'date-range', label: 'Date Range', key: 'date_range', colSpan: 6 },
       { type: 'time', label: 'Time Picker', key: 'time', colSpan: 6 },
       { type: 'color-picker', label: 'Color Picker', key: 'color', value: '#08aaa0', colSpan: 6 },
+      {
+        type: 'repeater',
+        label: 'Repeater Group',
+        key: 'items',
+        colSpan: 12,
+        minItems: 0,
+        itemFields: [
+          { key: 'name', label: 'Item', type: 'text', required: true },
+          { key: 'qty', label: 'Qty', type: 'number', value: 1 },
+        ],
+      },
       { type: 'section', label: 'Section Header', key: 'section', hint: 'Group related fields', colSpan: 12 },
     ],
   },
@@ -929,6 +944,53 @@ const ENTERPRISE_TEMPLATES: FormTemplate[] = [
                           </label>
                         }
                       }
+                      <label class="inspector-field">
+                        <span class="inspector-label">Computed Formula (Optional)</span>
+                        <input
+                          type="text"
+                          placeholder="e.g. qty * price"
+                          [ngModel]="field.formula || ''"
+                          (ngModelChange)="updateSelectedProp('formula', $event)"
+                        />
+                      </label>
+                    </div>
+                  }
+
+                  @if (field.type === 'currency') {
+                    <div class="inspector-subsection">
+                      <label class="inspector-field">
+                        <span class="inspector-label">Currency Code</span>
+                        <input
+                          type="text"
+                          placeholder="USD"
+                          [ngModel]="field.currency || 'USD'"
+                          (ngModelChange)="updateSelectedProp('currency', $event)"
+                        />
+                      </label>
+                    </div>
+                  }
+
+                  @if (field.type === 'repeater') {
+                    <div class="inspector-subsection">
+                      <span class="inspector-label">Repeater Bounds</span>
+                      <div class="two-col-grid">
+                        <label class="inspector-field">
+                          <span class="inspector-label">Min Items</span>
+                          <input
+                            type="number"
+                            [ngModel]="field.minItems ?? ''"
+                            (ngModelChange)="updateSelectedProp('minItems', $event === '' ? undefined : +$event)"
+                          />
+                        </label>
+                        <label class="inspector-field">
+                          <span class="inspector-label">Max Items</span>
+                          <input
+                            type="number"
+                            [ngModel]="field.maxItems ?? ''"
+                            (ngModelChange)="updateSelectedProp('maxItems', $event === '' ? undefined : +$event)"
+                          />
+                        </label>
+                      </div>
                     </div>
                   }
 
@@ -1234,11 +1296,13 @@ const ENTERPRISE_TEMPLATES: FormTemplate[] = [
       @if (importSchemaPopupOpen()) {
         <div class="designer-modal-overlay">
           <div class="designer-modal-card" role="dialog" aria-modal="true" aria-label="Import JSON Schema">
-            <h4 class="modal-title">Import JSON Schema</h4>
-            <p class="modal-subtitle">Paste a valid FormBuilderField[] JSON array below:</p>
+            <h4 class="modal-title">Import Schema</h4>
+            <p class="modal-subtitle">
+              Paste a FormBuilderField[] JSON array or a JSON Schema (Draft 2020-12) object:
+            </p>
             <textarea
               class="modal-textarea"
-              placeholder='[ { "key": "first_name", "label": "First Name", "type": "text", "colSpan": 6 } ]'
+              placeholder='{ "type": "object", "properties": { "name": { "type": "string" } } }'
               [(ngModel)]="importSchemaText"
             ></textarea>
             @if (importError()) {
@@ -2063,6 +2127,7 @@ const ENTERPRISE_TEMPLATES: FormTemplate[] = [
 })
 export class FormDesignerComponent {
   private readonly hostI18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
+  private readonly customRegistry = (inject(NGX_FORM_FIELD_REGISTRY, { optional: true }) ?? []).flat();
   theme = input<'light' | 'dark'>('light');
   initialFields = input<FormBuilderField[]>([]);
   storageKey = input<string>('ngx-form-designer-draft');
@@ -2126,17 +2191,36 @@ export class FormDesignerComponent {
     { label: '25%', value: 3 },
   ];
 
-  toolboxFields: FormBuilderField[] = TOOLBOX_GROUPS.flatMap(group => group.items);
+  private readonly customToolboxGroup: ToolboxGroup | null =
+    this.customRegistry.length > 0
+      ? {
+          title: 'Custom Components',
+          items: this.customRegistry.map(entry => ({
+            type: entry.type,
+            label: entry.defaultLabel || entry.label,
+            key: entry.type,
+            colSpan: entry.defaultColSpan ?? 12,
+          })),
+        }
+      : null;
+
+  readonly allToolboxGroups: ToolboxGroup[] = this.customToolboxGroup
+    ? [...TOOLBOX_GROUPS, this.customToolboxGroup]
+    : TOOLBOX_GROUPS;
+
+  toolboxFields: FormBuilderField[] = this.allToolboxGroups.flatMap(group => group.items);
 
   readonly filteredToolboxGroups = computed(() => {
     const query = this.toolboxQuery().trim().toLowerCase();
-    if (!query) return TOOLBOX_GROUPS;
-    return TOOLBOX_GROUPS.map(group => ({
-      ...group,
-      items: group.items.filter(
-        item => item.label.toLowerCase().includes(query) || (item.type ?? '').toLowerCase().includes(query)
-      ),
-    })).filter(group => group.items.length > 0);
+    if (!query) return this.allToolboxGroups;
+    return this.allToolboxGroups
+      .map(group => ({
+        ...group,
+        items: group.items.filter(
+          item => item.label.toLowerCase().includes(query) || (item.type ?? '').toLowerCase().includes(query)
+        ),
+      }))
+      .filter(group => group.items.length > 0);
   });
 
   readonly availableSteps = computed(() => {
@@ -2214,6 +2298,7 @@ export class FormDesignerComponent {
       const prop: Record<string, unknown> = { title: field.label };
       switch (field.type) {
         case 'number':
+        case 'currency':
         case 'slider':
         case 'range':
         case 'rating':
@@ -2221,6 +2306,17 @@ export class FormDesignerComponent {
           if (field.min !== undefined) prop['minimum'] = Number(field.min);
           if (field.max !== undefined) prop['maximum'] = Number(field.max);
           break;
+        case 'repeater': {
+          prop['type'] = 'array';
+          const itemProps: Record<string, Record<string, unknown>> = {};
+          for (const sub of field.itemFields ?? []) {
+            itemProps[sub.key] = { type: sub.type === 'number' ? 'number' : 'string', title: sub.label };
+          }
+          prop['items'] = { type: 'object', properties: itemProps };
+          if (field.minItems !== undefined) prop['minItems'] = field.minItems;
+          if (field.maxItems !== undefined) prop['maxItems'] = field.maxItems;
+          break;
+        }
         case 'checkbox':
         case 'switch':
           prop['type'] = 'boolean';
@@ -2971,18 +3067,27 @@ export class GeneratedReactiveFormComponent {
     this.importError.set(null);
     try {
       const parsed = JSON.parse(this.importSchemaText);
-      if (!Array.isArray(parsed)) {
-        throw new Error('Schema must be a JSON array of FormBuilderField elements.');
-      }
+      let importedFields: FormBuilderField[];
 
-      for (const item of parsed) {
-        if (!item?.key || !item?.label) {
-          throw new Error('Each field in the schema array must have at least "key" and "label" properties.');
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (!item?.key || !item?.label) {
+            throw new Error('Each field in the schema array must have at least "key" and "label" properties.');
+          }
         }
+        importedFields = parsed;
+      } else if (parsed && typeof parsed === 'object' && 'properties' in parsed) {
+        const result = jsonSchemaToFormFields(parsed);
+        if (result.fields.length === 0) {
+          throw new Error(result.warnings[0] || 'Could not extract any fields from JSON Schema.');
+        }
+        importedFields = result.fields;
+      } else {
+        throw new Error('Schema must be a FormBuilderField[] array or a JSON Schema object with "properties".');
       }
 
       this.activeStepFilter.set('all');
-      this.commitState(this.cloneFields(parsed), {}, parsed.length > 0 ? 0 : null);
+      this.commitState(this.cloneFields(importedFields), {}, importedFields.length > 0 ? 0 : null);
       this.importSchemaPopupOpen.set(false);
       this.importSchemaText = '';
     } catch (err: unknown) {

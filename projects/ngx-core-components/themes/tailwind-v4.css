@@ -1,0 +1,31 @@
+/**
+ * ngx-core-components — Tailwind CSS v4 @theme Bridge
+ *
+ * Import after @import "tailwindcss"; in Tailwind v4 CSS-first projects:
+ *   @import "ngx-core-components/themes/theme.css";
+ *   @import "ngx-core-components/themes/tailwind-v4.css";
+ */
+@theme {
+  --color-ngx-primary: var(--ngx-color-primary);
+  --color-ngx-primary-hover: var(--ngx-color-primary-hover);
+  --color-ngx-primary-light: var(--ngx-color-primary-light);
+  --color-ngx-secondary: var(--ngx-color-secondary);
+  --color-ngx-success: var(--ngx-color-success);
+  --color-ngx-warning: var(--ngx-color-warning);
+  --color-ngx-danger: var(--ngx-color-danger);
+  --color-ngx-info: var(--ngx-color-info);
+  --color-ngx-surface: var(--ngx-color-surface);
+  --color-ngx-surface-alt: var(--ngx-color-surface-alt);
+  --color-ngx-border: var(--ngx-color-border);
+  --color-ngx-text: var(--ngx-color-text);
+  --color-ngx-text-secondary: var(--ngx-color-text-secondary);
+  --color-ngx-text-disabled: var(--ngx-color-text-disabled);
+  --color-ngx-text-inverse: var(--ngx-color-text-inverse);
+
+  --radius-ngx-sm: var(--ngx-radius-sm);
+  --radius-ngx-md: var(--ngx-radius-md);
+  --radius-ngx-lg: var(--ngx-radius-lg);
+  --radius-ngx-xl: var(--ngx-radius-xl);
+
+  --font-ngx: var(--ngx-font-family);
+}

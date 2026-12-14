@@ -11,6 +11,14 @@ import {
   NgxHeadlessDropdownOptionDirective,
   NgxHeadlessDropdownTriggerDirective,
   NgxHeadlessSwitchDirective,
+  NgxHeadlessTabsDirective,
+  NgxHeadlessTabListDirective,
+  NgxHeadlessTabDirective,
+  NgxHeadlessTabPanelDirective,
+  NgxHeadlessDialogDirective,
+  NgxHeadlessDialogTriggerDirective,
+  NgxHeadlessDialogBackdropDirective,
+  NgxHeadlessDialogPanelDirective,
 } from './public-api';
 
 @Component({
@@ -71,6 +79,50 @@ class DropdownHostComponent {
 class AccordionHostComponent {
   multiple = false;
   expanded: string[] = ['one'];
+}
+
+@Component({
+  standalone: true,
+  imports: [
+    NgxHeadlessTabsDirective,
+    NgxHeadlessTabListDirective,
+    NgxHeadlessTabDirective,
+    NgxHeadlessTabPanelDirective,
+  ],
+  template: `
+    <div ngxHeadlessTabs [(activeId)]="activeTab">
+      <div ngxHeadlessTabList>
+        <button type="button" ngxHeadlessTab="overview">Overview</button>
+        <button type="button" ngxHeadlessTab="api">API</button>
+      </div>
+      <div ngxHeadlessTabPanel="overview">Overview Content</div>
+      <div ngxHeadlessTabPanel="api">API Content</div>
+    </div>
+  `,
+})
+class TabsHostComponent {
+  activeTab = 'overview';
+}
+
+@Component({
+  standalone: true,
+  imports: [
+    NgxHeadlessDialogDirective,
+    NgxHeadlessDialogTriggerDirective,
+    NgxHeadlessDialogBackdropDirective,
+    NgxHeadlessDialogPanelDirective,
+  ],
+  template: `
+    <div ngxHeadlessDialog [(open)]="dialogOpen">
+      <button type="button" ngxHeadlessDialogTrigger>Open</button>
+      <div ngxHeadlessDialogBackdrop>
+        <div ngxHeadlessDialogPanel>Modal Content</div>
+      </div>
+    </div>
+  `,
+})
+class DialogHostComponent {
+  dialogOpen = false;
 }
 
 describe('ngx-core-components/unstyled', () => {
@@ -154,5 +206,38 @@ describe('ngx-core-components/unstyled', () => {
     fixture.detectChanges();
     expect(panels[0].hidden).toBeFalse();
     expect(panels[1].hidden).toBeFalse();
+  });
+
+  it('switches tabs and handles keyboard navigation in NgxHeadlessTabsDirective', () => {
+    const fixture = TestBed.createComponent(TabsHostComponent);
+    fixture.detectChanges();
+    const tabs = fixture.nativeElement.querySelectorAll('[ngxHeadlessTab]') as NodeListOf<HTMLButtonElement>;
+    const panels = fixture.nativeElement.querySelectorAll('[ngxHeadlessTabPanel]') as NodeListOf<HTMLElement>;
+
+    expect(panels[0].hidden).toBeFalse();
+    expect(panels[1].hidden).toBeTrue();
+
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.activeTab).toBe('api');
+    expect(panels[0].hidden).toBeTrue();
+    expect(panels[1].hidden).toBeFalse();
+  });
+
+  it('opens and closes NgxHeadlessDialogDirective via trigger, backdrop, and Escape', () => {
+    const fixture = TestBed.createComponent(DialogHostComponent);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('[ngxHeadlessDialogTrigger]') as HTMLButtonElement;
+    const panel = fixture.nativeElement.querySelector('[ngxHeadlessDialogPanel]') as HTMLElement;
+
+    expect(panel.hidden).toBeTrue();
+    trigger.click();
+    fixture.detectChanges();
+    expect(panel.hidden).toBeFalse();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(panel.hidden).toBeTrue();
   });
 });

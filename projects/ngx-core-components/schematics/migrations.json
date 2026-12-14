@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "migration-0.4.0": {
+      "version": "0.4.0",
+      "description": "Upgrade guide check for ngx-core-components 0.4.x dark-mode, overlay stack, and enterprise form schemas.",
+      "factory": "./migrations/v0_4_0#migrate"
+    }
+  }
+}

@@ -37,3 +37,7 @@ export { TourService } from './tour/tour.service';
 export type { TourStep, TourPlacement } from './tour/tour.service';
 export { TourOverlayComponent } from './tour/tour-overlay.component';
 export type { TourSpotlightRect } from './tour/tour-overlay.component';
+
+// Utilities
+export { CopyButtonComponent } from './copy-button/copy-button.component';
+export { LoadingOverlayDirective } from './loading-overlay/loading-overlay.directive';

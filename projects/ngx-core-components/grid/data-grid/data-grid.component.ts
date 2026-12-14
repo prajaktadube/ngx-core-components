@@ -2628,7 +2628,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         const query = filter.value.toLowerCase();
         const operator = filter.operator ?? 'contains';
         rows = rows.filter(row => {
-          const cellVal = String((row as Record<string, unknown>)[filter.field] ?? '').toLowerCase();
+          const cellVal = String(this.getCellValue(row, filter.field) ?? '').toLowerCase();
           if (operator === 'eq') return cellVal === query;
           if (operator === 'startsWith') return cellVal.startsWith(query);
           if (operator === 'endsWith') return cellVal.endsWith(query);
@@ -2642,7 +2642,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       const cols = this.orderedColumns();
       rows = rows.filter(row => {
         return cols.some(col => {
-          const cellVal = String((row as Record<string, unknown>)[col.field] ?? '').toLowerCase();
+          const cellVal = String(this.getCellValue(row, col.field) ?? '').toLowerCase();
           return cellVal.includes(searchVal);
         });
       });
@@ -2663,8 +2663,8 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
     return [...rows].sort((left, right) => {
       for (const state of activeSorts) {
-        const leftValue = (left as Record<string, unknown>)[state.field];
-        const rightValue = (right as Record<string, unknown>)[state.field];
+        const leftValue = this.getCellValue(left, state.field);
+        const rightValue = this.getCellValue(right, state.field);
         const compared = this.compareValues(leftValue, rightValue);
         if (compared !== 0) {
           return state.dir === 'asc' ? compared : -compared;
@@ -3251,6 +3251,29 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       ...widths,
       [col.field]: computedWidth,
     }));
+  }
+
+  /** Resize all visible columns proportionally to fit within the available grid width. */
+  sizeColumnsToFit(targetWidth?: number): void {
+    const cols = this.orderedColumns();
+    if (cols.length === 0) return;
+
+    const fixedUtilityWidth =
+      (this.rowReorderable() ? 44 : 0) + (this.showDetailToggle() ? 44 : 0) + (this.selectable() ? 44 : 0);
+    const available = Math.max(cols.length * 60, (targetWidth ?? this.viewportWidth()) - fixedUtilityWidth);
+    const currentWidths = this.columnWidths();
+    const totalCurrent = cols.reduce((sum, c) => sum + (currentWidths[c.field] ?? c.width ?? 150), 0);
+    const nextWidths = { ...currentWidths };
+
+    for (const col of cols) {
+      const base = currentWidths[col.field] ?? col.width ?? 150;
+      const proportional = Math.round((base / Math.max(1, totalCurrent)) * available);
+      const minW = col.minWidth ?? 60;
+      const maxW = col.maxWidth ?? Number.POSITIVE_INFINITY;
+      nextWidths[col.field] = Math.min(maxW, Math.max(minW, proportional));
+    }
+
+    this.columnWidths.set(nextWidths);
   }
 
   getColumnPinnedState(field: string): 'left' | 'right' | null {
@@ -3918,6 +3941,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getCellValue(row: T, field: string): unknown {
+    const col = this.columns().find(c => c.field === field);
+    if (col?.valueGetter) {
+      return col.valueGetter(row) ?? '';
+    }
     return (row as Record<string, unknown>)[field] ?? '';
   }
 

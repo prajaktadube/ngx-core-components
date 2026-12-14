@@ -1,15 +1,25 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ButtonComponent } from 'ngx-core-components/buttons';
 import { DataGridComponent } from 'ngx-core-components/grid';
-import { DatePickerComponent, DropdownComponent, FormBuilderComponent } from 'ngx-core-components/inputs';
+import {
+  DatePickerComponent,
+  DropdownComponent,
+  FormBuilderComponent,
+  TextBoxComponent,
+} from 'ngx-core-components/inputs';
+import { TabComponent, TabStripComponent } from 'ngx-core-components/layout';
 import { DialogService } from 'ngx-core-components/dialog';
 import {
+  NgxButtonHarness,
   NgxComponentTestHarness,
   NgxDataGridHarness,
   NgxDatePickerHarness,
   NgxDialogHarness,
   NgxDropdownHarness,
   NgxFormBuilderHarness,
+  NgxTabStripHarness,
+  NgxTextBoxHarness,
 } from './public-api';
 
 @Component({
@@ -26,6 +36,18 @@ class SampleHostComponent {
     <button type="button">OK</button>`,
 })
 class SampleDialogContentComponent {}
+
+@Component({
+  standalone: true,
+  imports: [TabStripComponent, TabComponent],
+  template: `
+    <ngx-tab-strip>
+      <ngx-tab title="First">First Content</ngx-tab>
+      <ngx-tab title="Second">Second Content</ngx-tab>
+    </ngx-tab-strip>
+  `,
+})
+class SampleTabsHostComponent {}
 
 describe('ngx-core-components/testing harnesses', () => {
   it('NgxComponentTestHarness queries and updates inputs', () => {
@@ -109,5 +131,27 @@ describe('ngx-core-components/testing harnesses', () => {
     harness.pressEscape();
     expect(harness.isOpen()).toBeFalse();
     ref.close();
+  });
+
+  it('NgxButtonHarness, NgxTextBoxHarness, and NgxTabStripHarness drive UI interactions', () => {
+    const btnFixture = TestBed.createComponent(ButtonComponent);
+    const btnHarness = new NgxButtonHarness(btnFixture);
+    btnHarness.setInput('loading', true);
+    btnHarness.detectChanges();
+    expect(btnHarness.isLoading()).toBeTrue();
+    expect(btnHarness.isDisabled()).toBeTrue();
+
+    const tbFixture = TestBed.createComponent(TextBoxComponent);
+    const tbHarness = new NgxTextBoxHarness(tbFixture);
+    tbHarness.detectChanges();
+    tbHarness.setValue('Enterprise');
+    expect(tbHarness.getValue()).toBe('Enterprise');
+
+    const tabsFixture = TestBed.createComponent(SampleTabsHostComponent);
+    const tabsHarness = new NgxTabStripHarness(tabsFixture);
+    tabsHarness.detectChanges();
+    expect(tabsHarness.getTabTitles()).toEqual(['First', 'Second']);
+    tabsHarness.selectTab('Second');
+    expect(tabsHarness.getActiveTabTitle()).toBe('Second');
   });
 });

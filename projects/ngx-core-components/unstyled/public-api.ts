@@ -15,3 +15,15 @@ export {
   NgxHeadlessAccordionTriggerDirective,
   NgxHeadlessAccordionPanelDirective,
 } from './headless-accordion.directive';
+export {
+  NgxHeadlessTabsDirective,
+  NgxHeadlessTabListDirective,
+  NgxHeadlessTabDirective,
+  NgxHeadlessTabPanelDirective,
+} from './headless-tabs.directive';
+export {
+  NgxHeadlessDialogDirective,
+  NgxHeadlessDialogTriggerDirective,
+  NgxHeadlessDialogBackdropDirective,
+  NgxHeadlessDialogPanelDirective,
+} from './headless-dialog.directive';

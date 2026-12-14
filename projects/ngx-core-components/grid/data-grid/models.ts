@@ -26,6 +26,8 @@ export interface GridColumnDef<T = Record<string, unknown>> {
   resizable?: boolean;
   lockPosition?: boolean;
   cellClass?: string | ((params: { value: unknown; row: T }) => string);
+  /** Optional derived/calculated value getter used for display, sorting, filtering, search, and export. */
+  valueGetter?: (row: T) => unknown;
 }
 
 export interface GridSortState {
