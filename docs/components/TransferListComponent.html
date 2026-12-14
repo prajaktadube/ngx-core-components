@@ -1,0 +1,3123 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>ngx-core-components-workspace documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/material.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">ngx-core-components-workspace documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  TransferListComponent</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info"><p class="comment">
+    <h3>File</h3>
+</p>
+<p class="comment">
+    <code>projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts</code>
+</p>
+
+
+    <p class="comment">
+        <h3>Description</h3>
+    </p>
+    <p class="comment">
+        <p>Accessible dual-listbox transfer control supporting search filtering,
+keyboard navigation, RTL-aware transfer directions, and ControlValueAccessor.</p>
+
+    </p>
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                    <code><a href="https://angular.io/api/forms/ControlValueAccessor" target="_blank" >ControlValueAccessor</a></code>
+    </p>
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+            <tr>
+                <td class="col-md-3">changeDetection</td>
+                <td class="col-md-9"><code>ChangeDetectionStrategy.OnPush</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">providers</td>
+                <td class="col-md-9">
+                            <code>)</code>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>ngx-transfer-list</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">styles</td>
+                <td class="col-md-9"><code>
+      :host {
+        display: block;
+        width: 100%;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+      }
+      .ngx-transfer-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .transfer-pane {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: var(--ngx-input-radius, 10px);
+        background: var(--ngx-input-bg, #ffffff);
+        color: var(--ngx-input-text, #111827);
+        overflow: hidden;
+        min-height: 240px;
+      }
+      .pane-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+        background: var(--ngx-surface-subtle, #f8fafc);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pane-count {
+        font-size: 12px;
+        color: var(--ngx-text-muted, #6b7280);
+        font-weight: 500;
+      }
+      .pane-search {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+      }
+      .pane-search-input {
+        width: 100%;
+        min-height: 34px;
+        padding: 4px 10px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 6px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+      }
+      .pane-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px;
+        flex: 1;
+        overflow-y: auto;
+        max-height: 260px;
+      }
+      .pane-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-height: 36px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13.5px;
+      }
+      .pane-item:hover:not(.item-disabled) {
+        background: rgba(148, 163, 184, 0.14);
+      }
+      .pane-item.selected {
+        background: rgba(79, 70, 229, 0.12);
+      }
+      .pane-item:focus-visible {
+        outline: 2px solid var(--ngx-color-primary, #4f46e5);
+        outline-offset: -2px;
+      }
+      .pane-item.item-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .item-text {
+        display: flex;
+        flex-direction: column;
+      }
+      .item-desc {
+        font-size: 11.5px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .pane-empty {
+        padding: 20px 12px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .transfer-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+      .transfer-btn {
+        min-width: 38px;
+        min-height: 38px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 8px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .transfer-btn:hover:not(:disabled) {
+        border-color: var(--ngx-color-primary, #4f46e5);
+        color: var(--ngx-color-primary, #4f46e5);
+      }
+      .transfer-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (max-width: 640px) {
+        .ngx-transfer-list {
+          grid-template-columns: 1fr;
+        }
+        .transfer-actions {
+          flex-direction: row;
+        }
+      }
+      :host-context(body.dark),
+      :host-context([data-theme&#x3D;&#x27;dark&#x27;]),
+      :host-context(.dark) {
+        .transfer-pane,
+        .transfer-btn,
+        .pane-search-input {
+          background: var(--ngx-input-bg, #1f2937);
+          color: var(--ngx-input-text, #f9fafb);
+          border-color: var(--ngx-input-border, #374151);
+        }
+        .pane-header {
+          background: #111827;
+          border-bottom-color: #374151;
+        }
+      }
+    </code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;ngx-transfer-list&quot; [class.disabled]&#x3D;&quot;isDisabled()&quot;&gt;
+  &lt;!-- Available / Source Pane --&gt;
+  &lt;section class&#x3D;&quot;transfer-pane&quot; [attr.aria-label]&#x3D;&quot;sourceTitle()&quot;&gt;
+    &lt;header class&#x3D;&quot;pane-header&quot;&gt;
+      &lt;span class&#x3D;&quot;pane-title&quot;&gt;{{ sourceTitle() }}&lt;/span&gt;
+      &lt;span class&#x3D;&quot;pane-count&quot;&gt;{{ sourceSelectedKeys().length }} / {{ sourceItems().length }}&lt;/span&gt;
+    &lt;/header&gt;
+
+    @if (searchable()) {
+      &lt;div class&#x3D;&quot;pane-search&quot;&gt;
+        &lt;input
+          type&#x3D;&quot;search&quot;
+          class&#x3D;&quot;pane-search-input&quot;
+          [value]&#x3D;&quot;sourceQuery()&quot;
+          [placeholder]&#x3D;&quot;i18n.common.search&quot;
+          [disabled]&#x3D;&quot;isDisabled()&quot;
+          [attr.aria-label]&#x3D;&quot;i18n.common.search + &#x27; &#x27; + sourceTitle()&quot;
+          (input)&#x3D;&quot;sourceQuery.set($any($event.target).value)&quot;
+        /&gt;
+      &lt;/div&gt;
+    }
+
+    &lt;ul
+      class&#x3D;&quot;pane-list&quot;
+      role&#x3D;&quot;listbox&quot;
+      aria-multiselectable&#x3D;&quot;true&quot;
+      [attr.aria-label]&#x3D;&quot;sourceTitle()&quot;
+      (keydown)&#x3D;&quot;onListKeydown(&#x27;source&#x27;, $event)&quot;
+    &gt;
+      @for (item of filteredSourceItems(); track item.key) {
+        &lt;li
+          role&#x3D;&quot;option&quot;
+          class&#x3D;&quot;pane-item&quot;
+          [class.selected]&#x3D;&quot;isChecked(&#x27;source&#x27;, item.key)&quot;
+          [class.item-disabled]&#x3D;&quot;item.disabled&quot;
+          [attr.tabindex]&#x3D;&quot;item.disabled || isDisabled() ? -1 : 0&quot;
+          [attr.aria-selected]&#x3D;&quot;isChecked(&#x27;source&#x27;, item.key)&quot;
+          [attr.aria-disabled]&#x3D;&quot;item.disabled ? &#x27;true&#x27; : null&quot;
+          (click)&#x3D;&quot;toggleItem(&#x27;source&#x27;, item)&quot;
+          (keydown)&#x3D;&quot;onOptionKeydown(&#x27;source&#x27;, item, $event)&quot;
+        &gt;
+          &lt;span class&#x3D;&quot;item-check&quot; aria-hidden&#x3D;&quot;true&quot;&gt;{{ isChecked(&#x27;source&#x27;, item.key) ? &#x27;☑&#x27; : &#x27;☐&#x27; }}&lt;/span&gt;
+          &lt;span class&#x3D;&quot;item-text&quot;&gt;
+            &lt;span class&#x3D;&quot;item-label&quot;&gt;{{ item.label }}&lt;/span&gt;
+            @if (item.description) {
+              &lt;span class&#x3D;&quot;item-desc&quot;&gt;{{ item.description }}&lt;/span&gt;
+            }
+          &lt;/span&gt;
+        &lt;/li&gt;
+      } @empty {
+        &lt;li class&#x3D;&quot;pane-empty&quot;&gt;{{ i18n.common.noData }}&lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  &lt;/section&gt;
+
+  &lt;!-- Action Buttons --&gt;
+  &lt;div class&#x3D;&quot;transfer-actions&quot; role&#x3D;&quot;group&quot; aria-label&#x3D;&quot;Transfer controls&quot;&gt;
+    &lt;button
+      type&#x3D;&quot;button&quot;
+      class&#x3D;&quot;transfer-btn&quot;
+      aria-label&#x3D;&quot;Move selected to target&quot;
+      [disabled]&#x3D;&quot;isDisabled() || sourceSelectedKeys().length &#x3D;&#x3D;&#x3D; 0&quot;
+      (click)&#x3D;&quot;moveSelectedToTarget()&quot;
+    &gt;
+      {{ isRtl() ? &#x27;‹&#x27; : &#x27;›&#x27; }}
+    &lt;/button&gt;
+    @if (showMoveAll()) {
+      &lt;button
+        type&#x3D;&quot;button&quot;
+        class&#x3D;&quot;transfer-btn&quot;
+        aria-label&#x3D;&quot;Move all to target&quot;
+        [disabled]&#x3D;&quot;isDisabled() || movableSourceCount() &#x3D;&#x3D;&#x3D; 0&quot;
+        (click)&#x3D;&quot;moveAllToTarget()&quot;
+      &gt;
+        {{ isRtl() ? &#x27;«&#x27; : &#x27;»&#x27; }}
+      &lt;/button&gt;
+    }
+    &lt;button
+      type&#x3D;&quot;button&quot;
+      class&#x3D;&quot;transfer-btn&quot;
+      aria-label&#x3D;&quot;Move selected to source&quot;
+      [disabled]&#x3D;&quot;isDisabled() || targetSelectedKeys().length &#x3D;&#x3D;&#x3D; 0&quot;
+      (click)&#x3D;&quot;moveSelectedToSource()&quot;
+    &gt;
+      {{ isRtl() ? &#x27;›&#x27; : &#x27;‹&#x27; }}
+    &lt;/button&gt;
+    @if (showMoveAll()) {
+      &lt;button
+        type&#x3D;&quot;button&quot;
+        class&#x3D;&quot;transfer-btn&quot;
+        aria-label&#x3D;&quot;Move all to source&quot;
+        [disabled]&#x3D;&quot;isDisabled() || movableTargetCount() &#x3D;&#x3D;&#x3D; 0&quot;
+        (click)&#x3D;&quot;moveAllToSource()&quot;
+      &gt;
+        {{ isRtl() ? &#x27;»&#x27; : &#x27;«&#x27; }}
+      &lt;/button&gt;
+    }
+  &lt;/div&gt;
+
+  &lt;!-- Selected / Target Pane --&gt;
+  &lt;section class&#x3D;&quot;transfer-pane&quot; [attr.aria-label]&#x3D;&quot;targetTitle()&quot;&gt;
+    &lt;header class&#x3D;&quot;pane-header&quot;&gt;
+      &lt;span class&#x3D;&quot;pane-title&quot;&gt;{{ targetTitle() }}&lt;/span&gt;
+      &lt;span class&#x3D;&quot;pane-count&quot;&gt;{{ targetSelectedKeys().length }} / {{ targetItems().length }}&lt;/span&gt;
+    &lt;/header&gt;
+
+    @if (searchable()) {
+      &lt;div class&#x3D;&quot;pane-search&quot;&gt;
+        &lt;input
+          type&#x3D;&quot;search&quot;
+          class&#x3D;&quot;pane-search-input&quot;
+          [value]&#x3D;&quot;targetQuery()&quot;
+          [placeholder]&#x3D;&quot;i18n.common.search&quot;
+          [disabled]&#x3D;&quot;isDisabled()&quot;
+          [attr.aria-label]&#x3D;&quot;i18n.common.search + &#x27; &#x27; + targetTitle()&quot;
+          (input)&#x3D;&quot;targetQuery.set($any($event.target).value)&quot;
+        /&gt;
+      &lt;/div&gt;
+    }
+
+    &lt;ul
+      class&#x3D;&quot;pane-list&quot;
+      role&#x3D;&quot;listbox&quot;
+      aria-multiselectable&#x3D;&quot;true&quot;
+      [attr.aria-label]&#x3D;&quot;targetTitle()&quot;
+      (keydown)&#x3D;&quot;onListKeydown(&#x27;target&#x27;, $event)&quot;
+    &gt;
+      @for (item of filteredTargetItems(); track item.key) {
+        &lt;li
+          role&#x3D;&quot;option&quot;
+          class&#x3D;&quot;pane-item&quot;
+          [class.selected]&#x3D;&quot;isChecked(&#x27;target&#x27;, item.key)&quot;
+          [class.item-disabled]&#x3D;&quot;item.disabled&quot;
+          [attr.tabindex]&#x3D;&quot;item.disabled || isDisabled() ? -1 : 0&quot;
+          [attr.aria-selected]&#x3D;&quot;isChecked(&#x27;target&#x27;, item.key)&quot;
+          [attr.aria-disabled]&#x3D;&quot;item.disabled ? &#x27;true&#x27; : null&quot;
+          (click)&#x3D;&quot;toggleItem(&#x27;target&#x27;, item)&quot;
+          (keydown)&#x3D;&quot;onOptionKeydown(&#x27;target&#x27;, item, $event)&quot;
+        &gt;
+          &lt;span class&#x3D;&quot;item-check&quot; aria-hidden&#x3D;&quot;true&quot;&gt;{{ isChecked(&#x27;target&#x27;, item.key) ? &#x27;☑&#x27; : &#x27;☐&#x27; }}&lt;/span&gt;
+          &lt;span class&#x3D;&quot;item-text&quot;&gt;
+            &lt;span class&#x3D;&quot;item-label&quot;&gt;{{ item.label }}&lt;/span&gt;
+            @if (item.description) {
+              &lt;span class&#x3D;&quot;item-desc&quot;&gt;{{ item.description }}&lt;/span&gt;
+            }
+          &lt;/span&gt;
+        &lt;/li&gt;
+      } @empty {
+        &lt;li class&#x3D;&quot;pane-empty&quot;&gt;{{ i18n.common.noData }}&lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#cvaDisabled" >cvaDisabled</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#filteredSourceItems" >filteredSourceItems</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#filteredTargetItems" >filteredTargetItems</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#hostEl" >hostEl</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#i18n" >i18n</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#isDisabled" >isDisabled</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#movableSourceCount" >movableSourceCount</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#movableTargetCount" >movableTargetCount</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#onChange" >onChange</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#onTouched" >onTouched</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#sourceItems" >sourceItems</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#sourceQuery" >sourceQuery</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#sourceSelectedKeys" >sourceSelectedKeys</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#targetItems" >targetItems</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#targetQuery" >targetQuery</a>
+                            </li>
+                            <li>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#targetSelectedKeys" >targetSelectedKeys</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                    <span class="modifier">Private</span>
+                                <a href="#commitTargetKeys" >commitTargetKeys</a>
+                            </li>
+                            <li>
+                                <a href="#isChecked" >isChecked</a>
+                            </li>
+                            <li>
+                                <a href="#isRtl" >isRtl</a>
+                            </li>
+                            <li>
+                                <a href="#moveAllToSource" >moveAllToSource</a>
+                            </li>
+                            <li>
+                                <a href="#moveAllToTarget" >moveAllToTarget</a>
+                            </li>
+                            <li>
+                                <a href="#moveSelectedToSource" >moveSelectedToSource</a>
+                            </li>
+                            <li>
+                                <a href="#moveSelectedToTarget" >moveSelectedToTarget</a>
+                            </li>
+                            <li>
+                                <a href="#onListKeydown" >onListKeydown</a>
+                            </li>
+                            <li>
+                                <a href="#onOptionKeydown" >onOptionKeydown</a>
+                            </li>
+                            <li>
+                                <a href="#registerOnChange" >registerOnChange</a>
+                            </li>
+                            <li>
+                                <a href="#registerOnTouched" >registerOnTouched</a>
+                            </li>
+                            <li>
+                                <a href="#setDisabledState" >setDisabledState</a>
+                            </li>
+                            <li>
+                                <a href="#toggleItem" >toggleItem</a>
+                            </li>
+                            <li>
+                                <a href="#writeValue" >writeValue</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Inputs</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#disabled" >disabled</a>
+                            </li>
+                            <li>
+                                <a href="#items" >items</a>
+                            </li>
+                            <li>
+                                <a href="#searchable" >searchable</a>
+                            </li>
+                            <li>
+                                <a href="#showMoveAll" >showMoveAll</a>
+                            </li>
+                            <li>
+                                <a href="#sourceTitle" >sourceTitle</a>
+                            </li>
+                            <li>
+                                <a href="#targetKeys" >targetKeys</a>
+                            </li>
+                            <li>
+                                <a href="#targetTitle" >targetTitle</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <h6><b>Outputs</b></h6>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <ul class="index-list">
+                            <li>
+                                <a href="#targetKeys" >targetKeys</a>
+                            </li>
+                            <li>
+                                <a href="#targetKeysChange" >targetKeysChange</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+
+
+
+        </tbody>
+    </table>
+</section>
+
+
+    <section data-compodoc="block-inputs">
+    <h3 id="inputs">Inputs</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="disabled"></a>
+                        <b>disabled</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>false</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="355" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:355</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="items"></a>
+                        <b>items</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/TransferListItem.html" target="_self" >TransferListItem&lt;T&gt;[]</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="349" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:349</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="searchable"></a>
+                        <b>searchable</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>true</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="353" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:353</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="showMoveAll"></a>
+                        <b>showMoveAll</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>true</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="354" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:354</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="sourceTitle"></a>
+                        <b>sourceTitle</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;Available&#x27;</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="351" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:351</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="targetKeys"></a>
+                        <b>targetKeys</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string[]</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[]</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="350" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:350</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="targetTitle"></a>
+                        <b>targetTitle</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;Selected&#x27;</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="352" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:352</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+</section>
+    <section data-compodoc="block-outputs">
+    <h3 id="outputs">Outputs</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="targetKeys"></a>
+                        <b>targetKeys</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string[]</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="350" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:350</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="targetKeysChange"></a>
+                        <b>targetKeysChange</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string[]</code>
+
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-2" colspan="2">
+                                    <div class="io-line">Defined in <a href="" data-line="357" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:357</a></div>
+                            </td>
+                        </tr>
+            </tbody>
+        </table>
+</section>
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="commitTargetKeys"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>commitTargetKeys</b></span>
+                        <a href="#commitTargetKeys"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>commitTargetKeys(keys: string[])</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="502"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:502</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>keys</td>
+                                            <td>
+                                                        <code>string[]</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isChecked"></a>
+                    <span class="name">
+                        <span ><b>isChecked</b></span>
+                        <a href="#isChecked"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>isChecked(side: "source" | "target", key: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="398"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:398</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>side</td>
+                                            <td>
+                                                        <code>&quot;source&quot; | &quot;target&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>key</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isRtl"></a>
+                    <span class="name">
+                        <span ><b>isRtl</b></span>
+                        <a href="#isRtl"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>isRtl()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="393"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:393</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="moveAllToSource"></a>
+                    <span class="name">
+                        <span ><b>moveAllToSource</b></span>
+                        <a href="#moveAllToSource"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>moveAllToSource()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="474"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:474</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="moveAllToTarget"></a>
+                    <span class="name">
+                        <span ><b>moveAllToTarget</b></span>
+                        <a href="#moveAllToTarget"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>moveAllToTarget()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="450"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:450</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="moveSelectedToSource"></a>
+                    <span class="name">
+                        <span ><b>moveSelectedToSource</b></span>
+                        <a href="#moveSelectedToSource"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>moveSelectedToSource()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="460"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:460</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="moveSelectedToTarget"></a>
+                    <span class="name">
+                        <span ><b>moveSelectedToTarget</b></span>
+                        <a href="#moveSelectedToTarget"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>moveSelectedToTarget()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="436"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:436</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onListKeydown"></a>
+                    <span class="name">
+                        <span ><b>onListKeydown</b></span>
+                        <a href="#onListKeydown"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onListKeydown(_side: "source" | "target", event: KeyboardEvent)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="421"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:421</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>_side</td>
+                                            <td>
+                                                        <code>&quot;source&quot; | &quot;target&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                        <code>KeyboardEvent</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onOptionKeydown"></a>
+                    <span class="name">
+                        <span ><b>onOptionKeydown</b></span>
+                        <a href="#onOptionKeydown"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>onOptionKeydown(side: "source" | "target", item: <a href="../interfaces/TransferListItem.html" target="_self">TransferListItem&lt;T&gt;</a>, event: KeyboardEvent)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="414"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:414</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>side</td>
+                                            <td>
+                                                        <code>&quot;source&quot; | &quot;target&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>item</td>
+                                            <td>
+                                                            <code><a href="../interfaces/TransferListItem.html" target="_self" >TransferListItem&lt;T&gt;</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                        <code>KeyboardEvent</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="registerOnChange"></a>
+                    <span class="name">
+                        <span ><b>registerOnChange</b></span>
+                        <a href="#registerOnChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>registerOnChange(fn: (keys: string[]) => void)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="490"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:490</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>fn</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="registerOnTouched"></a>
+                    <span class="name">
+                        <span ><b>registerOnTouched</b></span>
+                        <a href="#registerOnTouched"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>registerOnTouched(fn: () => void)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="494"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:494</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>fn</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="setDisabledState"></a>
+                    <span class="name">
+                        <span ><b>setDisabledState</b></span>
+                        <a href="#setDisabledState"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>setDisabledState(isDisabled: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank">boolean</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="498"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:498</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>isDisabled</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleItem"></a>
+                    <span class="name">
+                        <span ><b>toggleItem</b></span>
+                        <a href="#toggleItem"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>toggleItem(side: "source" | "target", item: <a href="../interfaces/TransferListItem.html" target="_self">TransferListItem&lt;T&gt;</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="403"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:403</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>side</td>
+                                            <td>
+                                                        <code>&quot;source&quot; | &quot;target&quot;</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                        <tr>
+                                                <td>item</td>
+                                            <td>
+                                                            <code><a href="../interfaces/TransferListItem.html" target="_self" >TransferListItem&lt;T&gt;</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="writeValue"></a>
+                    <span class="name">
+                        <span ><b>writeValue</b></span>
+                        <a href="#writeValue"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>writeValue(keys: string[] | null)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="486"
+                                    class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:486</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>keys</td>
+                                            <td>
+                                                        <code>string[] | null</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="cvaDisabled"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>cvaDisabled</b></span>
+                        <a href="#cvaDisabled"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="363" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:363</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="filteredSourceItems"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>filteredSourceItems</b></span>
+                        <a href="#filteredSourceItems"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; {
+    const q &#x3D; this.sourceQuery().trim().toLowerCase();
+    return q ? this.sourceItems().filter(item &#x3D;&gt; item.label.toLowerCase().includes(q)) : this.sourceItems();
+  })</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="377" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:377</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="filteredTargetItems"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>filteredTargetItems</b></span>
+                        <a href="#filteredTargetItems"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; {
+    const q &#x3D; this.targetQuery().trim().toLowerCase();
+    return q ? this.targetItems().filter(item &#x3D;&gt; item.label.toLowerCase().includes(q)) : this.targetItems();
+  })</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="382" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:382</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="hostEl"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>hostEl</b></span>
+                        <a href="#hostEl"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ElementRef&lt;HTMLElement&gt;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="346" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:346</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="i18n"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>i18n</b></span>
+                        <a href="#i18n"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="347" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:347</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="isDisabled"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>isDisabled</b></span>
+                        <a href="#isDisabled"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; this.disabled() || this.cvaDisabled())</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="365" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:365</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="movableSourceCount"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>movableSourceCount</b></span>
+                        <a href="#movableSourceCount"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; this.sourceItems().filter(i &#x3D;&gt; !i.disabled).length)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="387" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:387</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="movableTargetCount"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>movableTargetCount</b></span>
+                        <a href="#movableTargetCount"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; this.targetItems().filter(i &#x3D;&gt; !i.disabled).length)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="388" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:388</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onChange"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>onChange</b></span>
+                        <a href="#onChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>() &#x3D;&gt; {...}</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="390" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:390</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onTouched"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>onTouched</b></span>
+                        <a href="#onTouched"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function" target="_blank" >function</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>() &#x3D;&gt; {...}</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="391" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:391</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="sourceItems"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>sourceItems</b></span>
+                        <a href="#sourceItems"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; {
+    const selectedSet &#x3D; new Set(this.targetKeys());
+    return this.items().filter(item &#x3D;&gt; !selectedSet.has(item.key));
+  })</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="367" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:367</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="sourceQuery"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>sourceQuery</b></span>
+                        <a href="#sourceQuery"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="359" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:359</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="sourceSelectedKeys"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>sourceSelectedKeys</b></span>
+                        <a href="#sourceSelectedKeys"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="361" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:361</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="targetItems"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>targetItems</b></span>
+                        <a href="#targetItems"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>computed(() &#x3D;&gt; {
+    const selectedSet &#x3D; new Set(this.targetKeys());
+    return this.items().filter(item &#x3D;&gt; selectedSet.has(item.key));
+  })</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="372" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:372</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="targetQuery"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>targetQuery</b></span>
+                        <a href="#targetQuery"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="360" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:360</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="targetSelectedKeys"></a>
+                    <span class="name">
+                            <span class="modifier">Readonly</span>
+                        <span ><b>targetSelectedKeys</b></span>
+                        <a href="#targetSelectedKeys"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="362" class="link-to-prism">projects/ngx-core-components/inputs/transfer-list/transfer-list.component.ts:362</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from &#x27;@angular/core&#x27;;
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from &#x27;@angular/forms&#x27;;
+import { DEFAULT_EN_I18N, NGX_CORE_I18N } from &#x27;ngx-core-components/i18n&#x27;;
+
+export interface TransferListItem&lt;T &#x3D; unknown&gt; {
+  key: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+  data?: T;
+}
+
+/**
+ * Accessible dual-listbox transfer control supporting search filtering,
+ * keyboard navigation, RTL-aware transfer directions, and ControlValueAccessor.
+ */
+@Component({
+  selector: &#x27;ngx-transfer-list&#x27;,
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() &#x3D;&gt; TransferListComponent),
+      multi: true,
+    },
+  ],
+  template: &#x60;
+    &lt;div class&#x3D;&quot;ngx-transfer-list&quot; [class.disabled]&#x3D;&quot;isDisabled()&quot;&gt;
+      &lt;!-- Available / Source Pane --&gt;
+      &lt;section class&#x3D;&quot;transfer-pane&quot; [attr.aria-label]&#x3D;&quot;sourceTitle()&quot;&gt;
+        &lt;header class&#x3D;&quot;pane-header&quot;&gt;
+          &lt;span class&#x3D;&quot;pane-title&quot;&gt;{{ sourceTitle() }}&lt;/span&gt;
+          &lt;span class&#x3D;&quot;pane-count&quot;&gt;{{ sourceSelectedKeys().length }} / {{ sourceItems().length }}&lt;/span&gt;
+        &lt;/header&gt;
+
+        @if (searchable()) {
+          &lt;div class&#x3D;&quot;pane-search&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;search&quot;
+              class&#x3D;&quot;pane-search-input&quot;
+              [value]&#x3D;&quot;sourceQuery()&quot;
+              [placeholder]&#x3D;&quot;i18n.common.search&quot;
+              [disabled]&#x3D;&quot;isDisabled()&quot;
+              [attr.aria-label]&#x3D;&quot;i18n.common.search + &#x27; &#x27; + sourceTitle()&quot;
+              (input)&#x3D;&quot;sourceQuery.set($any($event.target).value)&quot;
+            /&gt;
+          &lt;/div&gt;
+        }
+
+        &lt;ul
+          class&#x3D;&quot;pane-list&quot;
+          role&#x3D;&quot;listbox&quot;
+          aria-multiselectable&#x3D;&quot;true&quot;
+          [attr.aria-label]&#x3D;&quot;sourceTitle()&quot;
+          (keydown)&#x3D;&quot;onListKeydown(&#x27;source&#x27;, $event)&quot;
+        &gt;
+          @for (item of filteredSourceItems(); track item.key) {
+            &lt;li
+              role&#x3D;&quot;option&quot;
+              class&#x3D;&quot;pane-item&quot;
+              [class.selected]&#x3D;&quot;isChecked(&#x27;source&#x27;, item.key)&quot;
+              [class.item-disabled]&#x3D;&quot;item.disabled&quot;
+              [attr.tabindex]&#x3D;&quot;item.disabled || isDisabled() ? -1 : 0&quot;
+              [attr.aria-selected]&#x3D;&quot;isChecked(&#x27;source&#x27;, item.key)&quot;
+              [attr.aria-disabled]&#x3D;&quot;item.disabled ? &#x27;true&#x27; : null&quot;
+              (click)&#x3D;&quot;toggleItem(&#x27;source&#x27;, item)&quot;
+              (keydown)&#x3D;&quot;onOptionKeydown(&#x27;source&#x27;, item, $event)&quot;
+            &gt;
+              &lt;span class&#x3D;&quot;item-check&quot; aria-hidden&#x3D;&quot;true&quot;&gt;{{ isChecked(&#x27;source&#x27;, item.key) ? &#x27;☑&#x27; : &#x27;☐&#x27; }}&lt;/span&gt;
+              &lt;span class&#x3D;&quot;item-text&quot;&gt;
+                &lt;span class&#x3D;&quot;item-label&quot;&gt;{{ item.label }}&lt;/span&gt;
+                @if (item.description) {
+                  &lt;span class&#x3D;&quot;item-desc&quot;&gt;{{ item.description }}&lt;/span&gt;
+                }
+              &lt;/span&gt;
+            &lt;/li&gt;
+          } @empty {
+            &lt;li class&#x3D;&quot;pane-empty&quot;&gt;{{ i18n.common.noData }}&lt;/li&gt;
+          }
+        &lt;/ul&gt;
+      &lt;/section&gt;
+
+      &lt;!-- Action Buttons --&gt;
+      &lt;div class&#x3D;&quot;transfer-actions&quot; role&#x3D;&quot;group&quot; aria-label&#x3D;&quot;Transfer controls&quot;&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;transfer-btn&quot;
+          aria-label&#x3D;&quot;Move selected to target&quot;
+          [disabled]&#x3D;&quot;isDisabled() || sourceSelectedKeys().length &#x3D;&#x3D;&#x3D; 0&quot;
+          (click)&#x3D;&quot;moveSelectedToTarget()&quot;
+        &gt;
+          {{ isRtl() ? &#x27;‹&#x27; : &#x27;›&#x27; }}
+        &lt;/button&gt;
+        @if (showMoveAll()) {
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            class&#x3D;&quot;transfer-btn&quot;
+            aria-label&#x3D;&quot;Move all to target&quot;
+            [disabled]&#x3D;&quot;isDisabled() || movableSourceCount() &#x3D;&#x3D;&#x3D; 0&quot;
+            (click)&#x3D;&quot;moveAllToTarget()&quot;
+          &gt;
+            {{ isRtl() ? &#x27;«&#x27; : &#x27;»&#x27; }}
+          &lt;/button&gt;
+        }
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;transfer-btn&quot;
+          aria-label&#x3D;&quot;Move selected to source&quot;
+          [disabled]&#x3D;&quot;isDisabled() || targetSelectedKeys().length &#x3D;&#x3D;&#x3D; 0&quot;
+          (click)&#x3D;&quot;moveSelectedToSource()&quot;
+        &gt;
+          {{ isRtl() ? &#x27;›&#x27; : &#x27;‹&#x27; }}
+        &lt;/button&gt;
+        @if (showMoveAll()) {
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            class&#x3D;&quot;transfer-btn&quot;
+            aria-label&#x3D;&quot;Move all to source&quot;
+            [disabled]&#x3D;&quot;isDisabled() || movableTargetCount() &#x3D;&#x3D;&#x3D; 0&quot;
+            (click)&#x3D;&quot;moveAllToSource()&quot;
+          &gt;
+            {{ isRtl() ? &#x27;»&#x27; : &#x27;«&#x27; }}
+          &lt;/button&gt;
+        }
+      &lt;/div&gt;
+
+      &lt;!-- Selected / Target Pane --&gt;
+      &lt;section class&#x3D;&quot;transfer-pane&quot; [attr.aria-label]&#x3D;&quot;targetTitle()&quot;&gt;
+        &lt;header class&#x3D;&quot;pane-header&quot;&gt;
+          &lt;span class&#x3D;&quot;pane-title&quot;&gt;{{ targetTitle() }}&lt;/span&gt;
+          &lt;span class&#x3D;&quot;pane-count&quot;&gt;{{ targetSelectedKeys().length }} / {{ targetItems().length }}&lt;/span&gt;
+        &lt;/header&gt;
+
+        @if (searchable()) {
+          &lt;div class&#x3D;&quot;pane-search&quot;&gt;
+            &lt;input
+              type&#x3D;&quot;search&quot;
+              class&#x3D;&quot;pane-search-input&quot;
+              [value]&#x3D;&quot;targetQuery()&quot;
+              [placeholder]&#x3D;&quot;i18n.common.search&quot;
+              [disabled]&#x3D;&quot;isDisabled()&quot;
+              [attr.aria-label]&#x3D;&quot;i18n.common.search + &#x27; &#x27; + targetTitle()&quot;
+              (input)&#x3D;&quot;targetQuery.set($any($event.target).value)&quot;
+            /&gt;
+          &lt;/div&gt;
+        }
+
+        &lt;ul
+          class&#x3D;&quot;pane-list&quot;
+          role&#x3D;&quot;listbox&quot;
+          aria-multiselectable&#x3D;&quot;true&quot;
+          [attr.aria-label]&#x3D;&quot;targetTitle()&quot;
+          (keydown)&#x3D;&quot;onListKeydown(&#x27;target&#x27;, $event)&quot;
+        &gt;
+          @for (item of filteredTargetItems(); track item.key) {
+            &lt;li
+              role&#x3D;&quot;option&quot;
+              class&#x3D;&quot;pane-item&quot;
+              [class.selected]&#x3D;&quot;isChecked(&#x27;target&#x27;, item.key)&quot;
+              [class.item-disabled]&#x3D;&quot;item.disabled&quot;
+              [attr.tabindex]&#x3D;&quot;item.disabled || isDisabled() ? -1 : 0&quot;
+              [attr.aria-selected]&#x3D;&quot;isChecked(&#x27;target&#x27;, item.key)&quot;
+              [attr.aria-disabled]&#x3D;&quot;item.disabled ? &#x27;true&#x27; : null&quot;
+              (click)&#x3D;&quot;toggleItem(&#x27;target&#x27;, item)&quot;
+              (keydown)&#x3D;&quot;onOptionKeydown(&#x27;target&#x27;, item, $event)&quot;
+            &gt;
+              &lt;span class&#x3D;&quot;item-check&quot; aria-hidden&#x3D;&quot;true&quot;&gt;{{ isChecked(&#x27;target&#x27;, item.key) ? &#x27;☑&#x27; : &#x27;☐&#x27; }}&lt;/span&gt;
+              &lt;span class&#x3D;&quot;item-text&quot;&gt;
+                &lt;span class&#x3D;&quot;item-label&quot;&gt;{{ item.label }}&lt;/span&gt;
+                @if (item.description) {
+                  &lt;span class&#x3D;&quot;item-desc&quot;&gt;{{ item.description }}&lt;/span&gt;
+                }
+              &lt;/span&gt;
+            &lt;/li&gt;
+          } @empty {
+            &lt;li class&#x3D;&quot;pane-empty&quot;&gt;{{ i18n.common.noData }}&lt;/li&gt;
+          }
+        &lt;/ul&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+  &#x60;,
+  styles: [
+    &#x60;
+      :host {
+        display: block;
+        width: 100%;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+      }
+      .ngx-transfer-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .transfer-pane {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: var(--ngx-input-radius, 10px);
+        background: var(--ngx-input-bg, #ffffff);
+        color: var(--ngx-input-text, #111827);
+        overflow: hidden;
+        min-height: 240px;
+      }
+      .pane-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+        background: var(--ngx-surface-subtle, #f8fafc);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pane-count {
+        font-size: 12px;
+        color: var(--ngx-text-muted, #6b7280);
+        font-weight: 500;
+      }
+      .pane-search {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+      }
+      .pane-search-input {
+        width: 100%;
+        min-height: 34px;
+        padding: 4px 10px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 6px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+      }
+      .pane-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px;
+        flex: 1;
+        overflow-y: auto;
+        max-height: 260px;
+      }
+      .pane-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-height: 36px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13.5px;
+      }
+      .pane-item:hover:not(.item-disabled) {
+        background: rgba(148, 163, 184, 0.14);
+      }
+      .pane-item.selected {
+        background: rgba(79, 70, 229, 0.12);
+      }
+      .pane-item:focus-visible {
+        outline: 2px solid var(--ngx-color-primary, #4f46e5);
+        outline-offset: -2px;
+      }
+      .pane-item.item-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .item-text {
+        display: flex;
+        flex-direction: column;
+      }
+      .item-desc {
+        font-size: 11.5px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .pane-empty {
+        padding: 20px 12px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .transfer-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+      .transfer-btn {
+        min-width: 38px;
+        min-height: 38px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 8px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .transfer-btn:hover:not(:disabled) {
+        border-color: var(--ngx-color-primary, #4f46e5);
+        color: var(--ngx-color-primary, #4f46e5);
+      }
+      .transfer-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (max-width: 640px) {
+        .ngx-transfer-list {
+          grid-template-columns: 1fr;
+        }
+        .transfer-actions {
+          flex-direction: row;
+        }
+      }
+      :host-context(body.dark),
+      :host-context([data-theme&#x3D;&#x27;dark&#x27;]),
+      :host-context(.dark) {
+        .transfer-pane,
+        .transfer-btn,
+        .pane-search-input {
+          background: var(--ngx-input-bg, #1f2937);
+          color: var(--ngx-input-text, #f9fafb);
+          border-color: var(--ngx-input-border, #374151);
+        }
+        .pane-header {
+          background: #111827;
+          border-bottom-color: #374151;
+        }
+      }
+    &#x60;,
+  ],
+})
+export class TransferListComponent&lt;T &#x3D; unknown&gt; implements ControlValueAccessor {
+  private readonly hostEl &#x3D; inject(ElementRef&lt;HTMLElement&gt;);
+  readonly i18n &#x3D; inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
+
+  readonly items &#x3D; input&lt;TransferListItem&lt;T&gt;[]&gt;([]);
+  readonly targetKeys &#x3D; model&lt;string[]&gt;([]);
+  readonly sourceTitle &#x3D; input&lt;string&gt;(&#x27;Available&#x27;);
+  readonly targetTitle &#x3D; input&lt;string&gt;(&#x27;Selected&#x27;);
+  readonly searchable &#x3D; input&lt;boolean&gt;(true);
+  readonly showMoveAll &#x3D; input&lt;boolean&gt;(true);
+  readonly disabled &#x3D; input&lt;boolean&gt;(false);
+
+  readonly targetKeysChange &#x3D; output&lt;string[]&gt;();
+
+  readonly sourceQuery &#x3D; signal(&#x27;&#x27;);
+  readonly targetQuery &#x3D; signal(&#x27;&#x27;);
+  readonly sourceSelectedKeys &#x3D; signal&lt;string[]&gt;([]);
+  readonly targetSelectedKeys &#x3D; signal&lt;string[]&gt;([]);
+  private readonly cvaDisabled &#x3D; signal(false);
+
+  readonly isDisabled &#x3D; computed(() &#x3D;&gt; this.disabled() || this.cvaDisabled());
+
+  readonly sourceItems &#x3D; computed(() &#x3D;&gt; {
+    const selectedSet &#x3D; new Set(this.targetKeys());
+    return this.items().filter(item &#x3D;&gt; !selectedSet.has(item.key));
+  });
+
+  readonly targetItems &#x3D; computed(() &#x3D;&gt; {
+    const selectedSet &#x3D; new Set(this.targetKeys());
+    return this.items().filter(item &#x3D;&gt; selectedSet.has(item.key));
+  });
+
+  readonly filteredSourceItems &#x3D; computed(() &#x3D;&gt; {
+    const q &#x3D; this.sourceQuery().trim().toLowerCase();
+    return q ? this.sourceItems().filter(item &#x3D;&gt; item.label.toLowerCase().includes(q)) : this.sourceItems();
+  });
+
+  readonly filteredTargetItems &#x3D; computed(() &#x3D;&gt; {
+    const q &#x3D; this.targetQuery().trim().toLowerCase();
+    return q ? this.targetItems().filter(item &#x3D;&gt; item.label.toLowerCase().includes(q)) : this.targetItems();
+  });
+
+  readonly movableSourceCount &#x3D; computed(() &#x3D;&gt; this.sourceItems().filter(i &#x3D;&gt; !i.disabled).length);
+  readonly movableTargetCount &#x3D; computed(() &#x3D;&gt; this.targetItems().filter(i &#x3D;&gt; !i.disabled).length);
+
+  private onChange: (keys: string[]) &#x3D;&gt; void &#x3D; () &#x3D;&gt; {};
+  private onTouched: () &#x3D;&gt; void &#x3D; () &#x3D;&gt; {};
+
+  isRtl(): boolean {
+    const el &#x3D; this.hostEl.nativeElement;
+    return el.closest(&#x27;[dir&#x3D;&quot;rtl&quot;]&#x27;) !&#x3D;&#x3D; null || getComputedStyle(el).direction &#x3D;&#x3D;&#x3D; &#x27;rtl&#x27;;
+  }
+
+  isChecked(side: &#x27;source&#x27; | &#x27;target&#x27;, key: string): boolean {
+    const list &#x3D; side &#x3D;&#x3D;&#x3D; &#x27;source&#x27; ? this.sourceSelectedKeys() : this.targetSelectedKeys();
+    return list.includes(key);
+  }
+
+  toggleItem(side: &#x27;source&#x27; | &#x27;target&#x27;, item: TransferListItem&lt;T&gt;): void {
+    if (this.isDisabled() || item.disabled) return;
+    const targetSignal &#x3D; side &#x3D;&#x3D;&#x3D; &#x27;source&#x27; ? this.sourceSelectedKeys : this.targetSelectedKeys;
+    const current &#x3D; targetSignal();
+    if (current.includes(item.key)) {
+      targetSignal.set(current.filter(k &#x3D;&gt; k !&#x3D;&#x3D; item.key));
+    } else {
+      targetSignal.set([...current, item.key]);
+    }
+  }
+
+  onOptionKeydown(side: &#x27;source&#x27; | &#x27;target&#x27;, item: TransferListItem&lt;T&gt;, event: KeyboardEvent): void {
+    if (event.key &#x3D;&#x3D;&#x3D; &#x27; &#x27; || event.key &#x3D;&#x3D;&#x3D; &#x27;Enter&#x27;) {
+      event.preventDefault();
+      this.toggleItem(side, item);
+    }
+  }
+
+  onListKeydown(_side: &#x27;source&#x27; | &#x27;target&#x27;, event: KeyboardEvent): void {
+    if (event.key !&#x3D;&#x3D; &#x27;ArrowDown&#x27; &amp;&amp; event.key !&#x3D;&#x3D; &#x27;ArrowUp&#x27;) return;
+    const current &#x3D; document.activeElement as HTMLElement | null;
+    if (!current || current.getAttribute(&#x27;role&#x27;) !&#x3D;&#x3D; &#x27;option&#x27;) return;
+    const list &#x3D; current.parentElement;
+    if (!list) return;
+    const options &#x3D; Array.from(list.querySelectorAll&lt;HTMLElement&gt;(&#x27;[role&#x3D;&quot;option&quot;]:not(.item-disabled)&#x27;));
+    const idx &#x3D; options.indexOf(current);
+    if (idx &lt; 0 || options.length &#x3D;&#x3D;&#x3D; 0) return;
+    event.preventDefault();
+    const nextIdx &#x3D;
+      event.key &#x3D;&#x3D;&#x3D; &#x27;ArrowDown&#x27; ? (idx + 1) % options.length : (idx - 1 + options.length) % options.length;
+    options[nextIdx]?.focus();
+  }
+
+  moveSelectedToTarget(): void {
+    if (this.isDisabled()) return;
+    const toMove &#x3D; new Set(this.sourceSelectedKeys());
+    if (toMove.size &#x3D;&#x3D;&#x3D; 0) return;
+    const next &#x3D; [
+      ...this.targetKeys(),
+      ...this.sourceItems()
+        .filter(i &#x3D;&gt; toMove.has(i.key) &amp;&amp; !i.disabled)
+        .map(i &#x3D;&gt; i.key),
+    ];
+    this.sourceSelectedKeys.set([]);
+    this.commitTargetKeys(next);
+  }
+
+  moveAllToTarget(): void {
+    if (this.isDisabled()) return;
+    const movable &#x3D; this.sourceItems()
+      .filter(i &#x3D;&gt; !i.disabled)
+      .map(i &#x3D;&gt; i.key);
+    if (movable.length &#x3D;&#x3D;&#x3D; 0) return;
+    this.sourceSelectedKeys.set([]);
+    this.commitTargetKeys([...this.targetKeys(), ...movable]);
+  }
+
+  moveSelectedToSource(): void {
+    if (this.isDisabled()) return;
+    const toRemove &#x3D; new Set(this.targetSelectedKeys());
+    if (toRemove.size &#x3D;&#x3D;&#x3D; 0) return;
+    const disabledTarget &#x3D; new Set(
+      this.targetItems()
+        .filter(i &#x3D;&gt; i.disabled)
+        .map(i &#x3D;&gt; i.key)
+    );
+    const next &#x3D; this.targetKeys().filter(key &#x3D;&gt; !toRemove.has(key) || disabledTarget.has(key));
+    this.targetSelectedKeys.set([]);
+    this.commitTargetKeys(next);
+  }
+
+  moveAllToSource(): void {
+    if (this.isDisabled()) return;
+    const disabledTarget &#x3D; new Set(
+      this.targetItems()
+        .filter(i &#x3D;&gt; i.disabled)
+        .map(i &#x3D;&gt; i.key)
+    );
+    const next &#x3D; this.targetKeys().filter(key &#x3D;&gt; disabledTarget.has(key));
+    this.targetSelectedKeys.set([]);
+    this.commitTargetKeys(next);
+  }
+
+  writeValue(keys: string[] | null): void {
+    this.targetKeys.set(Array.isArray(keys) ? [...keys] : []);
+  }
+
+  registerOnChange(fn: (keys: string[]) &#x3D;&gt; void): void {
+    this.onChange &#x3D; fn;
+  }
+
+  registerOnTouched(fn: () &#x3D;&gt; void): void {
+    this.onTouched &#x3D; fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.cvaDisabled.set(isDisabled);
+  }
+
+  private commitTargetKeys(keys: string[]): void {
+    const unique &#x3D; Array.from(new Set(keys));
+    this.targetKeys.set(unique);
+    this.onChange(unique);
+    this.onTouched();
+    this.targetKeysChange.emit(unique);
+  }
+}
+</code></pre>
+    </div>
+
+
+    <div class="tab-pane fade " id="styleData">
+            <pre class="line-numbers"><code class="language-scss">
+      :host {
+        display: block;
+        width: 100%;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+      }
+      .ngx-transfer-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .transfer-pane {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: var(--ngx-input-radius, 10px);
+        background: var(--ngx-input-bg, #ffffff);
+        color: var(--ngx-input-text, #111827);
+        overflow: hidden;
+        min-height: 240px;
+      }
+      .pane-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+        background: var(--ngx-surface-subtle, #f8fafc);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .pane-count {
+        font-size: 12px;
+        color: var(--ngx-text-muted, #6b7280);
+        font-weight: 500;
+      }
+      .pane-search {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--ngx-border, #e5e7eb);
+      }
+      .pane-search-input {
+        width: 100%;
+        min-height: 34px;
+        padding: 4px 10px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 6px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+      }
+      .pane-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px;
+        flex: 1;
+        overflow-y: auto;
+        max-height: 260px;
+      }
+      .pane-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-height: 36px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13.5px;
+      }
+      .pane-item:hover:not(.item-disabled) {
+        background: rgba(148, 163, 184, 0.14);
+      }
+      .pane-item.selected {
+        background: rgba(79, 70, 229, 0.12);
+      }
+      .pane-item:focus-visible {
+        outline: 2px solid var(--ngx-color-primary, #4f46e5);
+        outline-offset: -2px;
+      }
+      .pane-item.item-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .item-text {
+        display: flex;
+        flex-direction: column;
+      }
+      .item-desc {
+        font-size: 11.5px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .pane-empty {
+        padding: 20px 12px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ngx-text-muted, #6b7280);
+      }
+      .transfer-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+      .transfer-btn {
+        min-width: 38px;
+        min-height: 38px;
+        border: 1px solid var(--ngx-input-border, #d1d5db);
+        border-radius: 8px;
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .transfer-btn:hover:not(:disabled) {
+        border-color: var(--ngx-color-primary, #4f46e5);
+        color: var(--ngx-color-primary, #4f46e5);
+      }
+      .transfer-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      @media (max-width: 640px) {
+        .ngx-transfer-list {
+          grid-template-columns: 1fr;
+        }
+        .transfer-actions {
+          flex-direction: row;
+        }
+      }
+      :host-context(body.dark),
+      :host-context([data-theme&#x3D;&#x27;dark&#x27;]),
+      :host-context(.dark) {
+        .transfer-pane,
+        .transfer-btn,
+        .pane-search-input {
+          background: var(--ngx-input-bg, #1f2937);
+          color: var(--ngx-input-text, #f9fafb);
+          border-color: var(--ngx-input-border, #374151);
+        }
+        .pane-header {
+          background: #111827;
+          border-bottom-color: #374151;
+        }
+      }
+    
+</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="ngx-transfer-list" [class.disabled]="isDisabled()">  <!-- Available / Source Pane -->  <section class="transfer-pane" [attr.aria-label]="sourceTitle()">    <header class="pane-header">      <span class="pane-title">{{ sourceTitle() }}</span>      <span class="pane-count">{{ sourceSelectedKeys().length }} / {{ sourceItems().length }}</span>    </header>    @if (searchable()) {      <div class="pane-search">        <input          type="search"          class="pane-search-input"          [value]="sourceQuery()"          [placeholder]="i18n.common.search"          [disabled]="isDisabled()"          [attr.aria-label]="i18n.common.search + \' \' + sourceTitle()"          (input)="sourceQuery.set($any($event.target).value)"        />      </div>    }    <ul      class="pane-list"      role="listbox"      aria-multiselectable="true"      [attr.aria-label]="sourceTitle()"      (keydown)="onListKeydown(\'source\', $event)"    >      @for (item of filteredSourceItems(); track item.key) {        <li          role="option"          class="pane-item"          [class.selected]="isChecked(\'source\', item.key)"          [class.item-disabled]="item.disabled"          [attr.tabindex]="item.disabled || isDisabled() ? -1 : 0"          [attr.aria-selected]="isChecked(\'source\', item.key)"          [attr.aria-disabled]="item.disabled ? \'true\' : null"          (click)="toggleItem(\'source\', item)"          (keydown)="onOptionKeydown(\'source\', item, $event)"        >          <span class="item-check" aria-hidden="true">{{ isChecked(\'source\', item.key) ? \'☑\' : \'☐\' }}</span>          <span class="item-text">            <span class="item-label">{{ item.label }}</span>            @if (item.description) {              <span class="item-desc">{{ item.description }}</span>            }          </span>        </li>      } @empty {        <li class="pane-empty">{{ i18n.common.noData }}</li>      }    </ul>  </section>  <!-- Action Buttons -->  <div class="transfer-actions" role="group" aria-label="Transfer controls">    <button      type="button"      class="transfer-btn"      aria-label="Move selected to target"      [disabled]="isDisabled() || sourceSelectedKeys().length === 0"      (click)="moveSelectedToTarget()"    >      {{ isRtl() ? \'‹\' : \'›\' }}    </button>    @if (showMoveAll()) {      <button        type="button"        class="transfer-btn"        aria-label="Move all to target"        [disabled]="isDisabled() || movableSourceCount() === 0"        (click)="moveAllToTarget()"      >        {{ isRtl() ? \'«\' : \'»\' }}      </button>    }    <button      type="button"      class="transfer-btn"      aria-label="Move selected to source"      [disabled]="isDisabled() || targetSelectedKeys().length === 0"      (click)="moveSelectedToSource()"    >      {{ isRtl() ? \'›\' : \'‹\' }}    </button>    @if (showMoveAll()) {      <button        type="button"        class="transfer-btn"        aria-label="Move all to source"        [disabled]="isDisabled() || movableTargetCount() === 0"        (click)="moveAllToSource()"      >        {{ isRtl() ? \'»\' : \'«\' }}      </button>    }  </div>  <!-- Selected / Target Pane -->  <section class="transfer-pane" [attr.aria-label]="targetTitle()">    <header class="pane-header">      <span class="pane-title">{{ targetTitle() }}</span>      <span class="pane-count">{{ targetSelectedKeys().length }} / {{ targetItems().length }}</span>    </header>    @if (searchable()) {      <div class="pane-search">        <input          type="search"          class="pane-search-input"          [value]="targetQuery()"          [placeholder]="i18n.common.search"          [disabled]="isDisabled()"          [attr.aria-label]="i18n.common.search + \' \' + targetTitle()"          (input)="targetQuery.set($any($event.target).value)"        />      </div>    }    <ul      class="pane-list"      role="listbox"      aria-multiselectable="true"      [attr.aria-label]="targetTitle()"      (keydown)="onListKeydown(\'target\', $event)"    >      @for (item of filteredTargetItems(); track item.key) {        <li          role="option"          class="pane-item"          [class.selected]="isChecked(\'target\', item.key)"          [class.item-disabled]="item.disabled"          [attr.tabindex]="item.disabled || isDisabled() ? -1 : 0"          [attr.aria-selected]="isChecked(\'target\', item.key)"          [attr.aria-disabled]="item.disabled ? \'true\' : null"          (click)="toggleItem(\'target\', item)"          (keydown)="onOptionKeydown(\'target\', item, $event)"        >          <span class="item-check" aria-hidden="true">{{ isChecked(\'target\', item.key) ? \'☑\' : \'☐\' }}</span>          <span class="item-text">            <span class="item-label">{{ item.label }}</span>            @if (item.description) {              <span class="item-desc">{{ item.description }}</span>            }          </span>        </li>      } @empty {        <li class="pane-empty">{{ i18n.common.noData }}</li>      }    </ul>  </section></div></div>'
+    var COMPONENTS = [{'name': 'AccordionComponent', 'selector': 'ngx-accordion'},{'name': 'AccordionItemComponent', 'selector': 'ngx-accordion-item'},{'name': 'AdjacencyMatrixComponent', 'selector': 'ngx-adjacency-matrix'},{'name': 'AgenticCognitiveTopologyComponent', 'selector': 'ngx-agentic-cognitive-topology'},{'name': 'AIAudioWaveComponent', 'selector': 'ngx-ai-audio-wave'},{'name': 'AIChatComponent', 'selector': 'ngx-ai-chat'},{'name': 'AIChatWidgetComponent', 'selector': 'ngx-ai-chat-widget'},{'name': 'AICodeEditorComponent', 'selector': 'ngx-ai-code-editor'},{'name': 'AIFormCopilotComponent', 'selector': 'ngx-ai-form-copilot'},{'name': 'AIModelCompareComponent', 'selector': 'ngx-ai-model-compare'},{'name': 'AIPromptEditorComponent', 'selector': 'ngx-ai-prompt-editor'},{'name': 'AIRagInspectorComponent', 'selector': 'ngx-ai-rag-inspector'},{'name': 'AlertComponent', 'selector': 'ngx-alert'},{'name': 'ArcDiagramComponent', 'selector': 'ngx-arc-diagram'},{'name': 'AreaChartComponent', 'selector': 'ngx-area-chart'},{'name': 'AreaRangeChartComponent', 'selector': 'ngx-area-range-chart'},{'name': 'AreaSplineRangeChartComponent', 'selector': 'ngx-area-spline-range-chart'},{'name': 'AutocompleteComponent', 'selector': 'ngx-autocomplete'},{'name': 'AvatarComponent', 'selector': 'ngx-avatar'},{'name': 'AvatarGroupComponent', 'selector': 'ngx-avatar-group'},{'name': 'BackToTopComponent', 'selector': 'ngx-back-to-top'},{'name': 'BadgeComponent', 'selector': 'ngx-badge'},{'name': 'BarChartComponent', 'selector': 'ngx-bar-chart'},{'name': 'BarcodeComponent', 'selector': 'ngx-barcode'},{'name': 'BellCurveChartComponent', 'selector': 'ngx-bell-curve-chart'},{'name': 'BiplotComponent', 'selector': 'ngx-biplot'},{'name': 'BoxPlotChartComponent', 'selector': 'ngx-box-plot-chart'},{'name': 'BreadcrumbComponent', 'selector': 'ngx-breadcrumb'},{'name': 'BubbleChartComponent', 'selector': 'ngx-bubble-chart'},{'name': 'BulletChartComponent', 'selector': 'ngx-bullet-chart'},{'name': 'ButtonComponent', 'selector': 'ngx-button'},{'name': 'ButtonGroupComponent', 'selector': 'ngx-button-group'},{'name': 'CalendarComponent', 'selector': 'ngx-calendar'},{'name': 'CalendarHeatmapComponent', 'selector': 'ngx-calendar-heatmap'},{'name': 'CandlestickChartComponent', 'selector': 'ngx-candlestick-chart'},{'name': 'CardComponent', 'selector': 'ngx-card'},{'name': 'CarouselComponent', 'selector': 'ngx-carousel'},{'name': 'ChartBrushZoomComponent', 'selector': 'ngx-chart-brush-zoom'},{'name': 'ChartExportMenuComponent', 'selector': 'ngx-chart-export-menu'},{'name': 'ChartSkeletonComponent', 'selector': 'ngx-chart-skeleton'},{'name': 'CheckboxComponent', 'selector': 'ngx-checkbox'},{'name': 'ChipComponent', 'selector': 'ngx-chip'},{'name': 'ChipListComponent', 'selector': 'ngx-chip-list'},{'name': 'ChordDiagramComponent', 'selector': 'ngx-chord-diagram'},{'name': 'ColorPickerComponent', 'selector': 'ngx-color-picker'},{'name': 'ColumnPyramidChartComponent', 'selector': 'ngx-column-pyramid-chart'},{'name': 'ColumnRangeChartComponent', 'selector': 'ngx-column-range-chart'},{'name': 'ComboChartComponent', 'selector': 'ngx-combo-chart'},{'name': 'CommandPaletteComponent', 'selector': 'ngx-command-palette'},{'name': 'ContextMenuComponent', 'selector': 'ngx-context-menu'},{'name': 'CountdownComponent', 'selector': 'ngx-countdown'},{'name': 'DashboardLayoutComponent', 'selector': 'ngx-dashboard-layout'},{'name': 'DataGridComponent', 'selector': 'ngx-data-grid'},{'name': 'DatePickerComponent', 'selector': 'ngx-date-picker'},{'name': 'DateRangePickerComponent', 'selector': 'ngx-date-range-picker'},{'name': 'DependencyWheelComponent', 'selector': 'ngx-dependency-wheel'},{'name': 'DialogContainerComponent', 'selector': 'ngx-dialog-container'},{'name': 'DrawerComponent', 'selector': 'ngx-drawer'},{'name': 'DropDownButtonComponent', 'selector': 'ngx-dropdown-button'},{'name': 'DropdownComponent', 'selector': 'ngx-dropdown'},{'name': 'DumbbellChartComponent', 'selector': 'ngx-dumbbell-chart'},{'name': 'EmbeddingSpaceProjectionComponent', 'selector': 'ngx-embedding-space-projection'},{'name': 'EmptyStateComponent', 'selector': 'ngx-empty-state'},{'name': 'ErrorBarComponent', 'selector': 'ngx-error-bar'},{'name': 'FilePreviewComponent', 'selector': 'ngx-file-preview'},{'name': 'FileUploadComponent', 'selector': 'ngx-file-upload'},{'name': 'FlagsComponent', 'selector': 'ngx-flags'},{'name': 'FlowmapComponent', 'selector': 'ngx-flowmap'},{'name': 'FormBuilderComponent', 'selector': 'ngx-form-builder'},{'name': 'FormDesignerComponent', 'selector': 'ngx-form-designer'},{'name': 'FunnelChartComponent', 'selector': 'ngx-funnel-chart'},{'name': 'GanttChartComponent', 'selector': 'ngx-gantt-chart'},{'name': 'GaugeChartComponent', 'selector': 'ngx-gauge-chart'},{'name': 'GeoHeatmapComponent', 'selector': 'ngx-geo-heatmap'},{'name': 'GridFilterBuilderComponent', 'selector': 'ngx-grid-filter-builder'},{'name': 'GridStatusBarComponent', 'selector': 'ngx-grid-status-bar'},{'name': 'HeatmapChartComponent', 'selector': 'ngx-heatmap-chart'},{'name': 'HeikinAshiChartComponent', 'selector': 'ngx-heikin-ashi-chart'},{'name': 'HistogramComponent', 'selector': 'ngx-histogram'},{'name': 'HLCChartComponent', 'selector': 'ngx-hlc-chart'},{'name': 'HollowCandlestickChartComponent', 'selector': 'ngx-hollow-candlestick-chart'},{'name': 'ImageCompareComponent', 'selector': 'ngx-image-compare'},{'name': 'JsonViewerComponent', 'selector': 'ngx-json-viewer'},{'name': 'KagiChartComponent', 'selector': 'ngx-kagi-chart'},{'name': 'KanbanComponent', 'selector': 'ngx-kanban'},{'name': 'KeyValueListComponent', 'selector': 'ngx-key-value-list'},{'name': 'LineChartComponent', 'selector': 'ngx-line-chart'},{'name': 'ListViewComponent', 'selector': 'ngx-list-view'},{'name': 'LollipopChartComponent', 'selector': 'ngx-lollipop-chart'},{'name': 'MapBubbleComponent', 'selector': 'ngx-map-bubble'},{'name': 'MapChoroplethComponent', 'selector': 'ngx-map-choropleth'},{'name': 'MapLinePointComponent', 'selector': 'ngx-map-line-point'},{'name': 'MarimekkoChartComponent', 'selector': 'ngx-marimekko-chart'},{'name': 'MarkdownEditorComponent', 'selector': 'ngx-markdown-editor'},{'name': 'MaskedInputComponent', 'selector': 'ngx-masked-input'},{'name': 'MenuComponent', 'selector': 'ngx-menu'},{'name': 'MultiNeedleGaugeComponent', 'selector': 'ngx-multi-needle-gauge'},{'name': 'MultiSelectComponent', 'selector': 'ngx-multi-select'},{'name': 'NestedDonutChartComponent', 'selector': 'ngx-nested-donut-chart'},{'name': 'NetworkGraphComponent', 'selector': 'ngx-network-graph'},{'name': 'NotificationContainerComponent', 'selector': 'ngx-notification-container'},{'name': 'NotificationStoryWrapperComponent', 'selector': 'ngx-notification-story-wrapper'},{'name': 'NumericTextBoxComponent', 'selector': 'ngx-numeric-textbox'},{'name': 'OHLCChartComponent', 'selector': 'ngx-ohlc-chart'},{'name': 'OrgChartComponent', 'selector': 'ngx-org-chart'},{'name': 'OrgChartComponent', 'selector': 'ngx-org-chart'},{'name': 'OtpInputComponent', 'selector': 'ngx-otp-input'},{'name': 'PackedBubbleChartComponent', 'selector': 'ngx-packed-bubble-chart'},{'name': 'PaginatorComponent', 'selector': 'ngx-paginator'},{'name': 'ParallelCoordinatesComponent', 'selector': 'ngx-parallel-coordinates'},{'name': 'ParetoChartComponent', 'selector': 'ngx-pareto-chart'},{'name': 'PictorialChartComponent', 'selector': 'ngx-pictorial-chart'},{'name': 'PieChartComponent', 'selector': 'ngx-pie-chart'},{'name': 'PivotGridComponent', 'selector': 'ngx-pivot-grid'},{'name': 'PointFigureChartComponent', 'selector': 'ngx-point-figure-chart'},{'name': 'PolarAreaChartComponent', 'selector': 'ngx-polar-area-chart'},{'name': 'PopoverComponent', 'selector': 'ngx-popover'},{'name': 'ProgressBarComponent', 'selector': 'ngx-progress-bar'},{'name': 'PyramidChartComponent', 'selector': 'ngx-pyramid-chart'},{'name': 'QrCodeComponent', 'selector': 'ngx-qr-code'},{'name': 'RadarChartComponent', 'selector': 'ngx-radar-chart'},{'name': 'RadialBarChartComponent', 'selector': 'ngx-radial-bar-chart'},{'name': 'RadioGroupComponent', 'selector': 'ngx-radio-group'},{'name': 'RangeBarChartComponent', 'selector': 'ngx-range-bar-chart'},{'name': 'RatingComponent', 'selector': 'ngx-rating'},{'name': 'RenkoChartComponent', 'selector': 'ngx-renko-chart'},{'name': 'RidgelineChartComponent', 'selector': 'ngx-ridgeline-chart'},{'name': 'SankeyChartComponent', 'selector': 'ngx-sankey-chart'},{'name': 'ScatterPlotComponent', 'selector': 'ngx-scatter-plot'},{'name': 'SchedulerComponent', 'selector': 'ngx-scheduler'},{'name': 'SegmentedControlComponent', 'selector': 'ngx-segmented-control'},{'name': 'SignaturePadComponent', 'selector': 'ngx-signature-pad'},{'name': 'SkeletonComponent', 'selector': 'ngx-skeleton'},{'name': 'SliderComponent', 'selector': 'ngx-slider'},{'name': 'SlopeChartComponent', 'selector': 'ngx-slope-chart'},{'name': 'SparklineComponent', 'selector': 'ngx-sparkline'},{'name': 'SpeedDialComponent', 'selector': 'ngx-speed-dial'},{'name': 'SplitButtonComponent', 'selector': 'ngx-split-button'},{'name': 'SplitterComponent', 'selector': 'ngx-splitter'},{'name': 'StatCardComponent', 'selector': 'ngx-stat-card'},{'name': 'StepLineChartComponent', 'selector': 'ngx-step-line-chart'},{'name': 'StepperComponent', 'selector': 'ngx-stepper'},{'name': 'StreamgraphComponent', 'selector': 'ngx-streamgraph'},{'name': 'SunburstChartComponent', 'selector': 'ngx-sunburst-chart'},{'name': 'SwitchComponent', 'selector': 'ngx-switch'},{'name': 'TabComponent', 'selector': 'ngx-tab'},{'name': 'TabStripComponent', 'selector': 'ngx-tab-strip'},{'name': 'TagInputComponent', 'selector': 'ngx-tag-input'},{'name': 'TextareaComponent', 'selector': 'ngx-textarea'},{'name': 'TextBoxComponent', 'selector': 'ngx-textbox'},{'name': 'TiledWebMapComponent', 'selector': 'ngx-tiled-web-map'},{'name': 'TilemapComponent', 'selector': 'ngx-tilemap'},{'name': 'TimelineChartComponent', 'selector': 'ngx-timeline-chart'},{'name': 'TimelineComponent', 'selector': 'ngx-timeline'},{'name': 'TimePickerComponent', 'selector': 'ngx-time-picker'},{'name': 'TokenStreamingChartComponent', 'selector': 'ngx-token-streaming-chart'},{'name': 'TokenStreamSimComponent', 'selector': 'ngx-token-stream-sim'},{'name': 'TourOverlayComponent', 'selector': 'ngx-tour-overlay'},{'name': 'TourStoryHostComponent', 'selector': 'ngx-tour-story-host'},{'name': 'TransferListComponent', 'selector': 'ngx-transfer-list'},{'name': 'TransformerAttentionHeatmapComponent', 'selector': 'ngx-transformer-attention-heatmap'},{'name': 'TreeGraphComponent', 'selector': 'ngx-treegraph'},{'name': 'TreemapChartComponent', 'selector': 'ngx-treemap-chart'},{'name': 'TreeViewComponent', 'selector': 'ngx-tree-view'},{'name': 'VariablePieChartComponent', 'selector': 'ngx-variable-pie-chart'},{'name': 'VariwideChartComponent', 'selector': 'ngx-variwide-chart'},{'name': 'VectorPlotComponent', 'selector': 'ngx-vector-plot'},{'name': 'VennDiagramComponent', 'selector': 'ngx-venn-diagram'},{'name': 'ViolinPlotComponent', 'selector': 'ngx-violin-plot'},{'name': 'VirtualListComponent', 'selector': 'ngx-virtual-list'},{'name': 'WaterfallChartComponent', 'selector': 'ngx-waterfall-chart'},{'name': 'WindRoseChartComponent', 'selector': 'ngx-wind-rose'},{'name': 'WordCloudComponent', 'selector': 'ngx-word-cloud'}];
+    var DIRECTIVES = [{'name': 'ChartAccessibleMarkDirective', 'selector': '[ngxChartAccessibleMark]'},{'name': 'ChartSyncGroupDirective', 'selector': '[ngxChartSyncGroup]'},{'name': 'NgxGridCellTemplateDirective', 'selector': '[ngxGridCellTemplate]'},{'name': 'NgxGridEditCellTemplateDirective', 'selector': '[ngxGridEditCellTemplate]'},{'name': 'NgxGridFooterTemplateDirective', 'selector': '[ngxGridFooterTemplate]'},{'name': 'NgxGridHeaderTemplateDirective', 'selector': '[ngxGridHeaderTemplate]'},{'name': 'NgxHeadlessAccordionDirective', 'selector': '[ngxHeadlessAccordion]'},{'name': 'NgxHeadlessAccordionItemDirective', 'selector': '[ngxHeadlessAccordionItem]'},{'name': 'NgxHeadlessAccordionPanelDirective', 'selector': '[ngxHeadlessAccordionPanel]'},{'name': 'NgxHeadlessAccordionTriggerDirective', 'selector': '[ngxHeadlessAccordionTrigger]'},{'name': 'NgxHeadlessDropdownDirective', 'selector': '[ngxHeadlessDropdown]'},{'name': 'NgxHeadlessDropdownListboxDirective', 'selector': '[ngxHeadlessDropdownListbox]'},{'name': 'NgxHeadlessDropdownOptionDirective', 'selector': '[ngxHeadlessDropdownOption]'},{'name': 'NgxHeadlessDropdownTriggerDirective', 'selector': '[ngxHeadlessDropdownTrigger]'},{'name': 'NgxHeadlessSwitchDirective', 'selector': '[ngxHeadlessSwitch]'},{'name': 'NgxMaskDirective', 'selector': 'input[ngxMask]'},{'name': 'NgxSchedulerEventTemplateDirective', 'selector': '[ngxSchedulerEventTemplate]'},{'name': 'NgxStepContentDirective', 'selector': '[ngxStepContent]'},{'name': 'NgxTimelineCardTemplateDirective', 'selector': '[ngxTimelineCardTemplate]'},{'name': 'NgxTimelineMarkerTemplateDirective', 'selector': '[ngxTimelineMarkerTemplate]'},{'name': 'TooltipDirective', 'selector': '[ngxTooltip]'}];
+    var ACTUAL_COMPONENT = {'name': 'TransferListComponent'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'TransferListComponent.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

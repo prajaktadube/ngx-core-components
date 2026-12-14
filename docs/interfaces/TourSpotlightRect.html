@@ -1,0 +1,697 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>ngx-core-components-workspace documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/material.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">ngx-core-components-workspace documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  TourSpotlightRect</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>projects/ngx-core-components/feedback/tour/tour-overlay.component.ts</code>
+        </p>
+
+
+
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                        <a href="#height" 
+>
+                                            height
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#left" 
+>
+                                            left
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#top" 
+>
+                                            top
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#width" 
+>
+                                            width
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="height"></a>
+                                        <span class="name "><b>height</b>
+                                            <a href="#height">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>height:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="left"></a>
+                                        <span class="name "><b>left</b>
+                                            <a href="#left">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>left:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="top"></a>
+                                        <span class="name "><b>top</b>
+                                            <a href="#top">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>top:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="width"></a>
+                                        <span class="name "><b>width</b>
+                                            <a href="#width">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>width:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/number" target="_blank" >number</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from &#x27;@angular/core&#x27;;
+import { DEFAULT_EN_I18N, NGX_CORE_I18N } from &#x27;ngx-core-components/i18n&#x27;;
+import type { TourStep } from &#x27;./tour.service&#x27;;
+
+export interface TourSpotlightRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Floating spotlight overlay rendered by &#x60;TourService&#x60; to highlight target elements
+ * step-by-step with keyboard focus trapping and Escape dismissal.
+ */
+@Component({
+  selector: &#x27;ngx-tour-overlay&#x27;,
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: &#x60;
+    @if (step(); as activeStep) {
+      &lt;div class&#x3D;&quot;ngx-tour-root&quot; role&#x3D;&quot;presentation&quot;&gt;
+        &lt;div class&#x3D;&quot;ngx-tour-backdrop&quot; (click)&#x3D;&quot;onBackdropClick()&quot;&gt;&lt;/div&gt;
+
+        @if (highlightRect(); as rect) {
+          &lt;div
+            class&#x3D;&quot;ngx-tour-spotlight&quot;
+            [style.top.px]&#x3D;&quot;rect.top&quot;
+            [style.left.px]&#x3D;&quot;rect.left&quot;
+            [style.width.px]&#x3D;&quot;rect.width&quot;
+            [style.height.px]&#x3D;&quot;rect.height&quot;
+            aria-hidden&#x3D;&quot;true&quot;
+          &gt;&lt;/div&gt;
+        }
+
+        &lt;div
+          #popoverPanel
+          class&#x3D;&quot;ngx-tour-popover&quot;
+          role&#x3D;&quot;dialog&quot;
+          aria-modal&#x3D;&quot;true&quot;
+          tabindex&#x3D;&quot;-1&quot;
+          [attr.aria-label]&#x3D;&quot;activeStep.title&quot;
+          [style.top.px]&#x3D;&quot;popoverPosition().top&quot;
+          [style.left.px]&#x3D;&quot;popoverPosition().left&quot;
+        &gt;
+          &lt;header class&#x3D;&quot;tour-header&quot;&gt;
+            &lt;span class&#x3D;&quot;tour-step-badge&quot;&gt;{{ stepLabel() }}&lt;/span&gt;
+            &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;tour-close-btn&quot; [attr.aria-label]&#x3D;&quot;closeLabel()&quot; (click)&#x3D;&quot;onClose()&quot;&gt;✕&lt;/button&gt;
+          &lt;/header&gt;
+
+          &lt;h4 class&#x3D;&quot;tour-title&quot;&gt;{{ activeStep.title }}&lt;/h4&gt;
+          &lt;p class&#x3D;&quot;tour-body&quot;&gt;{{ activeStep.content }}&lt;/p&gt;
+
+          &lt;footer class&#x3D;&quot;tour-footer&quot;&gt;
+            &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;tour-btn secondary&quot; (click)&#x3D;&quot;onClose()&quot;&gt;
+              {{ skipLabel() }}
+            &lt;/button&gt;
+            &lt;div class&#x3D;&quot;tour-nav-btns&quot;&gt;
+              @if (activeIndex() &gt; 0) {
+                &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;tour-btn secondary&quot; (click)&#x3D;&quot;onPrev()&quot;&gt;
+                  {{ previousLabel() }}
+                &lt;/button&gt;
+              }
+              &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;tour-btn primary&quot; (click)&#x3D;&quot;onNext()&quot;&gt;
+                {{ isLastStep() ? finishLabel() : nextLabel() }}
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/footer&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    }
+  &#x60;,
+  styles: [
+    &#x60;
+      .ngx-tour-root {
+        position: fixed;
+        inset: 0;
+        z-index: 10050;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+      }
+      .ngx-tour-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.56);
+      }
+      .ngx-tour-spotlight {
+        position: fixed;
+        border-radius: 10px;
+        box-shadow:
+          0 0 0 9999px rgba(15, 23, 42, 0.56),
+          0 0 0 3px var(--ngx-color-primary, #4f46e5);
+        background: transparent;
+        pointer-events: none;
+        transition:
+          top 0.2s ease,
+          left 0.2s ease,
+          width 0.2s ease,
+          height 0.2s ease;
+        z-index: 10051;
+      }
+      .ngx-tour-popover {
+        position: fixed;
+        width: min(340px, calc(100vw - 24px));
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--ngx-surface, #ffffff);
+        color: var(--ngx-text-primary, #0f172a);
+        border: 1px solid var(--ngx-border, #e2e8f0);
+        box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.35);
+        z-index: 10052;
+        outline: none;
+      }
+      .tour-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .tour-step-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ngx-color-primary, #4f46e5);
+        background: rgba(79, 70, 229, 0.1);
+        padding: 3px 8px;
+        border-radius: 999px;
+      }
+      .tour-close-btn {
+        min-width: 28px;
+        min-height: 28px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ngx-text-muted, #64748b);
+        cursor: pointer;
+      }
+      .tour-title {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .tour-body {
+        margin: 0 0 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--ngx-text-muted, #475569);
+      }
+      .tour-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tour-nav-btns {
+        display: flex;
+        gap: 6px;
+      }
+      .tour-btn {
+        min-height: 34px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tour-btn.primary {
+        border: 0;
+        background: var(--ngx-color-primary, #4f46e5);
+        color: #ffffff;
+      }
+      .tour-btn.secondary {
+        border: 1px solid var(--ngx-border, #cbd5e1);
+        background: transparent;
+        color: inherit;
+      }
+      .tour-btn:focus-visible,
+      .tour-close-btn:focus-visible {
+        outline: 2px solid var(--ngx-color-primary, #4f46e5);
+        outline-offset: 2px;
+      }
+      :host-context(body.dark),
+      :host-context([data-theme&#x3D;&#x27;dark&#x27;]),
+      :host-context(.dark) {
+        .ngx-tour-popover {
+          background: #1e293b;
+          color: #f8fafc;
+          border-color: #334155;
+        }
+        .tour-body {
+          color: #cbd5e1;
+        }
+      }
+    &#x60;,
+  ],
+})
+export class TourOverlayComponent {
+  readonly i18n &#x3D; inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
+  private readonly hostEl &#x3D; inject(ElementRef&lt;HTMLElement&gt;);
+
+  readonly step &#x3D; signal&lt;TourStep | null&gt;(null);
+  readonly activeIndex &#x3D; signal(0);
+  readonly totalSteps &#x3D; signal(0);
+  readonly highlightRect &#x3D; signal&lt;TourSpotlightRect | null&gt;(null);
+  readonly popoverPosition &#x3D; signal&lt;{ top: number; left: number }&gt;({ top: 24, left: 24 });
+
+  readonly popoverPanel &#x3D; viewChild&lt;ElementRef&lt;HTMLElement&gt;&gt;(&#x27;popoverPanel&#x27;);
+
+  onNextCallback: () &#x3D;&gt; void &#x3D; () &#x3D;&gt; {};
+  onPrevCallback: () &#x3D;&gt; void &#x3D; () &#x3D;&gt; {};
+  onCloseCallback: () &#x3D;&gt; void &#x3D; () &#x3D;&gt; {};
+
+  readonly isLastStep &#x3D; computed(() &#x3D;&gt; this.activeIndex() &gt;&#x3D; this.totalSteps() - 1);
+
+  readonly stepLabel &#x3D; computed(() &#x3D;&gt; {
+    const idx &#x3D; this.activeIndex() + 1;
+    const total &#x3D; Math.max(1, this.totalSteps());
+    return this.i18n.tour?.stepOf(idx, total) ?? &#x60;${idx} / ${total}&#x60;;
+  });
+
+  readonly closeLabel &#x3D; computed(() &#x3D;&gt; this.i18n.common.close);
+  readonly skipLabel &#x3D; computed(() &#x3D;&gt; this.i18n.tour?.skip ?? &#x27;Skip&#x27;);
+  readonly previousLabel &#x3D; computed(() &#x3D;&gt; this.i18n.pagination.previousPage);
+  readonly nextLabel &#x3D; computed(() &#x3D;&gt; this.i18n.pagination.nextPage);
+  readonly finishLabel &#x3D; computed(() &#x3D;&gt; this.i18n.tour?.finish ?? this.i18n.common.ok);
+
+  @HostListener(&#x27;document:keydown&#x27;, [&#x27;$event&#x27;])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.step()) return;
+    if (event.key &#x3D;&#x3D;&#x3D; &#x27;Escape&#x27;) {
+      event.preventDefault();
+      this.onClose();
+      return;
+    }
+    if (event.key &#x3D;&#x3D;&#x3D; &#x27;Tab&#x27;) {
+      const panel: HTMLElement &#x3D; this.popoverPanel()?.nativeElement ?? this.hostEl.nativeElement;
+      const focusable &#x3D; Array.from(
+        panel.querySelectorAll(&#x27;button:not(:disabled), [href], [tabindex]:not([tabindex&#x3D;&quot;-1&quot;])&#x27;)
+      ).filter((el): el is HTMLElement &#x3D;&gt; el instanceof HTMLElement);
+      if (focusable.length &#x3D;&#x3D;&#x3D; 0) return;
+      const first &#x3D; focusable[0];
+      const last &#x3D; focusable[focusable.length - 1];
+      if (event.shiftKey &amp;&amp; document.activeElement &#x3D;&#x3D;&#x3D; first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey &amp;&amp; document.activeElement &#x3D;&#x3D;&#x3D; last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  focusPanel(): void {
+    this.popoverPanel()?.nativeElement.focus();
+  }
+
+  onBackdropClick(): void {
+    if (!this.step()?.disableBackdropClose) {
+      this.onClose();
+    }
+  }
+
+  onNext(): void {
+    this.onNextCallback();
+  }
+
+  onPrev(): void {
+    this.onPrevCallback();
+  }
+
+  onClose(): void {
+    this.onCloseCallback();
+  }
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'TourSpotlightRect.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

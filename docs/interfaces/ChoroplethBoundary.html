@@ -1,0 +1,1377 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>ngx-core-components-workspace documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+        <link rel="stylesheet" href="../styles/material.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">ngx-core-components-workspace documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search"><input type="text" placeholder="Type to search"></div>            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  ChoroplethBoundary</li>
+</ol>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+        <p class="comment">
+            <h3>File</h3>
+        </p>
+        <p class="comment">
+            <code>projects/ngx-core-components/charts/map-choropleth/map-choropleth.component.ts</code>
+        </p>
+
+
+
+            <p class="comment">
+                <h3>Extends</h3>
+            </p>
+            <p class="comment">
+                            <code><a href="../interfaces/MapRegion.html" target="_self" >MapRegion</a></code>
+            </p>
+
+        <section data-compodoc="block-index">
+            <h3 id="index">Index</h3>
+            <table class="table table-sm table-bordered index-table">
+                <tbody>
+                    <tr>
+                        <td class="col-md-4">
+                            <h6><b>Properties</b></h6>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4">
+                            <ul class="index-list">
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#district" 
+>
+                                            district
+                                        </a>
+                                </li>
+                                <li>
+                                        <a href="#level" 
+>
+                                            level
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#parentId" 
+>
+                                            parentId
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#state" 
+>
+                                            state
+                                        </a>
+                                </li>
+                                <li>
+                                            <span class="modifier">Optional</span>
+                                        <a href="#village" 
+>
+                                            village
+                                        </a>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+
+
+            <section data-compodoc="block-properties">
+                <h3 id="inputs">Properties</h3>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="district"></a>
+                                        <span class="name "><b>district</b>
+                                            <a href="#district">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>district:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="level"></a>
+                                        <span class="name "><b>level</b>
+                                            <a href="#level">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>level:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>Administrative level of this polygon, e.g. country, state, district, or village.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="parentId"></a>
+                                        <span class="name "><b>parentId</b>
+                                            <a href="#parentId">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>parentId:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-description"><p>ID of the containing polygon. Omit for top-level regions.</p>
+</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="state"></a>
+                                        <span class="name "><b>state</b>
+                                            <a href="#state">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>state:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+                    <table class="table table-sm table-bordered">
+                        <tbody>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <a name="village"></a>
+                                        <span class="name "><b>village</b>
+                                            <a href="#village">
+                                                <span class="icon ion-ios-link"></span>
+                                            </a>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-md-4">
+                                        <code>village:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                                    </td>
+                                </tr>
+
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="col-md-4">
+                                            <i>Optional</i>
+                                        </td>
+                                    </tr>
+
+
+
+
+                        </tbody>
+                    </table>
+            </section>
+    </div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import {
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  viewChild,
+} from &#x27;@angular/core&#x27;;
+import { ChartExportService } from &#x27;../shared/chart-export.service&#x27;;
+import { ChartExportMenuComponent } from &#x27;../shared/chart-export-menu.component&#x27;;
+import type { ExportFormat } from &#x27;../shared/chart-export-menu.component&#x27;;
+import { fmtNum } from &#x27;../shared/chart-utils&#x27;;
+import { fitMapProjection, project, WORLD_MAP_DATA, getSvgPath } from &#x27;../shared/map-data&#x27;;
+import type { MapRegion } from &#x27;../shared/map-data&#x27;;
+import { ChartAccessibleMarkDirective } from &#x27;../shared/chart-accessible-mark.directive&#x27;;
+import { NGX_CORE_I18N } from &#x27;ngx-core-components/i18n&#x27;;
+
+export interface ChoroplethDataPoint {
+  regionId: string; // e.g. &#x27;US&#x27;, &#x27;CA&#x27;, &#x27;CN&#x27;, etc.
+  value: number;
+  label?: string; // Optional custom name/description
+}
+
+export interface ChoroplethBoundary extends MapRegion {
+  /** Administrative level of this polygon, e.g. country, state, district, or village. */
+  level: string;
+  /** ID of the containing polygon. Omit for top-level regions. */
+  parentId?: string;
+  state?: string;
+  district?: string;
+  village?: string;
+}
+
+export interface ChoroplethLocation {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  value?: number;
+  color?: string;
+  boundaryId?: string;
+  state?: string;
+  district?: string;
+  village?: string;
+}
+
+@Component({
+  selector: &#x27;ngx-map-choropleth&#x27;,
+  standalone: true,
+  imports: [ChartExportMenuComponent, ChartAccessibleMarkDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: &#x60;
+    &lt;div class&#x3D;&quot;ngx-map-choropleth&quot; [class.dark]&#x3D;&quot;theme() &#x3D;&#x3D;&#x3D; &#x27;dark&#x27;&quot; (mouseleave)&#x3D;&quot;onMouseLeave()&quot;&gt;
+      &lt;div class&#x3D;&quot;chart-header&quot; (mousemove)&#x3D;&quot;$event.stopPropagation()&quot; (mouseleave)&#x3D;&quot;onMouseLeave()&quot;&gt;
+        &lt;div class&#x3D;&quot;chart-title&quot;&gt;
+          &lt;h4&gt;{{ title() }}&lt;/h4&gt;
+        &lt;/div&gt;
+        @if (showExport()) {
+          &lt;ngx-chart-export-menu (exportClicked)&#x3D;&quot;onExport($event)&quot; /&gt;
+        }
+      &lt;/div&gt;
+
+      @if (boundaries().length &gt; 0) {
+        &lt;nav class&#x3D;&quot;map-breadcrumbs&quot; aria-label&#x3D;&quot;Map drill-down&quot;&gt;
+          &lt;button type&#x3D;&quot;button&quot; [disabled]&#x3D;&quot;drillPath().length &#x3D;&#x3D;&#x3D; 0&quot; (click)&#x3D;&quot;drillTo(-1)&quot;&gt;All regions&lt;/button&gt;
+          @for (region of drillPath(); track region.id; let i &#x3D; $index) {
+            &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;/&lt;/span&gt;
+            &lt;button
+              type&#x3D;&quot;button&quot;
+              [attr.aria-current]&#x3D;&quot;i &#x3D;&#x3D;&#x3D; drillPath().length - 1 ? &#x27;location&#x27; : null&quot;
+              (click)&#x3D;&quot;drillTo(i)&quot;
+            &gt;
+              {{ region.name }}
+            &lt;/button&gt;
+          }
+          @if (drillPath().length &gt; 0) {
+            &lt;span class&#x3D;&quot;map-level&quot;&gt;{{ activeBoundaryLevel() }}&lt;/span&gt;
+          }
+        &lt;/nav&gt;
+      }
+
+      &lt;!-- Color scale legend --&gt;
+      @if (showLegend() &amp;&amp; data().length &gt; 0) {
+        &lt;div class&#x3D;&quot;chart-legend&quot; (mousemove)&#x3D;&quot;$event.stopPropagation()&quot;&gt;
+          &lt;span class&#x3D;&quot;legend-label&quot;&gt;{{ fmtNum(minVal()) }}&lt;/span&gt;
+          &lt;div class&#x3D;&quot;legend-bar&quot; [style.background]&#x3D;&quot;legendGradient()&quot;&gt;&lt;/div&gt;
+          &lt;span class&#x3D;&quot;legend-label&quot;&gt;{{ fmtNum(maxVal()) }}&lt;/span&gt;
+        &lt;/div&gt;
+      }
+
+      &lt;div class&#x3D;&quot;chart-svg-container&quot; #container&gt;
+        &lt;div class&#x3D;&quot;map-controls&quot; role&#x3D;&quot;group&quot; aria-label&#x3D;&quot;Map controls&quot;&gt;
+          &lt;button type&#x3D;&quot;button&quot; aria-label&#x3D;&quot;Zoom out&quot; [disabled]&#x3D;&quot;zoom() &lt;&#x3D; minZoom&quot; (click)&#x3D;&quot;zoomOut()&quot;&gt;−&lt;/button&gt;
+          &lt;span class&#x3D;&quot;map-zoom-level&quot; aria-live&#x3D;&quot;polite&quot;&gt;{{ zoomPercent() }}%&lt;/span&gt;
+          &lt;button type&#x3D;&quot;button&quot; aria-label&#x3D;&quot;Zoom in&quot; [disabled]&#x3D;&quot;zoom() &gt;&#x3D; maxZoom&quot; (click)&#x3D;&quot;zoomIn()&quot;&gt;+&lt;/button&gt;
+          &lt;button type&#x3D;&quot;button&quot; aria-label&#x3D;&quot;Reset map view&quot; [disabled]&#x3D;&quot;isDefaultView()&quot; (click)&#x3D;&quot;resetView()&quot;&gt;
+            Reset
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;svg
+          #svgEl
+          class&#x3D;&quot;map-svg&quot;
+          title&#x3D;&quot;Scroll to zoom; drag to pan.&quot;
+          [class.is-panning]&#x3D;&quot;isPanning()&quot;
+          [attr.width]&#x3D;&quot;&#x27;100%&#x27;&quot;
+          [attr.height]&#x3D;&quot;height()&quot;
+          (wheel)&#x3D;&quot;onMapWheel($event)&quot;
+          (pointerdown)&#x3D;&quot;onMapPointerDown($event)&quot;
+          (pointermove)&#x3D;&quot;onMapPointerMove($event)&quot;
+          (pointerup)&#x3D;&quot;onMapPointerUp($event)&quot;
+          (pointercancel)&#x3D;&quot;onMapPointerUp($event)&quot;
+        &gt;
+          &lt;g [attr.transform]&#x3D;&quot;mapTransform()&quot;&gt;
+            &lt;!-- Map Geometries --&gt;
+            @for (region of computedRegions(); track region.id) {
+              &lt;path
+                [attr.d]&#x3D;&quot;region.path&quot;
+                [attr.fill]&#x3D;&quot;region.fillColor&quot;
+                [attr.stroke]&#x3D;&quot;theme() &#x3D;&#x3D;&#x3D; &#x27;dark&#x27; ? &#x27;#1e293b&#x27; : &#x27;#ffffff&#x27;&quot;
+                [attr.stroke-width]&#x3D;&quot;hoveredRegionId() &#x3D;&#x3D;&#x3D; region.id ? 1.5 : 0.65&quot;
+                vector-effect&#x3D;&quot;non-scaling-stroke&quot;
+                class&#x3D;&quot;map-region&quot;
+                [attr.fill-rule]&#x3D;&quot;&#x27;evenodd&#x27;&quot;
+                [class.highlighted]&#x3D;&quot;hoveredRegionId() &#x3D;&#x3D;&#x3D; region.id&quot;
+                [ngxChartAccessibleMark]&#x3D;&quot;accessibleRegionLabel(region)&quot;
+                (mouseenter)&#x3D;&quot;onRegionHover(region)&quot;
+                (mousemove)&#x3D;&quot;onRegionMouseMove($event)&quot;
+                (focus)&#x3D;&quot;onRegionFocus(region, $event)&quot;
+                (click)&#x3D;&quot;onRegionClick(region)&quot;
+                (keydown.enter)&#x3D;&quot;drillIntoRegion(region)&quot;
+                (blur)&#x3D;&quot;onMouseLeave()&quot;
+              /&gt;
+            }
+          &lt;/g&gt;
+          @if (locations().length &gt; 0) {
+            &lt;g class&#x3D;&quot;map-locations&quot; [attr.transform]&#x3D;&quot;mapTransform()&quot;&gt;
+              @for (location of computedLocations(); track location.raw.id) {
+                &lt;circle
+                  [attr.cx]&#x3D;&quot;location.x&quot;
+                  [attr.cy]&#x3D;&quot;location.y&quot;
+                  [attr.r]&#x3D;&quot;(hoveredLocationId() &#x3D;&#x3D;&#x3D; location.raw.id ? 6 : 4.5) / zoom()&quot;
+                  [attr.fill]&#x3D;&quot;location.raw.color || &#x27;#f97316&#x27;&quot;
+                  [attr.stroke]&#x3D;&quot;theme() &#x3D;&#x3D;&#x3D; &#x27;dark&#x27; ? &#x27;#0f172a&#x27; : &#x27;#ffffff&#x27;&quot;
+                  stroke-width&#x3D;&quot;1.5&quot;
+                  vector-effect&#x3D;&quot;non-scaling-stroke&quot;
+                  class&#x3D;&quot;map-location&quot;
+                  [ngxChartAccessibleMark]&#x3D;&quot;accessibleLocationLabel(location.raw)&quot;
+                  (mouseenter)&#x3D;&quot;onLocationHover(location.raw)&quot;
+                  (mousemove)&#x3D;&quot;onRegionMouseMove($event)&quot;
+                  (focus)&#x3D;&quot;onLocationFocus(location.raw, $event)&quot;
+                  (blur)&#x3D;&quot;onMouseLeave()&quot;
+                /&gt;
+              }
+            &lt;/g&gt;
+          }
+        &lt;/svg&gt;
+
+        &lt;!-- Glassmorphic Tooltip --&gt;
+        @if (tooltip(); as t) {
+          &lt;div class&#x3D;&quot;chart-tooltip&quot; [style.left.px]&#x3D;&quot;tooltipX()&quot; [style.top.px]&#x3D;&quot;tooltipY()&quot;&gt;
+            &lt;div class&#x3D;&quot;tt-cat&quot;&gt;{{ t.name }}&lt;/div&gt;
+            &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+              &lt;span class&#x3D;&quot;tt-dot&quot; [style.background]&#x3D;&quot;t.color&quot;&gt;&lt;/span&gt;
+              @if (t.value !&#x3D;&#x3D; undefined) {
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;Value&lt;/span&gt;
+                &lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ fmtNum(t.value) }}&lt;/span&gt;
+              }
+            &lt;/div&gt;
+            @if (t.label) {
+              &lt;div class&#x3D;&quot;tt-row label-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;{{ t.label }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+            @if (t.level) {
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;Level&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.level }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+            @if (t.state) {
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;State&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.state }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+            @if (t.district) {
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;District&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.district }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+            @if (t.village) {
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;Village&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.village }}&lt;/span&gt;
+              &lt;/div&gt;
+            }
+            @if (t.lat !&#x3D;&#x3D; undefined &amp;&amp; t.lng !&#x3D;&#x3D; undefined) {
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;Latitude&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.lat.toFixed(5) }}°&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class&#x3D;&quot;tt-row&quot;&gt;
+                &lt;span class&#x3D;&quot;tt-name&quot;&gt;Longitude&lt;/span&gt;&lt;span class&#x3D;&quot;tt-val&quot;&gt;{{ t.lng.toFixed(5) }}°&lt;/span&gt;
+              &lt;/div&gt;
+            }
+          &lt;/div&gt;
+        }
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &#x60;,
+  styles: [
+    &#x60;
+      :host {
+        display: block;
+        width: 100%;
+      }
+      .ngx-map-choropleth {
+        background: var(--ngx-chart-bg, #ffffff);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+        transition: background-color 0.3s;
+      }
+      .ngx-map-choropleth.dark {
+        background: #0f172a;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        --ngx-chart-bg: #0f172a;
+        --ngx-chart-tooltip-bg: rgba(15, 23, 42, 0.95);
+        --ngx-chart-tooltip-color: #f8fafc;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        position: relative;
+      }
+      .map-breadcrumbs {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin: 0 0 12px;
+        color: #94a3b8;
+        font-size: 11px;
+      }
+      .map-breadcrumbs button {
+        padding: 3px 0;
+        border: 0;
+        background: transparent;
+        color: #4f46e5;
+        font: inherit;
+        cursor: pointer;
+      }
+      .map-breadcrumbs button:disabled {
+        color: #64748b;
+        cursor: default;
+      }
+      .dark .map-breadcrumbs button {
+        color: #a5b4fc;
+      }
+      .dark .map-breadcrumbs button:disabled {
+        color: #94a3b8;
+      }
+      .map-level {
+        margin-left: auto;
+        color: #64748b;
+        font-size: 10px;
+        text-transform: capitalize;
+      }
+      .chart-title h4 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ngx-chart-title-color, #1e293b);
+      }
+      .dark .chart-title h4 {
+        color: #f8fafc;
+      }
+      .map-svg {
+        display: block;
+        overflow: visible;
+        touch-action: none;
+        cursor: grab;
+      }
+      .map-svg.is-panning {
+        cursor: grabbing;
+      }
+      .map-controls {
+        position: absolute;
+        z-index: 2;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 8px;
+        background: var(--ngx-chart-bg, #ffffff);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      }
+      .map-controls button {
+        min-width: 28px;
+        min-height: 28px;
+        padding: 3px 7px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--ngx-chart-title-color, #1e293b);
+        font: inherit;
+        cursor: pointer;
+      }
+      .map-controls button:hover:not(:disabled) {
+        background: rgba(148, 163, 184, 0.18);
+      }
+      .map-controls button:focus-visible {
+        outline: 2px solid var(--primary-color, #4f46e5);
+        outline-offset: 1px;
+      }
+      .map-controls button:disabled {
+        color: #94a3b8;
+        cursor: default;
+      }
+      .dark .map-controls button {
+        color: #f8fafc;
+      }
+      .map-zoom-level {
+        min-width: 38px;
+        color: #64748b;
+        font-size: 10px;
+        text-align: center;
+      }
+      .dark .map-zoom-level {
+        color: #94a3b8;
+      }
+      .map-region {
+        cursor: pointer;
+        transition:
+          fill 0.2s,
+          stroke-width 0.15s,
+          filter 0.15s;
+      }
+      .map-region.highlighted {
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+      }
+      .map-region:focus-visible {
+        stroke: var(--primary-color, #4f46e5);
+        stroke-width: 3px;
+        outline: none;
+      }
+      .map-location {
+        cursor: pointer;
+        transition: r 0.15s ease;
+      }
+      .map-location:focus-visible {
+        stroke: var(--primary-color, #4f46e5);
+        stroke-width: 3px;
+        outline: none;
+      }
+
+      /* Legend Gradient */
+      .chart-legend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        justify-content: flex-end;
+      }
+      .legend-label {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .dark .legend-label {
+        color: #94a3b8;
+      }
+      .legend-bar {
+        width: 120px;
+        height: 10px;
+        border-radius: 4px;
+      }
+
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 140px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .label-row {
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 11px;
+        margin-top: 6px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        padding-top: 4px;
+      }
+      .tt-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
+
+      /* Export styles removed */
+      .chart-svg-container {
+        position: relative;
+        width: 100%;
+      }
+    &#x60;,
+  ],
+})
+export class MapChoroplethComponent {
+  private readonly exportSvc &#x3D; inject(ChartExportService);
+  private readonly i18n &#x3D; inject(NGX_CORE_I18N);
+
+  title &#x3D; input&lt;string&gt;(&#x27;Region Distribution&#x27;);
+  data &#x3D; input&lt;ChoroplethDataPoint[]&gt;([]);
+  boundaries &#x3D; input&lt;ChoroplethBoundary[]&gt;([]);
+  locations &#x3D; input&lt;ChoroplethLocation[]&gt;([]);
+  height &#x3D; input&lt;number&gt;(400);
+  colors &#x3D; input&lt;string[]&gt;([&#x27;#e0f2fe&#x27;, &#x27;#0284c7&#x27;]); // minColor, maxColor
+  noDataColor &#x3D; input&lt;string&gt;(&#x27;#e2e8f0&#x27;);
+  showLegend &#x3D; input&lt;boolean&gt;(true);
+  showExport &#x3D; input&lt;boolean&gt;(false);
+  theme &#x3D; input&lt;&#x27;light&#x27; | &#x27;dark&#x27;&gt;(&#x27;light&#x27;);
+
+  containerWidth &#x3D; signal&lt;number&gt;(600);
+  hoveredRegionId &#x3D; signal&lt;string | null&gt;(null);
+  hoveredLocationId &#x3D; signal&lt;string | null&gt;(null);
+  drillPath &#x3D; signal&lt;ChoroplethBoundary[]&gt;([]);
+  readonly minZoom &#x3D; 1;
+  readonly maxZoom &#x3D; 8;
+  zoom &#x3D; signal(this.minZoom);
+  pan &#x3D; signal({ x: 0, y: 0 });
+  isPanning &#x3D; signal(false);
+  tooltip &#x3D; signal&lt;any | null&gt;(null);
+  tooltipX &#x3D; signal&lt;number&gt;(0);
+  tooltipY &#x3D; signal&lt;number&gt;(0);
+  zoomPercent &#x3D; computed(() &#x3D;&gt; Math.round(this.zoom() * 100));
+  isDefaultView &#x3D; computed(() &#x3D;&gt; this.zoom() &#x3D;&#x3D;&#x3D; this.minZoom &amp;&amp; this.pan().x &#x3D;&#x3D;&#x3D; 0 &amp;&amp; this.pan().y &#x3D;&#x3D;&#x3D; 0);
+  mapTransform &#x3D; computed(() &#x3D;&gt; {
+    const centerX &#x3D; this.containerWidth() / 2;
+    const centerY &#x3D; this.height() / 2;
+    const { x, y } &#x3D; this.pan();
+    return &#x60;translate(${centerX + x} ${centerY + y}) scale(${this.zoom()}) translate(${-centerX} ${-centerY})&#x60;;
+  });
+
+  svgEl &#x3D; viewChild&lt;ElementRef&lt;SVGElement&gt;&gt;(&#x27;svgEl&#x27;);
+  private container &#x3D; viewChild&lt;ElementRef&gt;(&#x27;container&#x27;);
+
+  activeBoundaryLevel &#x3D; computed(() &#x3D;&gt; this.visibleBoundaries()[0]?.level ?? this.drillPath().at(-1)?.level ?? &#x27;&#x27;);
+  visibleBoundaries &#x3D; computed(() &#x3D;&gt; {
+    const parentId &#x3D; this.drillPath().at(-1)?.id;
+    return this.boundaries().filter(region &#x3D;&gt; (region.parentId ?? undefined) &#x3D;&#x3D;&#x3D; parentId);
+  });
+  private projector &#x3D; computed(() &#x3D;&gt; {
+    const width &#x3D; this.containerWidth();
+    const height &#x3D; this.height();
+    const padding &#x3D; { top: 16, right: 16, bottom: 16, left: 16 };
+    if (this.boundaries().length &#x3D;&#x3D;&#x3D; 0) {
+      return (lng: number, lat: number) &#x3D;&gt; project(lng, lat, width, height, padding);
+    }
+    return fitMapProjection(
+      this.visibleBoundaries().map(region &#x3D;&gt; region.polygons),
+      width,
+      height,
+      padding
+    );
+  });
+
+  constructor() {
+    const hostEl &#x3D; inject(ElementRef).nativeElement;
+    if (typeof ResizeObserver !&#x3D;&#x3D; &#x27;undefined&#x27;) {
+      const resizeObserver &#x3D; new ResizeObserver(entries &#x3D;&gt; {
+        if (!entries || entries.length &#x3D;&#x3D;&#x3D; 0) return;
+        const width &#x3D; entries[0].contentRect.width;
+        if (width &gt; 0) {
+          this.containerWidth.set(width);
+        }
+      });
+      resizeObserver.observe(hostEl);
+      inject(DestroyRef).onDestroy(() &#x3D;&gt; resizeObserver.disconnect());
+    }
+  }
+
+  minVal &#x3D; computed(() &#x3D;&gt; {
+    const raw &#x3D; this.data();
+    if (raw.length &#x3D;&#x3D;&#x3D; 0) return 0;
+    return Math.min(...raw.map(d &#x3D;&gt; d.value));
+  });
+
+  maxVal &#x3D; computed(() &#x3D;&gt; {
+    const raw &#x3D; this.data();
+    if (raw.length &#x3D;&#x3D;&#x3D; 0) return 100;
+    return Math.max(...raw.map(d &#x3D;&gt; d.value));
+  });
+
+  legendGradient &#x3D; computed(() &#x3D;&gt; {
+    const cols &#x3D; this.colors();
+    const c1 &#x3D; cols[0] || &#x27;#e0f2fe&#x27;;
+    const c2 &#x3D; cols[1] || &#x27;#0284c7&#x27;;
+    return &#x60;linear-gradient(to right, ${c1}, ${c2})&#x60;;
+  });
+
+  computedRegions &#x3D; computed(() &#x3D;&gt; {
+    const w &#x3D; this.containerWidth();
+    const h &#x3D; this.height();
+    const rawData &#x3D; this.data();
+    const min &#x3D; this.minVal();
+    const max &#x3D; this.maxVal();
+    const minColor &#x3D; this.colors()[0] || &#x27;#e0f2fe&#x27;;
+    const maxColor &#x3D; this.colors()[1] || &#x27;#0284c7&#x27;;
+    const emptyColor &#x3D; this.theme() &#x3D;&#x3D;&#x3D; &#x27;dark&#x27; ? &#x27;#1e293b&#x27; : this.noDataColor();
+
+    const regions &#x3D; this.boundaries().length &gt; 0 ? this.visibleBoundaries() : WORLD_MAP_DATA;
+    const projector &#x3D; this.projector();
+    return regions.map(region &#x3D;&gt; {
+      const boundary &#x3D; this.boundaries().length &gt; 0 ? (region as ChoroplethBoundary) : undefined;
+      const path &#x3D; getSvgPath(region.polygons, w, h, undefined, projector);
+      const dataRegionId &#x3D; region.dataRegionId ?? region.id;
+      const dataPoint &#x3D; rawData.find(d &#x3D;&gt; d.regionId.toUpperCase() &#x3D;&#x3D;&#x3D; dataRegionId.toUpperCase());
+
+      let fillColor &#x3D; emptyColor;
+      let value &#x3D; 0;
+      let hasData &#x3D; false;
+      let label &#x3D; &#x27;&#x27;;
+
+      if (dataPoint) {
+        hasData &#x3D; true;
+        value &#x3D; dataPoint.value;
+        label &#x3D; dataPoint.label || &#x27;&#x27;;
+        const range &#x3D; max - min || 1;
+        const factor &#x3D; Math.max(0, Math.min(1, (value - min) / range));
+        fillColor &#x3D; this.interpolateColor(minColor, maxColor, factor);
+      }
+
+      return {
+        id: region.id,
+        name: region.name,
+        level: boundary?.level,
+        state: boundary?.state,
+        district: boundary?.district,
+        village: boundary?.village,
+        path,
+        value,
+        hasData,
+        label,
+        fillColor,
+      };
+    });
+  });
+
+  computedLocations &#x3D; computed(() &#x3D;&gt; {
+    const path &#x3D; this.drillPath();
+    const selected &#x3D; this.locations().filter(location &#x3D;&gt;
+      path.every((region, index) &#x3D;&gt; {
+        const key &#x3D; region.level;
+        if (key !&#x3D;&#x3D; &#x27;state&#x27; &amp;&amp; key !&#x3D;&#x3D; &#x27;district&#x27; &amp;&amp; key !&#x3D;&#x3D; &#x27;village&#x27;) return true;
+        const locationValue &#x3D; location[key];
+        if (locationValue) {
+          return [region.name, region.id].some(value &#x3D;&gt; value.toLowerCase() &#x3D;&#x3D;&#x3D; locationValue.toLowerCase());
+        }
+        if (location.boundaryId &amp;&amp; index &#x3D;&#x3D;&#x3D; path.length - 1) {
+          const locationBoundary &#x3D; this.boundaries().find(boundary &#x3D;&gt; boundary.id &#x3D;&#x3D;&#x3D; location.boundaryId);
+          let current &#x3D; locationBoundary;
+          while (current) {
+            if (current.id &#x3D;&#x3D;&#x3D; region.id) return true;
+            current &#x3D; this.boundaries().find(boundary &#x3D;&gt; boundary.id &#x3D;&#x3D;&#x3D; current?.parentId);
+          }
+          return false;
+        }
+        return true;
+      })
+    );
+    const projector &#x3D; this.projector();
+    return selected
+      .filter(location &#x3D;&gt; Number.isFinite(location.lat) &amp;&amp; Number.isFinite(location.lng))
+      .map(raw &#x3D;&gt; ({ raw, ...projector(raw.lng, raw.lat) }));
+  });
+
+  accessibleRegionLabel(region: {
+    name: string;
+    value: number;
+    hasData: boolean;
+    label: string;
+    level?: string;
+    state?: string;
+    district?: string;
+    village?: string;
+  }): string {
+    const value &#x3D; region.hasData ? fmtNum(region.value) : &#x27;no data&#x27;;
+    const hierarchy &#x3D; [region.state, region.district, region.village].filter(Boolean).join(&#x27;, &#x27;);
+    return (
+      this.i18n.chart.choroplethRegionDescription?.(region.name, value, region.label) ??
+      &#x60;${region.level ? &#x60;${region.level}: &#x60; : &#x27;&#x27;}${region.name}: ${value}${hierarchy ? &#x60;; ${hierarchy}&#x60; : &#x27;&#x27;}${region.label ? &#x60;; ${region.label}&#x60; : &#x27;&#x27;}&#x60;
+    );
+  }
+
+  onRegionHover(region: any) {
+    this.hoveredLocationId.set(null);
+    this.hoveredRegionId.set(region.id);
+    this.tooltip.set({
+      name: region.name,
+      value: region.hasData ? region.value : undefined,
+      label: region.hasData ? region.label : &#x27;No Data&#x27;,
+      color: region.fillColor,
+      level: region.level,
+      state: region.state ?? (region.level &#x3D;&#x3D;&#x3D; &#x27;state&#x27; ? region.name : undefined),
+      district: region.district ?? (region.level &#x3D;&#x3D;&#x3D; &#x27;district&#x27; ? region.name : undefined),
+      village: region.village ?? (region.level &#x3D;&#x3D;&#x3D; &#x27;village&#x27; ? region.name : undefined),
+    });
+  }
+
+  onRegionFocus(region: any, event: FocusEvent): void {
+    this.onRegionHover(region);
+    const mark &#x3D; event.currentTarget as SVGElement;
+    const containerEl &#x3D; this.container()?.nativeElement as HTMLElement | undefined;
+    if (!containerEl) return;
+    const containerRect &#x3D; containerEl.getBoundingClientRect();
+    const markRect &#x3D; mark.getBoundingClientRect();
+    this.tooltipX.set(markRect.left + markRect.width / 2 - containerRect.left);
+    this.tooltipY.set(markRect.top + markRect.height / 2 - containerRect.top);
+  }
+
+  drillIntoRegion(region: { id: string }): void {
+    const childExists &#x3D; this.boundaries().some(boundary &#x3D;&gt; boundary.parentId &#x3D;&#x3D;&#x3D; region.id);
+    if (!childExists) return;
+    const selected &#x3D; this.visibleBoundaries().find(boundary &#x3D;&gt; boundary.id &#x3D;&#x3D;&#x3D; region.id);
+    if (!selected) return;
+    this.drillPath.update(path &#x3D;&gt; [...path, selected]);
+    this.resetView();
+    this.hoveredRegionId.set(null);
+    this.tooltip.set(null);
+  }
+
+  drillTo(index: number): void {
+    this.drillPath.update(path &#x3D;&gt; path.slice(0, index + 1));
+    this.resetView();
+    this.hoveredRegionId.set(null);
+    this.tooltip.set(null);
+  }
+
+  zoomIn(): void {
+    this.zoomAt(1.25, this.containerWidth() / 2, this.height() / 2);
+  }
+
+  zoomOut(): void {
+    this.zoomAt(1 / 1.25, this.containerWidth() / 2, this.height() / 2);
+  }
+
+  resetView(): void {
+    this.zoom.set(this.minZoom);
+    this.pan.set({ x: 0, y: 0 });
+  }
+
+  onMapWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const bounds &#x3D; (event.currentTarget as SVGSVGElement).getBoundingClientRect();
+    const factor &#x3D; event.deltaY &lt; 0 ? 1.15 : 1 / 1.15;
+    this.zoomAt(factor, event.clientX - bounds.left, event.clientY - bounds.top);
+  }
+
+  onMapPointerDown(event: PointerEvent): void {
+    const svg &#x3D; this.svgEl()?.nativeElement;
+    if (event.button !&#x3D;&#x3D; 0 || !svg?.contains(event.target as Node)) return;
+    const { x, y } &#x3D; this.pan();
+    const target &#x3D; event.target as Element;
+    this.panStart &#x3D; {
+      clientX: event.clientX,
+      clientY: event.clientY,
+      x,
+      y,
+      startedOnRegion: target.classList?.contains(&#x27;map-region&#x27;) ?? false,
+    };
+  }
+
+  onMapPointerMove(event: PointerEvent): void {
+    if (!this.panStart) return;
+    const deltaX &#x3D; event.clientX - this.panStart.clientX;
+    const deltaY &#x3D; event.clientY - this.panStart.clientY;
+    if (!this.isPanning() &amp;&amp; Math.hypot(deltaX, deltaY) &lt; 4) return;
+    if (!this.isPanning()) {
+      this.isPanning.set(true);
+      this.svgEl()?.nativeElement.setPointerCapture(event.pointerId);
+    }
+    this.pan.set({
+      x: this.panStart.x + deltaX,
+      y: this.panStart.y + deltaY,
+    });
+    event.preventDefault();
+  }
+
+  onMapPointerUp(event: PointerEvent): void {
+    if (!this.panStart) return;
+    const startedOnRegion &#x3D; this.panStart.startedOnRegion;
+    const wasPanning &#x3D; this.isPanning();
+    this.panStart &#x3D; null;
+    this.isPanning.set(false);
+    const svg &#x3D; this.svgEl()?.nativeElement;
+    if (wasPanning &amp;&amp; svg?.hasPointerCapture(event.pointerId)) svg.releasePointerCapture(event.pointerId);
+    if (wasPanning &amp;&amp; startedOnRegion) {
+      this.suppressRegionClick &#x3D; true;
+      setTimeout(() &#x3D;&gt; (this.suppressRegionClick &#x3D; false), 0);
+    }
+  }
+
+  onRegionClick(region: { id: string }): void {
+    if (this.suppressRegionClick) {
+      this.suppressRegionClick &#x3D; false;
+      return;
+    }
+    this.drillIntoRegion(region);
+  }
+
+  private panStart: { clientX: number; clientY: number; x: number; y: number; startedOnRegion: boolean } | null &#x3D; null;
+  private suppressRegionClick &#x3D; false;
+
+  private zoomAt(factor: number, x: number, y: number): void {
+    const currentZoom &#x3D; this.zoom();
+    const nextZoom &#x3D; Math.max(this.minZoom, Math.min(this.maxZoom, currentZoom * factor));
+    if (nextZoom &#x3D;&#x3D;&#x3D; currentZoom) return;
+    if (nextZoom &#x3D;&#x3D;&#x3D; this.minZoom) {
+      this.resetView();
+      return;
+    }
+
+    const ratio &#x3D; nextZoom / currentZoom;
+    const centerX &#x3D; this.containerWidth() / 2;
+    const centerY &#x3D; this.height() / 2;
+    const currentPan &#x3D; this.pan();
+    this.pan.set({
+      x: x - centerX - ratio * (x - centerX - currentPan.x),
+      y: y - centerY - ratio * (y - centerY - currentPan.y),
+    });
+    this.zoom.set(nextZoom);
+  }
+
+  accessibleLocationLabel(location: ChoroplethLocation): string {
+    const hierarchy &#x3D; [location.state, location.district, location.village].filter(Boolean).join(&#x27;, &#x27;);
+    return &#x60;${location.label}; latitude ${location.lat}, longitude ${location.lng}${hierarchy ? &#x60;; ${hierarchy}&#x60; : &#x27;&#x27;}&#x60;;
+  }
+
+  onLocationHover(location: ChoroplethLocation): void {
+    this.hoveredRegionId.set(null);
+    this.hoveredLocationId.set(location.id);
+    this.tooltip.set({
+      name: location.label,
+      value: location.value,
+      label: location.value &#x3D;&#x3D;&#x3D; undefined ? undefined : &#x27;Value&#x27;,
+      color: location.color || &#x27;#f97316&#x27;,
+      lat: location.lat,
+      lng: location.lng,
+      state: location.state,
+      district: location.district,
+      village: location.village,
+    });
+  }
+
+  onLocationFocus(location: ChoroplethLocation, event: FocusEvent): void {
+    this.onLocationHover(location);
+    const mark &#x3D; event.currentTarget as SVGElement;
+    const containerEl &#x3D; this.container()?.nativeElement as HTMLElement | undefined;
+    if (!containerEl) return;
+    const containerRect &#x3D; containerEl.getBoundingClientRect();
+    const markRect &#x3D; mark.getBoundingClientRect();
+    this.tooltipX.set(markRect.left + markRect.width / 2 - containerRect.left);
+    this.tooltipY.set(markRect.top + markRect.height / 2 - containerRect.top);
+  }
+
+  onRegionMouseMove(event: MouseEvent) {
+    const containerEl &#x3D; this.container()?.nativeElement;
+    if (containerEl) {
+      const rect &#x3D; containerEl.getBoundingClientRect();
+      this.tooltipX.set(event.clientX - rect.left);
+      this.tooltipY.set(event.clientY - rect.top);
+    }
+  }
+
+  onMouseLeave() {
+    this.hoveredRegionId.set(null);
+    this.hoveredLocationId.set(null);
+    this.tooltip.set(null);
+  }
+
+  onExport(type: ExportFormat): void {
+    if (type &#x3D;&#x3D;&#x3D; &#x27;json&#x27;) this.exportToJson();
+    else if (type &#x3D;&#x3D;&#x3D; &#x27;csv&#x27;) this.exportToCsv();
+    else if (type &#x3D;&#x3D;&#x3D; &#x27;svg&#x27;) this.exportToSvg();
+    else if (type &#x3D;&#x3D;&#x3D; &#x27;pdf&#x27;) this.exportToPdf();
+  }
+
+  exportToJson(): void {
+    const data &#x3D; this.data();
+    if (!data.length) return;
+    this.exportSvc.downloadJson(data, &#x27;choropleth-data.json&#x27;);
+  }
+
+  exportToCsv(): void {
+    const data &#x3D; this.data();
+    if (!data.length) return;
+    const headers &#x3D; [&#x27;RegionId&#x27;, &#x27;Value&#x27;, &#x27;Label&#x27;];
+    const rows &#x3D; data.map(d &#x3D;&gt; [d.regionId, d.value, d.label || &#x27;&#x27;]);
+    this.exportSvc.downloadCsv(headers, rows, &#x27;choropleth-data.csv&#x27;);
+  }
+
+  exportToSvg(): void {
+    this.exportSvc.downloadSvg(this.svgEl()?.nativeElement, &#x27;choropleth-map.svg&#x27;);
+  }
+
+  exportToPdf(): void {
+    this.exportSvc.downloadPdf(this.svgEl()?.nativeElement, &#x27;Choropleth Map&#x27;, &#x27;choropleth-map.pdf&#x27;);
+  }
+
+  private interpolateColor(color1: string, color2: string, factor: number): string {
+    const c1 &#x3D; this.parseHex(color1);
+    const c2 &#x3D; this.parseHex(color2);
+    const r &#x3D; Math.round(c1.r + factor * (c2.r - c1.r));
+    const g &#x3D; Math.round(c1.g + factor * (c2.g - c1.g));
+    const b &#x3D; Math.round(c1.b + factor * (c2.b - c1.b));
+    return &#x60;rgb(${r}, ${g}, ${b})&#x60;;
+  }
+
+  private parseHex(hex: string) {
+    let clean &#x3D; hex.replace(&#x27;#&#x27;, &#x27;&#x27;);
+    if (clean.length &#x3D;&#x3D;&#x3D; 3) {
+      clean &#x3D; clean
+        .split(&#x27;&#x27;)
+        .map(c &#x3D;&gt; c + c)
+        .join(&#x27;&#x27;);
+    }
+    const num &#x3D; parseInt(clean, 16);
+    return {
+      r: (num &gt;&gt; 16) &amp; 255,
+      g: (num &gt;&gt; 8) &amp; 255,
+      b: num &amp; 255,
+    };
+  }
+
+  readonly fmtNum &#x3D; fmtNum;
+}
+</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'ChoroplethBoundary.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+       <script nomodule src="../js/menu-wc_es5.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>
