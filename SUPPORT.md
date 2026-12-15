@@ -31,12 +31,12 @@ The CI compatibility matrix additionally sets `ANGULAR_MAJOR=20` and
 
 ## Platform and accessibility status
 
-| Capability                | Status                                   |
-| ------------------------- | ---------------------------------------- |
-| Server-side rendering     | Not assessed as a library-wide guarantee |
-| Hydration                 | Not assessed                             |
-| Zoneless Angular          | Not assessed                             |
-| Accessibility conformance | Not audited for WCAG conformance         |
+| Capability                | Status                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| Server-side rendering     | Module-level SSR smoke check (`npm run ssr:check`) passes across all 15 FESM2022 bundles; full runtime SSR not assessed as a library-wide guarantee |
+| Hydration                 | Not assessed                                                                             |
+| Zoneless Angular          | Not assessed                                                                             |
+| Accessibility conformance | Not audited for WCAG conformance                                                         |
 
 Individual components include keyboard, labeling, and assistive-technology
 behavior, but support varies by component. Consult each component's demo and

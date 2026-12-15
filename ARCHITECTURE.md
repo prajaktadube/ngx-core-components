@@ -95,17 +95,14 @@
 
 ---
 
-## 7. Inline Component Styles
+## 7. Co-located Styles with Modular Extraction for Large Components
 
-**Decision:** Component CSS is defined inline in the `styles` array, not in separate `.css` files.
+**Decision:** Standard components define CSS inline in `@Component({ styles: [...] })`, while large, multi-part components (`DataGridComponent`, `FormDesignerComponent`) extract dedicated `.html`/`.scss` files, standalone sub-components, and pure utility modules.
 
 **Rationale:**
-- Single-file components are easier to review and maintain
-- No file lookup overhead when exploring a component
-- Styles are co-located with the template and logic
-- Angular's view encapsulation still applies (emulated by default)
-
-**Trade-off:** Large components (e.g., DataGrid at ~4K lines) may benefit from extraction in future refactoring.
+- Single-file components keep small widgets easy to review and maintain without file-lookup overhead
+- Extracting complex templates, stylesheets, and sub-components keeps component stylesheets within Angular's `16 kB` `anyComponentStyle` budget
+- Angular's view encapsulation applies consistently in both inline and external stylesheets
 
 ---
 
@@ -176,9 +173,14 @@ projects/ngx-core-components/
 ├── navigation/                   ← Secondary entry point
 ├── ai/                           ← Secondary entry point
 ├── barcodes/                     ← Secondary entry point
-├── schematics/                   ← ng-add schematic
+├── i18n/                         ← Secondary entry point (locales & RTL helpers)
+├── testing/                      ← Secondary entry point (CDK/unit-test harnesses)
+├── unstyled/                     ← Secondary entry point (headless ARIA directives)
+├── schematics/                   ← ng-add, ng-update, and feature schematics
 ├── themes/
-│   └── theme.css                 ← Design tokens (light + dark)
+│   ├── theme.css                 ← Design tokens (light + dark, density, high-contrast)
+│   ├── design-tokens.json        ← Machine-readable token definitions
+│   └── tailwind-v4.css           ← Tailwind CSS v4 @theme bridge
 ├── package.json
 └── ng-package.json
 ```

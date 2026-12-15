@@ -7,8 +7,10 @@ Purpose: quick, actionable instructions so an AI agent can be productive in this
 - Start demo app: `npm start` (runs `ng serve` — serves `projects/demo`).
 - Run tests: `npm test` (one-shot Karma + Jasmine suites for library and demo).
 - Run individual suites: `npm run test:lib` or `npm run test:demo` (watch mode).
-- Build library: `npm run build` (calls `ng build` which builds the `ngx-core-components` library via ng-packagr).
+- Build library and demo: `npm run build` (`build:lib` builds `ngx-core-components` and regenerates DevEx artifacts; `build:demo` builds the demo app).
 - Watch builds: `npm run watch` (incremental dev builds).
+- Lint and formatting: `npm run lint` (ESLint) and `npm run format:check` (Prettier).
+- Package, SSR, size, and consumer checks: `npm run metadata:check`, `npm run ssr:check`, `npm run size`, `npm run test:consumer`, `npm run build-storybook`.
 
 2. Key locations
 
@@ -27,5 +29,3 @@ Purpose: quick, actionable instructions so an AI agent can be productive in this
 
 - Project README: see [README.md](README.md)
 - Package manifest: [package.json](package.json)
-
-If you want, I can also add a short `.github/copilot-instructions.md` or create a small skill for release and CI workflows — tell me which next.

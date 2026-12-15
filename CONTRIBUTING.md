@@ -73,6 +73,21 @@ npm run build:lib
 npm run build:demo
 ```
 
+### CI Quality, Formatting, SSR, and Size Checks
+
+Run the same verification gates enforced by `.github/workflows/ci.yml`:
+
+```bash
+npm run metadata:check
+npm run lint
+npm run format:check
+npm run ssr:check
+npm run size
+npm run build-storybook
+```
+
+Karma coverage floors in `karma.conf.js` currently enforce at least **31% statements**, **14% branches**, **19% functions**, and **34% lines** globally.
+
 To verify that the packed npm artifact resolves outside workspace TypeScript
 aliases, install it in a temporary Angular consumer and run a production build:
 
@@ -104,7 +119,8 @@ When adding or modifying components, please adhere to our strict design standard
 1. **Branch Naming**: Use descriptive branch names like `feat/chart-hover` or `fix/tabs-focus`.
 2. **Commit Messages**: Follow standard conventional commits format (e.g. `feat: add radial bar gradients`, `fix: correct gauge dial rotation`).
 3. **Checklist**:
-   - Verify that `npm run build` succeeds completely.
-   - Verify that `npm test` runs with 100% success.
+   - Verify that `npm run build`, `npm run metadata:check`, `npm run lint`, `npm run format:check`, and `npm run ssr:check` succeed cleanly.
+   - Verify that `npm test` runs with 100% success and satisfies `karma.conf.js` coverage thresholds.
+   - Verify `npm run size` and `npm run test:consumer`.
    - Check styling compatibility with light/dark theme CSS tokens.
    - Verify keyboard focus accessibility visual rings.

@@ -42,7 +42,7 @@ import { NgxComponentTestHarness } from 'ngx-core-components/testing';
 import { NgxHeadlessSwitchDirective } from 'ngx-core-components/unstyled';
 ```
 
-The root [README](../../README.md) is the source of truth for the complete component list across all entry points (plus primary-entry `TooltipDirective` and `PopoverComponent`).
+The root [README](../../README.md) is the source of truth for the complete component list across all entry points (plus primary-entry `TooltipDirective`, `PopoverComponent`, `NgxThemeService`, and `provideNgxTheme`).
 
 ## Quick Start (Reactive Forms)
 
@@ -71,10 +71,11 @@ export class ProfileFormComponent {
 
 ## Integration Notes
 
-- **Theming**: Import the default token sheet (`ngx-core-components/themes/theme.css`) or override `--ngx-*` CSS custom properties in your global stylesheet. See the [Theming Guide](https://github.com/prajaktadube/ngx-core-components/blob/main/THEMING.md).
+- **Theming**: Import the default token sheet (`ngx-core-components/themes/theme.css`), optional Tailwind v4 bridge (`ngx-core-components/themes/tailwind-v4.css`), or configure runtime light/dark/density/high-contrast modes with `NgxThemeService` / `provideNgxTheme`. See the [Theming Guide](https://github.com/prajaktadube/ngx-core-components/blob/main/THEMING.md).
 - **Internationalization (`ngx-core-components/i18n`)**: Use `provideNgxI18n(partialOverrides)` or `provideNgxLocale('es' | 'fr' | 'de' | 'ja' | 'ar')` to customize component labels and RTL support.
-- **Testing (`ngx-core-components/testing`)**: Use `NgxComponentTestHarness` and typed harnesses (`NgxDataGridHarness`, `NgxDropdownHarness`, `NgxDatePickerHarness`, `NgxDialogHarness`, `NgxFormBuilderHarness`) in consumer specs.
-- **SSR**: Guard browser-only consumer code (clipboard, storage, direct DOM access) with Angular's `isPlatformBrowser(inject(PLATFORM_ID))`. See [Support Status](https://github.com/prajaktadube/ngx-core-components/blob/main/SUPPORT.md).
+- **Overlays & Dialogs (`ngx-core-components/dialog`)**: Use `DialogService` (`open`, `confirm`, `prompt`) and `NgxOverlayService` for focus-managed modal and overlay stacking.
+- **Testing (`ngx-core-components/testing`)**: Use `NgxComponentTestHarness` and typed harnesses (`NgxDataGridHarness`, `NgxDropdownHarness`, `NgxDatePickerHarness`, `NgxDialogHarness`, `NgxFormBuilderHarness`, `NgxButtonHarness`, `NgxTextBoxHarness`, `NgxMultiSelectHarness`, `NgxTabStripHarness`, `NgxPaginatorHarness`, `NgxStepperHarness`, `NgxDrawerHarness`, `NgxNotificationHarness`) in consumer specs.
+- **SSR**: All 15 FESM2022 bundles pass module-level SSR smoke evaluation (`npm run ssr:check`); guard browser-only consumer code (clipboard, storage, direct DOM access) with Angular's `isPlatformBrowser(inject(PLATFORM_ID))`. See [Support Status](https://github.com/prajaktadube/ngx-core-components/blob/main/SUPPORT.md).
 
 ## Documentation & Playground
 
