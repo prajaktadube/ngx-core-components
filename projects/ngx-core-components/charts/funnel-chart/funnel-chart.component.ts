@@ -599,7 +599,7 @@ export class FunnelChartComponent {
     printWindow.document.close();
   }
 
-  onMouseMove(event: MouseEvent, index: number): void {
+  onMouseMove(event: MouseEvent, _index: number): void {
     const el = event.currentTarget as SVGElement;
     const parentRect = el.parentElement?.parentElement?.getBoundingClientRect();
     if (parentRect) {

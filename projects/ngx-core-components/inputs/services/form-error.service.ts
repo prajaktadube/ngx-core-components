@@ -14,10 +14,10 @@ export interface FormErrorMessages {
 export const DEFAULT_FORM_ERROR_MESSAGES: FormErrorMessages = {
   required: 'This field is required',
   email: 'Please enter a valid email address',
-  minlength: (err) => `Minimum ${err.requiredLength} characters required`,
-  maxlength: (err) => `Maximum ${err.requiredLength} characters allowed`,
-  min: (err) => `Value must be at least ${err.min}`,
-  max: (err) => `Value must not exceed ${err.max}`,
+  minlength: err => `Minimum ${err.requiredLength} characters required`,
+  maxlength: err => `Maximum ${err.requiredLength} characters allowed`,
+  min: err => `Value must be at least ${err.min}`,
+  max: err => `Value must not exceed ${err.max}`,
   pattern: 'Invalid format',
 };
 

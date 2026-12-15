@@ -66,7 +66,10 @@ const meta: Meta<TimelineComponent> = {
   argTypes: {
     items: { control: 'object', description: 'Array of TimelineItem objects' },
     orientation: { control: 'radio', options: ['vertical', 'horizontal'], description: 'Timeline layout direction' },
-    alternating: { control: 'boolean', description: 'Alternate cards left/right (vertical) or top/bottom (horizontal)' },
+    alternating: {
+      control: 'boolean',
+      description: 'Alternate cards left/right (vertical) or top/bottom (horizontal)',
+    },
     clickable: { control: 'boolean', description: 'Enable click interaction on timeline items' },
   },
 };
@@ -128,11 +131,46 @@ export const Clickable: Story = {
 export const StatusVariants: Story = {
   args: {
     items: [
-      { id: 1, title: 'Success Event', description: 'This item uses the success status.', timestamp: '2024-01-01', icon: '✅', status: 'success' },
-      { id: 2, title: 'Warning Event', description: 'This item uses the warning status.', timestamp: '2024-02-01', icon: '⚠️', status: 'warning' },
-      { id: 3, title: 'Error Event', description: 'This item uses the error status.', timestamp: '2024-03-01', icon: '❌', status: 'error' },
-      { id: 4, title: 'Info Event', description: 'This item uses the info status.', timestamp: '2024-04-01', icon: 'ℹ️', status: 'info' },
-      { id: 5, title: 'Default Event', description: 'This item uses the default status.', timestamp: '2024-05-01', icon: '📌', status: 'default' },
+      {
+        id: 1,
+        title: 'Success Event',
+        description: 'This item uses the success status.',
+        timestamp: '2024-01-01',
+        icon: '✅',
+        status: 'success',
+      },
+      {
+        id: 2,
+        title: 'Warning Event',
+        description: 'This item uses the warning status.',
+        timestamp: '2024-02-01',
+        icon: '⚠️',
+        status: 'warning',
+      },
+      {
+        id: 3,
+        title: 'Error Event',
+        description: 'This item uses the error status.',
+        timestamp: '2024-03-01',
+        icon: '❌',
+        status: 'error',
+      },
+      {
+        id: 4,
+        title: 'Info Event',
+        description: 'This item uses the info status.',
+        timestamp: '2024-04-01',
+        icon: 'ℹ️',
+        status: 'info',
+      },
+      {
+        id: 5,
+        title: 'Default Event',
+        description: 'This item uses the default status.',
+        timestamp: '2024-05-01',
+        icon: '📌',
+        status: 'default',
+      },
     ],
     orientation: 'vertical',
     alternating: false,

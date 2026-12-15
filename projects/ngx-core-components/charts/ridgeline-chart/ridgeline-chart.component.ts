@@ -8,7 +8,6 @@ import {
   inject,
   DestroyRef,
   viewChild,
-  HostListener,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
 import { ChartExportMenuComponent } from '../shared/chart-export-menu.component';

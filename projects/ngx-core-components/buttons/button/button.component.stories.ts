@@ -7,19 +7,19 @@ const meta = {
   argTypes: {
     type: {
       control: 'select',
-      options: ["button","submit","reset"],
+      options: ['button', 'submit', 'reset'],
     },
     badge: {
       control: 'select',
-      options: ["string","number"],
+      options: ['string', 'number'],
     },
     badgePosition: {
       control: 'select',
-      options: ["top-right","inline"],
+      options: ['top-right', 'inline'],
     },
     badgeVariant: {
       control: 'select',
-      options: ["danger","warning","info","success"],
+      options: ['danger', 'warning', 'info', 'success'],
     },
   },
 };

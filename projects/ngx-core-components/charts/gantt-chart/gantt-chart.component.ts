@@ -47,14 +47,7 @@ import { GanttScaleService } from './services/gantt-scale.service';
 import { GanttLayoutService, FlatRow } from './services/gantt-layout.service';
 import { GanttKeyboardService } from './services/gantt-keyboard.service';
 import { GanttPrintService } from './services/gantt-print.service';
-import {
-  getDateRange,
-  getColumnDates,
-  isWeekend,
-  startOfDay,
-  addDays,
-  addHours,
-} from './utils/date-utils';
+import { getDateRange, getColumnDates, isWeekend, startOfDay, addDays, addHours } from './utils/date-utils';
 import { Rect, computeDependencyPath } from './utils/svg-utils';
 
 @Component({
@@ -64,28 +57,53 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
   providers: [GanttScaleService, GanttLayoutService, GanttKeyboardService, GanttPrintService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="k-gantt" [class.k-gantt-dark]="mergedConfig().styleOptions.defaultTheme === 'dark'" [class.k-no-grid]="!mergedConfig().showGrid" [style]="themeVars()" (keydown)="onKeyDown($event)">
-
+    <div
+      class="k-gantt"
+      [class.k-gantt-dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+      [class.k-no-grid]="!mergedConfig().showGrid"
+      [style]="themeVars()"
+      (keydown)="onKeyDown($event)"
+    >
       @if (mergedConfig().showToolbar) {
         <div class="k-gantt-toolbar">
           <div class="k-toolbar-group k-toolbar-views">
             @for (vt of mergedConfig().toolbarOptions.viewTypes; track vt) {
-              <button class="k-toolbar-btn" [class.k-active]="mergedConfig().zoomLevel === vt" (click)="onToolbarViewChange(vt)">{{ getViewLabel(vt) }}</button>
+              <button
+                class="k-toolbar-btn"
+                [class.k-active]="mergedConfig().zoomLevel === vt"
+                (click)="onToolbarViewChange(vt)"
+              >
+                {{ getViewLabel(vt) }}
+              </button>
             }
           </div>
           <div class="k-toolbar-group">
-            <button class="k-toolbar-btn" (click)="scrollToToday()" [title]="i18n.gantt.today">{{ i18n.gantt.today }}</button>
+            <button class="k-toolbar-btn" (click)="scrollToToday()" [title]="i18n.gantt.today">
+              {{ i18n.gantt.today }}
+            </button>
             @if (mergedConfig().collapsible) {
               <button class="k-toolbar-btn" (click)="expandAll()">Expand</button>
               <button class="k-toolbar-btn" (click)="collapseAll()">Collapse</button>
             }
           </div>
           <div class="k-toolbar-group">
-            <button class="k-toolbar-btn" [class.k-active]="showCriticalPath()" (click)="toggleCriticalPath()" [title]="i18n.gantt.criticalPath">📌 {{ i18n.gantt.criticalPath }}</button>
+            <button
+              class="k-toolbar-btn"
+              [class.k-active]="showCriticalPath()"
+              (click)="toggleCriticalPath()"
+              [title]="i18n.gantt.criticalPath"
+            >
+              📌 {{ i18n.gantt.criticalPath }}
+            </button>
           </div>
           @if (isDragToZoomEnabled()) {
             <div class="k-toolbar-group k-toolbar-zoom" style="margin-left: auto;">
-              <button class="k-toolbar-btn k-zoom-mode-btn" [class.k-active]="isAreaZoomMode()" (click)="toggleAreaZoomMode()" title="Toggle Area Selection Zoom">
+              <button
+                class="k-toolbar-btn k-zoom-mode-btn"
+                [class.k-active]="isAreaZoomMode()"
+                (click)="toggleAreaZoomMode()"
+                title="Toggle Area Selection Zoom"
+              >
                 🔍 Area Zoom
               </button>
               @if (isZoomed()) {
@@ -103,17 +121,25 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
           <div class="k-treelist-header" [style.height.px]="mergedConfig().headerHeight">
             <table class="k-treelist-header-table">
               <colgroup>
-                @for (col of sidebarColumns(); track col.header + '-' + $index) { <col [style.width.px]="col.width"/> }
+                @for (col of sidebarColumns(); track col.header + '-' + $index) {
+                  <col [style.width.px]="col.width" />
+                }
               </colgroup>
-              <thead><tr>
-                @for (col of sidebarColumns(); track col.header + '-' + $index) { <th class="k-header-cell">{{ col.header }}</th> }
-              </tr></thead>
+              <thead>
+                <tr>
+                  @for (col of sidebarColumns(); track col.header + '-' + $index) {
+                    <th class="k-header-cell">{{ col.header }}</th>
+                  }
+                </tr>
+              </thead>
             </table>
           </div>
           <div class="k-treelist-content" #treelistContent (wheel)="onTreelistWheel($event)">
             <table class="k-treelist-table">
               <colgroup>
-                @for (col of sidebarColumns(); track col.header + '-' + $index) { <col [style.width.px]="col.width"/> }
+                @for (col of sidebarColumns(); track col.header + '-' + $index) {
+                  <col [style.width.px]="col.width" />
+                }
               </colgroup>
               <tbody>
                 @if (mergedConfig().virtualScrollEnabled) {
@@ -123,13 +149,25 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                 }
                 @for (row of renderedRows(); track row.task.id; let i = $index) {
                   @let actualIdx = mergedConfig().virtualScrollEnabled ? virtualRange().start + i : i;
-                  <tr class="k-treelist-row" [class.k-group-header-row]="row.isGroupHeader" [style.height.px]="mergedConfig().rowHeight"
-                    [class.k-alt]="mergedConfig().enableAlternateRowColor && actualIdx % 2 === 1 && !row.isGroupHeader" [class.k-selected]="isTaskSelected(row.task.id)" [class.k-hover]="hoveredTaskId() === row.task.id"
-                    (mouseenter)="hoveredTaskId.set(row.task.id)" (mouseleave)="hoveredTaskId.set(null)" (click)="onRowClick(row.task, $event)">
+                  <tr
+                    class="k-treelist-row"
+                    [class.k-group-header-row]="row.isGroupHeader"
+                    [style.height.px]="mergedConfig().rowHeight"
+                    [class.k-alt]="mergedConfig().enableAlternateRowColor && actualIdx % 2 === 1 && !row.isGroupHeader"
+                    [class.k-selected]="isTaskSelected(row.task.id)"
+                    [class.k-hover]="hoveredTaskId() === row.task.id"
+                    (mouseenter)="hoveredTaskId.set(row.task.id)"
+                    (mouseleave)="hoveredTaskId.set(null)"
+                    (click)="onRowClick(row.task, $event)"
+                  >
                     @if (row.isGroupHeader) {
                       <td class="k-treelist-cell k-group-cell" [attr.colspan]="sidebarColumns().length">
                         @if (mergedConfig().collapsible) {
-                          <button class="k-collapse-btn" (click)="onToggleGroupCollapse(row.group!); $event.stopPropagation()" [attr.aria-expanded]="row.group!.expanded !== false">
+                          <button
+                            class="k-collapse-btn"
+                            (click)="onToggleGroupCollapse(row.group!); $event.stopPropagation()"
+                            [attr.aria-expanded]="row.group!.expanded !== false"
+                          >
                             <span class="k-icon" [class.k-collapsed]="row.group!.expanded === false">&#9660;</span>
                           </button>
                         }
@@ -137,38 +175,78 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                       </td>
                     } @else {
                       @for (col of sidebarColumns(); track col.header + '-' + $index; let colIndex = $index) {
-                        <td class="k-treelist-cell" [class.k-name-cell]="isNameColumn(col, colIndex)" [class.k-date-cell]="isDateColumn(col)" [class.k-pct-cell]="isProgressColumn(col)">
+                        <td
+                          class="k-treelist-cell"
+                          [class.k-name-cell]="isNameColumn(col, colIndex)"
+                          [class.k-date-cell]="isDateColumn(col)"
+                          [class.k-pct-cell]="isProgressColumn(col)"
+                        >
                           @if (isNameColumn(col, colIndex)) {
                             @if (mergedConfig().tableDraggable && row.task.itemDraggable !== false) {
-                              <span class="k-drag-handle" draggable="true" (dragstart)="onTableDragStart($event, row)" (dragend)="onTableDragEnd($event, row)" title="Drag to reorder">&#8942;&#8942;</span>
+                              <span
+                                class="k-drag-handle"
+                                draggable="true"
+                                (dragstart)="onTableDragStart($event, row)"
+                                (dragend)="onTableDragEnd($event, row)"
+                                title="Drag to reorder"
+                                >&#8942;&#8942;</span
+                              >
                             }
                             <span class="k-indent" [style.width.px]="row.depth * 20"></span>
                             @if (row.hasChildren && mergedConfig().collapsible) {
-                              <button class="k-collapse-btn" (click)="onToggleCollapse(row.task.id); $event.stopPropagation()" [attr.aria-expanded]="!row.task.collapsed">
+                              <button
+                                class="k-collapse-btn"
+                                (click)="onToggleCollapse(row.task.id); $event.stopPropagation()"
+                                [attr.aria-expanded]="!row.task.collapsed"
+                              >
                                 <span class="k-icon" [class.k-collapsed]="row.task.collapsed">&#9660;</span>
                               </button>
-                            } @else { <span class="k-collapse-spacer"></span> }
-                            @if (row.task.isMilestone) { <span class="k-milestone-icon">&#9670;</span> }
+                            } @else {
+                              <span class="k-collapse-spacer"></span>
+                            }
+                            @if (row.task.isMilestone) {
+                              <span class="k-milestone-icon">&#9670;</span>
+                            }
                             <div class="k-name-wrapper">
-                              <span class="k-task-name" [class.k-summary-name]="row.hasChildren" [title]="row.task.name">{{ row.task.name }}</span>
+                              <span
+                                class="k-task-name"
+                                [class.k-summary-name]="row.hasChildren"
+                                [title]="row.task.name"
+                                >{{ row.task.name }}</span
+                              >
                               @if (getUniqueExtraTasks(row).length > 0) {
                                 <div class="k-extra-tasks-chips">
                                   @for (extra of getUniqueExtraTasks(row); track extra.id) {
-                                    <span class="k-extra-task-chip" [style.background]="extra.color || '#6c757d'" [title]="extra.name">{{ extra.name.length > 14 ? extra.name.slice(0, 14) + '\u2026' : extra.name }}</span>
+                                    <span
+                                      class="k-extra-task-chip"
+                                      [style.background]="extra.color || '#6c757d'"
+                                      [title]="extra.name"
+                                      >{{ extra.name.length > 14 ? extra.name.slice(0, 14) + '…' : extra.name }}</span
+                                    >
                                   }
                                 </div>
                               }
                             </div>
                           } @else if (isProgressColumn(col) && row.extraTasks.length > 0) {
-                            <span class="k-multi-pct" [title]="getRowProgressTitle(row)">~{{ getRowAvgProgress(row) }}%</span>
-                          } @else { {{ getSidebarCellValue(row, col) }} }
+                            <span class="k-multi-pct" [title]="getRowProgressTitle(row)"
+                              >~{{ getRowAvgProgress(row) }}%</span
+                            >
+                          } @else {
+                            {{ getSidebarCellValue(row, col) }}
+                          }
                         </td>
                       }
                     }
                   </tr>
                 }
                 @if (mergedConfig().virtualScrollEnabled) {
-                  <tr [style.height.px]="(visibleRows().length > virtualRange().end) ? (visibleRows().length - virtualRange().end) * mergedConfig().rowHeight : 0">
+                  <tr
+                    [style.height.px]="
+                      visibleRows().length > virtualRange().end
+                        ? (visibleRows().length - virtualRange().end) * mergedConfig().rowHeight
+                        : 0
+                    "
+                  >
                     <td [attr.colspan]="sidebarColumns().length" style="padding:0; border:none; height: inherit;"></td>
                   </tr>
                 }
@@ -177,132 +255,279 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
           </div>
         </div>
 
-        <div class="k-splitbar" (pointerdown)="onSplitBarDown($event)"><span class="k-splitbar-icon">&#8942;</span></div>
+        <div class="k-splitbar" (pointerdown)="onSplitBarDown($event)">
+          <span class="k-splitbar-icon">&#8942;</span>
+        </div>
 
         <div class="k-gantt-timeline">
           <div class="k-timeline-header" [style.height.px]="mergedConfig().headerHeight">
-            <div class="k-timeline-header-wrap" [style.width.px]="totalWidth()" [style.margin-left.px]="-(scrollLeft())">
+            <div class="k-timeline-header-wrap" [style.width.px]="totalWidth()" [style.margin-left.px]="-scrollLeft()">
               <div class="k-header-row k-header-primary">
                 @for (group of primaryHeaderGroups(); track group.label + group.x) {
-                  <div class="k-header-group-cell" [style.left.px]="group.x" [style.width.px]="group.width">{{ group.label }}</div>
+                  <div class="k-header-group-cell" [style.left.px]="group.x" [style.width.px]="group.width">
+                    {{ group.label }}
+                  </div>
                 }
               </div>
               <div class="k-header-row k-header-secondary">
                 @for (col of headerColumns(); track col.x) {
-                  <div class="k-header-tick-cell" [style.left.px]="col.x" [style.width.px]="col.width" [class.k-weekend]="col.isWeekend" [class.k-today-header]="col.isToday">{{ col.label }}</div>
+                  <div
+                    class="k-header-tick-cell"
+                    [style.left.px]="col.x"
+                    [style.width.px]="col.width"
+                    [class.k-weekend]="col.isWeekend"
+                    [class.k-today-header]="col.isToday"
+                  >
+                    {{ col.label }}
+                  </div>
                 }
               </div>
             </div>
           </div>
 
-          <div class="k-timeline-content" #timelineContent (scroll)="onTimelineScroll()"
+          <div
+            class="k-timeline-content"
+            #timelineContent
+            (scroll)="onTimelineScroll()"
             [class.k-zoom-mode-cursor]="isAreaZoomMode()"
             [class.k-zoom-dragging]="isDraggingZoom()"
-            (pointerdown)="onTimelinePointerDown($event)">
+            (pointerdown)="onTimelinePointerDown($event)"
+          >
             <div class="k-timeline-canvas" [style.width.px]="totalWidth()" [style.height.px]="totalHeight()">
               <div class="k-gantt-rows">
                 @for (row of renderedRows(); track row.task.id; let i = $index) {
                   @let actualIdx = mergedConfig().virtualScrollEnabled ? virtualRange().start + i : i;
-                  <div class="k-gantt-row" [class.k-group-row]="row.isGroupHeader" [style.top.px]="actualIdx * mergedConfig().rowHeight" [style.height.px]="mergedConfig().rowHeight"
-                    [class.k-alt]="mergedConfig().enableAlternateRowColor && actualIdx % 2 === 1 && !row.isGroupHeader" [class.k-hover]="hoveredTaskId() === row.task.id" [class.k-selected]="isTaskSelected(row.task.id)"
-                    (mouseenter)="hoveredTaskId.set(row.task.id)" (mouseleave)="hoveredTaskId.set(null)"
-                    (dragover)="mergedConfig().tableDraggable ? onTableDragOver($event, row) : null" (drop)="mergedConfig().tableDraggable ? onTableDrop($event, row) : null">
-                  </div>
+                  <div
+                    class="k-gantt-row"
+                    [class.k-group-row]="row.isGroupHeader"
+                    [style.top.px]="actualIdx * mergedConfig().rowHeight"
+                    [style.height.px]="mergedConfig().rowHeight"
+                    [class.k-alt]="mergedConfig().enableAlternateRowColor && actualIdx % 2 === 1 && !row.isGroupHeader"
+                    [class.k-hover]="hoveredTaskId() === row.task.id"
+                    [class.k-selected]="isTaskSelected(row.task.id)"
+                    (mouseenter)="hoveredTaskId.set(row.task.id)"
+                    (mouseleave)="hoveredTaskId.set(null)"
+                    (dragover)="mergedConfig().tableDraggable ? onTableDragOver($event, row) : null"
+                    (drop)="mergedConfig().tableDraggable ? onTableDrop($event, row) : null"
+                  ></div>
                 }
               </div>
 
               @if (mergedConfig().showGrid) {
                 <div class="k-gantt-columns">
                   @for (col of headerColumns(); track col.x; let colIndex = $index) {
-                    <div class="k-gantt-column" [style.left.px]="col.x" [style.width.px]="col.width" [style.height.px]="totalHeight()" 
-                      [class.k-weekend-col]="col.isWeekend" [class.k-alt-col]="mergedConfig().enableAlternateColumnColor && colIndex % 2 === 1"></div>
+                    <div
+                      class="k-gantt-column"
+                      [style.left.px]="col.x"
+                      [style.width.px]="col.width"
+                      [style.height.px]="totalHeight()"
+                      [class.k-weekend-col]="col.isWeekend"
+                      [class.k-alt-col]="mergedConfig().enableAlternateColumnColor && colIndex % 2 === 1"
+                    ></div>
                   }
                 </div>
               }
 
               @if (mergedConfig().showTodayMarker && todayX() !== null) {
-                <div class="k-today-marker" [style.left.px]="todayX()" [style.height.px]="totalHeight()"><div class="k-today-indicator"></div></div>
+                <div class="k-today-marker" [style.left.px]="todayX()" [style.height.px]="totalHeight()">
+                  <div class="k-today-indicator"></div>
+                </div>
               }
 
               @if (mergedConfig().showBaseline && baselineItems().length > 0) {
                 <div class="k-gantt-baselines">
                   @for (bl of baselineBars(); track bl.id) {
-                    <div class="k-baseline-bar" [style.top.px]="bl.top" [style.left.px]="bl.left" [style.width.px]="bl.width" [style.height.px]="mergedConfig().barHeight"></div>
+                    <div
+                      class="k-baseline-bar"
+                      [style.top.px]="bl.top"
+                      [style.left.px]="bl.left"
+                      [style.width.px]="bl.width"
+                      [style.height.px]="mergedConfig().barHeight"
+                    ></div>
                   }
                 </div>
               }
 
               <div class="k-gantt-tasks">
                 @for (bar of taskBars(); track bar.task.id) {
-                  <div class="k-task-wrap" [style.top.px]="bar.top" [style.height.px]="mergedConfig().rowHeight" [class]="bar.task.cssClass || ''">
+                  <div
+                    class="k-task-wrap"
+                    [style.top.px]="bar.top"
+                    [style.height.px]="mergedConfig().rowHeight"
+                    [class]="bar.task.cssClass || ''"
+                  >
                     @if (bar.isGroupHeader) {
                     } @else if (bar.task.isMilestone) {
-                      <div class="k-milestone" [style.left.px]="bar.left - 8" [class.k-focused]="keyboardService.focusedTaskId() === bar.task.id" [class.k-selected]="isTaskSelected(bar.task.id)" [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
-                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)" (mousemove)="updateTooltipPosition($event)" (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
-                        (click)="onTaskBarClick(bar.task, $event)" (dblclick)="onTaskBarDblClick(bar.task, $event)" tabindex="0" [attr.aria-label]="'Milestone: ' + bar.task.name">
+                      <div
+                        class="k-milestone"
+                        [style.left.px]="bar.left - 8"
+                        [class.k-focused]="keyboardService.focusedTaskId() === bar.task.id"
+                        [class.k-selected]="isTaskSelected(bar.task.id)"
+                        [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
+                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)"
+                        (mousemove)="updateTooltipPosition($event)"
+                        (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
+                        (click)="onTaskBarClick(bar.task, $event)"
+                        (dblclick)="onTaskBarDblClick(bar.task, $event)"
+                        tabindex="0"
+                        [attr.aria-label]="'Milestone: ' + bar.task.name"
+                      >
                         <div class="k-milestone-diamond" [style.background]="bar.task.color || '#e74c3c'"></div>
                       </div>
                     } @else if (bar.task.type === 'range') {
-                      <div class="k-task k-task-range" [style.left.px]="bar.left" [style.width.px]="bar.width" [style.background]="bar.task.color || '#ff9f73'"
-                        [class.k-selected]="isTaskSelected(bar.task.id)" [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
-                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)" (mousemove)="updateTooltipPosition($event)" (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
-                        (click)="onTaskBarClick(bar.task, $event)" tabindex="0" [attr.aria-label]="bar.task.name">
+                      <div
+                        class="k-task k-task-range"
+                        [style.left.px]="bar.left"
+                        [style.width.px]="bar.width"
+                        [style.background]="bar.task.color || '#ff9f73'"
+                        [class.k-selected]="isTaskSelected(bar.task.id)"
+                        [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
+                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)"
+                        (mousemove)="updateTooltipPosition($event)"
+                        (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
+                        (click)="onTaskBarClick(bar.task, $event)"
+                        tabindex="0"
+                        [attr.aria-label]="bar.task.name"
+                      >
                         <span class="k-task-text">{{ bar.task.name }}</span>
                         @if (mergedConfig().linkable && bar.task.linkable !== false) {
-                          <div class="k-link-connector k-link-start" (pointerdown)="onLinkDragStart($event, bar.task, 'start')"></div>
-                          <div class="k-link-connector k-link-end" (pointerdown)="onLinkDragStart($event, bar.task, 'end')"></div>
+                          <div
+                            class="k-link-connector k-link-start"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'start')"
+                          ></div>
+                          <div
+                            class="k-link-connector k-link-end"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'end')"
+                          ></div>
                         }
                       </div>
                     } @else if (bar.isSummary) {
-                      <div class="k-task-summary" [style.left.px]="bar.left" [style.width.px]="bar.width" [class.k-selected]="isTaskSelected(bar.task.id)" [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
-                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)" (mousemove)="updateTooltipPosition($event)" (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
-                        (click)="onTaskBarClick(bar.task, $event)" tabindex="0">
-                        <div class="k-summary-bar"><div class="k-summary-progress" [style.width.%]="bar.task.progress"></div></div>
-                        <div class="k-summary-left-cap"></div><div class="k-summary-right-cap"></div>
+                      <div
+                        class="k-task-summary"
+                        [style.left.px]="bar.left"
+                        [style.width.px]="bar.width"
+                        [class.k-selected]="isTaskSelected(bar.task.id)"
+                        [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
+                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)"
+                        (mousemove)="updateTooltipPosition($event)"
+                        (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
+                        (click)="onTaskBarClick(bar.task, $event)"
+                        tabindex="0"
+                      >
+                        <div class="k-summary-bar">
+                          <div class="k-summary-progress" [style.width.%]="bar.task.progress"></div>
+                        </div>
+                        <div class="k-summary-left-cap"></div>
+                        <div class="k-summary-right-cap"></div>
                       </div>
                     } @else if (bar.task.subtasks && bar.task.subtasks.length > 0) {
-                      <div class="k-task k-task-with-subtasks" [style.left.px]="bar.left" [style.width.px]="bar.width" [style.background]="bar.task.color || '#e9ecef'"
-                        [class.k-selected]="isTaskSelected(bar.task.id)" [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
-                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId)" (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
-                        (pointerdown)="onBarPointerDown($event, bar.task, 'move')" (click)="onTaskBarClick(bar.task, $event)"
-                        tabindex="0" role="img" [attr.aria-label]="bar.task.name + ' with ' + bar.task.subtasks.length + ' subtasks'">
+                      <div
+                        class="k-task k-task-with-subtasks"
+                        [style.left.px]="bar.left"
+                        [style.width.px]="bar.width"
+                        [style.background]="bar.task.color || '#e9ecef'"
+                        [class.k-selected]="isTaskSelected(bar.task.id)"
+                        [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
+                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId)"
+                        (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
+                        (pointerdown)="onBarPointerDown($event, bar.task, 'move')"
+                        (click)="onTaskBarClick(bar.task, $event)"
+                        tabindex="0"
+                        role="img"
+                        [attr.aria-label]="bar.task.name + ' with ' + bar.task.subtasks.length + ' subtasks'"
+                      >
                         @for (sub of getSubtaskBars(bar); track sub.subtask.id) {
-                          <div class="k-subtask-segment" [class]="sub.subtask.cssClass || ''" [style.left.px]="sub.left" [style.width.px]="sub.width" [style.background]="sub.subtask.color"
+                          <div
+                            class="k-subtask-segment"
+                            [class]="sub.subtask.cssClass || ''"
+                            [style.left.px]="sub.left"
+                            [style.width.px]="sub.width"
+                            [style.background]="sub.subtask.color"
                             [title]="sub.subtask.name"
-                            (mouseenter)="showSubtaskTooltip(bar.task, sub.subtask, $event); $event.stopPropagation()" (mousemove)="updateTooltipPosition($event)" (mouseleave)="hideTooltip()">
-                            @if (sub.width > 40) { <span class="k-subtask-text">{{ sub.subtask.name }}</span> }
-                            @if (sub.subtask.progress != null) { <div class="k-subtask-progress" [style.width.%]="sub.subtask.progress"></div> }
+                            (mouseenter)="showSubtaskTooltip(bar.task, sub.subtask, $event); $event.stopPropagation()"
+                            (mousemove)="updateTooltipPosition($event)"
+                            (mouseleave)="hideTooltip()"
+                          >
+                            @if (sub.width > 40) {
+                              <span class="k-subtask-text">{{ sub.subtask.name }}</span>
+                            }
+                            @if (sub.subtask.progress !== null && sub.subtask.progress !== undefined) {
+                              <div class="k-subtask-progress" [style.width.%]="sub.subtask.progress"></div>
+                            }
                           </div>
                         }
                         @if (bar.task.draggable !== false) {
-                          <div class="k-resize-handle k-resize-w" (pointerdown)="onBarPointerDown($event, bar.task, 'resize-left')"></div>
-                          <div class="k-resize-handle k-resize-e" (pointerdown)="onBarPointerDown($event, bar.task, 'resize-right')"></div>
+                          <div
+                            class="k-resize-handle k-resize-w"
+                            (pointerdown)="onBarPointerDown($event, bar.task, 'resize-left')"
+                          ></div>
+                          <div
+                            class="k-resize-handle k-resize-e"
+                            (pointerdown)="onBarPointerDown($event, bar.task, 'resize-right')"
+                          ></div>
                         }
                         @if (mergedConfig().linkable && bar.task.linkable !== false) {
-                          <div class="k-link-connector k-link-start" (pointerdown)="onLinkDragStart($event, bar.task, 'start')"></div>
-                          <div class="k-link-connector k-link-end" (pointerdown)="onLinkDragStart($event, bar.task, 'end')"></div>
+                          <div
+                            class="k-link-connector k-link-start"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'start')"
+                          ></div>
+                          <div
+                            class="k-link-connector k-link-end"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'end')"
+                          ></div>
                         }
                       </div>
                     } @else {
-                      <div class="k-task" [style.left.px]="bar.left" [style.width.px]="bar.width" [style.background]="bar.task.color || 'var(--k-primary, #4a90d9)'"
-                        [class.k-focused]="keyboardService.focusedTaskId() === bar.task.id" [class.k-selected]="isTaskSelected(bar.task.id)" [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
-                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)" (mousemove)="updateTooltipPosition($event)" (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
-                        (pointerdown)="onBarPointerDown($event, bar.task, 'move')" (click)="onTaskBarClick(bar.task, $event)" (dblclick)="onTaskBarDblClick(bar.task, $event)"
-                        tabindex="0" role="img" [attr.aria-label]="bar.task.name + ' - ' + bar.task.progress + '% complete'">
-                        <div class="k-task-progress" [style.width.%]="bar.task.progress"><div class="k-task-progress-inner"></div></div>
+                      <div
+                        class="k-task"
+                        [style.left.px]="bar.left"
+                        [style.width.px]="bar.width"
+                        [style.background]="bar.task.color || 'var(--k-primary, #4a90d9)'"
+                        [class.k-focused]="keyboardService.focusedTaskId() === bar.task.id"
+                        [class.k-selected]="isTaskSelected(bar.task.id)"
+                        [class.k-critical-task]="criticalPathInfo().criticalTaskIds.has(bar.task.id)"
+                        (mouseenter)="hoveredTaskId.set(bar.primaryTaskId); showTooltip(bar.task, $event)"
+                        (mousemove)="updateTooltipPosition($event)"
+                        (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
+                        (pointerdown)="onBarPointerDown($event, bar.task, 'move')"
+                        (click)="onTaskBarClick(bar.task, $event)"
+                        (dblclick)="onTaskBarDblClick(bar.task, $event)"
+                        tabindex="0"
+                        role="img"
+                        [attr.aria-label]="bar.task.name + ' - ' + bar.task.progress + '% complete'"
+                      >
+                        <div class="k-task-progress" [style.width.%]="bar.task.progress">
+                          <div class="k-task-progress-inner"></div>
+                        </div>
                         <span class="k-task-text">{{ bar.task.name }}</span>
                         @if (bar.task.draggable !== false) {
-                          <div class="k-resize-handle k-resize-w" (pointerdown)="onBarPointerDown($event, bar.task, 'resize-left')"></div>
-                          <div class="k-resize-handle k-resize-e" (pointerdown)="onBarPointerDown($event, bar.task, 'resize-right')"></div>
+                          <div
+                            class="k-resize-handle k-resize-w"
+                            (pointerdown)="onBarPointerDown($event, bar.task, 'resize-left')"
+                          ></div>
+                          <div
+                            class="k-resize-handle k-resize-e"
+                            (pointerdown)="onBarPointerDown($event, bar.task, 'resize-right')"
+                          ></div>
                         }
                         @if (mergedConfig().linkable && bar.task.linkable !== false) {
-                          <div class="k-link-connector k-link-start" (pointerdown)="onLinkDragStart($event, bar.task, 'start')"></div>
-                          <div class="k-link-connector k-link-end" (pointerdown)="onLinkDragStart($event, bar.task, 'end')"></div>
+                          <div
+                            class="k-link-connector k-link-start"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'start')"
+                          ></div>
+                          <div
+                            class="k-link-connector k-link-end"
+                            (pointerdown)="onLinkDragStart($event, bar.task, 'end')"
+                          ></div>
                         }
                       </div>
                     }
                     @if (bar.slackWidth > 0) {
-                      <div class="k-task-slack-trail" [style.left.px]="bar.left + bar.width" [style.width.px]="bar.slackWidth"></div>
+                      <div
+                        class="k-task-slack-trail"
+                        [style.left.px]="bar.left + bar.width"
+                        [style.width.px]="bar.slackWidth"
+                      ></div>
                     }
                   </div>
                 }
@@ -311,26 +536,65 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
               <svg class="k-gantt-dependencies" [attr.width]="totalWidth()" [attr.height]="totalHeight()">
                 <defs>
                   @if (mergedConfig().linkOptions.showArrow !== false) {
-                    <marker id="k-arrowhead-default" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                      <polygon points="0 0, 10 3.5, 0 7" fill="#a0aec0"/>
+                    <marker
+                      id="k-arrowhead-default"
+                      markerWidth="10"
+                      markerHeight="7"
+                      refX="10"
+                      refY="3.5"
+                      orient="auto"
+                    >
+                      <polygon points="0 0, 10 3.5, 0 7" fill="#a0aec0" />
                     </marker>
-                    <marker id="k-arrowhead-critical" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                      <polygon points="0 0, 10 3.5, 0 7" fill="var(--k-danger, #ff6358)"/>
+                    <marker
+                      id="k-arrowhead-critical"
+                      markerWidth="10"
+                      markerHeight="7"
+                      refX="10"
+                      refY="3.5"
+                      orient="auto"
+                    >
+                      <polygon points="0 0, 10 3.5, 0 7" fill="var(--k-danger, #ff6358)" />
                     </marker>
                   }
                 </defs>
                 @for (dep of dependencyPaths(); track dep.key) {
-                  <path class="k-dep-line" [attr.d]="dep.path" [attr.stroke]="dep.color"
-                    [attr.marker-end]="mergedConfig().linkOptions.showArrow !== false ? (dep.isCritical ? 'url(#k-arrowhead-critical)' : 'url(#k-arrowhead-default)') : null"
-                    [class]="dep.dependency.cssClass || ''" [class.k-critical-dep]="dep.isCritical" (click)="onDependencyClick(dep.dependency, $event)"/>
+                  <path
+                    class="k-dep-line"
+                    [attr.d]="dep.path"
+                    [attr.stroke]="dep.color"
+                    [attr.marker-end]="
+                      mergedConfig().linkOptions.showArrow !== false
+                        ? dep.isCritical
+                          ? 'url(#k-arrowhead-critical)'
+                          : 'url(#k-arrowhead-default)'
+                        : null
+                    "
+                    [class]="dep.dependency.cssClass || ''"
+                    [class.k-critical-dep]="dep.isCritical"
+                    (click)="onDependencyClick(dep.dependency, $event)"
+                  />
                 }
                 @if (linkDragLine()) {
-                  <line class="k-link-drag-line" [attr.x1]="linkDragLine()!.x1" [attr.y1]="linkDragLine()!.y1" [attr.x2]="linkDragLine()!.x2" [attr.y2]="linkDragLine()!.y2"
-                    stroke="#ff6358" stroke-width="2" stroke-dasharray="4 3"/>
+                  <line
+                    class="k-link-drag-line"
+                    [attr.x1]="linkDragLine()!.x1"
+                    [attr.y1]="linkDragLine()!.y1"
+                    [attr.x2]="linkDragLine()!.x2"
+                    [attr.y2]="linkDragLine()!.y2"
+                    stroke="#ff6358"
+                    stroke-width="2"
+                    stroke-dasharray="4 3"
+                  />
                 }
               </svg>
               @if (isDraggingZoom() && zoomDragStart() && zoomDragCurrent() && zoomOverlayWidth() > 5) {
-                <div class="k-gantt-zoom-overlay" [style.left.px]="zoomOverlayLeft()" [style.width.px]="zoomOverlayWidth()" [style.height.px]="totalHeight()">
+                <div
+                  class="k-gantt-zoom-overlay"
+                  [style.left.px]="zoomOverlayLeft()"
+                  [style.width.px]="zoomOverlayWidth()"
+                  [style.height.px]="totalHeight()"
+                >
                   <div class="k-zoom-overlay-badge">{{ zoomOverlayDateRangeText() }}</div>
                 </div>
               }
@@ -340,30 +604,70 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
       </div>
 
       @if (showLoading()) {
-        <div class="k-loading-overlay"><div class="k-loading-spinner"><div class="k-spinner-circle"></div><span class="k-loading-text">{{ i18n.common.loading }}</span></div></div>
+        <div class="k-loading-overlay">
+          <div class="k-loading-spinner">
+            <div class="k-spinner-circle"></div>
+            <span class="k-loading-text">{{ i18n.common.loading }}</span>
+          </div>
+        </div>
       }
     </div>
 
     @if (tooltipTask()) {
       <div class="k-bar-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
         @if (tooltipTemplate()) {
-          <ng-container *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: { task: tooltipTask()!, subtask: tooltipSubtask() ?? undefined } }" />
+          <ng-container
+            *ngTemplateOutlet="
+              tooltipTemplate()!;
+              context: { $implicit: { task: tooltipTask()!, subtask: tooltipSubtask() ?? undefined } }
+            "
+          />
         } @else {
           <div class="k-bar-tooltip-title">{{ tooltipTask()!.name }}</div>
           @if (tooltipSubtask()) {
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">Subtask</span><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.name }}</span></div>
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">Start</span><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.start) }}</span></div>
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">End</span><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.end) }}</span></div>
-            @if (tooltipSubtask()!.progress != null) { <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">Progress</span><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.progress }}%</span></div> }
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">Subtask</span
+              ><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.name }}</span>
+            </div>
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">Start</span
+              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.start) }}</span>
+            </div>
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">End</span
+              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.end) }}</span>
+            </div>
+            @if (tooltipSubtask()!.progress !== null && tooltipSubtask()!.progress !== undefined) {
+              <div class="k-bar-tooltip-row">
+                <span class="k-bar-tooltip-label">Progress</span
+                ><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.progress }}%</span>
+              </div>
+            }
           } @else {
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">Start</span><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.start) }}</span></div>
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">End</span><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.end) }}</span></div>
-            <div class="k-bar-tooltip-row"><span class="k-bar-tooltip-label">Progress</span><span class="k-bar-tooltip-value">{{ tooltipTask()!.progress }}%</span></div>
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">Start</span
+              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.start) }}</span>
+            </div>
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">End</span
+              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.end) }}</span>
+            </div>
+            <div class="k-bar-tooltip-row">
+              <span class="k-bar-tooltip-label">Progress</span
+              ><span class="k-bar-tooltip-value">{{ tooltipTask()!.progress }}%</span>
+            </div>
             @if (showCriticalPath()) {
               <div class="k-bar-tooltip-row">
                 <span class="k-bar-tooltip-label">Slack</span>
-                <span class="k-bar-tooltip-value" [style.color]="isTaskCritical(tooltipTask()!.id) ? 'var(--k-danger, #ff6358)' : 'inherit'">
-                  {{ isTaskCritical(tooltipTask()!.id) ? '0 days (Critical)' : getTaskSlackDays(tooltipTask()!.id) + ' days' }}
+                <span
+                  class="k-bar-tooltip-value"
+                  [style.color]="isTaskCritical(tooltipTask()!.id) ? 'var(--k-danger, #ff6358)' : 'inherit'"
+                >
+                  {{
+                    isTaskCritical(tooltipTask()!.id)
+                      ? '0 days (Critical)'
+                      : getTaskSlackDays(tooltipTask()!.id) + ' days'
+                  }}
                 </span>
               </div>
             }
@@ -385,236 +689,941 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
       </div>
     }
   `,
-  styles: [`
-    :host { display: block; height: 100%; min-height: var(--ngx-gantt-min-height, 420px); position: relative; }
-    .k-gantt { display: flex; flex-direction: column; height: 100%; min-height: inherit; width: 100%; background: var(--ngx-gantt-bg, #ffffff); border: 1px solid var(--ngx-gantt-border, #dee2e6); border-radius: 4px; font-family: var(--ngx-gantt-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif); font-size: var(--ngx-gantt-font-size, 13px); color: var(--ngx-gantt-text, #212529); overflow: hidden; position: relative; }
-    .k-gantt-body { display: flex; flex: 1; min-height: 0; overflow: hidden; }
-    .k-gantt-toolbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6); background: var(--ngx-gantt-header-bg, #f1f3f5); flex-shrink: 0; }
-    .k-toolbar-group { display: flex; gap: 4px; }
-    .k-toolbar-btn { padding: 4px 12px; border: 1px solid var(--ngx-gantt-border, #dee2e6); border-radius: 4px; background: var(--ngx-gantt-bg, #fff); color: var(--ngx-gantt-text, #212529); font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.12s; }
-    .k-toolbar-btn:hover { background: var(--ngx-gantt-hover-bg, #e8f0fe); }
-    .k-toolbar-btn.k-active { background: var(--k-primary, #4a90d9); color: #fff; border-color: var(--k-primary, #4a90d9); }
-    .k-gantt-treelist { display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid var(--ngx-gantt-border, #dee2e6); overflow: hidden; background: var(--ngx-gantt-bg, #ffffff); }
-    .k-treelist-header { flex-shrink: 0; background: var(--ngx-gantt-header-bg, #f1f3f5); border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6); overflow: hidden; display: flex; align-items: flex-end; }
-    .k-treelist-header-table, .k-treelist-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .k-header-cell { padding: 8px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ngx-gantt-header-text, #495057); border-right: 1px solid var(--ngx-gantt-border, #dee2e6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .k-header-cell:last-child { border-right: none; text-align: center; }
-    .k-treelist-content { flex: 1; overflow: hidden; }
-    .k-treelist-row { cursor: default; border-bottom: 1px solid var(--ngx-gantt-grid-line, #ebedf0); }
-    .k-treelist-row.k-alt { background: var(--ngx-gantt-alt-bg, #f8f9fa); }
-    .k-treelist-row.k-hover { background: var(--ngx-gantt-hover-bg, #e8f0fe) !important; }
-    .k-treelist-row.k-selected { background: var(--ngx-gantt-selected-bg, #d0e1f9) !important; }
-    .k-treelist-cell { padding: 0 8px; height: 100%; vertical-align: middle; border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .k-treelist-cell:last-child { border-right: none; }
-    .k-group-header-row { background: var(--ngx-gantt-header-bg, #f1f3f5) !important; font-weight: 600; }
-    .k-group-cell { display: flex; align-items: center; gap: 4px; }
-    .k-group-title { font-size: 13px; font-weight: 700; }
-    .k-group-row { background: var(--ngx-gantt-header-bg, #f1f3f5) !important; }
-    .k-name-cell { display: flex; align-items: center; gap: 0; }
-    .k-indent { display: inline-block; flex-shrink: 0; }
-    .k-name-wrapper { display: flex; flex-direction: column; min-width: 0; justify-content: center; gap: 2px; overflow: hidden; }
-    .k-extra-tasks-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-    .k-extra-task-chip { display: inline-flex; align-items: center; padding: 0 5px; height: 14px; border-radius: 7px; font-size: 10px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; opacity: 0.9; font-weight: 500; }
-    .k-multi-pct { cursor: help; }
-    .k-drag-handle { cursor: grab; color: var(--ngx-gantt-text-secondary, #6c757d); font-size: 12px; padding: 0 4px; flex-shrink: 0; opacity: 0.5; user-select: none; }
-    .k-drag-handle:hover { opacity: 1; }
-    .k-collapse-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 0; color: var(--ngx-gantt-text-secondary, #6c757d); border-radius: 3px; }
-    .k-collapse-btn:hover { background: var(--ngx-gantt-border, #dee2e6); }
-    .k-icon { font-size: 8px; transition: transform 0.15s ease; display: inline-block; }
-    .k-icon.k-collapsed { transform: rotate(-90deg); }
-    .k-collapse-spacer { display: inline-block; width: 20px; flex-shrink: 0; }
-    .k-milestone-icon { color: var(--ngx-gantt-milestone-color, #e74c3c); margin-right: 4px; font-size: 10px; flex-shrink: 0; }
-    .k-task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .k-summary-name { font-weight: 600; }
-    .k-date-cell { font-size: 11px; color: var(--ngx-gantt-text-secondary, #6c757d); text-align: center; }
-    .k-pct-cell { font-size: 11px; text-align: center; font-weight: 500; }
-    .k-splitbar { width: 7px; flex-shrink: 0; background: var(--ngx-gantt-header-bg, #f1f3f5); border-left: 1px solid var(--ngx-gantt-border, #dee2e6); border-right: 1px solid var(--ngx-gantt-border, #dee2e6); cursor: col-resize; display: flex; align-items: center; justify-content: center; user-select: none; z-index: 2; }
-    .k-splitbar:hover { background: var(--ngx-gantt-border, #dee2e6); }
-    .k-splitbar-icon { color: var(--ngx-gantt-text-secondary, #6c757d); font-size: 14px; line-height: 1; }
-    .k-gantt-timeline { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .k-timeline-header { flex-shrink: 0; overflow: hidden; background: var(--ngx-gantt-header-bg, #f1f3f5); border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6); }
-    .k-timeline-header-wrap { position: relative; display: flex; flex-direction: column; height: 100%; }
-    .k-header-row { position: relative; flex: 1; }
-    .k-header-primary { border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6); }
-    .k-header-group-cell { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--ngx-gantt-header-text, #495057); border-right: 1px solid var(--ngx-gantt-border, #dee2e6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; box-sizing: border-box; }
-    .k-header-tick-cell { position: absolute; top: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--ngx-gantt-text-secondary, #6c757d); border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0); white-space: nowrap; box-sizing: border-box; }
-    .k-header-tick-cell.k-weekend { background: var(--ngx-gantt-weekend-bg, rgba(0,0,0,0.02)); color: #adb5bd; }
-    .k-header-tick-cell.k-today-header { color: var(--k-danger, #ff6358); font-weight: 700; }
-    .k-timeline-content { flex: 1; overflow: auto; }
-    .k-timeline-canvas { position: relative; overflow: hidden; }
-    .k-gantt-rows { position: absolute; top: 0; left: 0; right: 0; }
-    .k-gantt-row { position: absolute; left: 0; right: 0; border-bottom: 1px solid var(--ngx-gantt-grid-line, #ebedf0); }
-    .k-gantt-row.k-alt { background: var(--ngx-gantt-alt-bg, #f8f9fa); }
-    .k-gantt-row.k-hover { background: var(--ngx-gantt-hover-bg, #e8f0fe) !important; }
-    .k-gantt-row.k-selected { background: var(--ngx-gantt-selected-bg, #d0e1f9) !important; }
-    .k-gantt-columns { position: absolute; top: 0; left: 0; }
-    .k-gantt-column { position: absolute; top: 0; border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0); box-sizing: border-box; }
-    .k-gantt-column.k-weekend-col { background: var(--ngx-gantt-weekend-bg, rgba(0,0,0,0.02)); }
-    .k-gantt-column.k-alt-col { background: var(--ngx-gantt-alt-col-bg, rgba(0,0,0,0.03)); }
-    .k-today-marker { position: absolute; top: 0; width: 2px; background: var(--k-danger, #ff6358); z-index: 3; pointer-events: none; }
-    .k-today-indicator { position: absolute; top: -1px; left: -5px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--k-danger, #ff6358); }
-    .k-gantt-baselines { position: absolute; top: 0; left: 0; z-index: 1; }
-    .k-baseline-bar { position: absolute; background: rgba(0,0,0,0.08); border: 1px dashed rgba(0,0,0,0.15); border-radius: 3px; pointer-events: none; }
-    .k-gantt-tasks { position: absolute; top: 0; left: 0; z-index: 2; }
-    .k-task-wrap { position: absolute; left: 0; right: 0; display: flex; align-items: center; pointer-events: none; }
-    .k-task { position: absolute; height: var(--ngx-gantt-bar-height, 24px); border-radius: 4px; cursor: grab; pointer-events: all; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.06); transition: box-shadow 0.15s ease; user-select: none; }
-    .k-task:hover { box-shadow: 0 3px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.1); }
-    .k-task:active { cursor: grabbing; }
-    .k-task.k-focused { outline: 2px solid var(--k-primary, #4a90d9); outline-offset: 2px; }
-    .k-task.k-selected { outline: 2px solid var(--k-primary, #4a90d9); outline-offset: 1px; }
-    .k-task-range { height: 8px !important; border-radius: 4px; cursor: pointer; opacity: 0.8; }
-    .k-task-range .k-task-text { font-size: 10px; }
-    .k-task-progress { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; border-radius: 4px 0 0 4px; }
-    .k-task-progress-inner { width: 10000px; height: 100%; background: var(--ngx-gantt-bar-progress-bg, rgba(0,0,0,0.15)); }
-    .k-task-text { position: relative; z-index: 1; padding: 0 8px; color: var(--ngx-gantt-bar-text, #ffffff); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 1px rgba(0,0,0,0.15); }
-    .k-resize-handle { position: absolute; top: 0; width: 6px; height: 100%; cursor: col-resize; pointer-events: all; z-index: 2; }
-    .k-resize-w { left: 0; }
-    .k-resize-e { right: 0; }
-    .k-resize-handle:hover { background: rgba(255,255,255,0.25); }
-    .k-link-connector { position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--k-danger, #ff6358); transform: translateY(-50%); cursor: crosshair; pointer-events: all; opacity: 0; transition: opacity 0.15s ease; z-index: 5; }
-    .k-task:hover .k-link-connector { opacity: 1; }
-    .k-link-start { left: -5px; }
-    .k-link-end { right: -5px; }
-    .k-link-drag-line { pointer-events: none; }
-    .k-task-with-subtasks { overflow: hidden; box-shadow: none; }
-    .k-task-with-subtasks:hover { box-shadow: none; }
-    .k-task-with-subtasks.k-dragging { background: rgba(0,0,0,0.06) !important; border: 1px dashed rgba(0,0,0,0.2); border-radius: 4px; }
-    .k-subtask-segment { position: absolute; top: 0; height: 100%; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.12); transition: box-shadow 0.15s ease, transform 0.1s ease; cursor: pointer; pointer-events: all; min-width: 4px; }
-    .k-subtask-segment:hover { box-shadow: 0 3px 8px rgba(0,0,0,0.22); transform: scaleY(1.08); z-index: 1; }
-    .k-subtask-segment.transit-arrow { height: 40%; top: 30%; border-radius: 2px; box-shadow: none; }
-    .k-subtask-text { position: relative; z-index: 1; padding: 0 6px; color: #fff; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 1px rgba(0,0,0,0.2); }
-    .k-subtask-progress { position: absolute; top: 0; left: 0; height: 100%; background: rgba(0,0,0,0.15); border-radius: 4px 0 0 4px; pointer-events: none; }
-    .k-task-summary { position: absolute; height: 10px; pointer-events: all; cursor: pointer; display: flex; align-items: flex-end; }
-    .k-task-summary.k-selected { outline: 2px solid var(--k-primary, #4a90d9); outline-offset: 3px; border-radius: 2px; }
-    .k-summary-bar { position: relative; width: 100%; height: 6px; background: var(--ngx-gantt-summary-color, #495057); }
-    .k-summary-progress { height: 100%; background: #343a40; }
-    .k-summary-left-cap, .k-summary-right-cap { position: absolute; bottom: 0; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--ngx-gantt-summary-color, #495057); }
-    .k-summary-left-cap { left: -1px; }
-    .k-summary-right-cap { right: -1px; }
-    .k-milestone { position: absolute; pointer-events: all; cursor: pointer; }
-    .k-milestone.k-selected { outline: 2px solid var(--k-primary, #4a90d9); outline-offset: 4px; border-radius: 2px; }
-    .k-milestone-diamond { width: 16px; height: 16px; background: var(--ngx-gantt-milestone-color, #e74c3c); transform: rotate(45deg); border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
-    .k-gantt-dependencies { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
-    .k-dep-line { fill: none; stroke: var(--k-dependency-line, #a0aec0); stroke-width: 1.5; pointer-events: stroke; cursor: pointer; }
-    .k-dep-line:hover { stroke-width: 3; }
-    .k-loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.7); z-index: 100; display: flex; align-items: center; justify-content: center; }
-    .k-loading-spinner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    @keyframes k-spin { to { transform: rotate(360deg); } }
-    .k-spinner-circle { width: 32px; height: 32px; border: 3px solid var(--ngx-gantt-border, #dee2e6); border-top-color: var(--k-primary, #4a90d9); border-radius: 50%; animation: k-spin 0.8s linear infinite; }
-    .k-loading-text { font-size: 12px; color: var(--ngx-gantt-text-secondary, #6c757d); }
-    @keyframes k-tooltip-fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .k-bar-tooltip { position: absolute; z-index: 9999; background: var(--ngx-gantt-tooltip-bg, #2d3748); color: var(--ngx-gantt-tooltip-text, #ffffff); border-radius: 6px; padding: 10px 14px; min-width: 180px; box-shadow: 0 4px 16px rgba(0,0,0,0.22); pointer-events: none; font-size: 12px; line-height: 1.5; animation: k-tooltip-fadein 0.15s ease; }
-    .k-bar-tooltip-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
-    .k-bar-tooltip-row { display: flex; gap: 12px; margin-top: 3px; }
-    .k-bar-tooltip-label { color: var(--ngx-gantt-tooltip-label, rgba(255,255,255,0.65)); white-space: nowrap; min-width: 60px; flex-shrink: 0; }
-    .k-bar-tooltip-value { font-weight: 500; white-space: nowrap; text-align: right; margin-left: auto; }
-    .k-row-tooltip { min-width: 240px; }
-    .k-row-tooltip-task { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .k-row-tooltip-task:first-of-type { border-top: none; }
-    .k-row-tooltip-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .k-row-tooltip-name { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .k-gantt.k-no-grid .k-header-cell, .k-gantt.k-no-grid .k-treelist-cell, .k-gantt.k-no-grid .k-treelist-row, .k-gantt.k-no-grid .k-header-group-cell, .k-gantt.k-no-grid .k-header-tick-cell, .k-gantt.k-no-grid .k-gantt-row, .k-gantt.k-no-grid .k-gantt-column { border: none !important; }
-    .k-gantt-zoom-overlay { position: absolute; top: 0; background: rgba(37, 99, 235, 0.15); border-left: 3px solid var(--k-primary, #3b82f6); border-right: 3px solid var(--k-primary, #3b82f6); z-index: 10; pointer-events: none; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-sizing: border-box; }
-    .k-zoom-overlay-badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.1); }
-    .k-timeline-content.k-zoom-dragging * { pointer-events: none !important; }
-    .k-timeline-content.k-zoom-mode-cursor { cursor: crosshair !important; }
-    .k-timeline-content.k-zoom-mode-cursor .k-task, .k-timeline-content.k-zoom-mode-cursor .k-milestone, .k-timeline-content.k-zoom-mode-cursor .k-task-summary { cursor: crosshair !important; pointer-events: none !important; }
+  styles: [
+    `
+      :host {
+        display: block;
+        height: 100%;
+        min-height: var(--ngx-gantt-min-height, 420px);
+        position: relative;
+      }
+      .k-gantt {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: inherit;
+        width: 100%;
+        background: var(--ngx-gantt-bg, #ffffff);
+        border: 1px solid var(--ngx-gantt-border, #dee2e6);
+        border-radius: 4px;
+        font-family: var(
+          --ngx-gantt-font,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif
+        );
+        font-size: var(--ngx-gantt-font-size, 13px);
+        color: var(--ngx-gantt-text, #212529);
+        overflow: hidden;
+        position: relative;
+      }
+      .k-gantt-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .k-gantt-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6);
+        background: var(--ngx-gantt-header-bg, #f1f3f5);
+        flex-shrink: 0;
+      }
+      .k-toolbar-group {
+        display: flex;
+        gap: 4px;
+      }
+      .k-toolbar-btn {
+        padding: 4px 12px;
+        border: 1px solid var(--ngx-gantt-border, #dee2e6);
+        border-radius: 4px;
+        background: var(--ngx-gantt-bg, #fff);
+        color: var(--ngx-gantt-text, #212529);
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.12s;
+      }
+      .k-toolbar-btn:hover {
+        background: var(--ngx-gantt-hover-bg, #e8f0fe);
+      }
+      .k-toolbar-btn.k-active {
+        background: var(--k-primary, #4a90d9);
+        color: #fff;
+        border-color: var(--k-primary, #4a90d9);
+      }
+      .k-gantt-treelist {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        border-right: 1px solid var(--ngx-gantt-border, #dee2e6);
+        overflow: hidden;
+        background: var(--ngx-gantt-bg, #ffffff);
+      }
+      .k-treelist-header {
+        flex-shrink: 0;
+        background: var(--ngx-gantt-header-bg, #f1f3f5);
+        border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6);
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+      }
+      .k-treelist-header-table,
+      .k-treelist-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .k-header-cell {
+        padding: 8px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ngx-gantt-header-text, #495057);
+        border-right: 1px solid var(--ngx-gantt-border, #dee2e6);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .k-header-cell:last-child {
+        border-right: none;
+        text-align: center;
+      }
+      .k-treelist-content {
+        flex: 1;
+        overflow: hidden;
+      }
+      .k-treelist-row {
+        cursor: default;
+        border-bottom: 1px solid var(--ngx-gantt-grid-line, #ebedf0);
+      }
+      .k-treelist-row.k-alt {
+        background: var(--ngx-gantt-alt-bg, #f8f9fa);
+      }
+      .k-treelist-row.k-hover {
+        background: var(--ngx-gantt-hover-bg, #e8f0fe) !important;
+      }
+      .k-treelist-row.k-selected {
+        background: var(--ngx-gantt-selected-bg, #d0e1f9) !important;
+      }
+      .k-treelist-cell {
+        padding: 0 8px;
+        height: 100%;
+        vertical-align: middle;
+        border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .k-treelist-cell:last-child {
+        border-right: none;
+      }
+      .k-group-header-row {
+        background: var(--ngx-gantt-header-bg, #f1f3f5) !important;
+        font-weight: 600;
+      }
+      .k-group-cell {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .k-group-title {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .k-group-row {
+        background: var(--ngx-gantt-header-bg, #f1f3f5) !important;
+      }
+      .k-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 0;
+      }
+      .k-indent {
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      .k-name-wrapper {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        justify-content: center;
+        gap: 2px;
+        overflow: hidden;
+      }
+      .k-extra-tasks-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      .k-extra-task-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 5px;
+        height: 14px;
+        border-radius: 7px;
+        font-size: 10px;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 110px;
+        opacity: 0.9;
+        font-weight: 500;
+      }
+      .k-multi-pct {
+        cursor: help;
+      }
+      .k-drag-handle {
+        cursor: grab;
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+        font-size: 12px;
+        padding: 0 4px;
+        flex-shrink: 0;
+        opacity: 0.5;
+        user-select: none;
+      }
+      .k-drag-handle:hover {
+        opacity: 1;
+      }
+      .k-collapse-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+        border-radius: 3px;
+      }
+      .k-collapse-btn:hover {
+        background: var(--ngx-gantt-border, #dee2e6);
+      }
+      .k-icon {
+        font-size: 8px;
+        transition: transform 0.15s ease;
+        display: inline-block;
+      }
+      .k-icon.k-collapsed {
+        transform: rotate(-90deg);
+      }
+      .k-collapse-spacer {
+        display: inline-block;
+        width: 20px;
+        flex-shrink: 0;
+      }
+      .k-milestone-icon {
+        color: var(--ngx-gantt-milestone-color, #e74c3c);
+        margin-right: 4px;
+        font-size: 10px;
+        flex-shrink: 0;
+      }
+      .k-task-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .k-summary-name {
+        font-weight: 600;
+      }
+      .k-date-cell {
+        font-size: 11px;
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+        text-align: center;
+      }
+      .k-pct-cell {
+        font-size: 11px;
+        text-align: center;
+        font-weight: 500;
+      }
+      .k-splitbar {
+        width: 7px;
+        flex-shrink: 0;
+        background: var(--ngx-gantt-header-bg, #f1f3f5);
+        border-left: 1px solid var(--ngx-gantt-border, #dee2e6);
+        border-right: 1px solid var(--ngx-gantt-border, #dee2e6);
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        z-index: 2;
+      }
+      .k-splitbar:hover {
+        background: var(--ngx-gantt-border, #dee2e6);
+      }
+      .k-splitbar-icon {
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+        font-size: 14px;
+        line-height: 1;
+      }
+      .k-gantt-timeline {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .k-timeline-header {
+        flex-shrink: 0;
+        overflow: hidden;
+        background: var(--ngx-gantt-header-bg, #f1f3f5);
+        border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6);
+      }
+      .k-timeline-header-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .k-header-row {
+        position: relative;
+        flex: 1;
+      }
+      .k-header-primary {
+        border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6);
+      }
+      .k-header-group-cell {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ngx-gantt-header-text, #495057);
+        border-right: 1px solid var(--ngx-gantt-border, #dee2e6);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 4px;
+        box-sizing: border-box;
+      }
+      .k-header-tick-cell {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+        border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0);
+        white-space: nowrap;
+        box-sizing: border-box;
+      }
+      .k-header-tick-cell.k-weekend {
+        background: var(--ngx-gantt-weekend-bg, rgba(0, 0, 0, 0.02));
+        color: #adb5bd;
+      }
+      .k-header-tick-cell.k-today-header {
+        color: var(--k-danger, #ff6358);
+        font-weight: 700;
+      }
+      .k-timeline-content {
+        flex: 1;
+        overflow: auto;
+      }
+      .k-timeline-canvas {
+        position: relative;
+        overflow: hidden;
+      }
+      .k-gantt-rows {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+      }
+      .k-gantt-row {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-bottom: 1px solid var(--ngx-gantt-grid-line, #ebedf0);
+      }
+      .k-gantt-row.k-alt {
+        background: var(--ngx-gantt-alt-bg, #f8f9fa);
+      }
+      .k-gantt-row.k-hover {
+        background: var(--ngx-gantt-hover-bg, #e8f0fe) !important;
+      }
+      .k-gantt-row.k-selected {
+        background: var(--ngx-gantt-selected-bg, #d0e1f9) !important;
+      }
+      .k-gantt-columns {
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .k-gantt-column {
+        position: absolute;
+        top: 0;
+        border-right: 1px solid var(--ngx-gantt-grid-line, #ebedf0);
+        box-sizing: border-box;
+      }
+      .k-gantt-column.k-weekend-col {
+        background: var(--ngx-gantt-weekend-bg, rgba(0, 0, 0, 0.02));
+      }
+      .k-gantt-column.k-alt-col {
+        background: var(--ngx-gantt-alt-col-bg, rgba(0, 0, 0, 0.03));
+      }
+      .k-today-marker {
+        position: absolute;
+        top: 0;
+        width: 2px;
+        background: var(--k-danger, #ff6358);
+        z-index: 3;
+        pointer-events: none;
+      }
+      .k-today-indicator {
+        position: absolute;
+        top: -1px;
+        left: -5px;
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 8px solid var(--k-danger, #ff6358);
+      }
+      .k-gantt-baselines {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+      }
+      .k-baseline-bar {
+        position: absolute;
+        background: rgba(0, 0, 0, 0.08);
+        border: 1px dashed rgba(0, 0, 0, 0.15);
+        border-radius: 3px;
+        pointer-events: none;
+      }
+      .k-gantt-tasks {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+      }
+      .k-task-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        pointer-events: none;
+      }
+      .k-task {
+        position: absolute;
+        height: var(--ngx-gantt-bar-height, 24px);
+        border-radius: 4px;
+        cursor: grab;
+        pointer-events: all;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.12),
+          0 1px 2px rgba(0, 0, 0, 0.06);
+        transition: box-shadow 0.15s ease;
+        user-select: none;
+      }
+      .k-task:hover {
+        box-shadow:
+          0 3px 8px rgba(0, 0, 0, 0.18),
+          0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .k-task:active {
+        cursor: grabbing;
+      }
+      .k-task.k-focused {
+        outline: 2px solid var(--k-primary, #4a90d9);
+        outline-offset: 2px;
+      }
+      .k-task.k-selected {
+        outline: 2px solid var(--k-primary, #4a90d9);
+        outline-offset: 1px;
+      }
+      .k-task-range {
+        height: 8px !important;
+        border-radius: 4px;
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      .k-task-range .k-task-text {
+        font-size: 10px;
+      }
+      .k-task-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 4px 0 0 4px;
+      }
+      .k-task-progress-inner {
+        width: 10000px;
+        height: 100%;
+        background: var(--ngx-gantt-bar-progress-bg, rgba(0, 0, 0, 0.15));
+      }
+      .k-task-text {
+        position: relative;
+        z-index: 1;
+        padding: 0 8px;
+        color: var(--ngx-gantt-bar-text, #ffffff);
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+      }
+      .k-resize-handle {
+        position: absolute;
+        top: 0;
+        width: 6px;
+        height: 100%;
+        cursor: col-resize;
+        pointer-events: all;
+        z-index: 2;
+      }
+      .k-resize-w {
+        left: 0;
+      }
+      .k-resize-e {
+        right: 0;
+      }
+      .k-resize-handle:hover {
+        background: rgba(255, 255, 255, 0.25);
+      }
+      .k-link-connector {
+        position: absolute;
+        top: 50%;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--k-danger, #ff6358);
+        transform: translateY(-50%);
+        cursor: crosshair;
+        pointer-events: all;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        z-index: 5;
+      }
+      .k-task:hover .k-link-connector {
+        opacity: 1;
+      }
+      .k-link-start {
+        left: -5px;
+      }
+      .k-link-end {
+        right: -5px;
+      }
+      .k-link-drag-line {
+        pointer-events: none;
+      }
+      .k-task-with-subtasks {
+        overflow: hidden;
+        box-shadow: none;
+      }
+      .k-task-with-subtasks:hover {
+        box-shadow: none;
+      }
+      .k-task-with-subtasks.k-dragging {
+        background: rgba(0, 0, 0, 0.06) !important;
+        border: 1px dashed rgba(0, 0, 0, 0.2);
+        border-radius: 4px;
+      }
+      .k-subtask-segment {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        transition:
+          box-shadow 0.15s ease,
+          transform 0.1s ease;
+        cursor: pointer;
+        pointer-events: all;
+        min-width: 4px;
+      }
+      .k-subtask-segment:hover {
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+        transform: scaleY(1.08);
+        z-index: 1;
+      }
+      .k-subtask-segment.transit-arrow {
+        height: 40%;
+        top: 30%;
+        border-radius: 2px;
+        box-shadow: none;
+      }
+      .k-subtask-text {
+        position: relative;
+        z-index: 1;
+        padding: 0 6px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+      }
+      .k-subtask-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 4px 0 0 4px;
+        pointer-events: none;
+      }
+      .k-task-summary {
+        position: absolute;
+        height: 10px;
+        pointer-events: all;
+        cursor: pointer;
+        display: flex;
+        align-items: flex-end;
+      }
+      .k-task-summary.k-selected {
+        outline: 2px solid var(--k-primary, #4a90d9);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+      .k-summary-bar {
+        position: relative;
+        width: 100%;
+        height: 6px;
+        background: var(--ngx-gantt-summary-color, #495057);
+      }
+      .k-summary-progress {
+        height: 100%;
+        background: #343a40;
+      }
+      .k-summary-left-cap,
+      .k-summary-right-cap {
+        position: absolute;
+        bottom: 0;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid var(--ngx-gantt-summary-color, #495057);
+      }
+      .k-summary-left-cap {
+        left: -1px;
+      }
+      .k-summary-right-cap {
+        right: -1px;
+      }
+      .k-milestone {
+        position: absolute;
+        pointer-events: all;
+        cursor: pointer;
+      }
+      .k-milestone.k-selected {
+        outline: 2px solid var(--k-primary, #4a90d9);
+        outline-offset: 4px;
+        border-radius: 2px;
+      }
+      .k-milestone-diamond {
+        width: 16px;
+        height: 16px;
+        background: var(--ngx-gantt-milestone-color, #e74c3c);
+        transform: rotate(45deg);
+        border-radius: 2px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      }
+      .k-gantt-dependencies {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .k-dep-line {
+        fill: none;
+        stroke: var(--k-dependency-line, #a0aec0);
+        stroke-width: 1.5;
+        pointer-events: stroke;
+        cursor: pointer;
+      }
+      .k-dep-line:hover {
+        stroke-width: 3;
+      }
+      .k-loading-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.7);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .k-loading-spinner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      @keyframes k-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .k-spinner-circle {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--ngx-gantt-border, #dee2e6);
+        border-top-color: var(--k-primary, #4a90d9);
+        border-radius: 50%;
+        animation: k-spin 0.8s linear infinite;
+      }
+      .k-loading-text {
+        font-size: 12px;
+        color: var(--ngx-gantt-text-secondary, #6c757d);
+      }
+      @keyframes k-tooltip-fadein {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .k-bar-tooltip {
+        position: absolute;
+        z-index: 9999;
+        background: var(--ngx-gantt-tooltip-bg, #2d3748);
+        color: var(--ngx-gantt-tooltip-text, #ffffff);
+        border-radius: 6px;
+        padding: 10px 14px;
+        min-width: 180px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+        pointer-events: none;
+        font-size: 12px;
+        line-height: 1.5;
+        animation: k-tooltip-fadein 0.15s ease;
+      }
+      .k-bar-tooltip-title {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px;
+      }
+      .k-bar-tooltip-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 3px;
+      }
+      .k-bar-tooltip-label {
+        color: var(--ngx-gantt-tooltip-label, rgba(255, 255, 255, 0.65));
+        white-space: nowrap;
+        min-width: 60px;
+        flex-shrink: 0;
+      }
+      .k-bar-tooltip-value {
+        font-weight: 500;
+        white-space: nowrap;
+        text-align: right;
+        margin-left: auto;
+      }
+      .k-row-tooltip {
+        min-width: 240px;
+      }
+      .k-row-tooltip-task {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 5px;
+        padding-top: 5px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .k-row-tooltip-task:first-of-type {
+        border-top: none;
+      }
+      .k-row-tooltip-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .k-row-tooltip-name {
+        flex: 1;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .k-gantt.k-no-grid .k-header-cell,
+      .k-gantt.k-no-grid .k-treelist-cell,
+      .k-gantt.k-no-grid .k-treelist-row,
+      .k-gantt.k-no-grid .k-header-group-cell,
+      .k-gantt.k-no-grid .k-header-tick-cell,
+      .k-gantt.k-no-grid .k-gantt-row,
+      .k-gantt.k-no-grid .k-gantt-column {
+        border: none !important;
+      }
+      .k-gantt-zoom-overlay {
+        position: absolute;
+        top: 0;
+        background: rgba(37, 99, 235, 0.15);
+        border-left: 3px solid var(--k-primary, #3b82f6);
+        border-right: 3px solid var(--k-primary, #3b82f6);
+        z-index: 10;
+        pointer-events: none;
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        box-sizing: border-box;
+      }
+      .k-zoom-overlay-badge {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .k-timeline-content.k-zoom-dragging * {
+        pointer-events: none !important;
+      }
+      .k-timeline-content.k-zoom-mode-cursor {
+        cursor: crosshair !important;
+      }
+      .k-timeline-content.k-zoom-mode-cursor .k-task,
+      .k-timeline-content.k-zoom-mode-cursor .k-milestone,
+      .k-timeline-content.k-zoom-mode-cursor .k-task-summary {
+        cursor: crosshair !important;
+        pointer-events: none !important;
+      }
 
-    /* Dark Mode variables override */
-    :host-context(.dark-theme) .k-gantt,
-    .k-gantt-dark,
-    .k-gantt.k-gantt-dark {
-      --ngx-gantt-bg: #1e1e24;
-      --ngx-gantt-text: #e5e7eb;
-      --ngx-gantt-border: #374151;
-      --ngx-gantt-header-bg: #111827;
-      --ngx-gantt-header-text: #9ca3af;
-      --ngx-gantt-grid-line: #2d3748;
-      --ngx-gantt-alt-bg: #1f2937;
-      --ngx-gantt-hover-bg: rgba(37, 99, 235, 0.2);
-      --ngx-gantt-selected-bg: rgba(37, 99, 235, 0.4);
-      --ngx-gantt-weekend-bg: rgba(255, 255, 255, 0.02);
-      --ngx-gantt-alt-col-bg: rgba(255, 255, 255, 0.03);
-      --ngx-gantt-tooltip-bg: #111827;
-      --ngx-gantt-tooltip-text: #f3f4f6;
-      --ngx-gantt-tooltip-label: rgba(243, 244, 246, 0.65);
-    }
+      /* Dark Mode variables override */
+      :host-context(.dark-theme) .k-gantt,
+      .k-gantt-dark,
+      .k-gantt.k-gantt-dark {
+        --ngx-gantt-bg: #1e1e24;
+        --ngx-gantt-text: #e5e7eb;
+        --ngx-gantt-border: #374151;
+        --ngx-gantt-header-bg: #111827;
+        --ngx-gantt-header-text: #9ca3af;
+        --ngx-gantt-grid-line: #2d3748;
+        --ngx-gantt-alt-bg: #1f2937;
+        --ngx-gantt-hover-bg: rgba(37, 99, 235, 0.2);
+        --ngx-gantt-selected-bg: rgba(37, 99, 235, 0.4);
+        --ngx-gantt-weekend-bg: rgba(255, 255, 255, 0.02);
+        --ngx-gantt-alt-col-bg: rgba(255, 255, 255, 0.03);
+        --ngx-gantt-tooltip-bg: #111827;
+        --ngx-gantt-tooltip-text: #f3f4f6;
+        --ngx-gantt-tooltip-label: rgba(243, 244, 246, 0.65);
+      }
 
-    /* Additional dark mode adjustments for inner button borders and headers */
-    :host-context(.dark-theme) .k-toolbar-btn,
-    .k-gantt-dark .k-toolbar-btn {
-      background: #1f2937;
-      color: #e5e7eb;
-      border-color: #374151;
-    }
-    :host-context(.dark-theme) .k-toolbar-btn:hover,
-    .k-gantt-dark .k-toolbar-btn:hover {
-      background: #374151;
-    }
-    :host-context(.dark-theme) .k-toolbar-btn.k-active,
-    .k-gantt-dark .k-toolbar-btn.k-active {
-      background: var(--k-primary, #4a90d9);
-      color: #fff;
-      border-color: var(--k-primary, #4a90d9);
-    }
-    :host-context(.dark-theme) .k-splitbar,
-    .k-gantt-dark .k-splitbar {
-      background: #111827;
-      border-color: #374151;
-    }
-    :host-context(.dark-theme) .k-collapse-btn:hover,
-    .k-gantt-dark .k-collapse-btn:hover {
-      background: #374151;
-    }
+      /* Additional dark mode adjustments for inner button borders and headers */
+      :host-context(.dark-theme) .k-toolbar-btn,
+      .k-gantt-dark .k-toolbar-btn {
+        background: #1f2937;
+        color: #e5e7eb;
+        border-color: #374151;
+      }
+      :host-context(.dark-theme) .k-toolbar-btn:hover,
+      .k-gantt-dark .k-toolbar-btn:hover {
+        background: #374151;
+      }
+      :host-context(.dark-theme) .k-toolbar-btn.k-active,
+      .k-gantt-dark .k-toolbar-btn.k-active {
+        background: var(--k-primary, #4a90d9);
+        color: #fff;
+        border-color: var(--k-primary, #4a90d9);
+      }
+      :host-context(.dark-theme) .k-splitbar,
+      .k-gantt-dark .k-splitbar {
+        background: #111827;
+        border-color: #374151;
+      }
+      :host-context(.dark-theme) .k-collapse-btn:hover,
+      .k-gantt-dark .k-collapse-btn:hover {
+        background: #374151;
+      }
 
-    /* Critical Path Highlighting */
-    .k-task.k-critical-task {
-      border: 1.5px solid var(--k-danger, #ff6358) !important;
-      box-shadow: 0 0 8px rgba(255, 99, 88, 0.4), 0 1px 3px rgba(0,0,0,0.12) !important;
-    }
-    .k-milestone.k-critical-task .k-milestone-diamond {
-      background: var(--k-danger, #ff6358) !important;
-      border: 1.5px solid var(--k-danger, #ff6358) !important;
-      box-shadow: 0 0 8px rgba(255, 99, 88, 0.5) !important;
-    }
-    .k-task-summary.k-critical-task .k-summary-bar {
-      background: var(--k-danger, #ff6358) !important;
-    }
-    .k-task-summary.k-critical-task .k-summary-left-cap,
-    .k-task-summary.k-critical-task .k-summary-right-cap {
-      border-top-color: var(--k-danger, #ff6358) !important;
-    }
-    .k-dep-line.k-critical-dep {
-      stroke: var(--k-danger, #ff6358) !important;
-      stroke-width: 2.5 !important;
-      filter: drop-shadow(0 0 2px rgba(255, 99, 88, 0.6));
-    }
-    .k-dep-line.k-critical-dep:hover {
-      stroke-width: 4 !important;
-    }
+      /* Critical Path Highlighting */
+      .k-task.k-critical-task {
+        border: 1.5px solid var(--k-danger, #ff6358) !important;
+        box-shadow:
+          0 0 8px rgba(255, 99, 88, 0.4),
+          0 1px 3px rgba(0, 0, 0, 0.12) !important;
+      }
+      .k-milestone.k-critical-task .k-milestone-diamond {
+        background: var(--k-danger, #ff6358) !important;
+        border: 1.5px solid var(--k-danger, #ff6358) !important;
+        box-shadow: 0 0 8px rgba(255, 99, 88, 0.5) !important;
+      }
+      .k-task-summary.k-critical-task .k-summary-bar {
+        background: var(--k-danger, #ff6358) !important;
+      }
+      .k-task-summary.k-critical-task .k-summary-left-cap,
+      .k-task-summary.k-critical-task .k-summary-right-cap {
+        border-top-color: var(--k-danger, #ff6358) !important;
+      }
+      .k-dep-line.k-critical-dep {
+        stroke: var(--k-danger, #ff6358) !important;
+        stroke-width: 2.5 !important;
+        filter: drop-shadow(0 0 2px rgba(255, 99, 88, 0.6));
+      }
+      .k-dep-line.k-critical-dep:hover {
+        stroke-width: 4 !important;
+      }
 
-    /* Slack Float Trail */
-    .k-task-slack-trail {
-      position: absolute;
-      top: 50%;
-      height: 2px;
-      border-top: 2px dashed var(--k-warning, #f59e0b);
-      transform: translateY(-50%);
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.75;
-    }
-    .k-task-slack-trail::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      top: -4px;
-      width: 2px;
-      height: 8px;
-      background: var(--k-warning, #f59e0b);
-      border-radius: 1px;
-    }
-  `]
+      /* Slack Float Trail */
+      .k-task-slack-trail {
+        position: absolute;
+        top: 50%;
+        height: 2px;
+        border-top: 2px dashed var(--k-warning, #f59e0b);
+        transform: translateY(-50%);
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.75;
+      }
+      .k-task-slack-trail::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 2px;
+        height: 8px;
+        background: var(--k-warning, #f59e0b);
+        border-radius: 1px;
+      }
+    `,
+  ],
 })
 export class GanttChartComponent {
   i18n = inject(NGX_CORE_I18N);
@@ -686,14 +1695,18 @@ export class GanttChartComponent {
   zoomColumnWidth = signal<number | null>(null);
   internalZoomLevel = signal<ZoomLevel | null>(null);
   isDraggingZoom = signal(false);
-  zoomDragStart = signal<{ x: number, y: number } | null>(null);
-  zoomDragCurrent = signal<{ x: number, y: number } | null>(null);
+  zoomDragStart = signal<{ x: number; y: number } | null>(null);
+  zoomDragCurrent = signal<{ x: number; y: number } | null>(null);
 
   showCriticalPath = signal(false);
 
   criticalPathInfo = computed(() => {
     if (!this.showCriticalPath()) {
-      return { criticalTaskIds: new Set<string>(), criticalDepKeys: new Set<string>(), taskSlacks: new Map<string, number>() };
+      return {
+        criticalTaskIds: new Set<string>(),
+        criticalDepKeys: new Set<string>(),
+        taskSlacks: new Map<string, number>(),
+      };
     }
     return this.computeCriticalPath(this.tasks(), this.dependencies());
   });
@@ -734,7 +1747,6 @@ export class GanttChartComponent {
     const date1 = this.scaleService.xToDate(leftX, currentStart, cfg.columnWidth, cfg.zoomLevel);
     const date2 = this.scaleService.xToDate(rightX, currentStart, cfg.columnWidth, cfg.zoomLevel);
 
-
     const format = (d: Date) => d.toLocaleDateString(cfg.locale, { month: 'short', day: 'numeric' });
     return `${format(date1)} \u2013 ${format(date2)}`;
   });
@@ -750,9 +1762,12 @@ export class GanttChartComponent {
     const customColWidth = this.zoomColumnWidth();
     if (customColWidth !== null) base.columnWidth = customColWidth;
 
-    if (this.config().linkOptions) base.linkOptions = { ...DEFAULT_GANTT_CONFIG.linkOptions, ...this.config().linkOptions };
-    if (this.config().toolbarOptions) base.toolbarOptions = { ...DEFAULT_GANTT_CONFIG.toolbarOptions, ...this.config().toolbarOptions };
-    if (this.config().styleOptions) base.styleOptions = { ...DEFAULT_GANTT_CONFIG.styleOptions, ...this.config().styleOptions };
+    if (this.config().linkOptions)
+      base.linkOptions = { ...DEFAULT_GANTT_CONFIG.linkOptions, ...this.config().linkOptions };
+    if (this.config().toolbarOptions)
+      base.toolbarOptions = { ...DEFAULT_GANTT_CONFIG.toolbarOptions, ...this.config().toolbarOptions };
+    if (this.config().styleOptions)
+      base.styleOptions = { ...DEFAULT_GANTT_CONFIG.styleOptions, ...this.config().styleOptions };
     return base;
   });
 
@@ -779,11 +1794,14 @@ export class GanttChartComponent {
 
   private effectiveGroups = computed<GanttGroup[]>(() => {
     const m = this.internalGroupExpanded();
-    return this.groups().map(g => ({ ...g, expanded: m.has(g.id) ? m.get(g.id)! : (g.expanded !== false) }));
+    return this.groups().map(g => ({ ...g, expanded: m.has(g.id) ? m.get(g.id)! : g.expanded !== false }));
   });
 
   private flatRows = computed<FlatRow[]>(() =>
-    this.layoutService.flattenTasks(this.effectiveTasks(), this.effectiveGroups().length > 0 ? this.effectiveGroups() : undefined)
+    this.layoutService.flattenTasks(
+      this.effectiveTasks(),
+      this.effectiveGroups().length > 0 ? this.effectiveGroups() : undefined
+    )
   );
 
   visibleRows = computed<FlatRow[]>(() => this.flatRows().filter(r => r.isVisible));
@@ -803,7 +1821,9 @@ export class GanttChartComponent {
     }
     return getDateRange(this.tasks());
   });
-  private columnDates = computed(() => getColumnDates(this.dateRange().start, this.dateRange().end, this.mergedConfig().zoomLevel));
+  private columnDates = computed(() =>
+    getColumnDates(this.dateRange().start, this.dateRange().end, this.mergedConfig().zoomLevel)
+  );
   totalWidth = computed(() => this.columnDates().length * this.mergedConfig().columnWidth);
   totalHeight = computed(() => this.visibleRows().length * this.mergedConfig().rowHeight);
 
@@ -811,9 +1831,12 @@ export class GanttChartComponent {
     const cfg = this.mergedConfig();
     const today = startOfDay(new Date());
     return this.columnDates().map((date, i) => ({
-      x: i * cfg.columnWidth, width: cfg.columnWidth, date,
+      x: i * cfg.columnWidth,
+      width: cfg.columnWidth,
+      date,
       label: this.getSecondaryLabel(date, cfg.zoomLevel, cfg.locale),
-      isWeekend: isWeekend(date), isToday: date.getTime() === today.getTime(),
+      isWeekend: isWeekend(date),
+      isToday: date.getTime() === today.getTime(),
     }));
   });
 
@@ -828,7 +1851,8 @@ export class GanttChartComponent {
       const label = i < dates.length ? this.getPrimaryLabel(dates[i], cfg.zoomLevel, cfg.locale) : '';
       if (label !== currentLabel || i === dates.length) {
         groups.push({ x: startIdx * cfg.columnWidth, width: (i - startIdx) * cfg.columnWidth, label: currentLabel });
-        currentLabel = label; startIdx = i;
+        currentLabel = label;
+        startIdx = i;
       }
     }
     return groups;
@@ -847,20 +1871,41 @@ export class GanttChartComponent {
     const range = this.dateRange();
     const critInfo = this.criticalPathInfo();
 
-    const makeBar = (task: GanttTask, top: number, rowIndex: number, isSummary: boolean, primaryTaskId: string, isGroupHeader: boolean) => {
+    const makeBar = (
+      task: GanttTask,
+      top: number,
+      rowIndex: number,
+      isSummary: boolean,
+      primaryTaskId: string,
+      isGroupHeader: boolean
+    ) => {
       const slackMs = critInfo.taskSlacks?.get(task.id) || 0;
       let slackWidth = 0;
       if (!isGroupHeader && !task.isMilestone && !isSummary && slackMs > 1000) {
-        const endX = this.scaleService.dateToX(new Date(task.end.getTime() + slackMs), range.start, cfg.columnWidth, cfg.zoomLevel);
+        const endX = this.scaleService.dateToX(
+          new Date(task.end.getTime() + slackMs),
+          range.start,
+          cfg.columnWidth,
+          cfg.zoomLevel
+        );
         const startX = this.scaleService.dateToX(task.end, range.start, cfg.columnWidth, cfg.zoomLevel);
         slackWidth = Math.max(0, endX - startX);
       }
 
       return {
-        task, left: isGroupHeader ? 0 : this.scaleService.dateToX(task.start, range.start, cfg.columnWidth, cfg.zoomLevel),
-        width: isGroupHeader || task.isMilestone ? 0 : this.scaleService.getBarWidth(task.start, task.end, range.start, cfg.columnWidth, cfg.zoomLevel),
-        top, isSummary, barHeight: cfg.barHeight, rowIndex, primaryTaskId, isGroupHeader,
-        slackWidth
+        task,
+        left: isGroupHeader ? 0 : this.scaleService.dateToX(task.start, range.start, cfg.columnWidth, cfg.zoomLevel),
+        width:
+          isGroupHeader || task.isMilestone
+            ? 0
+            : this.scaleService.getBarWidth(task.start, task.end, range.start, cfg.columnWidth, cfg.zoomLevel),
+        top,
+        isSummary,
+        barHeight: cfg.barHeight,
+        rowIndex,
+        primaryTaskId,
+        isGroupHeader,
+        slackWidth,
       };
     };
     const bars: ReturnType<typeof makeBar>[] = [];
@@ -881,15 +1926,19 @@ export class GanttChartComponent {
     const range = this.dateRange();
     const rows = this.renderedRows();
     const rowMap = new Map(rows.map((r, idx) => [r.task.id, idx]));
-    return this.baselineItems().filter(bl => bl.start && bl.end && rowMap.has(bl.id)).map(bl => {
-      const rowIdx = rowMap.get(bl.id)!;
-      return {
-        id: bl.id, start: bl.start!, end: bl.end!,
-        left: this.scaleService.dateToX(bl.start!, range.start, cfg.columnWidth, cfg.zoomLevel),
-        width: this.scaleService.getBarWidth(bl.start!, bl.end!, range.start, cfg.columnWidth, cfg.zoomLevel),
-        top: rowIdx * cfg.rowHeight + (cfg.rowHeight - cfg.barHeight) / 2 + cfg.barHeight - 4,
-      };
-    });
+    return this.baselineItems()
+      .filter(bl => bl.start && bl.end && rowMap.has(bl.id))
+      .map(bl => {
+        const rowIdx = rowMap.get(bl.id)!;
+        return {
+          id: bl.id,
+          start: bl.start!,
+          end: bl.end!,
+          left: this.scaleService.dateToX(bl.start!, range.start, cfg.columnWidth, cfg.zoomLevel),
+          width: this.scaleService.getBarWidth(bl.start!, bl.end!, range.start, cfg.columnWidth, cfg.zoomLevel),
+          top: rowIdx * cfg.rowHeight + (cfg.rowHeight - cfg.barHeight) / 2 + cfg.barHeight - 4,
+        };
+      });
   });
 
   dependencyPaths = computed(() => {
@@ -898,19 +1947,38 @@ export class GanttChartComponent {
     const lineType = cfg.linkOptions.lineType || GanttLinkLineType.Straight;
     const barMap = new Map(bars.map(b => [b.task.id, b]));
     const critInfo = this.criticalPathInfo();
-    return this.dependencies().filter(dep => barMap.has(dep.fromId) && barMap.has(dep.toId)).map(dep => {
-      const from = barMap.get(dep.fromId)!;
-      const to = barMap.get(dep.toId)!;
-      const barH = from.isSummary ? 10 : cfg.barHeight;
-      const fromCY = from.top + cfg.rowHeight / 2;
-      const toCY = to.top + cfg.rowHeight / 2;
-      const fromRect: Rect = { x: from.left, y: fromCY - barH / 2, width: from.width || 16, height: barH };
-      const toRect: Rect = { x: to.left, y: toCY - (to.isSummary ? 5 : cfg.barHeight / 2), width: to.width || 16, height: to.isSummary ? 10 : cfg.barHeight };
-      const key = dep.fromId + '-' + dep.toId;
-      const isCrit = critInfo.criticalDepKeys.has(key);
-      const depColor = isCrit ? 'var(--k-danger, #ff6358)' : (typeof dep.color === 'string' ? dep.color : (typeof dep.color === 'object' ? dep.color.default : 'var(--k-dependency-line, #a0aec0)'));
-      return { dependency: dep, path: computeDependencyPath(fromRect, toRect, dep.type, 12, lineType), key, color: depColor, isCritical: isCrit };
-    });
+    return this.dependencies()
+      .filter(dep => barMap.has(dep.fromId) && barMap.has(dep.toId))
+      .map(dep => {
+        const from = barMap.get(dep.fromId)!;
+        const to = barMap.get(dep.toId)!;
+        const barH = from.isSummary ? 10 : cfg.barHeight;
+        const fromCY = from.top + cfg.rowHeight / 2;
+        const toCY = to.top + cfg.rowHeight / 2;
+        const fromRect: Rect = { x: from.left, y: fromCY - barH / 2, width: from.width || 16, height: barH };
+        const toRect: Rect = {
+          x: to.left,
+          y: toCY - (to.isSummary ? 5 : cfg.barHeight / 2),
+          width: to.width || 16,
+          height: to.isSummary ? 10 : cfg.barHeight,
+        };
+        const key = dep.fromId + '-' + dep.toId;
+        const isCrit = critInfo.criticalDepKeys.has(key);
+        const depColor = isCrit
+          ? 'var(--k-danger, #ff6358)'
+          : typeof dep.color === 'string'
+            ? dep.color
+            : typeof dep.color === 'object'
+              ? dep.color.default
+              : 'var(--k-dependency-line, #a0aec0)';
+        return {
+          dependency: dep,
+          path: computeDependencyPath(fromRect, toRect, dep.type, 12, lineType),
+          key,
+          color: depColor,
+          isCritical: isCrit,
+        };
+      });
   });
 
   private computeCriticalPath(
@@ -922,9 +1990,7 @@ export class GanttChartComponent {
       taskMap.set(task.id, task);
     }
 
-    const validDeps = dependencies.filter(
-      (dep) => taskMap.has(dep.fromId) && taskMap.has(dep.toId)
-    );
+    const validDeps = dependencies.filter(dep => taskMap.has(dep.fromId) && taskMap.has(dep.toId));
 
     const adj = new Map<string, string[]>();
     const revAdj = new Map<string, string[]>();
@@ -986,7 +2052,7 @@ export class GanttChartComponent {
 
       const successors = adj.get(u) || [];
       for (const v of successors) {
-        const dep = validDeps.find((d) => d.fromId === u && d.toId === v)!;
+        const dep = validDeps.find(d => d.fromId === u && d.toId === v)!;
         const taskV = taskMap.get(v)!;
         const durationV = taskV.end.getTime() - taskV.start.getTime();
         const efVal = EF.get(u)!;
@@ -1029,7 +2095,7 @@ export class GanttChartComponent {
       let minLF = LF.get(u)!;
 
       for (const v of successors) {
-        const dep = validDeps.find((d) => d.fromId === u && d.toId === v)!;
+        const dep = validDeps.find(d => d.fromId === u && d.toId === v)!;
         const lsValV = LS.get(v)!;
         const lfValV = LF.get(v)!;
 
@@ -1107,28 +2173,47 @@ export class GanttChartComponent {
   constructor() {
     effect(() => {
       const zoom = this.mergedConfig().zoomLevel;
-      if (this.lastEmittedZoom() !== zoom) { this.lastEmittedZoom.set(zoom); this.zoomChange.emit(zoom); }
+      if (this.lastEmittedZoom() !== zoom) {
+        this.lastEmittedZoom.set(zoom);
+        this.zoomChange.emit(zoom);
+      }
     });
     effect(() => {
       const loading = this.mergedConfig().loading;
       const delay = this.mergedConfig().loadingDelay;
-      if (this.loadingTimer) { clearTimeout(this.loadingTimer); this.loadingTimer = null; }
+      if (this.loadingTimer) {
+        clearTimeout(this.loadingTimer);
+        this.loadingTimer = null;
+      }
       if (loading) {
-        if (delay > 0) { this.loadingTimer = setTimeout(() => this.showLoading.set(true), delay); }
-        else { this.showLoading.set(true); }
-      } else { this.showLoading.set(false); }
+        if (delay > 0) {
+          this.loadingTimer = setTimeout(() => this.showLoading.set(true), delay);
+        } else {
+          this.showLoading.set(true);
+        }
+      } else {
+        this.showLoading.set(false);
+      }
     });
-    effect(() => { this.printService.register(this.elementRef); });
+    effect(() => {
+      this.printService.register(this.elementRef);
+    });
   }
 
-  isTaskSelected(taskId: string): boolean { return this.selectedTaskIds().has(taskId); }
+  isTaskSelected(taskId: string): boolean {
+    return this.selectedTaskIds().has(taskId);
+  }
 
   private toggleSelection(task: GanttTask, event: Event): void {
     const cfg = this.mergedConfig();
     const current = new Set(this.selectedTaskIds());
     if (cfg.selectable && cfg.multiple) {
-      if (current.has(task.id)) current.delete(task.id); else current.add(task.id);
-    } else { current.clear(); current.add(task.id); }
+      if (current.has(task.id)) current.delete(task.id);
+      else current.add(task.id);
+    } else {
+      current.clear();
+      current.add(task.id);
+    }
     this.selectedTaskIds.set(current);
     if (cfg.selectable) {
       const selectedTasks = this.tasks().filter(t => current.has(t.id));
@@ -1147,13 +2232,27 @@ export class GanttChartComponent {
       const startIdx = Math.floor(el.scrollTop / rh);
       const count = Math.ceil(el.clientHeight / rh);
       this.virtualRange.set({ start: Math.max(0, startIdx - 5), end: startIdx + count + 5 });
-      this.virtualScrolledIndexChange.emit({ index: startIdx, renderedRange: this.virtualRange(), count: this.visibleRows().length });
+      this.virtualScrolledIndexChange.emit({
+        index: startIdx,
+        renderedRange: this.virtualRange(),
+        count: this.visibleRows().length,
+      });
     }
     const cfg = this.mergedConfig();
     const range = this.dateRange();
     const visStart = this.scaleService.xToDate(el.scrollLeft, range.start, cfg.columnWidth, cfg.zoomLevel);
-    const visEnd = this.scaleService.xToDate(el.scrollLeft + el.clientWidth, range.start, cfg.columnWidth, cfg.zoomLevel);
-    this.scroll.emit({ scrollLeft: el.scrollLeft, scrollTop: el.scrollTop, visibleStartDate: visStart, visibleEndDate: visEnd });
+    const visEnd = this.scaleService.xToDate(
+      el.scrollLeft + el.clientWidth,
+      range.start,
+      cfg.columnWidth,
+      cfg.zoomLevel
+    );
+    this.scroll.emit({
+      scrollLeft: el.scrollLeft,
+      scrollTop: el.scrollTop,
+      visibleStartDate: visStart,
+      visibleEndDate: visEnd,
+    });
     if (cfg.loadOnScroll && (el.scrollLeft < 100 || el.scrollLeft + el.clientWidth > el.scrollWidth - 100)) {
       this.loadOnScroll.emit({ start: visStart, end: visEnd });
     }
@@ -1176,8 +2275,13 @@ export class GanttChartComponent {
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = this.mergedConfig().sidebarWidth;
-    const onMove = (e: PointerEvent) => { this.sidebarWidthOverride.set(Math.max(150, Math.min(600, startWidth + e.clientX - startX))); };
-    const onUp = () => { document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp); };
+    const onMove = (e: PointerEvent) => {
+      this.sidebarWidthOverride.set(Math.max(150, Math.min(600, startWidth + e.clientX - startX)));
+    };
+    const onUp = () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+    };
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
   }
@@ -1185,7 +2289,8 @@ export class GanttChartComponent {
   onBarPointerDown(event: PointerEvent, task: GanttTask, mode: 'move' | 'resize-left' | 'resize-right'): void {
     if (task.draggable === false) return;
     if (event.shiftKey && this.isDragToZoomEnabled()) return;
-    event.preventDefault(); event.stopPropagation();
+    event.preventDefault();
+    event.stopPropagation();
     const startX = event.clientX;
     const cfg = this.mergedConfig();
     const barEl = (event.target as HTMLElement).closest('.k-task') as HTMLElement;
@@ -1193,24 +2298,37 @@ export class GanttChartComponent {
     const origLeft = parseFloat(barEl.style.left) || 0;
     const origWidth = parseFloat(barEl.style.width) || barEl.offsetWidth;
     barEl.style.cursor = mode === 'move' ? 'grabbing' : 'col-resize';
-    barEl.style.zIndex = '10'; barEl.style.opacity = '0.85'; barEl.classList.add('k-dragging');
+    barEl.style.zIndex = '10';
+    barEl.style.opacity = '0.85';
+    barEl.classList.add('k-dragging');
     this.dragStarted.emit({ task });
     const onMove = (e: PointerEvent) => {
       const dx = e.clientX - startX;
-      if (mode === 'move') barEl.style.left = (origLeft + dx) + 'px';
+      if (mode === 'move') barEl.style.left = origLeft + dx + 'px';
       else if (mode === 'resize-right') barEl.style.width = Math.max(10, origWidth + dx) + 'px';
-      else { const nw = origWidth - dx; if (nw > 10) { barEl.style.left = (origLeft + dx) + 'px'; barEl.style.width = nw + 'px'; } }
+      else {
+        const nw = origWidth - dx;
+        if (nw > 10) {
+          barEl.style.left = origLeft + dx + 'px';
+          barEl.style.width = nw + 'px';
+        }
+      }
       this.dragMoved.emit({ task });
     };
     const onUp = (e: PointerEvent) => {
-      document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp);
-      barEl.style.cursor = ''; barEl.style.zIndex = ''; barEl.style.opacity = ''; barEl.classList.remove('k-dragging');
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      barEl.style.cursor = '';
+      barEl.style.zIndex = '';
+      barEl.style.opacity = '';
+      barEl.classList.remove('k-dragging');
       this.dragEnded.emit({ task });
       const deltaX = e.clientX - startX;
       if (Math.abs(deltaX) < 2) return;
 
       const range = this.dateRange();
-      const ps = task.start, pe = task.end;
+      const ps = task.start,
+        pe = task.end;
       let ns: Date, ne: Date;
 
       let newLeft = origLeft;
@@ -1259,28 +2377,39 @@ export class GanttChartComponent {
         ne = cfg.zoomLevel === ZoomLevel.Hour ? addHours(ns, 1) : addDays(ns, 1);
       }
 
-
       let subs = task.subtasks;
       if (subs && subs.length > 0) {
-        const od = pe.getTime() - ps.getTime(), nd = ne.getTime() - ns.getTime();
+        const od = pe.getTime() - ps.getTime(),
+          nd = ne.getTime() - ns.getTime();
         if (mode === 'move') {
           const sh = ns.getTime() - ps.getTime();
-          subs = subs.map(s => ({ ...s, start: new Date(s.start.getTime() + sh), end: new Date(s.end.getTime() + sh) }));
+          subs = subs.map(s => ({
+            ...s,
+            start: new Date(s.start.getTime() + sh),
+            end: new Date(s.end.getTime() + sh),
+          }));
         } else if (od > 0) {
           subs = subs.map(s => {
-            const sr = (s.start.getTime() - ps.getTime()) / od, er = (s.end.getTime() - ps.getTime()) / od;
+            const sr = (s.start.getTime() - ps.getTime()) / od,
+              er = (s.end.getTime() - ps.getTime()) / od;
             return { ...s, start: new Date(ns.getTime() + sr * nd), end: new Date(ns.getTime() + er * nd) };
           });
         }
       }
-      this.taskChange.emit({ task: { ...task, start: ns, end: ne, subtasks: subs }, previousStart: ps, previousEnd: pe });
+      this.taskChange.emit({
+        task: { ...task, start: ns, end: ne, subtasks: subs },
+        previousStart: ps,
+        previousEnd: pe,
+      });
     };
-    document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
   }
 
   onLinkDragStart(event: PointerEvent, task: GanttTask, side: 'start' | 'end'): void {
     if (event.shiftKey && this.isDragToZoomEnabled()) return;
-    event.preventDefault(); event.stopPropagation();
+    event.preventDefault();
+    event.stopPropagation();
     this.linkDragSource = task;
     const timelineEl = this.timelineContent()?.nativeElement;
     if (!timelineEl) return;
@@ -1292,41 +2421,63 @@ export class GanttChartComponent {
     this.linkDragStarted.emit({ source: task });
     const onMove = (e: PointerEvent) => {
       const rect = timelineEl.getBoundingClientRect();
-      this.linkDragLine.set({ x1, y1, x2: e.clientX - rect.left + timelineEl.scrollLeft, y2: e.clientY - rect.top + timelineEl.scrollTop });
+      this.linkDragLine.set({
+        x1,
+        y1,
+        x2: e.clientX - rect.left + timelineEl.scrollLeft,
+        y2: e.clientY - rect.top + timelineEl.scrollTop,
+      });
     };
     const onUp = (e: PointerEvent) => {
-      document.removeEventListener('pointermove', onMove); document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
       this.linkDragLine.set(null);
       const rect = timelineEl.getBoundingClientRect();
       const dropY = e.clientY - rect.top + timelineEl.scrollTop;
       const dropX = e.clientX - rect.left + timelineEl.scrollLeft;
-      const targetRow = this.renderedRows().find((_row, idx) => { const rt = idx * cfg.rowHeight; return dropY >= rt && dropY < rt + cfg.rowHeight; });
+      const targetRow = this.renderedRows().find((_row, idx) => {
+        const rt = idx * cfg.rowHeight;
+        return dropY >= rt && dropY < rt + cfg.rowHeight;
+      });
       if (targetRow && targetRow.task.id !== task.id) {
         const tb = this.taskBars().find(b => b.task.id === targetRow.task.id);
         if (tb) {
           const ts = dropX < tb.left + tb.width / 2 ? 'start' : 'end';
           let lt: DependencyType;
-          if (side === 'end' && ts === 'start') lt = DependencyType.FinishToStart; else if (side === 'start' && ts === 'start') lt = DependencyType.StartToStart;
-          else if (side === 'end' && ts === 'end') lt = DependencyType.FinishToFinish; else lt = DependencyType.StartToFinish;
+          if (side === 'end' && ts === 'start') lt = DependencyType.FinishToStart;
+          else if (side === 'start' && ts === 'start') lt = DependencyType.StartToStart;
+          else if (side === 'end' && ts === 'end') lt = DependencyType.FinishToFinish;
+          else lt = DependencyType.StartToFinish;
           this.linkDragEnded.emit({ source: task, target: targetRow.task, type: lt });
         }
-      } else { this.linkDragEnded.emit({ source: task }); }
+      } else {
+        this.linkDragEnded.emit({ source: task });
+      }
       this.linkDragSource = null;
     };
-    document.addEventListener('pointermove', onMove); document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
   }
 
   onTableDragStart(event: DragEvent, row: FlatRow): void {
     this.tableDragSourceRow = row;
     event.dataTransfer?.setData('text/plain', row.task.id);
-    this.tableDragStarted.emit({ source: row.task, sourceParent: this.tasks().find(t => t.id === row.task.parentId) || null });
+    this.tableDragStarted.emit({
+      source: row.task,
+      sourceParent: this.tasks().find(t => t.id === row.task.parentId) || null,
+    });
   }
   onTableDragEnd(_event: DragEvent, row: FlatRow): void {
-    this.tableDragEnded.emit({ source: row.task, sourceParent: this.tasks().find(t => t.id === row.task.parentId) || null });
+    this.tableDragEnded.emit({
+      source: row.task,
+      sourceParent: this.tasks().find(t => t.id === row.task.parentId) || null,
+    });
     this.tableDragSourceRow = null;
   }
   onTableDragOver(event: DragEvent, row: FlatRow): void {
-    if (this.tableDragSourceRow && this.tableDragSourceRow.task.id !== row.task.id) { event.preventDefault(); }
+    if (this.tableDragSourceRow && this.tableDragSourceRow.task.id !== row.task.id) {
+      event.preventDefault();
+    }
   }
   onTableDrop(event: DragEvent, targetRow: FlatRow): void {
     event.preventDefault();
@@ -1334,20 +2485,39 @@ export class GanttChartComponent {
     const src = this.tableDragSourceRow.task;
     const rect = (event.target as HTMLElement).closest('.k-gantt-row')?.getBoundingClientRect();
     let pos: 'before' | 'inside' | 'after' = 'after';
-    if (rect) { const ry = event.clientY - rect.top, th = rect.height / 3; if (ry < th) pos = 'before'; else if (ry < th * 2) pos = 'inside'; }
-    this.tableDragDropped.emit({ source: src, sourceParent: this.tasks().find(t => t.id === src.parentId) || null, target: targetRow.task, targetParent: this.tasks().find(t => t.id === targetRow.task.parentId) || null, dropPosition: pos });
+    if (rect) {
+      const ry = event.clientY - rect.top,
+        th = rect.height / 3;
+      if (ry < th) pos = 'before';
+      else if (ry < th * 2) pos = 'inside';
+    }
+    this.tableDragDropped.emit({
+      source: src,
+      sourceParent: this.tasks().find(t => t.id === src.parentId) || null,
+      target: targetRow.task,
+      targetParent: this.tasks().find(t => t.id === targetRow.task.parentId) || null,
+      dropPosition: pos,
+    });
     this.tableDragSourceRow = null;
   }
 
   onRowClick(task: GanttTask, event: MouseEvent): void {
-    this.toggleSelection(task, event); this.keyboardService.focusTask(task.id);
-    this.taskClick.emit({ task, originalEvent: event }); this.barClick.emit({ event, task });
+    this.toggleSelection(task, event);
+    this.keyboardService.focusTask(task.id);
+    this.taskClick.emit({ task, originalEvent: event });
+    this.barClick.emit({ event, task });
   }
   onTaskBarClick(task: GanttTask, event: MouseEvent): void {
-    event.stopPropagation(); this.toggleSelection(task, event); this.keyboardService.focusTask(task.id);
-    this.taskClick.emit({ task, originalEvent: event }); this.barClick.emit({ event, task });
+    event.stopPropagation();
+    this.toggleSelection(task, event);
+    this.keyboardService.focusTask(task.id);
+    this.taskClick.emit({ task, originalEvent: event });
+    this.barClick.emit({ event, task });
   }
-  onTaskBarDblClick(task: GanttTask, event: MouseEvent): void { event.stopPropagation(); this.taskDblClick.emit({ task, originalEvent: event }); }
+  onTaskBarDblClick(task: GanttTask, event: MouseEvent): void {
+    event.stopPropagation();
+    this.taskDblClick.emit({ task, originalEvent: event });
+  }
   onDependencyClick(dep: GanttDependency, event: MouseEvent): void {
     this.dependencyClick.emit({ dependency: dep, originalEvent: event });
     const source = this.tasks().find(t => t.id === dep.fromId);
@@ -1365,7 +2535,7 @@ export class GanttChartComponent {
   }
   onToggleGroupCollapse(group: GanttGroup): void {
     const current = new Map(this.internalGroupExpanded());
-    const isExpanded = current.has(group.id) ? current.get(group.id)! : (group.expanded !== false);
+    const isExpanded = current.has(group.id) ? current.get(group.id)! : group.expanded !== false;
     current.set(group.id, !isExpanded);
     this.internalGroupExpanded.set(current);
     this.expandChange.emit({ group, expanded: !isExpanded });
@@ -1386,7 +2556,6 @@ export class GanttChartComponent {
     this.zoomColumnWidth.set(null);
     this.internalZoomLevel.set(null);
     this.isAreaZoomMode.set(false);
-
 
     // Scroll to first task start date or today
     setTimeout(() => {
@@ -1426,7 +2595,6 @@ export class GanttChartComponent {
     // Convert pixels to Dates
     const date1 = this.scaleService.xToDate(boundedX1, currentStart, cfg.columnWidth, cfg.zoomLevel);
     const date2 = this.scaleService.xToDate(boundedX2, currentStart, cfg.columnWidth, cfg.zoomLevel);
-
 
     const startD = date1 < date2 ? date1 : date2;
     const endD = date1 < date2 ? date2 : date1;
@@ -1482,12 +2650,13 @@ export class GanttChartComponent {
 
     const rect = timelineEl.getBoundingClientRect();
     const isScrollbarClick =
-      event.clientX - rect.left >= timelineEl.clientWidth ||
-      event.clientY - rect.top >= timelineEl.clientHeight;
+      event.clientX - rect.left >= timelineEl.clientWidth || event.clientY - rect.top >= timelineEl.clientHeight;
     if (isScrollbarClick) return;
 
     const target = event.target as HTMLElement;
-    const isTaskClick = target.closest('.k-task, .k-milestone, .k-task-summary, .k-link-connector, .k-resize-handle, .k-subtask-segment');
+    const isTaskClick = target.closest(
+      '.k-task, .k-milestone, .k-task-summary, .k-link-connector, .k-resize-handle, .k-subtask-segment'
+    );
 
     if (isTaskClick && !isZoomButtonActive && !isShiftPressed) {
       return;
@@ -1540,7 +2709,7 @@ export class GanttChartComponent {
       this.zoomDragCurrent.set({ x: currentX, y: currentY });
     };
 
-    const onUp = (e: PointerEvent) => {
+    const onUp = () => {
       if (autoScrollInterval) {
         clearInterval(autoScrollInterval);
         autoScrollInterval = null;
@@ -1569,7 +2738,14 @@ export class GanttChartComponent {
   }
 
   getViewLabel(vt: ZoomLevel): string {
-    const m: Record<string, string> = { hour: 'Hour', day: 'Day', week: 'Week', month: 'Month', quarter: 'Quarter', year: 'Year' };
+    const m: Record<string, string> = {
+      hour: 'Hour',
+      day: 'Day',
+      week: 'Week',
+      month: 'Month',
+      quarter: 'Quarter',
+      year: 'Year',
+    };
     return m[vt] || vt;
   }
   onKeyDown(event: KeyboardEvent): void {
@@ -1582,7 +2758,7 @@ export class GanttChartComponent {
       const cfg = this.mergedConfig();
       const isHour = cfg.zoomLevel === ZoomLevel.Hour;
       const msUnit = isHour ? 3600000 : 86400000;
-      
+
       const ps = task.start;
       const pe = task.end;
       let ns = new Date(ps);
@@ -1612,13 +2788,19 @@ export class GanttChartComponent {
 
       let subs = task.subtasks;
       if (subs && subs.length > 0) {
-        const od = pe.getTime() - ps.getTime(), nd = ne.getTime() - ns.getTime();
+        const od = pe.getTime() - ps.getTime(),
+          nd = ne.getTime() - ns.getTime();
         if (!isResize) {
           const sh = ns.getTime() - ps.getTime();
-          subs = subs.map(s => ({ ...s, start: new Date(s.start.getTime() + sh), end: new Date(s.end.getTime() + sh) }));
+          subs = subs.map(s => ({
+            ...s,
+            start: new Date(s.start.getTime() + sh),
+            end: new Date(s.end.getTime() + sh),
+          }));
         } else if (od > 0) {
           subs = subs.map(s => {
-            const sr = (s.start.getTime() - ps.getTime()) / od, er = (s.end.getTime() - ps.getTime()) / od;
+            const sr = (s.start.getTime() - ps.getTime()) / od,
+              er = (s.end.getTime() - ps.getTime()) / od;
             return { ...s, start: new Date(ns.getTime() + sr * nd), end: new Date(ns.getTime() + er * nd) };
           });
         }
@@ -1627,15 +2809,23 @@ export class GanttChartComponent {
       this.taskChange.emit({
         task: { ...task, start: ns, end: ne, subtasks: subs },
         previousStart: ps,
-        previousEnd: pe
+        previousEnd: pe,
       });
       return;
     }
 
     const ids = this.renderedRows().map(r => r.task.id);
     this.keyboardService.handleKeyDown(event, ids, {
-      onSelect: (taskId) => { const task = this.tasks().find(t => t.id === taskId); if (task) { this.toggleSelection(task, event as unknown as Event); this.taskClick.emit({ task, originalEvent: event as unknown as MouseEvent }); } },
-      onEscape: () => { this.selectedTaskIds.set(new Set()); },
+      onSelect: taskId => {
+        const task = this.tasks().find(t => t.id === taskId);
+        if (task) {
+          this.toggleSelection(task, event as unknown as Event);
+          this.taskClick.emit({ task, originalEvent: event as unknown as MouseEvent });
+        }
+      },
+      onEscape: () => {
+        this.selectedTaskIds.set(new Set());
+      },
     });
   }
 
@@ -1648,9 +2838,12 @@ export class GanttChartComponent {
     return this.criticalPathInfo().criticalTaskIds.has(taskId);
   }
 
-  scrollToToday(): void { this.scrollToDate(new Date()); }
+  scrollToToday(): void {
+    this.scrollToDate(new Date());
+  }
   scrollToDate(date: Date): void {
-    const cfg = this.mergedConfig(), range = this.dateRange();
+    const cfg = this.mergedConfig(),
+      range = this.dateRange();
     const x = this.scaleService.dateToX(date, range.start, cfg.columnWidth, cfg.zoomLevel);
     const el = this.timelineContent()?.nativeElement;
     if (el) el.scrollLeft = Math.max(0, x - el.clientWidth / 2);
@@ -1671,38 +2864,69 @@ export class GanttChartComponent {
   }
   collapseAll(): void {
     const map = new Map<string, boolean>();
-    this.flatRows().filter(r => r.hasChildren).forEach(r => map.set(r.task.id, true));
+    this.flatRows()
+      .filter(r => r.hasChildren)
+      .forEach(r => map.set(r.task.id, true));
     this.internalCollapsed.set(map);
     const gm = new Map<string, boolean>();
     this.groups().forEach(g => gm.set(g.id, false));
     this.internalGroupExpanded.set(gm);
   }
-  async exportAsImage(filename?: string): Promise<void> { await this.printService.print(filename); }
-  async getImageDataUrl(): Promise<string | null> { return this.printService.exportAsImage(); }
-  isSelected(taskId: string): boolean { return this.selectedTaskIds().has(taskId); }
-  getSelectedIds(): string[] { return Array.from(this.selectedTaskIds()); }
-  rerenderView(): void { this.internalCollapsed.set(new Map(this.internalCollapsed())); }
+  async exportAsImage(filename?: string): Promise<void> {
+    await this.printService.print(filename);
+  }
+  async getImageDataUrl(): Promise<string | null> {
+    return this.printService.exportAsImage();
+  }
+  isSelected(taskId: string): boolean {
+    return this.selectedTaskIds().has(taskId);
+  }
+  getSelectedIds(): string[] {
+    return Array.from(this.selectedTaskIds());
+  }
+  rerenderView(): void {
+    this.internalCollapsed.set(new Map(this.internalCollapsed()));
+  }
 
-  formatDateShort(date: Date): string { return date.toLocaleDateString(this.mergedConfig().locale, { month: 'short', day: 'numeric' }); }
-  formatDateFull(date: Date): string { return date.toLocaleDateString(this.mergedConfig().locale, { month: 'short', day: 'numeric', year: 'numeric' }); }
-  isNameColumn(col: GanttColumnDef, index: number): boolean { return typeof col.field === 'function' ? index === 0 : col.field === 'name' || index === 0; }
-  isDateColumn(col: GanttColumnDef): boolean { return typeof col.field === 'string' && (col.field === 'start' || col.field === 'end'); }
-  isProgressColumn(col: GanttColumnDef): boolean { return typeof col.field === 'string' && col.field === 'progress'; }
+  formatDateShort(date: Date): string {
+    return date.toLocaleDateString(this.mergedConfig().locale, { month: 'short', day: 'numeric' });
+  }
+  formatDateFull(date: Date): string {
+    return date.toLocaleDateString(this.mergedConfig().locale, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  isNameColumn(col: GanttColumnDef, index: number): boolean {
+    return typeof col.field === 'function' ? index === 0 : col.field === 'name' || index === 0;
+  }
+  isDateColumn(col: GanttColumnDef): boolean {
+    return typeof col.field === 'string' && (col.field === 'start' || col.field === 'end');
+  }
+  isProgressColumn(col: GanttColumnDef): boolean {
+    return typeof col.field === 'string' && col.field === 'progress';
+  }
   getSidebarCellValue(row: FlatRow, col: GanttColumnDef): string {
     if (typeof col.field === 'function') return String(col.field(row.task) ?? '');
     switch (col.field) {
-      case 'start': return this.formatDateShort(getRowStart(row));
-      case 'end': return this.formatDateShort(getRowEnd(row));
-      case 'progress': return row.extraTasks.length > 0 ? '~' + this.getRowAvgProgress(row) + '%' : row.task.progress + '%';
-      default: { const v = ((row.task as unknown) as Record<string, unknown>)[col.field]; if (v instanceof Date) return this.formatDateShort(v); return v == null ? '' : String(v); }
+      case 'start':
+        return this.formatDateShort(getRowStart(row));
+      case 'end':
+        return this.formatDateShort(getRowEnd(row));
+      case 'progress':
+        return row.extraTasks.length > 0 ? '~' + this.getRowAvgProgress(row) + '%' : row.task.progress + '%';
+      default: {
+        const v = (row.task as unknown as Record<string, unknown>)[col.field];
+        if (v instanceof Date) return this.formatDateShort(v);
+        return v == null ? '' : String(v);
+      }
     }
   }
   showTooltip(task: GanttTask, event: MouseEvent): void {
-    this.tooltipTask.set(task); this.tooltipSubtask.set(null);
+    this.tooltipTask.set(task);
+    this.tooltipSubtask.set(null);
     this.updateTooltipPosition(event);
   }
   showSubtaskTooltip(task: GanttTask, subtask: GanttSubtask, event: MouseEvent): void {
-    this.tooltipTask.set(task); this.tooltipSubtask.set(subtask);
+    this.tooltipTask.set(task);
+    this.tooltipSubtask.set(subtask);
     this.updateTooltipPosition(event);
   }
   updateTooltipPosition(event: MouseEvent): void {
@@ -1716,17 +2940,36 @@ export class GanttChartComponent {
     this.tooltipX.set(flipCoord(relX, estimatedW, hostW));
     this.tooltipY.set(flipCoord(relY, estimatedH, hostH));
   }
-  hideTooltip(): void { this.tooltipTask.set(null); this.tooltipSubtask.set(null); }
-  getRowAvgProgress(row: FlatRow): number { const all = [row.task, ...row.extraTasks]; return Math.round(all.reduce((s, t) => s + t.progress, 0) / all.length); }
-  getRowProgressTitle(row: FlatRow): string { return [row.task, ...row.extraTasks].map(t => t.name + ': ' + t.progress + '%').join(', '); }
-  getUniqueExtraTasks(row: FlatRow): GanttTask[] { return row.extraTasks.filter(t => t.name !== row.task.name); }
+  hideTooltip(): void {
+    this.tooltipTask.set(null);
+    this.tooltipSubtask.set(null);
+  }
+  getRowAvgProgress(row: FlatRow): number {
+    const all = [row.task, ...row.extraTasks];
+    return Math.round(all.reduce((s, t) => s + t.progress, 0) / all.length);
+  }
+  getRowProgressTitle(row: FlatRow): string {
+    return [row.task, ...row.extraTasks].map(t => t.name + ': ' + t.progress + '%').join(', ');
+  }
+  getUniqueExtraTasks(row: FlatRow): GanttTask[] {
+    return row.extraTasks.filter(t => t.name !== row.task.name);
+  }
   getMetaEntries(meta: Record<string, unknown> | undefined): { key: string; value: string }[] {
     if (!meta) return [];
-    return Object.entries(meta).map(([k, v]) => ({ key: k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()), value: String(v) }));
+    return Object.entries(meta).map(([k, v]) => ({
+      key: k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()),
+      value: String(v),
+    }));
   }
-  getSubtaskBars(bar: { task: GanttTask; left: number; width: number }): { subtask: GanttSubtask; left: number; width: number }[] {
-    const subs = bar.task.subtasks; if (!subs || subs.length === 0) return [];
-    const cfg = this.mergedConfig(), range = this.dateRange();
+  getSubtaskBars(bar: {
+    task: GanttTask;
+    left: number;
+    width: number;
+  }): { subtask: GanttSubtask; left: number; width: number }[] {
+    const subs = bar.task.subtasks;
+    if (!subs || subs.length === 0) return [];
+    const cfg = this.mergedConfig(),
+      range = this.dateRange();
     const bars: { subtask: GanttSubtask; left: number; width: number }[] = [];
 
     for (const sub of subs) {
@@ -1744,16 +2987,28 @@ export class GanttChartComponent {
         bars.push({
           subtask: sub,
           left: clipStartX - parentStartX,
-          width: clipEndX - clipStartX
+          width: clipEndX - clipStartX,
         });
       }
     }
     return bars;
   }
-  showRowTooltip(row: FlatRow, event: MouseEvent): void { this.rowTooltipData.set({ allTasks: [row.task, ...row.extraTasks] }); this.positionRowTooltip(event); }
-  updateRowTooltip(event: MouseEvent): void { if (this.rowTooltipData()) this.positionRowTooltip(event); }
-  hideRowTooltip(): void { this.rowTooltipData.set(null); }
-  toStyleStr(style: Partial<CSSStyleDeclaration>): string { return Object.entries(style).filter(([, v]) => v != null).map(([k, v]) => k.replace(/([A-Z])/g, '-$1').toLowerCase() + ':' + v).join(';'); }
+  showRowTooltip(row: FlatRow, event: MouseEvent): void {
+    this.rowTooltipData.set({ allTasks: [row.task, ...row.extraTasks] });
+    this.positionRowTooltip(event);
+  }
+  updateRowTooltip(event: MouseEvent): void {
+    if (this.rowTooltipData()) this.positionRowTooltip(event);
+  }
+  hideRowTooltip(): void {
+    this.rowTooltipData.set(null);
+  }
+  toStyleStr(style: Partial<CSSStyleDeclaration>): string {
+    return Object.entries(style)
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => k.replace(/([A-Z])/g, '-$1').toLowerCase() + ':' + v)
+      .join(';');
+  }
   private positionRowTooltip(event: MouseEvent): void {
     const hostRect = this.elementRef.nativeElement.getBoundingClientRect();
     this.rowTooltipX.set(flipCoord(event.clientX - hostRect.left, 260, hostRect.width));
@@ -1761,25 +3016,47 @@ export class GanttChartComponent {
   }
   private getPrimaryLabel(date: Date, zoom: ZoomLevel, locale: string): string {
     switch (zoom) {
-      case ZoomLevel.Hour: return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
-      case ZoomLevel.Day: case ZoomLevel.Week: return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
-      case ZoomLevel.Month: case ZoomLevel.Quarter: return date.getFullYear().toString();
-      case ZoomLevel.Year: return '';
+      case ZoomLevel.Hour:
+        return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+      case ZoomLevel.Day:
+      case ZoomLevel.Week:
+        return date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+      case ZoomLevel.Month:
+      case ZoomLevel.Quarter:
+        return date.getFullYear().toString();
+      case ZoomLevel.Year:
+        return '';
     }
   }
   private getSecondaryLabel(date: Date, zoom: ZoomLevel, locale: string): string {
     switch (zoom) {
-      case ZoomLevel.Hour: return date.getHours().toString().padStart(2, '0') + ':00';
-      case ZoomLevel.Day: return date.toLocaleDateString(locale, { weekday: 'narrow' }) + ' ' + date.getDate();
-      case ZoomLevel.Week: { const oj = new Date(date.getFullYear(), 0, 1); return 'W' + Math.ceil(((date.getTime() - oj.getTime()) / 86400000 + oj.getDay() + 1) / 7); }
-      case ZoomLevel.Month: return date.toLocaleDateString(locale, { month: 'short' });
-      case ZoomLevel.Quarter: return 'Q' + (Math.floor(date.getMonth() / 3) + 1);
-      case ZoomLevel.Year: return date.getFullYear().toString();
+      case ZoomLevel.Hour:
+        return date.getHours().toString().padStart(2, '0') + ':00';
+      case ZoomLevel.Day:
+        return date.toLocaleDateString(locale, { weekday: 'narrow' }) + ' ' + date.getDate();
+      case ZoomLevel.Week: {
+        const oj = new Date(date.getFullYear(), 0, 1);
+        return 'W' + Math.ceil(((date.getTime() - oj.getTime()) / 86400000 + oj.getDay() + 1) / 7);
+      }
+      case ZoomLevel.Month:
+        return date.toLocaleDateString(locale, { month: 'short' });
+      case ZoomLevel.Quarter:
+        return 'Q' + (Math.floor(date.getMonth() / 3) + 1);
+      case ZoomLevel.Year:
+        return date.getFullYear().toString();
     }
   }
-
 }
 
-function flipCoord(cursor: number, size: number, viewport: number): number { const O = 14; return cursor + O + size > viewport ? cursor - size - O : cursor + O; }
-function getRowStart(row: FlatRow): Date { if (row.extraTasks.length === 0) return row.task.start; return new Date(Math.min(row.task.start.getTime(), ...row.extraTasks.map(t => t.start.getTime()))); }
-function getRowEnd(row: FlatRow): Date { if (row.extraTasks.length === 0) return row.task.end; return new Date(Math.max(row.task.end.getTime(), ...row.extraTasks.map(t => t.end.getTime()))); }
+function flipCoord(cursor: number, size: number, viewport: number): number {
+  const O = 14;
+  return cursor + O + size > viewport ? cursor - size - O : cursor + O;
+}
+function getRowStart(row: FlatRow): Date {
+  if (row.extraTasks.length === 0) return row.task.start;
+  return new Date(Math.min(row.task.start.getTime(), ...row.extraTasks.map(t => t.start.getTime())));
+}
+function getRowEnd(row: FlatRow): Date {
+  if (row.extraTasks.length === 0) return row.task.end;
+  return new Date(Math.max(row.task.end.getTime(), ...row.extraTasks.map(t => t.end.getTime())));
+}

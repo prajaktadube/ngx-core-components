@@ -1,9 +1,18 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, TemplateRef, viewChild, HostListener
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  TemplateRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import { CHART_COLORS, fmtNum, scale } from '../shared/chart-utils';
+import { CHART_COLORS, fmtNum } from '../shared/chart-utils';
 
 export interface TileItem {
   r: number;
@@ -37,10 +46,12 @@ export interface ComputedTile {
           <span class="header-title">Grid Tilemap</span>
           <span class="header-subtitle">Layout: {{ type() | titlecase }} Grid</span>
         </div>
-        
+
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -53,12 +64,7 @@ export interface ComputedTile {
         }
       </div>
 
-      <svg
-        #svgEl
-        class="tilemap-svg"
-        [attr.width]="'100%'"
-        [attr.height]="svgHeight()"
-      >
+      <svg #svgEl class="tilemap-svg" [attr.width]="'100%'" [attr.height]="svgHeight()">
         <g [attr.transform]="'translate(' + margin().left + ',' + margin().top + ')'">
           @for (tile of computedTiles(); track tile.index; let i = $index) {
             <g
@@ -121,9 +127,7 @@ export interface ComputedTile {
       @if (tooltip(); as t) {
         <div class="chart-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
           @if (tooltipTemplate()) {
-            <ng-container
-              *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"
-            ></ng-container>
+            <ng-container *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"></ng-container>
           } @else {
             <div class="tt-cat">{{ t.label }}</div>
             <div class="tt-row">
@@ -142,179 +146,187 @@ export interface ComputedTile {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      position: relative;
-    }
-    .ngx-tilemap {
-      background: var(--ngx-chart-bg, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      min-height: 24px;
-      position: relative;
-    }
-    .header-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .header-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ngx-chart-axis-text, #334155);
-    }
-    .header-subtitle {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ngx-chart-axis-text, #64748b);
-    }
-    .tilemap-svg {
-      display: block;
-      overflow: visible;
-    }
-    .tile-group {
-      cursor: pointer;
-      transition: opacity 0.2s ease;
-    }
-    .tile-group.dimmed {
-      opacity: 0.3 !important;
-    }
-    .tile-element {
-      transition: transform 0.2s ease, filter 0.2s ease;
-      transform-origin: center;
-    }
-    .tile-group.highlighted .tile-element {
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.18));
-      transform: scale(1.05);
-      stroke: #0f172a !important;
-      stroke-width: 2px !important;
-      z-index: 10;
-    }
-    .tile-label {
-      font-size: 11px;
-      font-weight: 700;
-      pointer-events: none;
-      user-select: none;
-    }
-    .tile-sublabel {
-      font-size: 8.5px;
-      font-weight: 600;
-      pointer-events: none;
-      user-select: none;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        position: relative;
+      }
+      .ngx-tilemap {
+        background: var(--ngx-chart-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        min-height: 24px;
+        position: relative;
+      }
+      .header-info {
+        display: flex;
+        flex-direction: column;
+      }
+      .header-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ngx-chart-axis-text, #334155);
+      }
+      .header-subtitle {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ngx-chart-axis-text, #64748b);
+      }
+      .tilemap-svg {
+        display: block;
+        overflow: visible;
+      }
+      .tile-group {
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+      }
+      .tile-group.dimmed {
+        opacity: 0.3 !important;
+      }
+      .tile-element {
+        transition:
+          transform 0.2s ease,
+          filter 0.2s ease;
+        transform-origin: center;
+      }
+      .tile-group.highlighted .tile-element {
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.18));
+        transform: scale(1.05);
+        stroke: #0f172a !important;
+        stroke-width: 2px !important;
+        z-index: 10;
+      }
+      .tile-label {
+        font-size: 11px;
+        font-weight: 700;
+        pointer-events: none;
+        user-select: none;
+      }
+      .tile-sublabel {
+        font-size: 8.5px;
+        font-weight: 600;
+        pointer-events: none;
+        user-select: none;
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 140px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
-    .tt-info {
-      font-size: 10px;
-      color: #a7f3d0;
-      margin-top: 8px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.1);
-      padding-top: 4px;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 140px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
+      .tt-info {
+        font-size: 10px;
+        color: #a7f3d0;
+        margin-top: 8px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        padding-top: 4px;
+      }
 
-    /* Export dropdown styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Export dropdown styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class TilemapComponent {
   data = input<TileItem[]>([]);
@@ -339,7 +351,7 @@ export class TilemapComponent {
     top: 15,
     right: 15,
     bottom: 15,
-    left: 15
+    left: 15,
   }));
 
   svgHeight = computed(() => this.height());
@@ -389,7 +401,7 @@ export class TilemapComponent {
           w: tileW,
           h: tileH,
           pointsPath: '',
-          color: d.color || this.interpolateColor(baseColor, d.value, minVal, maxVal)
+          color: d.color || this.interpolateColor(baseColor, d.value, minVal, maxVal),
         };
       });
     } else {
@@ -425,7 +437,7 @@ export class TilemapComponent {
           w: radius * 2,
           h: radius * 2,
           pointsPath: path,
-          color: d.color || this.interpolateColor(baseColor, d.value, minVal, maxVal)
+          color: d.color || this.interpolateColor(baseColor, d.value, minVal, maxVal),
         };
       });
     }
@@ -451,7 +463,9 @@ export class TilemapComponent {
     const t = max === min ? 0.5 : (val - min) / (max - min);
 
     // Standard base color parsing
-    let rB = 74, gB = 144, bB = 217;
+    let rB = 74,
+      gB = 144,
+      bB = 217;
     if (baseHex.startsWith('#')) {
       const hex = baseHex.substring(1);
       if (hex.length === 3) {
@@ -466,7 +480,9 @@ export class TilemapComponent {
     }
 
     // Interpolate with light color (e.g. RGB 240, 246, 255)
-    const rStart = 240, gStart = 246, bStart = 255;
+    const rStart = 240,
+      gStart = 246,
+      bStart = 255;
     const r = Math.round(rStart + t * (rB - rStart));
     const g = Math.round(gStart + t * (gB - gStart));
     const b = Math.round(bStart + t * (bB - bStart));
@@ -557,7 +573,7 @@ export class TilemapComponent {
       row: t.raw.r,
       col: t.raw.c,
       value: t.raw.value,
-      tooltipInfo: t.raw.tooltipInfo
+      tooltipInfo: t.raw.tooltipInfo,
     }));
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

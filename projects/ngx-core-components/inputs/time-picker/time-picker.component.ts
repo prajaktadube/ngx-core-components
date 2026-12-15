@@ -1,12 +1,20 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'ngx-time-picker',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-time-picker">
-      @if (label()) { <label class="tp-label">{{ label() }}</label> }
-      <div class="tp-input-wrap" [class.focused]="focused()" (focusin)="focused.set(true)" (focusout)="onFocusOut($event)">
+      @if (label()) {
+        <label class="tp-label">{{ label() }}</label>
+      }
+      <div
+        class="tp-input-wrap"
+        [class.focused]="focused()"
+        (focusin)="focused.set(true)"
+        (focusout)="onFocusOut($event)"
+      >
         <input
           class="tp-text-input"
           type="text"
@@ -37,19 +45,71 @@ import { Component, computed, effect, input, output, signal } from '@angular/cor
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: inline-block; }
-    .ngx-time-picker { }
-    .tp-label { display: block; font-size: 12px; font-weight: 600; color: var(--ngx-input-label, #495057); margin-bottom: 4px; }
-    .tp-input-wrap { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--ngx-input-border, #ced4da); border-radius: var(--ngx-input-radius, 6px); background: var(--ngx-input-bg, #fff); padding: 6px 10px; transition: border-color 0.15s; }
-    .tp-input-wrap.focused { border-color: var(--ngx-input-focus, #1a73e8); box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
-    .tp-text-input { width: 88px; border: none; background: transparent; font-size: 14px; color: var(--ngx-input-text, #212529); outline: none; font-family: inherit; }
-    .tp-text-input::placeholder { color: #adb5bd; }
-    .tp-controls { display: inline-flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid #e9ecef; }
-    .tp-select { border: none; background: transparent; font-size: 14px; color: var(--ngx-input-text, #212529); outline: none; cursor: pointer; font-family: inherit; }
-    .tp-sep { color: #adb5bd; font-weight: 700; }
-    .tp-ampm { margin-left: 6px; }
-  `]
+  styles: [
+    `
+      :host {
+        display: inline-block;
+      }
+      .ngx-time-picker {
+      }
+      .tp-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ngx-input-label, #495057);
+        margin-bottom: 4px;
+      }
+      .tp-input-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--ngx-input-border, #ced4da);
+        border-radius: var(--ngx-input-radius, 6px);
+        background: var(--ngx-input-bg, #fff);
+        padding: 6px 10px;
+        transition: border-color 0.15s;
+      }
+      .tp-input-wrap.focused {
+        border-color: var(--ngx-input-focus, #1a73e8);
+        box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
+      }
+      .tp-text-input {
+        width: 88px;
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        color: var(--ngx-input-text, #212529);
+        outline: none;
+        font-family: inherit;
+      }
+      .tp-text-input::placeholder {
+        color: #adb5bd;
+      }
+      .tp-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding-left: 8px;
+        border-left: 1px solid #e9ecef;
+      }
+      .tp-select {
+        border: none;
+        background: transparent;
+        font-size: 14px;
+        color: var(--ngx-input-text, #212529);
+        outline: none;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .tp-sep {
+        color: #adb5bd;
+        font-weight: 700;
+      }
+      .tp-ampm {
+        margin-left: 6px;
+      }
+    `,
+  ],
 })
 export class TimePickerComponent {
   label = input('');
@@ -61,13 +121,12 @@ export class TimePickerComponent {
   textValue = signal('09:00');
   timeChange = output<string>();
 
-  hours = computed(() => this.use12h()
-    ? Array.from({ length: 12 }, (_, i) => i + 1)
-    : Array.from({ length: 24 }, (_, i) => i)
+  hours = computed(() =>
+    this.use12h() ? Array.from({ length: 12 }, (_, i) => i + 1) : Array.from({ length: 24 }, (_, i) => i)
   );
-  period = computed<'AM' | 'PM'>(() => this.hour24() >= 12 ? 'PM' : 'AM');
-  displayHour = computed(() => this.use12h() ? ((this.hour24() % 12) || 12) : this.hour24());
-  inputPlaceholder = computed(() => this.use12h() ? 'hh:mm AM' : 'HH:mm');
+  period = computed<'AM' | 'PM'>(() => (this.hour24() >= 12 ? 'PM' : 'AM'));
+  displayHour = computed(() => (this.use12h() ? this.hour24() % 12 || 12 : this.hour24()));
+  inputPlaceholder = computed(() => (this.use12h() ? 'hh:mm AM' : 'HH:mm'));
   minutes = Array.from({ length: 60 }, (_, i) => i);
 
   pad = (n: number) => n.toString().padStart(2, '0');
@@ -83,9 +142,7 @@ export class TimePickerComponent {
 
   onHour(e: Event): void {
     const selectedHour = +(e.target as HTMLSelectElement).value;
-    const hour24 = this.use12h()
-      ? this.to24Hour(selectedHour, this.period())
-      : selectedHour;
+    const hour24 = this.use12h() ? this.to24Hour(selectedHour, this.period()) : selectedHour;
     this.applyTime(hour24, this.minute(), true);
   }
 
@@ -94,7 +151,11 @@ export class TimePickerComponent {
   }
 
   onAmPm(e: Event): void {
-    this.applyTime(this.to24Hour(this.displayHour(), (e.target as HTMLSelectElement).value as 'AM' | 'PM'), this.minute(), true);
+    this.applyTime(
+      this.to24Hour(this.displayHour(), (e.target as HTMLSelectElement).value as 'AM' | 'PM'),
+      this.minute(),
+      true
+    );
   }
 
   onTextInput(e: Event): void {

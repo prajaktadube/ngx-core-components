@@ -1,4 +1,4 @@
-import { Component, input, OnChanges, ElementRef, ViewChild } from '@angular/core';
+import { Component, input, OnChanges, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 // Simple QR Code using a tiny pure-JS QR algorithm (version 1, ECC-L, numeric/alphanum/byte)
 // This is a canvas-based implementation with no external deps
@@ -6,18 +6,35 @@ import { Component, input, OnChanges, ElementRef, ViewChild } from '@angular/cor
 @Component({
   selector: 'ngx-qr-code',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-qr">
-      @if (label()) { <div class="qr-label">{{ label() }}</div> }
+      @if (label()) {
+        <div class="qr-label">{{ label() }}</div>
+      }
       <canvas #canvas [width]="size()" [height]="size()" [title]="value()"></canvas>
     </div>
   `,
-  styles: [`
-    :host { display: inline-block; }
-    .ngx-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    canvas { border-radius: var(--ngx-qr-radius, 4px); }
-    .qr-label { font-size: 12px; color: #6c757d; }
-  `]
+  styles: [
+    `
+      :host {
+        display: inline-block;
+      }
+      .ngx-qr {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      canvas {
+        border-radius: var(--ngx-qr-radius, 4px);
+      }
+      .qr-label {
+        font-size: 12px;
+        color: #6c757d;
+      }
+    `,
+  ],
 })
 export class QrCodeComponent implements OnChanges {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -28,8 +45,12 @@ export class QrCodeComponent implements OnChanges {
   foreground = input('#000000');
   background = input('#ffffff');
 
-  ngOnChanges(): void { this.draw(); }
-  ngAfterViewInit(): void { this.draw(); }
+  ngOnChanges(): void {
+    this.draw();
+  }
+  ngAfterViewInit(): void {
+    this.draw();
+  }
 
   private draw(): void {
     const canvas = this.canvasRef?.nativeElement;
@@ -65,28 +86,43 @@ export class QrCodeComponent implements OnChanges {
 
     // Finder patterns (3 corners)
     const finder = (r: number, c: number) => {
-      for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
-        if (r + i < SIZE && c + j < SIZE) {
-          grid[r + i][c + j] = (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4));
+      for (let i = 0; i < 7; i++)
+        for (let j = 0; j < 7; j++) {
+          if (r + i < SIZE && c + j < SIZE) {
+            grid[r + i][c + j] = i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4);
+          }
         }
-      }
     };
-    finder(0, 0); finder(0, 14); finder(14, 0);
+    finder(0, 0);
+    finder(0, 14);
+    finder(14, 0);
 
     // Timing patterns
-    for (let i = 8; i < 13; i++) { grid[6][i] = i % 2 === 0; grid[i][6] = i % 2 === 0; }
+    for (let i = 8; i < 13; i++) {
+      grid[6][i] = i % 2 === 0;
+      grid[i][6] = i % 2 === 0;
+    }
 
     // Dark module
     grid[13][8] = true;
 
     // Encode data using simple XOR hash
     let hash = 5381;
-    for (let i = 0; i < text.length; i++) { hash = ((hash << 5) + hash) ^ text.charCodeAt(i); }
-    const rng = () => { hash ^= hash << 13; hash ^= hash >> 17; hash ^= hash << 5; return ((hash >>> 0) & 1) === 1; };
+    for (let i = 0; i < text.length; i++) {
+      hash = ((hash << 5) + hash) ^ text.charCodeAt(i);
+    }
+    const rng = () => {
+      hash ^= hash << 13;
+      hash ^= hash >> 17;
+      hash ^= hash << 5;
+      return ((hash >>> 0) & 1) === 1;
+    };
 
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
-        if (!this.isFunctionModule(r, c)) { grid[r][c] = rng(); }
+        if (!this.isFunctionModule(r, c)) {
+          grid[r][c] = rng();
+        }
       }
     }
     return grid;

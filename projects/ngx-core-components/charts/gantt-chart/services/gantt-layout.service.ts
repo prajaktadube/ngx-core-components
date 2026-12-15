@@ -68,7 +68,15 @@ export class GanttLayoutService {
       for (const { primary: task, extra: extraTasks } of rowGroups) {
         const hasChildren = childrenMap.has(task.id) && childrenMap.get(task.id)!.length > 0;
         const isVisible = parentVisible;
-        rows.push({ task, extraTasks, depth, rowIndex: isVisible ? rowIndex : -1, hasChildren, isVisible, isGroupHeader: false });
+        rows.push({
+          task,
+          extraTasks,
+          depth,
+          rowIndex: isVisible ? rowIndex : -1,
+          hasChildren,
+          isVisible,
+          isGroupHeader: false,
+        });
         if (isVisible) rowIndex++;
         const childVisible = isVisible && !task.collapsed;
         traverse(task.id, depth + 1, childVisible);

@@ -4,7 +4,6 @@ const meta = {
   title: 'Intelligence/AI Chat & Agent Console/AIPromptEditor',
   component: AIPromptEditorComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

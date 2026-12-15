@@ -4,7 +4,6 @@ const meta = {
   title: 'Inputs & Actions/Form Inputs/TimePicker',
   component: TimePickerComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

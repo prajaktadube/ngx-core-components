@@ -24,7 +24,7 @@ export const Default = {
           </div>
         </ngx-splitter>
       </div>
-    `
+    `,
   }),
   args: {
     orientation: 'horizontal',

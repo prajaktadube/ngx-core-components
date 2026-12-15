@@ -37,11 +37,15 @@ describe('TabComponent', () => {
     const component = fixture.componentInstance;
     try {
       fixture.componentRef.setInput('title', 'mock-value');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -50,11 +54,15 @@ describe('TabComponent', () => {
     const component = fixture.componentInstance;
     try {
       fixture.componentRef.setInput('title', 'mock-value');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

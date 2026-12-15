@@ -97,18 +97,21 @@ export interface DatePreset {
           </div>
 
           <div class="calendar-grid">
-            <span class="day-header" *ngFor="let d of shortWeekdays()">{{ d }}</span>
-            <button
-              *ngFor="let cell of calendarDays()"
-              type="button"
-              class="day-cell"
-              [class.other-month]="!cell.inMonth"
-              [class.selected]="isSelected(cell.date)"
-              [class.today]="isToday(cell.date)"
-              (click)="selectDate(cell.date)"
-            >
-              {{ cell.date.getDate() }}
-            </button>
+            @for (d of shortWeekdays(); track $index) {
+              <span class="day-header">{{ d }}</span>
+            }
+            @for (cell of calendarDays(); track $index) {
+              <button
+                type="button"
+                class="day-cell"
+                [class.other-month]="!cell.inMonth"
+                [class.selected]="isSelected(cell.date)"
+                [class.today]="isToday(cell.date)"
+                (click)="selectDate(cell.date)"
+              >
+                {{ cell.date.getDate() }}
+              </button>
+            }
           </div>
         </div>
       }

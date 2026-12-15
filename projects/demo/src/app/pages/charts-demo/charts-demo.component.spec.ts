@@ -1,28 +1,35 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import {
-  ComboChartComponent, ScatterPlotComponent, BarChartComponent,
-  LineChartComponent, PieChartComponent, BubbleChartComponent, SunburstChartComponent,
-  ChartSeries, ScatterPoint, ChartDataPoint, BubblePoint, SunburstNode
+  ComboChartComponent,
+  ScatterPlotComponent,
+  BarChartComponent,
+  LineChartComponent,
+  PieChartComponent,
+  BubbleChartComponent,
+  SunburstChartComponent,
+  ChartSeries,
+  ScatterPoint,
+  ChartDataPoint,
+  BubblePoint,
+  SunburstNode,
 } from 'ngx-core-components';
-import { Component, signal, TemplateRef } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 @Component({
   standalone: true,
   imports: [
-    ComboChartComponent, ScatterPlotComponent,
-    BarChartComponent, LineChartComponent, PieChartComponent,
-    BubbleChartComponent, SunburstChartComponent
+    ComboChartComponent,
+    ScatterPlotComponent,
+    BarChartComponent,
+    LineChartComponent,
+    PieChartComponent,
+    BubbleChartComponent,
+    SunburstChartComponent,
   ],
   template: `
-    <ngx-combo-chart
-      [barSeries]="barSeries()"
-      [lineSeries]="lineSeries()"
-      [categories]="categories()"
-    />
-    <ngx-scatter-plot
-      [data]="scatterData()"
-    />
+    <ngx-combo-chart [barSeries]="barSeries()" [lineSeries]="lineSeries()" [categories]="categories()" />
+    <ngx-scatter-plot [data]="scatterData()" />
     <ngx-bar-chart
       [series]="barSeries()"
       [categories]="categories()"
@@ -41,66 +48,49 @@ import { By } from '@angular/platform-browser';
       [tooltipTemplate]="customTooltip"
       (pointClick)="onPointClick($event)"
     />
-    <ngx-pie-chart
-      [data]="pieData()"
-      [showExport]="showExport()"
-    />
-    <ngx-bubble-chart
-      [data]="bubbleData()"
-      [showExport]="showExport()"
-    />
-    <ngx-sunburst-chart
-      [data]="sunburstData()"
-      [showExport]="showExport()"
-    />
+    <ngx-pie-chart [data]="pieData()" [showExport]="showExport()" />
+    <ngx-bubble-chart [data]="bubbleData()" [showExport]="showExport()" />
+    <ngx-sunburst-chart [data]="sunburstData()" [showExport]="showExport()" />
 
     <ng-template #customTooltip let-t>
       <div class="custom-test-tooltip">
         <span class="custom-test-cat">{{ t.cat }}</span>
       </div>
     </ng-template>
-  `
+  `,
 })
 class TestChartsWrapperComponent {
-  barSeries = signal<ChartSeries[]>([
-    { name: 'Revenue', data: [100, 200] }
-  ]);
-  lineSeries = signal<ChartSeries[]>([
-    { name: 'Margin', data: [10, 20] }
-  ]);
+  barSeries = signal<ChartSeries[]>([{ name: 'Revenue', data: [100, 200] }]);
+  lineSeries = signal<ChartSeries[]>([{ name: 'Margin', data: [10, 20] }]);
   categories = signal<string[]>(['Jan', 'Feb']);
 
   scatterData = signal<ScatterPoint[]>([
     { x: 10, y: 50, label: 'A', group: 'G1' },
-    { x: 20, y: 100, label: 'B', group: 'G2' }
+    { x: 20, y: 100, label: 'B', group: 'G2' },
   ]);
 
   pieData = signal<ChartDataPoint[]>([
     { label: 'A', value: 30 },
-    { label: 'B', value: 70 }
+    { label: 'B', value: 70 },
   ]);
 
   bubbleData = signal<BubblePoint[]>([
     { x: 10, y: 30, z: 150, label: 'App A', group: 'Tech' },
-    { x: 25, y: 45, z: 280, label: 'App B', group: 'Tech' }
+    { x: 25, y: 45, z: 280, label: 'App B', group: 'Tech' },
   ]);
 
   sunburstData = signal<SunburstNode[]>([
     {
       label: 'North America',
-      children: [
-        { label: 'USA', value: 100 }
-      ]
-    }
+      children: [{ label: 'USA', value: 100 }],
+    },
   ]);
 
   showExport = signal(true);
 
-  referenceLines = signal<any[]>([
-    { value: 150, label: 'Target', color: '#10b981' }
-  ]);
+  referenceLines = signal<any[]>([{ value: 150, label: 'Target', color: '#10b981' }]);
   labelFormatter = signal<(v: number) => string>((v: number) => `Formatted:${v}`);
-  
+
   clickedEvent = signal<any>(null);
   onBarClick(event: any) {
     this.clickedEvent.set(event);
@@ -123,42 +113,40 @@ describe('Advanced Chart Components', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TestChartsWrapperComponent, ComboChartComponent, ScatterPlotComponent,
-        BarChartComponent, LineChartComponent, PieChartComponent,
-        BubbleChartComponent, SunburstChartComponent
-      ]
+        TestChartsWrapperComponent,
+        ComboChartComponent,
+        ScatterPlotComponent,
+        BarChartComponent,
+        LineChartComponent,
+        PieChartComponent,
+        BubbleChartComponent,
+        SunburstChartComponent,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestChartsWrapperComponent);
     fixture.detectChanges();
 
-    comboComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof ComboChartComponent
-    ).componentInstance as ComboChartComponent;
+    comboComponent = fixture.debugElement.query(el => el.componentInstance instanceof ComboChartComponent)
+      .componentInstance as ComboChartComponent;
 
-    scatterComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof ScatterPlotComponent
-    ).componentInstance as ScatterPlotComponent;
+    scatterComponent = fixture.debugElement.query(el => el.componentInstance instanceof ScatterPlotComponent)
+      .componentInstance as ScatterPlotComponent;
 
-    barComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof BarChartComponent
-    ).componentInstance as BarChartComponent;
+    barComponent = fixture.debugElement.query(el => el.componentInstance instanceof BarChartComponent)
+      .componentInstance as BarChartComponent;
 
-    lineComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof LineChartComponent
-    ).componentInstance as LineChartComponent;
+    lineComponent = fixture.debugElement.query(el => el.componentInstance instanceof LineChartComponent)
+      .componentInstance as LineChartComponent;
 
-    pieComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof PieChartComponent
-    ).componentInstance as PieChartComponent;
+    pieComponent = fixture.debugElement.query(el => el.componentInstance instanceof PieChartComponent)
+      .componentInstance as PieChartComponent;
 
-    bubbleComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof BubbleChartComponent
-    ).componentInstance as BubbleChartComponent;
+    bubbleComponent = fixture.debugElement.query(el => el.componentInstance instanceof BubbleChartComponent)
+      .componentInstance as BubbleChartComponent;
 
-    sunburstComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof SunburstChartComponent
-    ).componentInstance as SunburstChartComponent;
+    sunburstComponent = fixture.debugElement.query(el => el.componentInstance instanceof SunburstChartComponent)
+      .componentInstance as SunburstChartComponent;
   });
 
   it('should render combo chart categories and scales', () => {
@@ -220,14 +208,14 @@ describe('Advanced Chart Components', () => {
     // Dispatch mousemove event over the chart area
     const mouseEvent = new MouseEvent('mousemove', {
       clientX: 100,
-      clientY: 100
+      clientY: 100,
     });
     // Stub getBoundingClientRect on the container so the calculations works
     spyOn(chartArea.nativeElement, 'getBoundingClientRect').and.returnValue({
       left: 10,
       top: 10,
       width: 600,
-      height: 240
+      height: 240,
     } as DOMRect);
 
     chartArea.nativeElement.dispatchEvent(mouseEvent);
@@ -310,11 +298,9 @@ describe('Advanced Chart Components', () => {
   });
 
   it('should render reference lines in bar and line charts', () => {
-    const barDe = fixture.debugElement.query(By.css('ngx-bar-chart'));
     expect(barComponent.referenceLines().length).toBe(1);
     expect(barComponent.referenceLines()[0].label).toBe('Target');
 
-    const lineDe = fixture.debugElement.query(By.css('ngx-line-chart'));
     expect(lineComponent.referenceLines().length).toBe(1);
     expect(lineComponent.referenceLines()[0].label).toBe('Target');
   });
@@ -328,12 +314,12 @@ describe('Advanced Chart Components', () => {
   it('should trigger click outputs on bar and point clicks', () => {
     const wrapper = fixture.componentInstance;
     wrapper.clickedEvent.set(null);
-    
+
     barComponent.onBarClick(0, 0, 100);
     expect(wrapper.clickedEvent()).toEqual({
       category: 'Jan',
       value: 100,
-      seriesName: 'Revenue'
+      seriesName: 'Revenue',
     });
 
     wrapper.clickedEvent.set(null);
@@ -341,7 +327,7 @@ describe('Advanced Chart Components', () => {
     expect(wrapper.clickedEvent()).toEqual({
       category: 'Jan',
       value: 10,
-      seriesName: 'Margin'
+      seriesName: 'Margin',
     });
   });
 });

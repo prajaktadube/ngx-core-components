@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     root: {
       control: 'select',
-      options: ["OrgChartNode","null"],
+      options: ['OrgChartNode', 'null'],
     },
   },
 };

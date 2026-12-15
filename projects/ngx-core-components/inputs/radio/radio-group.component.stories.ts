@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     status: {
       control: 'select',
-      options: ["default","success","warning","error"],
+      options: ['default', 'success', 'warning', 'error'],
     },
   },
 };

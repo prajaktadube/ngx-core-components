@@ -7,14 +7,13 @@ describe('CarouselComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [CarouselComponent],
-
     }).compileComponents();
   });
 
@@ -22,7 +21,11 @@ describe('CarouselComponent', () => {
     const fixture = TestBed.createComponent(CarouselComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -30,11 +33,31 @@ describe('CarouselComponent', () => {
     const fixture = TestBed.createComponent(CarouselComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
-    try { (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(new MouseEvent('mousemove')); } catch(e) {}
-    try { (component as any).onMouseLeave(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(new MouseEvent('mousemove'));
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

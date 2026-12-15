@@ -1,23 +1,45 @@
-import { Component, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ButtonComponent, ButtonVariant, ButtonSize } from '../button/button.component';
 
-export interface SplitButtonItem { label?: string; text?: string; icon?: string; disabled?: boolean; separator?: boolean; }
+export interface SplitButtonItem {
+  label?: string;
+  text?: string;
+  icon?: string;
+  disabled?: boolean;
+  separator?: boolean;
+}
 
 @Component({
   selector: 'ngx-split-button',
   standalone: true,
   imports: [ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-split-btn" [class.open]="open()">
-      <ngx-button [variant]="variant()" [size]="size()" [disabled]="disabled()" [loading]="loading()" (clicked)="mainClicked.emit($event)">
+      <ngx-button
+        [variant]="variant()"
+        [size]="size()"
+        [disabled]="disabled()"
+        [loading]="loading()"
+        (clicked)="mainClicked.emit($event)"
+      >
         <ng-content />
       </ngx-button>
-      <button 
-        class="split-arrow" 
-        [class]="'ngx-btn ngx-btn-' + size() + ' ngx-btn-' + variant()" 
-        [disabled]="disabled()" 
-        (click)="toggle()" 
-        aria-haspopup="true" 
+      <button
+        class="split-arrow"
+        [class]="'ngx-btn ngx-btn-' + size() + ' ngx-btn-' + variant()"
+        [disabled]="disabled()"
+        (click)="toggle()"
+        aria-haspopup="true"
         [attr.aria-expanded]="open()"
         [id]="uid + '-arrow'"
       >
@@ -25,20 +47,22 @@ export interface SplitButtonItem { label?: string; text?: string; icon?: string;
       </button>
       @if (open()) {
         <ul class="split-menu" role="menu" [attr.aria-labelledby]="uid + '-arrow'">
-          @for (item of items(); track (item.text || item.label || $index); let i = $index) {
+          @for (item of items(); track item.text || item.label || $index; let i = $index) {
             @if (item.separator) {
               <li class="split-menu-separator" role="separator"></li>
             } @else {
-              <li 
-                class="split-menu-item" 
-                [class.disabled]="item.disabled" 
+              <li
+                class="split-menu-item"
+                [class.disabled]="item.disabled"
                 [class.focused]="focusedIndex() === i"
                 role="menuitem"
                 [attr.aria-disabled]="item.disabled"
                 (click)="onItemClick(item)"
                 (mouseenter)="focusedIndex.set(i)"
               >
-                @if (item.icon) { <span class="item-icon">{{ item.icon }}</span> }
+                @if (item.icon) {
+                  <span class="item-icon">{{ item.icon }}</span>
+                }
                 <span>{{ item.text || item.label }}</span>
               </li>
             }
@@ -47,25 +71,82 @@ export interface SplitButtonItem { label?: string; text?: string; icon?: string;
       }
     </div>
   `,
-  styles: [`
-    :host { display: inline-block; position: relative; }
-    .ngx-split-btn { display: inline-flex; position: relative; }
-    .ngx-split-btn ngx-button :global(.ngx-btn) { border-radius: var(--ngx-btn-radius, 4px) 0 0 var(--ngx-btn-radius, 4px) !important; border-right: none; }
-    .split-arrow { border-radius: 0 var(--ngx-btn-radius, 4px) var(--ngx-btn-radius, 4px) 0 !important; padding: 0 10px; cursor: pointer; font-family: inherit; border-left: 1px solid rgba(255,255,255,0.3); outline: none; }
-    .split-arrow:disabled { opacity: 0.55; cursor: not-allowed; }
-    .split-arrow:focus-visible {
-      outline: 2px solid var(--primary-color, #4f46e5);
-      outline-offset: -2px;
-      z-index: 2;
-    }
-    .split-menu { position: absolute; top: 100%; left: 0; min-width: 100%; margin-top: 2px; background: var(--ngx-menu-bg, #fff); border: 1px solid var(--ngx-menu-border, #dee2e6); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); list-style: none; padding: 4px 0; z-index: 1000; }
-    .split-menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; color: #212529; }
-    .split-menu-item:hover:not(.disabled), .split-menu-item.focused { background: #f1f3f5; }
-    .split-menu-item.disabled { color: #adb5bd; cursor: not-allowed; }
-    .split-menu-item.disabled:hover { background: none; }
-    .split-menu-separator { margin: 4px 0; height: 1px; background: var(--ngx-menu-separator, #dee2e6); list-style: none; }
-    .item-icon { font-size: 14px; }
-  `]
+  styles: [
+    `
+      :host {
+        display: inline-block;
+        position: relative;
+      }
+      .ngx-split-btn {
+        display: inline-flex;
+        position: relative;
+      }
+      .ngx-split-btn ngx-button :global(.ngx-btn) {
+        border-radius: var(--ngx-btn-radius, 4px) 0 0 var(--ngx-btn-radius, 4px) !important;
+        border-right: none;
+      }
+      .split-arrow {
+        border-radius: 0 var(--ngx-btn-radius, 4px) var(--ngx-btn-radius, 4px) 0 !important;
+        padding: 0 10px;
+        cursor: pointer;
+        font-family: inherit;
+        border-left: 1px solid rgba(255, 255, 255, 0.3);
+        outline: none;
+      }
+      .split-arrow:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .split-arrow:focus-visible {
+        outline: 2px solid var(--primary-color, #4f46e5);
+        outline-offset: -2px;
+        z-index: 2;
+      }
+      .split-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        min-width: 100%;
+        margin-top: 2px;
+        background: var(--ngx-menu-bg, #fff);
+        border: 1px solid var(--ngx-menu-border, #dee2e6);
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        list-style: none;
+        padding: 4px 0;
+        z-index: 1000;
+      }
+      .split-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        color: #212529;
+      }
+      .split-menu-item:hover:not(.disabled),
+      .split-menu-item.focused {
+        background: #f1f3f5;
+      }
+      .split-menu-item.disabled {
+        color: #adb5bd;
+        cursor: not-allowed;
+      }
+      .split-menu-item.disabled:hover {
+        background: none;
+      }
+      .split-menu-separator {
+        margin: 4px 0;
+        height: 1px;
+        background: var(--ngx-menu-separator, #dee2e6);
+        list-style: none;
+      }
+      .item-icon {
+        font-size: 14px;
+      }
+    `,
+  ],
 })
 export class SplitButtonComponent {
   private el = inject(ElementRef);
@@ -99,7 +180,7 @@ export class SplitButtonComponent {
     this.itemClicked.emit(item);
     this.open.set(false);
     this.focusedIndex.set(-1);
-    
+
     // Return focus to arrow trigger
     setTimeout(() => {
       const arrowBtn = this.el.nativeElement.querySelector('.split-arrow');

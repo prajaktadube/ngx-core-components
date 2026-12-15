@@ -12,17 +12,17 @@ const mockContextMenuItems = [
   { id: '1', label: 'View Project Details', icon: '🔍', shortcut: '💡' },
   { id: '2', label: 'Rename Element', icon: '✏️', shortcut: 'F2' },
   { separator: true },
-  { 
-    id: '3', 
-    label: 'Refactor Code', 
-    icon: '⚙️', 
+  {
+    id: '3',
+    label: 'Refactor Code',
+    icon: '⚙️',
     children: [
       { id: '3-1', label: 'Extract Function', shortcut: 'Ctrl + Alt + M' },
-      { id: '3-2', label: 'Inline Variable', shortcut: 'Ctrl + Alt + N' }
-    ]
+      { id: '3-2', label: 'Inline Variable', shortcut: 'Ctrl + Alt + N' },
+    ],
   },
   { separator: true },
-  { id: '4', label: 'Move to Trash', icon: '🗑️', danger: true, shortcut: 'Del' }
+  { id: '4', label: 'Move to Trash', icon: '🗑️', danger: true, shortcut: 'Del' },
 ];
 
 export const Default = {
@@ -31,7 +31,7 @@ export const Default = {
       ...args,
       isOpen: false,
       menuX: 0,
-      menuY: 0
+      menuY: 0,
     },
     template: `
       <div 
@@ -48,10 +48,10 @@ export const Default = {
           (openChange)="isOpen = $event"
         />
       </div>
-    `
+    `,
   }),
   args: {
     items: mockContextMenuItems,
-    width: 220
-  }
+    width: 220,
+  },
 };

@@ -57,20 +57,20 @@ const mockTasks: any[] = [
     collapsed: false,
     isMilestone: true,
     color: '#ef4444',
-  }
+  },
 ];
 
 const mockDependencies: any[] = [
   { fromId: '2', toId: '3', type: 'FS' },
   { fromId: '3', toId: '4', type: 'FS' },
-  { fromId: '4', toId: '5', type: 'FS' }
+  { fromId: '4', toId: '5', type: 'FS' },
 ];
 
 const mockBaselineItems: any[] = [
   { id: '1', start: new Date(2026, 6, 1), end: new Date(2026, 6, 22) },
   { id: '2', start: new Date(2026, 6, 2), end: new Date(2026, 6, 7) },
   { id: '3', start: new Date(2026, 6, 8), end: new Date(2026, 6, 16) },
-  { id: '4', start: new Date(2026, 6, 17), end: new Date(2026, 6, 22) }
+  { id: '4', start: new Date(2026, 6, 17), end: new Date(2026, 6, 22) },
 ];
 
 const meta: Meta<GanttChartComponent> = {
@@ -83,7 +83,7 @@ const meta: Meta<GanttChartComponent> = {
     config: { control: 'object', description: 'Gantt chart configurations (sidebar, header, zoom levels)' },
     groups: { control: 'object', description: 'Array of grouping parameters for task grouping' },
     baselineItems: { control: 'object', description: 'Baseline comparison bars to check actual vs planned schedule' },
-    enableDragToZoom: { control: 'boolean', description: 'Enables area-select drag to zoom' }
+    enableDragToZoom: { control: 'boolean', description: 'Enables area-select drag to zoom' },
   },
 };
 
@@ -106,10 +106,10 @@ export const Default: Story = {
       sidebarWidth: 280,
       sidebarColumns: [
         { field: 'name', header: 'Task Name', width: 180 },
-        { field: 'progress', header: 'Progress', width: 80 }
-      ]
+        { field: 'progress', header: 'Progress', width: 80 },
+      ],
     },
-    enableDragToZoom: true
+    enableDragToZoom: true,
   },
 };
 
@@ -127,11 +127,9 @@ export const WithBaselineComparison: Story = {
       rowHeight: 50,
       barHeight: 20,
       sidebarWidth: 240,
-      sidebarColumns: [
-        { field: 'name', header: 'Task Name', width: 180 }
-      ]
-    }
-  }
+      sidebarColumns: [{ field: 'name', header: 'Task Name', width: 180 }],
+    },
+  },
 };
 
 export const MonthViewScale: Story = {
@@ -146,9 +144,7 @@ export const MonthViewScale: Story = {
       columnWidth: 60,
       rowHeight: 45,
       sidebarWidth: 240,
-      sidebarColumns: [
-        { field: 'name', header: 'Task Name', width: 180 }
-      ]
-    }
-  }
+      sidebarColumns: [{ field: 'name', header: 'Task Name', width: 180 }],
+    },
+  },
 };

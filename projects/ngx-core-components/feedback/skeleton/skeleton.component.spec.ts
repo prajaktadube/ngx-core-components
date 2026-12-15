@@ -7,14 +7,13 @@ describe('SkeletonComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [SkeletonComponent],
-
     }).compileComponents();
   });
 
@@ -22,7 +21,11 @@ describe('SkeletonComponent', () => {
     const fixture = TestBed.createComponent(SkeletonComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -30,7 +33,11 @@ describe('SkeletonComponent', () => {
     const fixture = TestBed.createComponent(SkeletonComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

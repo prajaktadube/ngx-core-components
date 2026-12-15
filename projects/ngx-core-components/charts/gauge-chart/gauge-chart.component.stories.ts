@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     type: {
       control: 'select',
-      options: ["full","semi"],
+      options: ['full', 'semi'],
     },
   },
 };

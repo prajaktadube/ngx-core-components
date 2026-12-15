@@ -49,6 +49,7 @@ import { DropdownOption } from '../dropdown/dropdown.component';
           (keydown)="onKeyDown($event)"
           role="combobox"
           [attr.aria-expanded]="isOpen()"
+          [attr.aria-controls]="listboxId"
           aria-autocomplete="list"
           aria-haspopup="listbox"
         />
@@ -61,7 +62,7 @@ import { DropdownOption } from '../dropdown/dropdown.component';
 
       <!-- Suggestion panel — floats above DOM via absolute positioning -->
       @if (isOpen()) {
-        <div class="ngx-ac-panel" role="listbox" aria-live="polite">
+        <div class="ngx-ac-panel" role="listbox" [id]="listboxId" aria-live="polite">
           @for (opt of filteredOptions(); track opt.value; let i = $index) {
             <div
               class="ngx-ac-item"
@@ -201,6 +202,9 @@ export class AutocompleteComponent implements ControlValueAccessor {
 
   i18n = inject(NGX_CORE_I18N);
   effectivePlaceholder = computed(() => this.placeholder() ?? this.i18n.common.search);
+
+  private static nextId = 0;
+  readonly listboxId = `ngx-ac-listbox-${AutocompleteComponent.nextId++}`;
 
   _inputText = signal<string>('');
   _selectedValue = signal<unknown>(null);

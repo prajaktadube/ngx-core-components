@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
 import { ZoomLevel } from '../models';
 import {
-  diffDays, diffHours, startOfDay, startOfHour, startOfWeek, startOfMonth,
-  startOfQuarter, startOfYear, addDays, addHours, snapToDay, daysInMonth,
+  diffHours,
+  startOfDay,
+  startOfHour,
+  startOfWeek,
+  startOfMonth,
+  startOfQuarter,
+  startOfYear,
+  addHours,
+  snapToDay,
+  daysInMonth,
 } from '../utils/date-utils';
 
 @Injectable()
@@ -23,9 +31,7 @@ export class GanttScaleService {
       }
       case ZoomLevel.Month: {
         const start = startOfMonth(startDate);
-        const months =
-          (date.getFullYear() - start.getFullYear()) * 12 +
-          (date.getMonth() - start.getMonth());
+        const months = (date.getFullYear() - start.getFullYear()) * 12 + (date.getMonth() - start.getMonth());
         const monthStart = startOfMonth(date);
         const msInMonth = date.getTime() - monthStart.getTime();
         const dim = daysInMonth(date);

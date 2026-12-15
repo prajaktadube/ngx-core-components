@@ -7905,10 +7905,3 @@ export class WindRoseChartComponent {
   onExport(type: 'json' | 'csv' | 'svg') {}
 }
 `;
-
-
-
-
-
-
-

@@ -1,6 +1,14 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, viewChild, HostListener
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CHART_COLORS, fmtNum, niceTicks, scale } from '../shared/chart-utils';
@@ -22,7 +30,9 @@ export interface ViolinItem {
         <div class="chart-title-space"></div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -35,12 +45,7 @@ export interface ViolinItem {
         }
       </div>
 
-      <svg
-        #svgEl
-        class="violin-svg"
-        [attr.width]="'100%'"
-        [attr.height]="svgHeight()"
-      >
+      <svg #svgEl class="violin-svg" [attr.width]="'100%'" [attr.height]="svgHeight()">
         <g [attr.transform]="'translate(' + margin().left + ',' + margin().top + ')'">
           <!-- Grid Lines (Horizontal reference grid) -->
           @if (showGrid()) {
@@ -132,12 +137,7 @@ export interface ViolinItem {
 
               <!-- Column Category Labels at bottom -->
               @if (showLabels()) {
-                <text
-                  [attr.x]="item.centerX"
-                  [attr.y]="innerH() + 18"
-                  text-anchor="middle"
-                  class="x-axis-label"
-                >
+                <text [attr.x]="item.centerX" [attr.y]="innerH() + 18" text-anchor="middle" class="x-axis-label">
                   {{ item.label }}
                 </text>
               }
@@ -150,12 +150,7 @@ export interface ViolinItem {
             @for (tick of yTicks(); track tick) {
               <g [attr.transform]="'translate(0,' + yPos(tick) + ')'">
                 <line [attr.x1]="-4" [attr.x2]="0" [attr.y1]="0" [attr.y2]="0" class="tick-line" />
-                <text
-                  [attr.x]="-8"
-                  text-anchor="end"
-                  dominant-baseline="middle"
-                  class="tick-label"
-                >
+                <text [attr.x]="-8" text-anchor="end" dominant-baseline="middle" class="tick-label">
                   {{ formatNumber(tick) }}
                 </text>
               </g>
@@ -188,7 +183,10 @@ export interface ViolinItem {
             <span class="tt-val">{{ formatNumber(t.box.q3) }}</span>
           </div>
           <div class="tt-row">
-            <span class="tt-dot" style="background: #ffffff; border: 1.5px solid var(--ngx-chart-axis, #94a3b8);"></span>
+            <span
+              class="tt-dot"
+              style="background: #ffffff; border: 1.5px solid var(--ngx-chart-axis, #94a3b8);"
+            ></span>
             <span class="tt-name">Median</span>
             <span class="tt-val">{{ formatNumber(t.box.median) }}</span>
           </div>
@@ -206,181 +204,202 @@ export interface ViolinItem {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-    }
-    .ngx-violin-plot {
-      background: var(--ngx-chart-bg, #ffffff);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 24px;
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .violin-svg {
-      display: block;
-      overflow: visible;
-    }
-    .grid-line {
-      stroke: var(--ngx-chart-grid, #f1f5f9);
-      stroke-width: 1;
-    }
-    .axis-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1.5;
-    }
-    .tick-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1.5;
-    }
-    .tick-label, .x-axis-label {
-      font-size: 11px;
-      fill: var(--ngx-chart-axis-text, #64748b);
-      font-weight: 550;
-      user-select: none;
-    }
-    .violin-path {
-      transition: fill-opacity 0.2s ease, stroke-width 0.2s ease;
-      cursor: pointer;
-      transform-origin: bottom;
-      animation: violinScaleIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    @keyframes violinScaleIn {
-      from { transform: scaleX(0); opacity: 0; }
-      to { transform: scaleX(1); opacity: 1; }
-    }
-    .jitter-point {
-      animation: pointFadeIn 0.5s ease forwards;
-      opacity: 0;
-    }
-    @keyframes pointFadeIn {
-      from { opacity: 0; transform: scale(0); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .violin-group {
-      transition: opacity 0.2s ease;
-    }
-    .violin-group.dimmed {
-      opacity: 0.3;
-    }
-    .violin-group.highlighted .violin-path {
-      fill-opacity: 0.5;
-      stroke-width: 2.5;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-violin-plot {
+        background: var(--ngx-chart-bg, #ffffff);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 24px;
+        position: relative;
+        margin-bottom: 12px;
+      }
+      .violin-svg {
+        display: block;
+        overflow: visible;
+      }
+      .grid-line {
+        stroke: var(--ngx-chart-grid, #f1f5f9);
+        stroke-width: 1;
+      }
+      .axis-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1.5;
+      }
+      .tick-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1.5;
+      }
+      .tick-label,
+      .x-axis-label {
+        font-size: 11px;
+        fill: var(--ngx-chart-axis-text, #64748b);
+        font-weight: 550;
+        user-select: none;
+      }
+      .violin-path {
+        transition:
+          fill-opacity 0.2s ease,
+          stroke-width 0.2s ease;
+        cursor: pointer;
+        transform-origin: bottom;
+        animation: violinScaleIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+      @keyframes violinScaleIn {
+        from {
+          transform: scaleX(0);
+          opacity: 0;
+        }
+        to {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+      }
+      .jitter-point {
+        animation: pointFadeIn 0.5s ease forwards;
+        opacity: 0;
+      }
+      @keyframes pointFadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .violin-group {
+        transition: opacity 0.2s ease;
+      }
+      .violin-group.dimmed {
+        opacity: 0.3;
+      }
+      .violin-group.highlighted .violin-path {
+        fill-opacity: 0.5;
+        stroke-width: 2.5;
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 160px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 160px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
 
-    /* Export Trigger & Dropdown */
-    .chart-export-menu {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #6c757d);
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #fff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #fff;
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #343a40;
-      border-radius: 4px;
-      font-family: inherit;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Export Trigger & Dropdown */
+      .chart-export-menu {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #6c757d);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #fff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #fff;
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #343a40;
+        border-radius: 4px;
+        font-family: inherit;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class ViolinPlotComponent {
   data = input<ViolinItem[]>([]);
@@ -400,7 +419,7 @@ export class ViolinPlotComponent {
 
   svgEl = viewChild<ElementRef<SVGElement>>('svgEl');
 
-  getJitterOffset(val: number, index: number, centerX: number): number {
+  getJitterOffset(val: number, index: number, _centerX: number): number {
     return Math.sin(val * 1000 + index) * 12;
   }
 
@@ -410,7 +429,7 @@ export class ViolinPlotComponent {
     top: 20,
     right: 20,
     bottom: this.showLabels() ? 30 : 10,
-    left: 45
+    left: 45,
   }));
 
   svgHeight = computed(() => this.height());
@@ -443,7 +462,7 @@ export class ViolinPlotComponent {
     const pad = (max - min) * 0.1 || 10;
     return {
       min: Math.max(0, min - pad),
-      max: max + pad
+      max: max + pad,
     };
   });
 
@@ -489,7 +508,11 @@ export class ViolinPlotComponent {
       // 1. Calculate statistical box coordinates (min, q1, median, q3, max)
       const sorted = [...item.values].sort((a, b) => a - b);
       const valCount = sorted.length;
-      let min = 0, q1 = 0, median = 0, q3 = 0, max = 0;
+      let min = 0,
+        q1 = 0,
+        median = 0,
+        q3 = 0,
+        max = 0;
 
       if (valCount > 0) {
         min = sorted[0];
@@ -518,7 +541,7 @@ export class ViolinPlotComponent {
       // Find max density value for scaling the width of the violin
       const maxDensity = Math.max(...densityPoints.map(p => p.density)) || 1.0;
       // Allow violin to fill up to 85% of its column width
-      const maxHalfWidth = (colW * 0.42);
+      const maxHalfWidth = colW * 0.42;
 
       // Build symmetrical closed SVG path
       // Curve flows from bottom min to top max on the right, and then down on the left
@@ -536,9 +559,12 @@ export class ViolinPlotComponent {
         leftPoints.unshift(`${lx},${y}`); // Prepended to loop back down symmetrically
       });
 
-      const pathString = `M ${centerX},${this.yPos(minVal)} L ` +
-        rightPoints.join(' L ') + ` L ${centerX},${this.yPos(maxVal)} L ` +
-        leftPoints.join(' L ') + ' Z';
+      const pathString =
+        `M ${centerX},${this.yPos(minVal)} L ` +
+        rightPoints.join(' L ') +
+        ` L ${centerX},${this.yPos(maxVal)} L ` +
+        leftPoints.join(' L ') +
+        ' Z';
 
       return {
         label: item.label,
@@ -547,7 +573,7 @@ export class ViolinPlotComponent {
         color,
         centerX,
         box: { min, q1, median, q3, max },
-        path: pathString
+        path: pathString,
       };
     });
   });
@@ -585,7 +611,7 @@ export class ViolinPlotComponent {
     return sorted[low] + (index - low) * (sorted[high] - sorted[low]);
   }
 
-  onItemHover(idx: number, event: MouseEvent) {
+  onItemHover(idx: number, _event: MouseEvent) {
     this.hoveredIndex.set(idx);
     const item = this.computedItems()[idx];
     if (item) {

@@ -67,7 +67,9 @@ export class GanttPrintService {
   private async loadHtml2Canvas(): Promise<((el: HTMLElement, opts: unknown) => Promise<HTMLCanvasElement>) | null> {
     try {
       // html2canvas is an optional peer dependency – if not installed, fallback is used
-      const module = await (Function('return import("html2canvas")')() as Promise<{ default: (el: HTMLElement, opts: unknown) => Promise<HTMLCanvasElement> }>);
+      const module = await (Function('return import("html2canvas")')() as Promise<{
+        default: (el: HTMLElement, opts: unknown) => Promise<HTMLCanvasElement>;
+      }>);
       return module.default || null;
     } catch {
       return null;
@@ -96,7 +98,7 @@ export class GanttPrintService {
     ctx.fillText(
       'Install html2canvas for full chart export (npm install html2canvas)',
       canvas.width / 2,
-      canvas.height / 2,
+      canvas.height / 2
     );
 
     return canvas.toDataURL('image/png');

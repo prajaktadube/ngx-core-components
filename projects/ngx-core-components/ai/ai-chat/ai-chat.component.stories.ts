@@ -14,13 +14,13 @@ const sampleMessages: AIMessage[] = [
     role: 'assistant',
     content: `Hello! I am your AI Development Assistant. How can I help you improve your **ngx-core-components** library today?`,
     timestamp: new Date(Date.now() - 1000 * 60 * 5),
-    senderName: 'Antigravity AI'
+    senderName: 'Antigravity AI',
   },
   {
     id: 'm2',
     role: 'user',
     content: `Let's optimize the DataGrid bundle size. What are the main culprits?`,
-    timestamp: new Date(Date.now() - 1000 * 60 * 4)
+    timestamp: new Date(Date.now() - 1000 * 60 * 4),
   },
   {
     id: 'm3',
@@ -38,7 +38,7 @@ I suggest extracting the export logic into a standalone lazy-loadable service: \
         duration: '120ms',
         input: 'find exports from "projects/ngx-core-components/grid/data-grid"',
         output: 'Found 5 exports: DataGridComponent, NgxGridCellTemplateDirective, etc.',
-        collapsed: true
+        collapsed: true,
       },
       {
         id: 's2',
@@ -47,42 +47,45 @@ I suggest extracting the export logic into a standalone lazy-loadable service: \
         duration: '450ms',
         input: 'webpack-bundle-analyzer --json dist/ngx-core-components',
         output: 'pdfmake: 242kB (unused in main flow)\nxlsx: 180kB',
-        collapsed: true
-      }
-    ]
-  }
+        collapsed: true,
+      },
+    ],
+  },
 ];
 
 const carouselMessages: AIMessage[] = [
   {
     id: 'c1',
     role: 'assistant',
-    content: 'Here are the recommended layout variants for your analytics dashboards. You can drag and dock them in real-time.',
+    content:
+      'Here are the recommended layout variants for your analytics dashboards. You can drag and dock them in real-time.',
     timestamp: new Date(Date.now() - 1000 * 60 * 2),
     senderName: 'Antigravity AI',
     cards: [
       {
         title: 'Executive KPI Dashboard',
         subtitle: 'Optimal for C-level metrics',
-        description: 'Features 4 Stat Cards, 1 Area Chart showing monthly revenue trend, and 1 mini-DataGrid of recent invoices.',
+        description:
+          'Features 4 Stat Cards, 1 Area Chart showing monthly revenue trend, and 1 mini-DataGrid of recent invoices.',
         imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80',
         actions: [
           { label: 'Apply Template', value: 'apply_exec', variant: 'primary' },
-          { label: 'Preview', value: 'preview_exec', variant: 'secondary' }
-        ]
+          { label: 'Preview', value: 'preview_exec', variant: 'secondary' },
+        ],
       },
       {
         title: 'Operations Planner',
         subtitle: 'Logistics and scheduling focus',
-        description: 'Features 1 full-width Gantt Chart, 1 Interactive Calendar, and a sidebar with active Team Avatars.',
+        description:
+          'Features 1 full-width Gantt Chart, 1 Interactive Calendar, and a sidebar with active Team Avatars.',
         imageUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80',
         actions: [
           { label: 'Apply Template', value: 'apply_ops', variant: 'primary' },
-          { label: 'Preview', value: 'preview_ops', variant: 'secondary' }
-        ]
-      }
-    ]
-  }
+          { label: 'Preview', value: 'preview_ops', variant: 'secondary' },
+        ],
+      },
+    ],
+  },
 ];
 
 const meta: Meta<AIChatComponent> = {
@@ -99,8 +102,8 @@ const meta: Meta<AIChatComponent> = {
     theme: { control: 'radio', options: ['light', 'dark'], description: 'Toggles light/dark mode color schemes' },
     placeholder: { control: 'text', description: 'Footer input field placeholder' },
     disabled: { control: 'boolean', description: 'Disables user input and actions' },
-    quickReplies: { control: 'object', description: 'Array of QuickReply chips for instant options' }
-  }
+    quickReplies: { control: 'object', description: 'Array of QuickReply chips for instant options' },
+  },
 };
 
 export default meta;
@@ -114,8 +117,8 @@ export const DefaultHistory: Story = {
     isTyping: false,
     isStreaming: false,
     quickReplies: sampleQuickReplies,
-    theme: 'light'
-  }
+    theme: 'light',
+  },
 };
 
 export const StructuredCards: Story = {
@@ -126,8 +129,8 @@ export const StructuredCards: Story = {
     isTyping: false,
     isStreaming: false,
     quickReplies: [],
-    theme: 'light'
-  }
+    theme: 'light',
+  },
 };
 
 export const StreamingResponse: Story = {
@@ -139,16 +142,16 @@ export const StreamingResponse: Story = {
         role: 'assistant',
         content: `Refactoring in progress. I am extracting target methods into \`projects/ngx-core-components/grid/data-grid/grid-export.service.ts\`...`,
         timestamp: new Date(),
-        senderName: 'Antigravity AI'
-      }
+        senderName: 'Antigravity AI',
+      },
     ],
     agentName: 'Antigravity AI',
     isOnline: true,
     isTyping: false,
     isStreaming: true,
     quickReplies: [],
-    theme: 'light'
-  }
+    theme: 'light',
+  },
 };
 
 export const TypingIndicator: Story = {
@@ -159,8 +162,8 @@ export const TypingIndicator: Story = {
     isTyping: true,
     isStreaming: false,
     quickReplies: [],
-    theme: 'light'
-  }
+    theme: 'light',
+  },
 };
 
 export const DarkMode: Story = {
@@ -171,6 +174,6 @@ export const DarkMode: Story = {
     isTyping: false,
     isStreaming: false,
     quickReplies: sampleQuickReplies,
-    theme: 'dark'
-  }
+    theme: 'dark',
+  },
 };

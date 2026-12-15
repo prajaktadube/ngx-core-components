@@ -6,7 +6,6 @@ import {
   signal,
   ElementRef,
   viewChild,
-  HostListener,
   inject,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
@@ -359,7 +358,6 @@ export class RadialBarChartComponent {
   // Ring properties
   computedRings = computed(() => {
     const raw = this.data();
-    const count = raw.length;
     const centerPt = this.center();
     const ringW = this.strokeWidth();
     const gap = this.ringGap();

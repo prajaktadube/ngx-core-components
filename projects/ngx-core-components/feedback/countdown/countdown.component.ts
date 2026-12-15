@@ -19,23 +19,12 @@ export type CountdownVariant = 'default' | 'success' | 'danger' | 'warning' | 'i
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      class="ngx-countdown"
-      [class.dark]="theme() === 'dark'"
-      [class]="variantClass()"
-      [attr.id]="id()"
-    >
+    <div class="ngx-countdown" [class.dark]="theme() === 'dark'" [class]="variantClass()" [attr.id]="id()">
       @if (showRing()) {
         <div class="ngx-countdown__ring-container">
           <svg class="ngx-countdown__svg" viewBox="0 0 120 120">
             <!-- Background circle -->
-            <circle
-              class="ngx-countdown__circle-bg"
-              cx="60"
-              cy="60"
-              r="52"
-              stroke-width="6"
-            />
+            <circle class="ngx-countdown__circle-bg" cx="60" cy="60" r="52" stroke-width="6" />
             <!-- Progress circle -->
             <circle
               class="ngx-countdown__circle-progress"
@@ -105,7 +94,12 @@ export type CountdownVariant = 'default' | 'success' | 'danger' | 'warning' | 'i
               Pause
             </button>
           } @else {
-            <button class="ngx-countdown__btn btn-start" (click)="start()" [disabled]="isFinished()" aria-label="Start timer">
+            <button
+              class="ngx-countdown__btn btn-start"
+              (click)="start()"
+              [disabled]="isFinished()"
+              aria-label="Start timer"
+            >
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
@@ -122,259 +116,261 @@ export type CountdownVariant = 'default' | 'success' | 'danger' | 'warning' | 'i
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: inline-block;
-    }
+  styles: [
+    `
+      :host {
+        display: inline-block;
+      }
 
-    .ngx-countdown {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      padding: 24px;
-      border-radius: 20px;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      background: rgba(255, 255, 255, 0.55);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 
-        0 10px 30px -10px rgba(0, 0, 0, 0.08),
-        0 1px 3px rgba(0, 0, 0, 0.03),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      transition: all 0.3s ease;
-    }
+      .ngx-countdown {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        border-radius: 20px;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow:
+          0 10px 30px -10px rgba(0, 0, 0, 0.08),
+          0 1px 3px rgba(0, 0, 0, 0.03),
+          inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        transition: all 0.3s ease;
+      }
 
-    .ngx-countdown.dark {
-      background: rgba(30, 32, 48, 0.8);
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 
-        0 10px 30px -10px rgba(0, 0, 0, 0.3),
-        0 1px 3px rgba(0, 0, 0, 0.1);
-    }
+      .ngx-countdown.dark {
+        background: rgba(30, 32, 48, 0.8);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow:
+          0 10px 30px -10px rgba(0, 0, 0, 0.3),
+          0 1px 3px rgba(0, 0, 0, 0.1);
+      }
 
-    /* ── SVG Ring ── */
-    .ngx-countdown__ring-container {
-      position: relative;
-      width: 140px;
-      height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+      /* ── SVG Ring ── */
+      .ngx-countdown__ring-container {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    .ngx-countdown__svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
+      .ngx-countdown__svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
 
-    .ngx-countdown__circle-bg {
-      fill: none;
-      stroke: rgba(0, 0, 0, 0.05);
-    }
+      .ngx-countdown__circle-bg {
+        fill: none;
+        stroke: rgba(0, 0, 0, 0.05);
+      }
 
-    .dark .ngx-countdown__circle-bg {
-      stroke: rgba(255, 255, 255, 0.06);
-    }
+      .dark .ngx-countdown__circle-bg {
+        stroke: rgba(255, 255, 255, 0.06);
+      }
 
-    .ngx-countdown__circle-progress {
-      fill: none;
-      stroke: var(--primary-color);
-      transition: stroke-dashoffset 1s linear;
-      stroke-dasharray: 326.7; /* 2 * PI * r (r=52) */
-    }
+      .ngx-countdown__circle-progress {
+        fill: none;
+        stroke: var(--primary-color);
+        transition: stroke-dashoffset 1s linear;
+        stroke-dasharray: 326.7; /* 2 * PI * r (r=52) */
+      }
 
-    .ngx-countdown__ring-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
+      .ngx-countdown__ring-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+      }
 
-    .ngx-countdown__ring-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: #1e293b;
-      letter-spacing: -0.5px;
-    }
+      .ngx-countdown__ring-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        letter-spacing: -0.5px;
+      }
 
-    .dark .ngx-countdown__ring-value {
-      color: #f1f5f9;
-    }
+      .dark .ngx-countdown__ring-value {
+        color: #f1f5f9;
+      }
 
-    .ngx-countdown__ring-label {
-      font-size: 10px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #64748b;
-      margin-top: 2px;
-    }
+      .ngx-countdown__ring-label {
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748b;
+        margin-top: 2px;
+      }
 
-    .dark .ngx-countdown__ring-label {
-      color: #94a3b8;
-    }
+      .dark .ngx-countdown__ring-label {
+        color: #94a3b8;
+      }
 
-    /* ── Grid Cards ── */
-    .ngx-countdown__grid {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-    }
+      /* ── Grid Cards ── */
+      .ngx-countdown__grid {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
 
-    .ngx-countdown__grid.hidden {
-      display: none;
-    }
+      .ngx-countdown__grid.hidden {
+        display: none;
+      }
 
-    .ngx-countdown__card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
+      .ngx-countdown__card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
 
-    .ngx-countdown__number-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 
-        0 4px 6px -1px rgba(0, 0, 0, 0.05),
-        0 2px 4px -1px rgba(0, 0, 0, 0.03);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+      .ngx-countdown__number-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 58px;
+        height: 58px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow:
+          0 4px 6px -1px rgba(0, 0, 0, 0.05),
+          0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
 
-    .dark .ngx-countdown__number-wrap {
-      background: rgba(15, 23, 42, 0.45);
-      border-color: rgba(255, 255, 255, 0.06);
-      box-shadow: none;
-    }
+      .dark .ngx-countdown__number-wrap {
+        background: rgba(15, 23, 42, 0.45);
+        border-color: rgba(255, 255, 255, 0.06);
+        box-shadow: none;
+      }
 
-    .ngx-countdown__number {
-      font-size: 26px;
-      font-weight: 700;
-      color: #0f172a;
-      font-variant-numeric: tabular-nums;
-    }
+      .ngx-countdown__number {
+        font-size: 26px;
+        font-weight: 700;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .dark .ngx-countdown__number {
-      color: #f8fafc;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
-    }
+      .dark .ngx-countdown__number {
+        color: #f8fafc;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+      }
 
-    .ngx-countdown__label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+      .ngx-countdown__label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
 
-    .dark .ngx-countdown__label {
-      color: #94a3b8;
-    }
+      .dark .ngx-countdown__label {
+        color: #94a3b8;
+      }
 
-    /* ── Controls Buttons ── */
-    .ngx-countdown__controls {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-    }
+      /* ── Controls Buttons ── */
+      .ngx-countdown__controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
 
-    .ngx-countdown__btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 8px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.8);
-      border: 1.5px solid rgba(0, 0, 0, 0.06);
-      color: #334155;
-      transition: all 0.2s ease;
-    }
+      .ngx-countdown__btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1.5px solid rgba(0, 0, 0, 0.06);
+        color: #334155;
+        transition: all 0.2s ease;
+      }
 
-    .ngx-countdown__btn svg {
-      transition: transform 0.2s ease;
-    }
+      .ngx-countdown__btn svg {
+        transition: transform 0.2s ease;
+      }
 
-    .ngx-countdown__btn:hover:not(:disabled) {
-      background: #f8fafc;
-      border-color: rgba(0, 0, 0, 0.12);
-      transform: translateY(-1px);
-    }
+      .ngx-countdown__btn:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: rgba(0, 0, 0, 0.12);
+        transform: translateY(-1px);
+      }
 
-    .ngx-countdown__btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
+      .ngx-countdown__btn:active:not(:disabled) {
+        transform: translateY(0);
+      }
 
-    .ngx-countdown__btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+      .ngx-countdown__btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
 
-    .dark .ngx-countdown__btn {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-    }
+      .dark .ngx-countdown__btn {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+      }
 
-    .dark .ngx-countdown__btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.15);
-    }
+      .dark .ngx-countdown__btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.15);
+      }
 
-    /* ── Variants ── */
-    .ngx-countdown.success .ngx-countdown__circle-progress {
-      stroke: #10b981 !important;
-    }
-    .ngx-countdown.danger .ngx-countdown__circle-progress {
-      stroke: #ef4444 !important;
-    }
-    .ngx-countdown.warning .ngx-countdown__circle-progress {
-      stroke: #f59e0b !important;
-    }
-    .ngx-countdown.info .ngx-countdown__circle-progress {
-      stroke: #3b82f6 !important;
-    }
+      /* ── Variants ── */
+      .ngx-countdown.success .ngx-countdown__circle-progress {
+        stroke: #10b981 !important;
+      }
+      .ngx-countdown.danger .ngx-countdown__circle-progress {
+        stroke: #ef4444 !important;
+      }
+      .ngx-countdown.warning .ngx-countdown__circle-progress {
+        stroke: #f59e0b !important;
+      }
+      .ngx-countdown.info .ngx-countdown__circle-progress {
+        stroke: #3b82f6 !important;
+      }
 
-    .ngx-countdown.success .ngx-countdown__number-wrap {
-      border-color: rgba(16, 185, 129, 0.25);
-    }
-    .ngx-countdown.danger .ngx-countdown__number-wrap {
-      border-color: rgba(239, 68, 68, 0.25);
-    }
-    .ngx-countdown.warning .ngx-countdown__number-wrap {
-      border-color: rgba(245, 158, 11, 0.25);
-    }
-    .ngx-countdown.info .ngx-countdown__number-wrap {
-      border-color: rgba(59, 130, 246, 0.25);
-    }
+      .ngx-countdown.success .ngx-countdown__number-wrap {
+        border-color: rgba(16, 185, 129, 0.25);
+      }
+      .ngx-countdown.danger .ngx-countdown__number-wrap {
+        border-color: rgba(239, 68, 68, 0.25);
+      }
+      .ngx-countdown.warning .ngx-countdown__number-wrap {
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+      .ngx-countdown.info .ngx-countdown__number-wrap {
+        border-color: rgba(59, 130, 246, 0.25);
+      }
 
-    .dark.ngx-countdown.success .ngx-countdown__number-wrap {
-      border-color: rgba(16, 185, 129, 0.15);
-    }
-    .dark.ngx-countdown.danger .ngx-countdown__number-wrap {
-      border-color: rgba(239, 68, 68, 0.15);
-    }
-    .dark.ngx-countdown.warning .ngx-countdown__number-wrap {
-      border-color: rgba(245, 158, 11, 0.15);
-    }
-    .dark.ngx-countdown.info .ngx-countdown__number-wrap {
-      border-color: rgba(59, 130, 246, 0.15);
-    }
-  `]
+      .dark.ngx-countdown.success .ngx-countdown__number-wrap {
+        border-color: rgba(16, 185, 129, 0.15);
+      }
+      .dark.ngx-countdown.danger .ngx-countdown__number-wrap {
+        border-color: rgba(239, 68, 68, 0.15);
+      }
+      .dark.ngx-countdown.warning .ngx-countdown__number-wrap {
+        border-color: rgba(245, 158, 11, 0.15);
+      }
+      .dark.ngx-countdown.info .ngx-countdown__number-wrap {
+        border-color: rgba(59, 130, 246, 0.15);
+      }
+    `,
+  ],
 })
 export class CountdownComponent implements OnDestroy {
   // Inputs
@@ -439,22 +435,29 @@ export class CountdownComponent implements OnDestroy {
   });
 
   variantClass = computed(() => {
-    return this.variant() !== 'default' ? `success danger warning info`.split(' ').includes(this.variant()) ? this.variant() : '' : '';
+    return this.variant() !== 'default'
+      ? `success danger warning info`.split(' ').includes(this.variant())
+        ? this.variant()
+        : ''
+      : '';
   });
 
   constructor() {
-    effect(() => {
-      // React to changes in inputs
-      this.targetDate();
-      this.duration();
+    effect(
+      () => {
+        // React to changes in inputs
+        this.targetDate();
+        this.duration();
 
-      untracked(() => {
-        this.reset();
-        if (this.autoStart() && !this.isFinished()) {
-          this.start();
-        }
-      });
-    }, { allowSignalWrites: true });
+        untracked(() => {
+          this.reset();
+          if (this.autoStart() && !this.isFinished()) {
+            this.start();
+          }
+        });
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnDestroy() {
@@ -482,7 +485,7 @@ export class CountdownComponent implements OnDestroy {
         hours: this.hours(),
         minutes: this.minutes(),
         seconds: this.seconds(),
-        totalSeconds: this.remainingSeconds()
+        totalSeconds: this.remainingSeconds(),
       });
     }, 1000);
   }

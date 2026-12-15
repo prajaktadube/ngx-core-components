@@ -18,12 +18,20 @@ export const VehiclesDataset = {
       { name: 'Civic Type R', mpg: 28, horsepower: 315, weight: 3180, acceleration: 5.3, price: 43790, class: 'Gas' },
       { name: 'Prius Prime', mpg: 54, horsepower: 220, weight: 3450, acceleration: 6.6, price: 32350, class: 'Hybrid' },
       { name: 'RAV4 Prime', mpg: 38, horsepower: 302, weight: 4300, acceleration: 5.7, price: 43440, class: 'Hybrid' },
-      { name: 'Porsche Taycan', mpg: 79, horsepower: 530, weight: 4770, acceleration: 3.8, price: 90900, class: 'Electric' }
+      {
+        name: 'Porsche Taycan',
+        mpg: 79,
+        horsepower: 530,
+        weight: 4770,
+        acceleration: 3.8,
+        price: 90900,
+        class: 'Electric',
+      },
     ],
     dimensions: ['mpg', 'horsepower', 'weight', 'acceleration', 'price'],
     colorKey: 'class',
     height: 350,
-    showExport: true
+    showExport: true,
   },
 };
 

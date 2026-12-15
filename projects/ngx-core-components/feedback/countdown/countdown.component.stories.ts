@@ -7,15 +7,15 @@ const meta = {
   argTypes: {
     targetDate: {
       control: 'select',
-      options: ["string","Date","null"],
+      options: ['string', 'Date', 'null'],
     },
     duration: {
       control: 'select',
-      options: ["number","null"],
+      options: ['number', 'null'],
     },
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
   },
 };

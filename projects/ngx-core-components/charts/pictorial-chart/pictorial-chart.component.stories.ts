@@ -15,7 +15,7 @@ export const DefaultUserProgress = {
     icon: 'user',
     iconCount: 10,
     height: 180,
-    showExport: true
+    showExport: true,
   },
 };
 
@@ -27,7 +27,7 @@ export const StarRatings = {
     iconCount: 5,
     colors: ['#f1c40f'],
     height: 150,
-    showExport: true
+    showExport: true,
   },
 };
 
@@ -39,7 +39,7 @@ export const HeartHealth = {
     iconCount: 10,
     colors: ['#e74c3c'],
     height: 160,
-    showExport: true
+    showExport: true,
   },
 };
 
@@ -51,6 +51,6 @@ export const GridBulbs = {
     iconCount: 50,
     colors: ['#2ecc71'],
     height: 250,
-    showExport: true
+    showExport: true,
   },
 };

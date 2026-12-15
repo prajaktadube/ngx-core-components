@@ -4,7 +4,6 @@ const meta = {
   title: 'Data Presentation/Kanban Board/Kanban',
   component: KanbanComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

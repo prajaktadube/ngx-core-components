@@ -4,7 +4,6 @@ const meta = {
   title: 'Feedback/Feedback & Progress/Skeleton',
   component: SkeletonComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

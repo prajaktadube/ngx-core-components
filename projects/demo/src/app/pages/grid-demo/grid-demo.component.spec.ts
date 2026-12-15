@@ -28,7 +28,7 @@ import { Component, signal } from '@angular/core';
       [keyboardNavigation]="keyboardNavigation()"
       [groupAggregations]="groupAggregations()"
     />
-  `
+  `,
 })
 class TestGridWrapperComponent {
   stateKey = signal('');
@@ -45,13 +45,13 @@ class TestGridWrapperComponent {
   testData = signal<any[]>([
     { id: 1, name: 'Alice', salary: 100 },
     { id: 2, name: 'Bob', salary: 200 },
-    { id: 3, name: 'Charlie', salary: 300 }
+    { id: 3, name: 'Charlie', salary: 300 },
   ]);
 
   testColumns: GridColumnDef[] = [
     { field: 'id', title: 'ID', aggregation: 'count' },
     { field: 'name', title: 'Name', filterable: true },
-    { field: 'salary', title: 'Salary', aggregation: 'sum' }
+    { field: 'salary', title: 'Salary', aggregation: 'sum' },
   ];
 }
 
@@ -62,16 +62,15 @@ describe('DataGridComponent Enterprise Features', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestGridWrapperComponent, DataGridComponent]
+      imports: [TestGridWrapperComponent, DataGridComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestGridWrapperComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    gridComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof DataGridComponent
-    ).componentInstance as DataGridComponent;
+    gridComponent = fixture.debugElement.query(el => el.componentInstance instanceof DataGridComponent)
+      .componentInstance as DataGridComponent;
   });
 
   it('should compute count and sum aggregations correctly', () => {
@@ -86,7 +85,7 @@ describe('DataGridComponent Enterprise Features', () => {
     const col = component.testColumns[0];
     expect(gridComponent.getColumnWidth(col)).toBeUndefined();
 
-    gridComponent.columnWidths.set({ 'id': 150 });
+    gridComponent.columnWidths.set({ id: 150 });
     expect(gridComponent.getColumnWidth(col)).toBe(150);
   });
 
@@ -99,7 +98,7 @@ describe('DataGridComponent Enterprise Features', () => {
     component.testColumns = [
       { field: 'salary', title: 'Salary' },
       { field: 'id', title: 'ID', pinned: 'left' },
-      { field: 'name', title: 'Name' }
+      { field: 'name', title: 'Name' },
     ];
     fixture.detectChanges();
 
@@ -110,7 +109,7 @@ describe('DataGridComponent Enterprise Features', () => {
   it('should calculate correct column sticky offsets', () => {
     component.testColumns = [
       { field: 'id', title: 'ID', pinned: 'left', width: 100 },
-      { field: 'name', title: 'Name', pinned: 'left', width: 150 }
+      { field: 'name', title: 'Name', pinned: 'left', width: 150 },
     ];
     fixture.detectChanges();
 
@@ -121,11 +120,11 @@ describe('DataGridComponent Enterprise Features', () => {
   it('should load grid state from localStorage on init', () => {
     const store: Record<string, string> = {
       'ngx_grid_state_persistence-spec': JSON.stringify({
-        columnWidths: { 'name': 180 },
+        columnWidths: { name: 180 },
         sortState: { field: 'name', dir: 'desc' },
         currentPage: 2,
-        filters: []
-      })
+        filters: [],
+      }),
     };
     spyOn(localStorage, 'getItem').and.callFake((key: string) => store[key] || null);
 
@@ -134,9 +133,8 @@ describe('DataGridComponent Enterprise Features', () => {
     newFixture.componentInstance.stateKey.set('persistence-spec');
     newFixture.detectChanges();
 
-    const newGrid = newFixture.debugElement.query(
-      el => el.componentInstance instanceof DataGridComponent
-    ).componentInstance as DataGridComponent;
+    const newGrid = newFixture.debugElement.query(el => el.componentInstance instanceof DataGridComponent)
+      .componentInstance as DataGridComponent;
 
     expect(newGrid.columnWidths()['name']).toBe(180);
     expect(newGrid.sortState()?.field).toBe('name');
@@ -155,8 +153,8 @@ describe('DataGridComponent Enterprise Features', () => {
     Object.defineProperty(dragStartEvent, 'dataTransfer', {
       value: {
         setData: jasmine.createSpy('setData'),
-        effectAllowed: 'move'
-      }
+        effectAllowed: 'move',
+      },
     });
     gridComponent.onDragStart(dragStartEvent, cols[0]);
 
@@ -209,7 +207,7 @@ describe('DataGridComponent Enterprise Features', () => {
 
     expect(gridComponent.sortStates()).toEqual([
       { field: 'name', dir: 'asc' },
-      { field: 'salary', dir: 'asc' }
+      { field: 'salary', dir: 'asc' },
     ]);
 
     const rendered = gridComponent.flatRenderedRows();
@@ -258,14 +256,14 @@ describe('DataGridComponent Enterprise Features', () => {
     expect(rendered.map(r => r['name'])).toEqual(['Alice', 'Bob', 'Charlie']);
 
     let emittedEvent: any = null;
-    gridComponent.rowReorder.subscribe(e => emittedEvent = e);
+    gridComponent.rowReorder.subscribe(e => (emittedEvent = e));
 
     const dragStartEvent = new DragEvent('dragstart');
     Object.defineProperty(dragStartEvent, 'dataTransfer', {
       value: {
         setData: jasmine.createSpy('setData'),
-        effectAllowed: 'move'
-      }
+        effectAllowed: 'move',
+      },
     });
     gridComponent.onRowDragStart(dragStartEvent, 0);
 
@@ -291,7 +289,7 @@ describe('DataGridComponent Enterprise Features', () => {
     component.testColumns = [
       { field: 'id', title: 'ID', aggregation: 'count' },
       { field: 'name', title: 'Name', filterable: true, hidden: true },
-      { field: 'salary', title: 'Salary', aggregation: 'sum' }
+      { field: 'salary', title: 'Salary', aggregation: 'sum' },
     ];
     fixture.detectChanges();
 
@@ -304,7 +302,6 @@ describe('DataGridComponent Enterprise Features', () => {
     fixture.detectChanges();
 
     const rows = gridComponent.renderedRowsList();
-    const cols = gridComponent.orderedColumns();
 
     // Mock mouse down on cell (row 0, 'id')
     const startCell = rows[0];
@@ -377,7 +374,7 @@ describe('DataGridComponent Enterprise Features', () => {
       { field: 'city', title: 'City', category: 'Contact & Location' },
       { field: 'email', title: 'Email', category: 'Contact & Location' },
       { field: 'salary', title: 'Salary', category: 'Employment' },
-      { field: 'status', title: 'Status', category: 'Employment' }
+      { field: 'status', title: 'Status', category: 'Employment' },
     ];
     fixture.detectChanges();
 
@@ -412,7 +409,7 @@ describe('DataGridComponent Enterprise Features', () => {
     component.testColumns = [
       { field: 'salary', title: 'Salary', pinned: 'right', width: 100 },
       { field: 'id', title: 'ID', pinned: 'left', width: 50 },
-      { field: 'name', title: 'Name', width: 150 }
+      { field: 'name', title: 'Name', width: 150 },
     ];
     fixture.detectChanges();
 
@@ -432,24 +429,23 @@ describe('DataGridComponent Enterprise Features', () => {
     fixture.detectChanges();
 
     const rows = gridComponent.flatRenderedRows();
-    const cols = gridComponent.orderedColumns();
 
     // Focus initial cell
     gridComponent.onCellClick(rows[0], 'id');
     expect(gridComponent.focusedCell()).toEqual({ row: rows[0], colField: 'id' });
 
     // ArrowDown should move focus to row 1, col 'id'
-    let downEvent = new KeyboardEvent('keydown', { key: 'ArrowDown' });
+    const downEvent = new KeyboardEvent('keydown', { key: 'ArrowDown' });
     gridComponent.handleKeyDown(downEvent);
     expect(gridComponent.focusedCell()).toEqual({ row: rows[1], colField: 'id' });
 
     // ArrowRight should move focus to row 1, col 'name'
-    let rightEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+    const rightEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' });
     gridComponent.handleKeyDown(rightEvent);
     expect(gridComponent.focusedCell()).toEqual({ row: rows[1], colField: 'name' });
 
     // Tab should move focus to row 1, col 'salary'
-    let tabEvent = new KeyboardEvent('keydown', { key: 'Tab' });
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab' });
     gridComponent.handleKeyDown(tabEvent);
     expect(gridComponent.focusedCell()).toEqual({ row: rows[1], colField: 'salary' });
   });
@@ -458,12 +454,12 @@ describe('DataGridComponent Enterprise Features', () => {
     component.testData.set([
       { id: 1, name: 'Alice', salary: 100 },
       { id: 2, name: 'Alice', salary: 150 },
-      { id: 3, name: 'Bob', salary: 200 }
+      { id: 3, name: 'Bob', salary: 200 },
     ]);
     component.testColumns = [
       { field: 'id', title: 'ID', aggregation: 'count' },
       { field: 'name', title: 'Name', groupable: true },
-      { field: 'salary', title: 'Salary', aggregation: 'sum' }
+      { field: 'salary', title: 'Salary', aggregation: 'sum' },
     ];
     fixture.detectChanges();
 
@@ -474,8 +470,8 @@ describe('DataGridComponent Enterprise Features', () => {
       count: 2,
       items: [
         { id: 1, name: 'Alice', salary: 100 },
-        { id: 2, name: 'Alice', salary: 150 }
-      ]
+        { id: 2, name: 'Alice', salary: 150 },
+      ],
     };
 
     const countCol = component.testColumns.find(c => c.field === 'id')!;
@@ -489,11 +485,11 @@ describe('DataGridComponent Enterprise Features', () => {
     component.testData.set([
       { id: 1, city: 'London' },
       { id: 2, city: 'London' },
-      { id: 3, city: 'Paris' }
+      { id: 3, city: 'Paris' },
     ]);
     component.testColumns = [
       { field: 'id', title: 'ID' },
-      { field: 'city', title: 'City', mergeRows: true }
+      { field: 'city', title: 'City', mergeRows: true },
     ];
     fixture.detectChanges();
 
@@ -514,7 +510,7 @@ describe('DataGridComponent Enterprise Features', () => {
       field: 'salary',
       title: 'Salary',
       editCellTemplate: editCellTemplateRef,
-      footerTemplate: footerTemplateRef
+      footerTemplate: footerTemplateRef,
     };
 
     expect(gridComponent.resolveEditCellTemplate(col)).toBe(editCellTemplateRef);
@@ -539,17 +535,17 @@ describe('DataGridComponent Enterprise Features', () => {
     gridComponent.activeFilterPopover.set({
       field: 'name',
       top: 0,
-      left: 0
+      left: 0,
     });
-    
+
     gridComponent.filterSearchQuery.set('a');
     const filteredDistinct = gridComponent.getFilteredDistinctValues('name');
     expect(filteredDistinct).toEqual(['Alice', 'Charlie']);
-    
+
     gridComponent.tempSelectedValues.set(new Set());
     gridComponent.toggleSelectAllChecklist();
     expect(gridComponent.tempSelectedValues()).toEqual(new Set(['Alice', 'Charlie']));
-    
+
     gridComponent.toggleSelectAllChecklist();
     expect(gridComponent.tempSelectedValues()).toEqual(new Set());
   });
@@ -558,7 +554,7 @@ describe('DataGridComponent Enterprise Features', () => {
     const dummyAnchor = document.createElement('a');
     spyOn(dummyAnchor, 'click');
     spyOn(dummyAnchor, 'setAttribute');
-    
+
     const originalCreateElement = document.createElement;
     spyOn(document, 'createElement').and.callFake((tagName: string) => {
       if (tagName === 'a') {
@@ -569,9 +565,9 @@ describe('DataGridComponent Enterprise Features', () => {
 
     const mockObjectUrl = 'blob:mock-url';
     spyOn(URL, 'createObjectURL').and.returnValue(mockObjectUrl);
-    
+
     gridComponent.exportToExcel();
-    
+
     expect(URL.createObjectURL).toHaveBeenCalled();
     const createdBlob: Blob = (URL.createObjectURL as jasmine.Spy).calls.first().args[0];
     expect(createdBlob.type).toBe('application/vnd.ms-excel;charset=utf-8;');
@@ -610,7 +606,7 @@ describe('DataGridComponent Enterprise Features', () => {
     gridComponent.draggingRowIndex.set(0);
     // Hovering over row index 2
     gridComponent.dragOverRowIndex.set(2);
-    
+
     // Row 0 is the dragged row, should translate down to position 2 (2 * 49 = 98px)
     expect(gridComponent.getRowTranslation(0)).toBe('translateY(98px)');
     // Row 1 is between dragging and dragOver index, should slide up (-49px)
@@ -629,7 +625,7 @@ describe('DataGridComponent Enterprise Features', () => {
     NgxGridCellTemplateDirective,
     NgxGridEditCellTemplateDirective,
     NgxGridHeaderTemplateDirective,
-    NgxGridFooterTemplateDirective
+    NgxGridFooterTemplateDirective,
   ],
   template: `
     <ngx-data-grid [data]="testData()" [columns]="testColumns">
@@ -646,13 +642,13 @@ describe('DataGridComponent Enterprise Features', () => {
         <span>CustomFooter</span>
       </ng-template>
     </ngx-data-grid>
-  `
+  `,
 })
 class TestGridDirectivesWrapperComponent {
   testData = signal([{ id: 1, name: 'Alice' }]);
   testColumns: GridColumnDef[] = [
     { field: 'id', title: 'ID' },
-    { field: 'name', title: 'Name' }
+    { field: 'name', title: 'Name' },
   ];
 }
 
@@ -663,16 +659,15 @@ describe('DataGridComponent Declarative Templates', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestGridDirectivesWrapperComponent, DataGridComponent]
+      imports: [TestGridDirectivesWrapperComponent, DataGridComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestGridDirectivesWrapperComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    gridComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof DataGridComponent
-    ).componentInstance as DataGridComponent;
+    gridComponent = fixture.debugElement.query(el => el.componentInstance instanceof DataGridComponent)
+      .componentInstance as DataGridComponent;
   });
 
   it('should pick up cell, edit cell, header and footer templates from content children directives', () => {

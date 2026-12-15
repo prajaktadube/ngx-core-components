@@ -9,7 +9,7 @@ const tokensX = ['Antigravity', 'completed', 'the', 'development', 'plan', 'and'
 // Ensure some strong weights for logical connections: e.g. "agent" connects to "Antigravity", "solved" connects to "completed" / "development"
 const generateMockWeights = (): number[][] => {
   const matrix: number[][] = [];
-  
+
   // 'The' connects to 'the'
   matrix.push([0.1, 0.1, 0.6, 0.1, 0.05, 0.02, 0.02, 0.01]);
   // 'agent' connects to 'Antigravity' / 'completed'
@@ -34,8 +34,8 @@ const meta: Meta<TransformerAttentionHeatmapComponent> = {
   tags: ['autodocs'],
   argTypes: {
     height: { control: 'number' },
-    showExport: { control: 'boolean' }
-  }
+    showExport: { control: 'boolean' },
+  },
 };
 
 export default meta;
@@ -47,6 +47,6 @@ export const Default: Story = {
     tokensY,
     weights: generateMockWeights(),
     height: 350,
-    showExport: true
-  }
+    showExport: true,
+  },
 };

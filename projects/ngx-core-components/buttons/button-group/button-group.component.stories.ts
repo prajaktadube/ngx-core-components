@@ -14,7 +14,7 @@ const meta: Meta<ButtonGroupComponent> = {
   ],
   argTypes: {
     vertical: { control: 'boolean', description: 'Sets vertical column layout orientation' },
-    ariaLabel: { control: 'text', description: 'Accessibility label for screen readers' }
+    ariaLabel: { control: 'text', description: 'Accessibility label for screen readers' },
   },
 };
 
@@ -22,7 +22,7 @@ export default meta;
 type Story = StoryObj<ButtonGroupComponent>;
 
 export const Default: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-button-group [vertical]="vertical" [ariaLabel]="ariaLabel">
@@ -30,16 +30,16 @@ export const Default: Story = {
         <ngx-button variant="secondary">Middle</ngx-button>
         <ngx-button variant="secondary">Right</ngx-button>
       </ngx-button-group>
-    `
+    `,
   }),
   args: {
     vertical: false,
-    ariaLabel: 'Basic button group'
-  }
+    ariaLabel: 'Basic button group',
+  },
 };
 
 export const VerticalIcons: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-button-group [vertical]="vertical" [ariaLabel]="ariaLabel">
@@ -47,16 +47,16 @@ export const VerticalIcons: Story = {
         <ngx-button variant="primary" shape="square" ariaLabel="Align center">⏺️</ngx-button>
         <ngx-button variant="primary" shape="square" ariaLabel="Align bottom">🔽</ngx-button>
       </ngx-button-group>
-    `
+    `,
   }),
   args: {
     vertical: true,
-    ariaLabel: 'Vertical control buttons'
-  }
+    ariaLabel: 'Vertical control buttons',
+  },
 };
 
 export const ColorThemedActions: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-button-group [vertical]="vertical" [ariaLabel]="ariaLabel">
@@ -64,10 +64,10 @@ export const ColorThemedActions: Story = {
         <ngx-button variant="warning">Hold</ngx-button>
         <ngx-button variant="danger">Reject</ngx-button>
       </ngx-button-group>
-    `
+    `,
   }),
   args: {
     vertical: false,
-    ariaLabel: 'Workflow action button group'
-  }
+    ariaLabel: 'Workflow action button group',
+  },
 };

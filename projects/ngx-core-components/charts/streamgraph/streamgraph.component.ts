@@ -1,6 +1,14 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, HostListener, viewChild
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  HostListener,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CHART_COLORS, niceTicks, scale, smoothPath, fmtNum } from '../shared/chart-utils';
@@ -23,7 +31,9 @@ export interface StreamgraphSeries {
         <div class="chart-title-space"></div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -47,30 +57,42 @@ export interface StreamgraphSeries {
           }
         </div>
       }
-      
+
       <div class="chart-svg-wrap">
         <svg #svgEl [attr.width]="'100%'" [attr.height]="height()" class="chart-svg">
           <defs>
             @for (s of series(); track s.name; let i = $index) {
               <linearGradient [attr.id]="'stream-gradient-' + i" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" [attr.stop-color]="seriesColor(i, s)" stop-opacity="0.85"/>
-                <stop offset="100%" [attr.stop-color]="seriesColor(i, s)" stop-opacity="0.6"/>
+                <stop offset="0%" [attr.stop-color]="seriesColor(i, s)" stop-opacity="0.85" />
+                <stop offset="100%" [attr.stop-color]="seriesColor(i, s)" stop-opacity="0.6" />
               </linearGradient>
             }
           </defs>
-          
+
           <g [attr.transform]="'translate(' + PAD_LEFT + ',' + PAD_TOP + ')'">
             <!-- Central Baseline (Zero Reference) -->
             @if (showBaseline()) {
-              <line [attr.x1]="0" [attr.x2]="innerW()" [attr.y1]="yPos(0)" [attr.y2]="yPos(0)" 
-                stroke="var(--ngx-chart-axis, #cbd5e1)" stroke-dasharray="4,4" stroke-opacity="0.7"/>
+              <line
+                [attr.x1]="0"
+                [attr.x2]="innerW()"
+                [attr.y1]="yPos(0)"
+                [attr.y2]="yPos(0)"
+                stroke="var(--ngx-chart-axis, #cbd5e1)"
+                stroke-dasharray="4,4"
+                stroke-opacity="0.7"
+              />
             }
 
             <!-- Gridlines -->
             @for (tick of yTicks(); track tick) {
               <g [attr.transform]="'translate(0,' + yPos(tick) + ')'">
                 @if (showGrid()) {
-                  <line [attr.x1]="0" [attr.x2]="innerW()" stroke="var(--ngx-chart-grid, #f1f5f9)" stroke-dasharray="3,3"/>
+                  <line
+                    [attr.x1]="0"
+                    [attr.x2]="innerW()"
+                    stroke="var(--ngx-chart-grid, #f1f5f9)"
+                    stroke-dasharray="3,3"
+                  />
                 }
                 <text x="-8" dy="4" class="axis-label" text-anchor="end">{{ fmtNum(Math.abs(tick)) }}</text>
               </g>
@@ -99,12 +121,26 @@ export interface StreamgraphSeries {
 
             <!-- Vertical Crosshair -->
             @if (crosshair(); as ch) {
-              <line [attr.x1]="ch.x" [attr.x2]="ch.x" y1="0" [attr.y2]="innerH()"
-                stroke="var(--primary-color, #4f46e5)" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4,4"/>
+              <line
+                [attr.x1]="ch.x"
+                [attr.x2]="ch.x"
+                y1="0"
+                [attr.y2]="innerH()"
+                stroke="var(--primary-color, #4f46e5)"
+                stroke-opacity="0.4"
+                stroke-width="1.5"
+                stroke-dasharray="4,4"
+              />
             }
 
             <!-- Axis Line at bottom -->
-            <line x1="0" [attr.x2]="innerW()" [attr.y1]="innerH()" [attr.y2]="innerH()" stroke="var(--ngx-chart-axis, #cbd5e1)"/>
+            <line
+              x1="0"
+              [attr.x2]="innerW()"
+              [attr.y1]="innerH()"
+              [attr.y2]="innerH()"
+              stroke="var(--ngx-chart-axis, #cbd5e1)"
+            />
           </g>
         </svg>
       </div>
@@ -113,7 +149,9 @@ export interface StreamgraphSeries {
       @if (tooltip(); as t) {
         <div class="chart-tooltip" [style.left.px]="t.x" [style.top.px]="t.y">
           <div class="tt-cat">{{ t.cat }}</div>
-          <div class="tt-total-row">Total Flow: <strong>{{ fmtNum(t.total) }}</strong></div>
+          <div class="tt-total-row">
+            Total Flow: <strong>{{ fmtNum(t.total) }}</strong>
+          </div>
           @for (row of t.rows; track row.name; let ri = $index) {
             <div class="tt-row" [class.highlight]="activeSeriesIndex() === ri">
               <span class="tt-dot" [style.background]="row.color"></span>
@@ -126,185 +164,202 @@ export interface StreamgraphSeries {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-    }
-    .ngx-streamgraph {
-      position: relative;
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      padding: 0 0 12px;
-      flex-wrap: wrap;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary, #64748b);
-      font-weight: 500;
-    }
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .chart-svg-wrap {
-      position: relative;
-      width: 100%;
-    }
-    .chart-svg {
-      display: block;
-      overflow: visible;
-    }
-    .axis-label {
-      font-size: 10px;
-      font-weight: 600;
-      fill: var(--text-secondary, #94a3b8);
-    }
-    
-    .stream-path {
-      cursor: pointer;
-      transition: fill-opacity 0.2s, opacity 0.2s, stroke-width 0.2s;
-    }
-    .stream-path.dimmed {
-      opacity: 0.35;
-    }
-    .stream-path.active {
-      opacity: 1;
-      stroke-width: 1.5;
-      stroke: #ffffff;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-streamgraph {
+        position: relative;
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .chart-legend {
+        display: flex;
+        gap: 16px;
+        padding: 0 0 12px;
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-secondary, #64748b);
+        font-weight: 500;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .chart-svg-wrap {
+        position: relative;
+        width: 100%;
+      }
+      .chart-svg {
+        display: block;
+        overflow: visible;
+      }
+      .axis-label {
+        font-size: 10px;
+        font-weight: 600;
+        fill: var(--text-secondary, #94a3b8);
+      }
 
-    /* Premium Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-8px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 11.5px;
-      min-width: 170px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.12s cubic-bezier(0.16, 1, 0.3, 1), top 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: inherit;
-    }
-    .tt-cat {
-      font-weight: 700;
-      font-size: 12.5px;
-      color: #38bdf8;
-    }
-    .tt-total-row {
-      font-size: 11px;
-      color: rgba(248, 250, 252, 0.7);
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 11px;
-      color: rgba(248, 250, 252, 0.85);
-      transition: transform 0.1s, color 0.1s;
-    }
-    .tt-row.highlight {
-      color: #ffffff;
-      font-weight: bold;
-      transform: scale(1.05);
-    }
-    .tt-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .tt-name {
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 600;
-      font-family: monospace;
-    }
-    .tt-percent {
-      font-size: 9.5px;
-      color: rgba(248, 250, 252, 0.5);
-      font-family: monospace;
-    }
+      .stream-path {
+        cursor: pointer;
+        transition:
+          fill-opacity 0.2s,
+          opacity 0.2s,
+          stroke-width 0.2s;
+      }
+      .stream-path.dimmed {
+        opacity: 0.35;
+      }
+      .stream-path.active {
+        opacity: 1;
+        stroke-width: 1.5;
+        stroke: #ffffff;
+      }
 
-    /* Export styles */
-    .chart-export-menu {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #6c757d);
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #fff;
-      color: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #fff;
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #343a40;
-      border-radius: 4px;
-      font-family: inherit;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: var(--primary-color, #4f46e5);
-    }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; min-height: 24px; position: relative; }
-  `]
+      /* Premium Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-8px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 11.5px;
+        min-width: 170px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+        font-family: inherit;
+      }
+      .tt-cat {
+        font-weight: 700;
+        font-size: 12.5px;
+        color: #38bdf8;
+      }
+      .tt-total-row {
+        font-size: 11px;
+        color: rgba(248, 250, 252, 0.7);
+        margin-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        font-size: 11px;
+        color: rgba(248, 250, 252, 0.85);
+        transition:
+          transform 0.1s,
+          color 0.1s;
+      }
+      .tt-row.highlight {
+        color: #ffffff;
+        font-weight: bold;
+        transform: scale(1.05);
+      }
+      .tt-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .tt-name {
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 600;
+        font-family: monospace;
+      }
+      .tt-percent {
+        font-size: 9.5px;
+        color: rgba(248, 250, 252, 0.5);
+        font-family: monospace;
+      }
+
+      /* Export styles */
+      .chart-export-menu {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #6c757d);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #fff;
+        color: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #fff;
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #343a40;
+        border-radius: 4px;
+        font-family: inherit;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: var(--primary-color, #4f46e5);
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 24px;
+        position: relative;
+      }
+    `,
+  ],
 })
 export class StreamgraphComponent {
   readonly PAD_LEFT = 48;
@@ -327,7 +382,13 @@ export class StreamgraphComponent {
   crosshair = signal<{ x: number } | null>(null);
   activeSeriesIndex = signal<number | null>(null);
   activeCategoryIndex = signal<number | null>(null);
-  tooltip = signal<{ x: number; y: number; cat: string; total: number; rows: { name: string; value: number; percent: string; color: string }[] } | null>(null);
+  tooltip = signal<{
+    x: number;
+    y: number;
+    cat: string;
+    total: number;
+    rows: { name: string; value: number; percent: string; color: string }[];
+  } | null>(null);
   containerWidth = signal<number>(600);
 
   innerW = computed(() => Math.max(10, this.containerWidth() - this.PAD_LEFT - this.PAD_RIGHT));
@@ -403,7 +464,7 @@ export class StreamgraphComponent {
       max: globalMax,
       lowStack,
       highStack,
-      sumAtIdx
+      sumAtIdx,
     };
   });
 
@@ -415,7 +476,7 @@ export class StreamgraphComponent {
     const bounds = Math.max(Math.abs(min), Math.abs(max));
     return {
       min: -bounds,
-      max: bounds
+      max: bounds,
     };
   });
 
@@ -450,7 +511,7 @@ export class StreamgraphComponent {
       const highPath = smoothPath(highPts);
       const lowPtsReversed = [...lowPts].reverse();
       const lowPathReversed = smoothPath(lowPtsReversed);
-      
+
       let path = '';
       if (highPath && lowPathReversed) {
         path = `${highPath} L ${lowPtsReversed[0][0]} ${lowPtsReversed[0][1]} ${lowPathReversed.slice(1)} Z`;
@@ -459,7 +520,7 @@ export class StreamgraphComponent {
       return {
         name: s.name,
         color: this.seriesColor(si, s),
-        path
+        path,
       };
     });
   });
@@ -485,7 +546,7 @@ export class StreamgraphComponent {
         name: s.name,
         value,
         percent: pct,
-        color: this.seriesColor(si, s)
+        color: this.seriesColor(si, s),
       };
     });
 
@@ -494,7 +555,7 @@ export class StreamgraphComponent {
       y: event.clientY - rect.top,
       cat: cats[ci],
       total: totalFlow,
-      rows
+      rows,
     });
   }
 
@@ -549,7 +610,7 @@ export class StreamgraphComponent {
     const sers = this.series();
     if (!cats.length || !sers.length) return;
 
-    let headers = ['Category', ...sers.map(s => `"${s.name}"`)];
+    const headers = ['Category', ...sers.map(s => `"${s.name}"`)];
     let csv = headers.join(',') + '\n';
 
     cats.forEach((cat, ci) => {

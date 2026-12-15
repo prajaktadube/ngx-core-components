@@ -4,7 +4,6 @@ const meta = {
   title: 'Inputs & Actions/Form Inputs/SignaturePad',
   component: SignaturePadComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

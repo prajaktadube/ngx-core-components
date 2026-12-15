@@ -37,11 +37,15 @@ describe('PieChartComponent', () => {
         { label: 'Jan', value: 100, y: 100 },
         { label: 'Feb', value: 120, y: 120 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -73,47 +77,75 @@ describe('PieChartComponent', () => {
         { label: 'Jan', value: 100, y: 100 },
         { label: 'Feb', value: 120, y: 120 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToJson();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToCsv();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToSvg();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToPdf();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('json');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('csv');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('svg');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('pdf');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onSliceHover(0, 0, new MouseEvent('mousemove'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onSliceHover(0, new MouseEvent('click'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onSliceHover(new MouseEvent('mousemove'));
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onSliceHover();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

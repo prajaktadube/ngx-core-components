@@ -1,6 +1,14 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, HostListener, viewChild
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  HostListener,
+  viewChild,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
 import { CommonModule } from '@angular/common';
@@ -49,7 +57,9 @@ interface ProcessedVector {
         <div class="chart-title-space"></div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -62,12 +72,7 @@ interface ProcessedVector {
         }
       </div>
 
-      <svg
-        #svgEl
-        class="biplot-svg"
-        [attr.width]="'100%'"
-        [attr.height]="svgHeight()"
-      >
+      <svg #svgEl class="biplot-svg" [attr.width]="'100%'" [attr.height]="svgHeight()">
         <!-- Arrowhead Marker Definition -->
         <defs>
           <marker
@@ -84,7 +89,6 @@ interface ProcessedVector {
         </defs>
 
         <g [attr.transform]="'translate(' + margin().left + ',' + margin().top + ')'">
-          
           <!-- Axis Lines (Passing through Origin 0,0) -->
           <line
             [attr.x1]="0"
@@ -104,17 +108,9 @@ interface ProcessedVector {
           <!-- Tick Marks on X Axis -->
           @for (tick of xTicks(); track tick) {
             <g [attr.transform]="'translate(' + xPos(tick) + ', 0)'">
-              <line
-                [attr.y1]="originY() - 3"
-                [attr.y2]="originY() + 3"
-                class="tick-line"
-              />
+              <line [attr.y1]="originY() - 3" [attr.y2]="originY() + 3" class="tick-line" />
               @if (tick !== 0) {
-                <text
-                  [attr.y]="originY() + 14"
-                  text-anchor="middle"
-                  class="tick-label"
-                >
+                <text [attr.y]="originY() + 14" text-anchor="middle" class="tick-label">
                   {{ formatNumber(tick) }}
                 </text>
               }
@@ -124,18 +120,9 @@ interface ProcessedVector {
           <!-- Tick Marks on Y Axis -->
           @for (tick of yTicks(); track tick) {
             <g [attr.transform]="'translate(0, ' + yPos(tick) + ')'">
-              <line
-                [attr.x1]="originX() - 3"
-                [attr.x2]="originX() + 3"
-                class="tick-line"
-              />
+              <line [attr.x1]="originX() - 3" [attr.x2]="originX() + 3" class="tick-line" />
               @if (tick !== 0) {
-                <text
-                  [attr.x]="originX() - 8"
-                  text-anchor="end"
-                  dominant-baseline="middle"
-                  class="tick-label"
-                >
+                <text [attr.x]="originX() - 8" text-anchor="end" dominant-baseline="middle" class="tick-label">
                   {{ formatNumber(tick) }}
                 </text>
               }
@@ -143,12 +130,7 @@ interface ProcessedVector {
           }
 
           <!-- Zero Label at Origin -->
-          <text
-            [attr.x]="originX() - 8"
-            [attr.y]="originY() + 12"
-            text-anchor="end"
-            class="tick-label origin-label"
-          >
+          <text [attr.x]="originX() - 8" [attr.y]="originY() + 12" text-anchor="end" class="tick-label origin-label">
             0
           </text>
 
@@ -193,11 +175,7 @@ interface ProcessedVector {
                 class="biplot-point"
               />
               @if (showLabels() || hoveredPointIndex() === i) {
-                <text
-                  [attr.x]="pt.cx + 8"
-                  [attr.y]="pt.cy - 6"
-                  class="point-label"
-                >
+                <text [attr.x]="pt.cx + 8" [attr.y]="pt.cy - 6" class="point-label">
                   {{ pt.label }}
                 </text>
               }
@@ -228,181 +206,204 @@ interface ProcessedVector {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-    }
-    .ngx-biplot {
-      background: var(--ngx-chart-bg, #ffffff);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-    }
-    .biplot-svg {
-      display: block;
-      overflow: visible;
-    }
-    .axis-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1;
-    }
-    .origin-axis {
-      stroke: var(--ngx-chart-axis-strong, #94a3b8);
-      stroke-width: 1.5;
-      stroke-dasharray: 3,3;
-    }
-    .tick-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1.5;
-    }
-    .tick-label, .point-label {
-      font-size: 11px;
-      fill: var(--ngx-chart-axis-text, #64748b);
-      font-weight: 550;
-      user-select: none;
-    }
-    .origin-label {
-      fill: var(--ngx-chart-axis-text, #475569);
-      font-weight: 700;
-    }
-    .biplot-point {
-      cursor: pointer;
-      transition: r 0.2s ease, stroke-width 0.2s ease;
-      transform-origin: center;
-      animation: pointScaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      opacity: 0;
-    }
-    @keyframes pointScaleIn {
-      from { transform: scale(0); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .point-group {
-      transition: opacity 0.2s ease;
-    }
-    .point-group.dimmed {
-      opacity: 0.35;
-    }
-    .vector-group {
-      animation: vectorFadeIn 0.8s ease-out forwards;
-      opacity: 0;
-    }
-    @keyframes vectorFadeIn {
-      to { opacity: 1; }
-    }
-    .vector-line {
-      stroke: #ef4444;
-      stroke-width: 2;
-      stroke-linecap: round;
-      pointer-events: none;
-    }
-    .vector-label {
-      font-size: 11px;
-      fill: #ef4444;
-      font-weight: 700;
-      user-select: none;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-biplot {
+        background: var(--ngx-chart-bg, #ffffff);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+      }
+      .biplot-svg {
+        display: block;
+        overflow: visible;
+      }
+      .axis-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1;
+      }
+      .origin-axis {
+        stroke: var(--ngx-chart-axis-strong, #94a3b8);
+        stroke-width: 1.5;
+        stroke-dasharray: 3, 3;
+      }
+      .tick-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1.5;
+      }
+      .tick-label,
+      .point-label {
+        font-size: 11px;
+        fill: var(--ngx-chart-axis-text, #64748b);
+        font-weight: 550;
+        user-select: none;
+      }
+      .origin-label {
+        fill: var(--ngx-chart-axis-text, #475569);
+        font-weight: 700;
+      }
+      .biplot-point {
+        cursor: pointer;
+        transition:
+          r 0.2s ease,
+          stroke-width 0.2s ease;
+        transform-origin: center;
+        animation: pointScaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        opacity: 0;
+      }
+      @keyframes pointScaleIn {
+        from {
+          transform: scale(0);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .point-group {
+        transition: opacity 0.2s ease;
+      }
+      .point-group.dimmed {
+        opacity: 0.35;
+      }
+      .vector-group {
+        animation: vectorFadeIn 0.8s ease-out forwards;
+        opacity: 0;
+      }
+      @keyframes vectorFadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+      .vector-line {
+        stroke: #ef4444;
+        stroke-width: 2;
+        stroke-linecap: round;
+        pointer-events: none;
+      }
+      .vector-label {
+        font-size: 11px;
+        fill: #ef4444;
+        font-weight: 700;
+        user-select: none;
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 140px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 140px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
 
-    /* Export styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-      margin-bottom: 12px;
-    }
-    .export-trigger {
-      float: right;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-      z-index: 60;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; min-height: 24px; position: relative; }
-  `]
+      /* Export styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+        margin-bottom: 12px;
+      }
+      .export-trigger {
+        float: right;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+        z-index: 60;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 24px;
+        position: relative;
+      }
+    `,
+  ],
 })
 export class BiplotComponent {
   private readonly exportSvc = inject(ChartExportService);
@@ -429,7 +430,7 @@ export class BiplotComponent {
     top: 40,
     right: 40,
     bottom: 40,
-    left: 40
+    left: 40,
   }));
 
   innerW = computed(() => Math.max(10, this.containerWidth() - this.margin().left - this.margin().right));
@@ -444,7 +445,7 @@ export class BiplotComponent {
       ...pts.map(p => Math.abs(p.x)),
       ...pts.map(p => Math.abs(p.y)),
       ...vecs.map(v => Math.abs(v.x * scaleFactor)),
-      ...vecs.map(v => Math.abs(v.y * scaleFactor))
+      ...vecs.map(v => Math.abs(v.y * scaleFactor)),
     ];
     if (allCoords.length === 0) return 1.0;
     const maxVal = Math.max(...allCoords);
@@ -511,7 +512,7 @@ export class BiplotComponent {
         cx: this.xPos(p.x),
         cy: this.yPos(p.y),
         group: p.group,
-        color
+        color,
       };
     });
   });
@@ -524,11 +525,11 @@ export class BiplotComponent {
       xVal: v.x * scaleFactor,
       yVal: v.y * scaleFactor,
       x2: this.xPos(v.x * scaleFactor),
-      y2: this.yPos(v.y * scaleFactor)
+      y2: this.yPos(v.y * scaleFactor),
     }));
   });
 
-  onPointHover(idx: number, event: MouseEvent) {
+  onPointHover(idx: number, _event: MouseEvent) {
     this.hoveredPointIndex.set(idx);
     const pt = this.computedPoints()[idx];
     if (pt) {
@@ -536,7 +537,7 @@ export class BiplotComponent {
         label: pt.label,
         group: pt.group,
         x: pt.xVal,
-        y: pt.yVal
+        y: pt.yVal,
       });
     }
   }

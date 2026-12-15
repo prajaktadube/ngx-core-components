@@ -7,9 +7,9 @@ const meta = {
   argTypes: {
     position: {
       control: 'select',
-      options: ['top', 'bottom', 'left', 'right']
-    }
-  }
+      options: ['top', 'bottom', 'left', 'right'],
+    },
+  },
 };
 
 export default meta;
@@ -33,26 +33,26 @@ export const Default = {
           </div>
         </ngx-popover>
       </div>
-    `
+    `,
   }),
   args: {
     title: 'Popover Details',
-    position: 'bottom'
-  }
+    position: 'bottom',
+  },
 };
 
 export const PlacementTop = {
   ...Default,
   args: {
     title: 'Popover Top',
-    position: 'top'
-  }
+    position: 'top',
+  },
 };
 
 export const PlacementRight = {
   ...Default,
   args: {
     title: 'Popover Right',
-    position: 'right'
-  }
+    position: 'right',
+  },
 };

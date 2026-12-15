@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
   },
 };
@@ -16,7 +16,10 @@ export default meta;
 
 export const Default = {
   args: {
-    data: [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }],
+    data: [
+      { id: '1', label: 'Item 1' },
+      { id: '2', label: 'Item 2' },
+    ],
     xTitle: 'X Axis',
     yTitle: 'Y Axis',
     height: 300,

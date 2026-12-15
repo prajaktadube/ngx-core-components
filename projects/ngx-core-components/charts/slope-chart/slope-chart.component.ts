@@ -8,7 +8,6 @@ import {
   inject,
   DestroyRef,
   viewChild,
-  HostListener,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
 import { ChartExportMenuComponent } from '../shared/chart-export-menu.component';
@@ -383,9 +382,8 @@ export class SlopeChartComponent {
   computedItems = computed(() => {
     const raw = this.data();
     const b = this.bounds();
-    const palette = this.colors();
 
-    return raw.map((item, idx) => {
+    return raw.map(item => {
       // Invert Y mapping for SVG
       const leftY = scale(item.startValue, b.min, b.max, this.innerH(), 0);
       const rightY = scale(item.endValue, b.min, b.max, this.innerH(), 0);

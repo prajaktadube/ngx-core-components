@@ -12,7 +12,7 @@ export class NgxMaskDirective {
   private el = inject(ElementRef<HTMLInputElement>);
 
   @HostListener('input', ['$event'])
-  onInput(event: InputEvent): void {
+  onInput(_event: InputEvent): void {
     const inputEl = this.el.nativeElement;
     const rawVal = inputEl.value;
     const pattern = this.ngxMask();

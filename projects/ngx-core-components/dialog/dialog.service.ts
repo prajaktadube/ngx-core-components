@@ -132,10 +132,14 @@ export class DialogService {
     if (typeof contentRef.setInput === 'function') {
       try {
         contentRef.setInput('dialogData', cfg.data);
-      } catch {}
+      } catch {
+        // Ignored when dynamic content component has no matching @Input
+      }
       try {
         contentRef.setInput('dialogRef', dialogRef);
-      } catch {}
+      } catch {
+        // Ignored when dynamic content component has no matching @Input
+      }
     }
 
     container.attachContent(contentRef.hostView);

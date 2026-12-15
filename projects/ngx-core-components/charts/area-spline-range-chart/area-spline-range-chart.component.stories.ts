@@ -25,15 +25,15 @@ export const Default = {
           { category: '16:00', low: 40, high: 78 },
           { category: '18:00', low: 35, high: 70 },
           { category: '20:00', low: 30, high: 60 },
-          { category: '22:00', low: 22, high: 50 }
-        ]
-      }
+          { category: '22:00', low: 22, high: 50 },
+        ],
+      },
     ],
     height: 300,
     showGrid: true,
     showMarkers: true,
     showLegend: true,
     showExport: true,
-    colors: ['#8b5cf6', '#3b82f6']
-  }
+    colors: ['#8b5cf6', '#3b82f6'],
+  },
 };

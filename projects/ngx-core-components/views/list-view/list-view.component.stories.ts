@@ -4,7 +4,6 @@ const meta = {
   title: 'Data Presentation/Tree & List Views/ListView',
   component: ListViewComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

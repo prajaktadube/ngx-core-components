@@ -15,7 +15,7 @@ const meta: Meta<ChipComponent> = {
     variant: {
       control: 'select',
       options: ['default', 'info', 'success', 'warning', 'error', 'danger', 'outlined'],
-      description: 'Color accent variant'
+      description: 'Color accent variant',
     },
     icon: { control: 'text', description: 'Emoji icon prefixed inside the chip' },
     selected: { control: 'boolean', description: 'Selected status highlighting' },
@@ -50,8 +50,8 @@ export const StatusTags: Story = {
         <ngx-chip variant="warning" icon="🟡">Away</ngx-chip>
         <ngx-chip variant="danger" icon="🔴">Offline</ngx-chip>
       </ngx-chip-list>
-    `
-  })
+    `,
+  }),
 };
 
 export const SelectableFilter: Story = {
@@ -83,6 +83,6 @@ export const ChipListContainer: Story = {
         <ngx-chip variant="outlined" [selectable]="true">Jasmine & Karma</ngx-chip>
         <ngx-chip variant="default" [removable]="true">Reset Filters</ngx-chip>
       </ngx-chip-list>
-    `
-  })
+    `,
+  }),
 };

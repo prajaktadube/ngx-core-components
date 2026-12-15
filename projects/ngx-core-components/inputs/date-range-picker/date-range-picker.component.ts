@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 
 export interface DateRangePreset {
   label: string;
@@ -20,6 +20,7 @@ interface CalendarDay {
 @Component({
   selector: 'ngx-date-range-picker',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-date-range-picker">
       @if (label()) {

@@ -7,13 +7,12 @@ import {
   ElementRef,
   inject,
   DestroyRef,
-  HostListener,
   viewChild,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
 import { ChartExportMenuComponent } from '../shared/chart-export-menu.component';
 import type { ExportFormat } from '../shared/chart-export-menu.component';
-import { CHART_COLORS, fmtNum, niceTicks, scale } from '../shared/chart-utils';
+import { CHART_COLORS, fmtNum, scale } from '../shared/chart-utils';
 import { ChartAccessibleMarkDirective } from '../shared/chart-accessible-mark.directive';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 

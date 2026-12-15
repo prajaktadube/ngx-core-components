@@ -404,7 +404,7 @@ export class GridExportXlsxService {
     rows: string[][],
     columns: GridColumnDef<T>[],
     colWidths: number[],
-    opts: Required<PdfExportOptions>
+    _opts: Required<PdfExportOptions>
   ): string {
     let html = '<table>';
 

@@ -17,8 +17,8 @@ const menuItems = [
       { label: 'Open File...', icon: '📂' },
       { separator: true },
       { label: 'Save Changes', icon: '💾' },
-      { label: 'Export Project', icon: '📤', disabled: true }
-    ]
+      { label: 'Export Project', icon: '📤', disabled: true },
+    ],
   },
   {
     label: 'Edit',
@@ -28,8 +28,8 @@ const menuItems = [
       { label: 'Redo Action', icon: '↪️' },
       { separator: true },
       { label: 'Cut Code', icon: '✂️' },
-      { label: 'Copy Selection', icon: '📋' }
-    ]
+      { label: 'Copy Selection', icon: '📋' },
+    ],
   },
   {
     label: 'Console Config',
@@ -37,24 +37,24 @@ const menuItems = [
     children: [
       { label: 'Preferences', icon: '🔧' },
       { label: 'Theme Settings', icon: '🎨' },
-      { label: 'Keymap Shortcuts', icon: '⌨#' }
-    ]
+      { label: 'Keymap Shortcuts', icon: '⌨#' },
+    ],
   },
-  { label: 'Community Help', icon: '❓' }
+  { label: 'Community Help', icon: '❓' },
 ];
 
 export const Default = {
   args: {
     items: menuItems,
     orientation: 'horizontal',
-    activeItem: 'New Workspace'
-  }
+    activeItem: 'New Workspace',
+  },
 };
 
 export const VerticalMenu = {
   ...Default,
   args: {
     ...Default.args,
-    orientation: 'vertical'
-  }
+    orientation: 'vertical',
+  },
 };

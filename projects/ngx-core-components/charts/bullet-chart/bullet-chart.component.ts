@@ -7,7 +7,6 @@ import {
   ElementRef,
   inject,
   DestroyRef,
-  HostListener,
   viewChild,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';

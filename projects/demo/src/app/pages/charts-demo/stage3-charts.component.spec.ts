@@ -5,7 +5,6 @@ import { PointFigureChartComponent } from 'ngx-core-components/charts';
 import { WindRoseChartComponent, WindRoseItem } from 'ngx-core-components/charts';
 
 describe('Stage 3 Chart Components', () => {
-
   // 1. Renko Chart tests
   describe('RenkoChartComponent', () => {
     let component: RenkoChartComponent;
@@ -13,7 +12,7 @@ describe('Stage 3 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [RenkoChartComponent]
+        imports: [RenkoChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(RenkoChartComponent);
@@ -44,7 +43,7 @@ describe('Stage 3 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [KagiChartComponent]
+        imports: [KagiChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(KagiChartComponent);
@@ -73,7 +72,7 @@ describe('Stage 3 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [PointFigureChartComponent]
+        imports: [PointFigureChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(PointFigureChartComponent);
@@ -103,7 +102,7 @@ describe('Stage 3 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [WindRoseChartComponent]
+        imports: [WindRoseChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(WindRoseChartComponent);
@@ -116,8 +115,20 @@ describe('Stage 3 Chart Components', () => {
 
     it('should render polar sector wedges', () => {
       const mockData: WindRoseItem[] = [
-        { direction: 'N', speedBins: [{ label: 'Light', value: 10 }, { label: 'Strong', value: 15 }] },
-        { direction: 'E', speedBins: [{ label: 'Light', value: 5 }, { label: 'Strong', value: 10 }] }
+        {
+          direction: 'N',
+          speedBins: [
+            { label: 'Light', value: 10 },
+            { label: 'Strong', value: 15 },
+          ],
+        },
+        {
+          direction: 'E',
+          speedBins: [
+            { label: 'Light', value: 5 },
+            { label: 'Strong', value: 10 },
+          ],
+        },
       ];
       fixture.componentRef.setInput('data', mockData);
       fixture.detectChanges();

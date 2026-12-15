@@ -123,7 +123,7 @@ export const DarkThemeSuccess: Story = {
 };
 
 export const WithProjectedContent: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-alert [variant]="variant" [title]="title" [dismissible]="dismissible" [theme]="theme">

@@ -1,8 +1,16 @@
 // Shared chart utilities and constants
 
 export const CHART_COLORS = [
-  '#4a90d9', '#ff6358', '#27ae60', '#f39c12', '#8e44ad',
-  '#1abc9c', '#e74c3c', '#3498db', '#2ecc71', '#e67e22',
+  '#4a90d9',
+  '#ff6358',
+  '#27ae60',
+  '#f39c12',
+  '#8e44ad',
+  '#1abc9c',
+  '#e74c3c',
+  '#3498db',
+  '#2ecc71',
+  '#e67e22',
 ];
 
 export interface ChartSeries {
@@ -68,4 +76,3 @@ export function fmtNum(n: number): string {
 export function generateUniqueId(prefix: string): string {
   return prefix + '-' + Math.random().toString(36).substring(2, 9);
 }
-

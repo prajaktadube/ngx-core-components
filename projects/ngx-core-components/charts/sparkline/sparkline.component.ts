@@ -25,7 +25,7 @@ import { CHART_COLORS, scale, smoothPath } from '../shared/chart-utils';
 
       @if (type() === 'line' || type() === 'area') {
         @if (type() === 'area') {
-          <path [attr.d]="areaPath()" fill="url(#sparkline-grad)" stroke="none" class="sparkline-area"/>
+          <path [attr.d]="areaPath()" fill="url(#sparkline-grad)" stroke="none" class="sparkline-area" />
         }
         <path
           [attr.d]="linePath()"
@@ -39,7 +39,7 @@ import { CHART_COLORS, scale, smoothPath } from '../shared/chart-utils';
         <!-- End dot (if not hovered) -->
         @if (endPoint(); as ep) {
           @if (hoveredIndex() === null) {
-            <circle [attr.cx]="ep[0]" [attr.cy]="ep[1]" r="3" [attr.fill]="color()" class="end-dot"/>
+            <circle [attr.cx]="ep[0]" [attr.cy]="ep[1]" r="3" [attr.fill]="color()" class="end-dot" />
           }
         }
       }
@@ -53,7 +53,7 @@ import { CHART_COLORS, scale, smoothPath } from '../shared/chart-utils';
             [attr.fill]="color()"
             [attr.rx]="1"
             [class.hovered]="hoveredIndex() === idx"
-            [style.animation-delay]="(idx * 0.02) + 's'"
+            [style.animation-delay]="idx * 0.02 + 's'"
             class="sparkline-bar"
           />
         }
@@ -94,64 +94,83 @@ import { CHART_COLORS, scale, smoothPath } from '../shared/chart-utils';
       }
     </svg>
   `,
-  styles: [`
-    :host {
-      display: inline-block;
-    }
-    .ngx-sparkline {
-      display: block;
-      overflow: visible;
-      cursor: crosshair;
-    }
+  styles: [
+    `
+      :host {
+        display: inline-block;
+      }
+      .ngx-sparkline {
+        display: block;
+        overflow: visible;
+        cursor: crosshair;
+      }
 
-    @keyframes lineDraw {
-      from { stroke-dashoffset: 400; }
-      to { stroke-dashoffset: 0; }
-    }
-    .sparkline-path {
-      stroke-dasharray: 400;
-      stroke-dashoffset: 400;
-      animation: lineDraw 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+      @keyframes lineDraw {
+        from {
+          stroke-dashoffset: 400;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .sparkline-path {
+        stroke-dasharray: 400;
+        stroke-dashoffset: 400;
+        animation: lineDraw 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
 
-    @keyframes areaFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .sparkline-area {
-      animation: areaFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-    }
+      @keyframes areaFade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .sparkline-area {
+        animation: areaFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+      }
 
-    .end-dot {
-      animation: areaFade 0.4s ease-out 0.8s both;
-    }
+      .end-dot {
+        animation: areaFade 0.4s ease-out 0.8s both;
+      }
 
-    .sparkline-bar {
-      opacity: 0.85;
-      transition: opacity 0.2s, fill 0.2s;
-      animation: areaFade 0.4s ease-out both;
-    }
-    .sparkline-bar:hover, .sparkline-bar.hovered {
-      opacity: 1;
-      filter: brightness(1.1);
-    }
+      .sparkline-bar {
+        opacity: 0.85;
+        transition:
+          opacity 0.2s,
+          fill 0.2s;
+        animation: areaFade 0.4s ease-out both;
+      }
+      .sparkline-bar:hover,
+      .sparkline-bar.hovered {
+        opacity: 1;
+        filter: brightness(1.1);
+      }
 
-    .tracker-line {
-      pointer-events: none;
-    }
-    .tracker-ring {
-      pointer-events: none;
-      animation: trackerPulse 1.5s infinite alternate;
-    }
-    .tracker-dot {
-      pointer-events: none;
-    }
+      .tracker-line {
+        pointer-events: none;
+      }
+      .tracker-ring {
+        pointer-events: none;
+        animation: trackerPulse 1.5s infinite alternate;
+      }
+      .tracker-dot {
+        pointer-events: none;
+      }
 
-    @keyframes trackerPulse {
-      from { r: 4.5px; fill-opacity: 0.2; }
-      to { r: 6.5px; fill-opacity: 0.4; }
-    }
-  `]
+      @keyframes trackerPulse {
+        from {
+          r: 4.5px;
+          fill-opacity: 0.2;
+        }
+        to {
+          r: 6.5px;
+          fill-opacity: 0.4;
+        }
+      }
+    `,
+  ],
 })
 export class SparklineComponent {
   data = input<number[]>([]);

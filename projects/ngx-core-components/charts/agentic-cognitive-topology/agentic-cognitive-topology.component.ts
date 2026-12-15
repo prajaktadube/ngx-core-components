@@ -1772,7 +1772,7 @@ export class AgenticCognitiveTopologyComponent {
     // Clear manual x,y on any added nodes so they layout topological
     this.addedNodes.update(nodes =>
       nodes.map(n => {
-        const { x, y, ...rest } = n;
+        const { x: _x, y: _y, ...rest } = n;
         return rest;
       })
     );

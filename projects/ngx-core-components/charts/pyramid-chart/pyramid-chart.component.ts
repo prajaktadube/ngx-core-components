@@ -309,7 +309,6 @@ export class PyramidChartComponent {
   }
 
   onMouseEnter(event: MouseEvent, seg: any): void {
-    const rect = (event.target as HTMLElement).getBoundingClientRect();
     this.activeSeg.set(seg.label);
     this.tooltip.set({
       x: event.clientX,

@@ -1,17 +1,18 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { GanttChartComponent, GanttTask, GanttDependency, DependencyType, GanttScaleService, ZoomLevel } from 'ngx-core-components';
+import {
+  GanttChartComponent,
+  GanttTask,
+  GanttDependency,
+  DependencyType,
+  GanttScaleService,
+  ZoomLevel,
+} from 'ngx-core-components';
 import { Component, signal } from '@angular/core';
 
 @Component({
   standalone: true,
   imports: [GanttChartComponent],
-  template: `
-    <ngx-gantt-chart
-      [tasks]="tasks()"
-      [dependencies]="dependencies()"
-      [config]="config()"
-    />
-  `
+  template: ` <ngx-gantt-chart [tasks]="tasks()" [dependencies]="dependencies()" [config]="config()" /> `,
 })
 class TestGanttWrapperComponent {
   config = signal<any>({});
@@ -24,7 +25,7 @@ class TestGanttWrapperComponent {
       progress: 0,
       parentId: null,
       collapsed: false,
-      isMilestone: false
+      isMilestone: false,
     },
     {
       id: 'task-b',
@@ -34,7 +35,7 @@ class TestGanttWrapperComponent {
       progress: 0,
       parentId: null,
       collapsed: false,
-      isMilestone: false
+      isMilestone: false,
     },
     {
       id: 'task-c',
@@ -44,16 +45,16 @@ class TestGanttWrapperComponent {
       progress: 0,
       parentId: null,
       collapsed: false,
-      isMilestone: false
-    }
+      isMilestone: false,
+    },
   ]);
 
   dependencies = signal<GanttDependency[]>([
     {
       fromId: 'task-a',
       toId: 'task-b',
-      type: DependencyType.FinishToStart
-    }
+      type: DependencyType.FinishToStart,
+    },
   ]);
 }
 
@@ -63,15 +64,14 @@ describe('GanttChartComponent Critical Path Highlighting', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestGanttWrapperComponent, GanttChartComponent]
+      imports: [TestGanttWrapperComponent, GanttChartComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestGanttWrapperComponent);
     fixture.detectChanges();
 
-    ganttComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof GanttChartComponent
-    ).componentInstance as GanttChartComponent;
+    ganttComponent = fixture.debugElement.query(el => el.componentInstance instanceof GanttChartComponent)
+      .componentInstance as GanttChartComponent;
   });
 
   it('should toggle critical path highlighting and calculate critical tasks correctly', () => {
@@ -99,7 +99,7 @@ describe('GanttChartComponent Critical Path Highlighting', () => {
     // Introduce a cycle A -> B -> A
     fixture.componentInstance.dependencies.set([
       { fromId: 'task-a', toId: 'task-b', type: DependencyType.FinishToStart },
-      { fromId: 'task-b', toId: 'task-a', type: DependencyType.FinishToStart }
+      { fromId: 'task-b', toId: 'task-a', type: DependencyType.FinishToStart },
     ]);
     ganttComponent.showCriticalPath.set(true);
     fixture.detectChanges();
@@ -127,9 +127,9 @@ describe('GanttChartComponent Critical Path Highlighting', () => {
   it('should handle ArrowRight and Alt+ArrowRight for rescheduling/resizing focused task via keyboard', () => {
     // Focus task-a
     ganttComponent.keyboardService.focusTask('task-a');
-    
+
     let emittedEvent: any = null;
-    ganttComponent.taskChange.subscribe(ev => emittedEvent = ev);
+    ganttComponent.taskChange.subscribe(ev => (emittedEvent = ev));
 
     // Emit ArrowRight on container
     const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
@@ -192,22 +192,21 @@ describe('GanttChartComponent Precision Drag & Visual Dependency Customizations'
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestGanttWrapperComponent, GanttChartComponent]
+      imports: [TestGanttWrapperComponent, GanttChartComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestGanttWrapperComponent);
     fixture.detectChanges();
 
-    ganttComponent = fixture.debugElement.query(
-      el => el.componentInstance instanceof GanttChartComponent
-    ).componentInstance as GanttChartComponent;
+    ganttComponent = fixture.debugElement.query(el => el.componentInstance instanceof GanttChartComponent)
+      .componentInstance as GanttChartComponent;
   });
 
   it('should enforce a 1-hour minimum duration when resizing in Hour zoom level', () => {
     fixture.componentInstance.config.set({
       zoomLevel: ZoomLevel.Hour,
       columnWidth: 60,
-      snapTo: 'none'
+      snapTo: 'none',
     });
     fixture.detectChanges();
 
@@ -219,13 +218,13 @@ describe('GanttChartComponent Precision Drag & Visual Dependency Customizations'
     document.body.appendChild(barEl);
 
     let emittedEvent: any = null;
-    ganttComponent.taskChange.subscribe(ev => emittedEvent = ev);
+    ganttComponent.taskChange.subscribe(ev => (emittedEvent = ev));
 
     const pointerDownEvent = new PointerEvent('pointerdown', { bubbles: true, clientX: 2880 });
     Object.defineProperty(pointerDownEvent, 'target', { value: barEl });
 
     ganttComponent.onBarPointerDown(pointerDownEvent, task, 'resize-left');
-    
+
     const pointerUpEvent = new PointerEvent('pointerup', { clientX: 6000 });
     document.dispatchEvent(pointerUpEvent);
 
@@ -249,7 +248,7 @@ describe('GanttChartComponent Precision Drag & Visual Dependency Customizations'
 
     fixture.componentInstance.dependencies.set([
       { fromId: 'task-a', toId: 'task-b', type: DependencyType.FinishToStart },
-      { fromId: 'task-c', toId: 'task-b', type: DependencyType.FinishToStart }
+      { fromId: 'task-c', toId: 'task-b', type: DependencyType.FinishToStart },
     ]);
     fixture.detectChanges();
 

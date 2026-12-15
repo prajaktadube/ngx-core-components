@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/BulletChart',
   component: BulletChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

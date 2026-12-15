@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/TreemapChart',
   component: TreemapChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

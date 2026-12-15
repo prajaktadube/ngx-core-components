@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed, signal, effect, untracked } from '@angular/core';
+import { Component, ViewChild, computed, signal } from '@angular/core';
 import {
   DataGridComponent,
   NgxGridCellTemplateDirective,
@@ -6,11 +6,9 @@ import {
   NgxGridFooterTemplateDirective,
   GridColumnDef,
   GridDataStateChangeEvent,
-  GridDetailTemplateContext,
   GridGroupResult,
   GridGroupState,
   GridRowClickEvent,
-  GridRowTemplateContext,
   GridRowUpdateEvent,
   GridSortState,
   AvatarComponent,

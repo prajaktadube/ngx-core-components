@@ -17,10 +17,10 @@ describe('DropdownComponent (Zoneless Mode)', () => {
             noResults: 'No matches',
             selectPlaceholder: 'Select...',
             clearSelection: 'Clear',
-            searchPlaceholder: 'Search'
-          }
-        })
-      ]
+            searchPlaceholder: 'Search',
+          },
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DropdownComponent);

@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, Injector, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  Injector,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NGX_CORE_I18N, type NgxCoreI18n } from 'ngx-core-components/i18n';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { CurrencyInputComponent } from '../currency-input/currency-input.component';
@@ -161,6 +172,7 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
     SliderComponent,
     TagInputComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="ngx-form-builder" [attr.dir]="activeI18n().dir || 'ltr'" (submit)="submit($event)">
       @if (schemaErrors().length > 0) {

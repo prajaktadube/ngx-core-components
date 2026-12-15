@@ -7,12 +7,12 @@ const hourLabels = ['12am', '4am', '8am', '12pm', '4pm', '8pm'];
 
 const hourlyServerLoad = [
   [12, 10, 15, 20, 32, 45], // Mon
-  [8,  11, 14, 25, 40, 52], // Tue
-  [10, 9,  18, 30, 48, 55], // Wed
+  [8, 11, 14, 25, 40, 52], // Tue
+  [10, 9, 18, 30, 48, 55], // Wed
   [15, 14, 22, 28, 42, 60], // Thu
   [11, 12, 19, 35, 50, 68], // Fri
   [22, 18, 12, 15, 25, 30], // Sat
-  [30, 25, 10, 8,  15, 18], // Sun
+  [30, 25, 10, 8, 15, 18], // Sun
 ];
 
 const gitContributionLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
@@ -63,7 +63,7 @@ export const HotSalesIntensity: Story = {
   args: {
     data: [
       [120, 240, 450],
-      [80,  190, 310],
+      [80, 190, 310],
       [310, 500, 720],
       [450, 680, 990],
     ],

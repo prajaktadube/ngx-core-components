@@ -7,14 +7,13 @@ describe('AIAudioWaveComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [AIAudioWaveComponent],
-
     }).compileComponents();
   });
 
@@ -22,7 +21,11 @@ describe('AIAudioWaveComponent', () => {
     const fixture = TestBed.createComponent(AIAudioWaveComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -30,7 +33,11 @@ describe('AIAudioWaveComponent', () => {
     const fixture = TestBed.createComponent(AIAudioWaveComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

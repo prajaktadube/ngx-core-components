@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/RadarChart',
   component: RadarChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

@@ -12,7 +12,11 @@ const meta: Meta<StatCardComponent> = {
     trend: { control: 'radio', options: ['up', 'down', 'neutral'], description: 'Trend direction arrow' },
     trendValue: { control: 'text', description: 'Trend percentage or delta value' },
     icon: { control: 'text', description: 'Emoji or character icon' },
-    variant: { control: 'select', options: ['default', 'success', 'danger', 'warning', 'info'], description: 'Color accent variant' },
+    variant: {
+      control: 'select',
+      options: ['default', 'success', 'danger', 'warning', 'info'],
+      description: 'Color accent variant',
+    },
     theme: { control: 'radio', options: ['light', 'dark'], description: 'Light or dark theme' },
     loading: { control: 'boolean', description: 'Show skeleton loading state' },
   },

@@ -6,7 +6,6 @@ import {
   signal,
   ElementRef,
   viewChild,
-  HostListener,
   inject,
   DestroyRef,
 } from '@angular/core';

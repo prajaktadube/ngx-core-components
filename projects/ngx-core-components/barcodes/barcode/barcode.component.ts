@@ -8,6 +8,7 @@ import {
   PLATFORM_ID,
   inject,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { encodeCode128B } from './barcode-encoding';
@@ -16,6 +17,7 @@ import { encodeCode128B } from './barcode-encoding';
 @Component({
   selector: 'ngx-barcode',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-barcode">
       @if (label() || value()) {

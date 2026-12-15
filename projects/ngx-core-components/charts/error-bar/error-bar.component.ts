@@ -1,6 +1,15 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, TemplateRef, viewChild, HostListener
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  TemplateRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { CHART_COLORS, fmtNum, niceTicks, scale } from '../shared/chart-utils';
@@ -29,10 +38,12 @@ export interface ErrorBarPoint {
           <span class="header-title">Error Bar Estimation</span>
           <span class="header-subtitle">Uncertainty margins visualization</span>
         </div>
-        
+
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -45,14 +56,8 @@ export interface ErrorBarPoint {
         }
       </div>
 
-      <svg
-        #svgEl
-        class="error-bar-svg"
-        [attr.width]="'100%'"
-        [attr.height]="svgHeight()"
-      >
+      <svg #svgEl class="error-bar-svg" [attr.width]="'100%'" [attr.height]="svgHeight()">
         <g [attr.transform]="'translate(' + margin().left + ',' + margin().top + ')'">
-          
           <!-- Grid Lines -->
           @if (showGrid()) {
             @for (tick of yTicks(); track tick) {
@@ -168,12 +173,7 @@ export interface ErrorBarPoint {
             @for (tick of yTicks(); track tick) {
               <g [attr.transform]="'translate(0,' + yPos(tick) + ')'">
                 <line [attr.x1]="-4" [attr.x2]="0" [attr.y1]="0" [attr.y2]="0" class="tick-line" />
-                <text
-                  [attr.x]="-8"
-                  text-anchor="end"
-                  dominant-baseline="middle"
-                  class="tick-label"
-                >
+                <text [attr.x]="-8" text-anchor="end" dominant-baseline="middle" class="tick-label">
                   {{ labelFormatter() ? labelFormatter()!(tick) : formatNumber(tick) }}
                 </text>
               </g>
@@ -186,17 +186,12 @@ export interface ErrorBarPoint {
             @for (pt of computedPoints(); track pt.label; let i = $index) {
               <g [attr.transform]="'translate(' + pt.x + ',0)'">
                 <line [attr.y1]="0" [attr.y2]="4" class="tick-line" />
-                <text
-                  [attr.y]="16"
-                  text-anchor="middle"
-                  class="tick-label x-tick-label"
-                >
+                <text [attr.y]="16" text-anchor="middle" class="tick-label x-tick-label">
                   {{ pt.label }}
                 </text>
               </g>
             }
           </g>
-
         </g>
       </svg>
 
@@ -204,9 +199,7 @@ export interface ErrorBarPoint {
       @if (tooltip(); as t) {
         <div class="chart-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
           @if (tooltipTemplate()) {
-            <ng-container
-              *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"
-            ></ng-container>
+            <ng-container *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"></ng-container>
           } @else {
             <div class="tt-cat">{{ t.label }}</div>
             <div class="tt-row">
@@ -215,205 +208,217 @@ export interface ErrorBarPoint {
             </div>
             <div class="tt-row">
               <span class="tt-name">Margin (+ / -)</span>
-              <span class="tt-val">+{{ t.errorPlus | number:'1.0-2' }} / -{{ t.errorMinus | number:'1.0-2' }}</span>
+              <span class="tt-val">+{{ t.errorPlus | number: '1.0-2' }} / -{{ t.errorMinus | number: '1.0-2' }}</span>
             </div>
             <div class="tt-row">
               <span class="tt-name">Confidence Range</span>
-              <span class="tt-val">[{{ (t.value - t.errorMinus) | number:'1.0-2' }} , {{ (t.value + t.errorPlus) | number:'1.0-2' }}]</span>
+              <span class="tt-val"
+                >[{{ t.value - t.errorMinus | number: '1.0-2' }} , {{ t.value + t.errorPlus | number: '1.0-2' }}]</span
+              >
             </div>
           }
         </div>
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      position: relative;
-    }
-    .ngx-error-bar {
-      background: var(--ngx-chart-bg, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      min-height: 24px;
-      position: relative;
-    }
-    .header-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .header-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ngx-chart-axis-text, #334155);
-    }
-    .header-subtitle {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ngx-chart-axis-text, #64748b);
-    }
-    .error-bar-svg {
-      display: block;
-      overflow: visible;
-    }
-    .grid-line {
-      stroke: var(--ngx-chart-grid, #f1f5f9);
-      stroke-width: 1;
-      stroke-dasharray: 3,3;
-    }
-    .axis-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1.5;
-    }
-    .tick-line {
-      stroke: var(--ngx-chart-axis, #cbd5e1);
-      stroke-width: 1.5;
-    }
-    .tick-label {
-      font-size: 10px;
-      fill: var(--ngx-chart-axis-text, #64748b);
-      font-weight: 550;
-      user-select: none;
-    }
-    .x-tick-label {
-      font-size: 10px;
-    }
-    .bar-rect {
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .bar-rect.dimmed {
-      opacity: 0.25 !important;
-    }
-    .error-whisker-group {
-      cursor: pointer;
-    }
-    .error-whisker-group.dimmed {
-      opacity: 0.3;
-    }
-    .error-whisker-group.highlighted .whisker-line,
-    .error-whisker-group.highlighted .whisker-cap {
-      stroke: #0f172a !important;
-      stroke-width: 2.2px !important;
-    }
-    .center-dot {
-      transition: r 0.15s ease;
-    }
-    .trend-line {
-      stroke-dasharray: 1000;
-      stroke-dashoffset: 1000;
-      animation: drawLine 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes drawLine {
-      from { stroke-dashoffset: 1000; }
-      to { stroke-dashoffset: 0; }
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        position: relative;
+      }
+      .ngx-error-bar {
+        background: var(--ngx-chart-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        min-height: 24px;
+        position: relative;
+      }
+      .header-info {
+        display: flex;
+        flex-direction: column;
+      }
+      .header-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ngx-chart-axis-text, #334155);
+      }
+      .header-subtitle {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ngx-chart-axis-text, #64748b);
+      }
+      .error-bar-svg {
+        display: block;
+        overflow: visible;
+      }
+      .grid-line {
+        stroke: var(--ngx-chart-grid, #f1f5f9);
+        stroke-width: 1;
+        stroke-dasharray: 3, 3;
+      }
+      .axis-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1.5;
+      }
+      .tick-line {
+        stroke: var(--ngx-chart-axis, #cbd5e1);
+        stroke-width: 1.5;
+      }
+      .tick-label {
+        font-size: 10px;
+        fill: var(--ngx-chart-axis-text, #64748b);
+        font-weight: 550;
+        user-select: none;
+      }
+      .x-tick-label {
+        font-size: 10px;
+      }
+      .bar-rect {
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .bar-rect.dimmed {
+        opacity: 0.25 !important;
+      }
+      .error-whisker-group {
+        cursor: pointer;
+      }
+      .error-whisker-group.dimmed {
+        opacity: 0.3;
+      }
+      .error-whisker-group.highlighted .whisker-line,
+      .error-whisker-group.highlighted .whisker-cap {
+        stroke: #0f172a !important;
+        stroke-width: 2.2px !important;
+      }
+      .center-dot {
+        transition: r 0.15s ease;
+      }
+      .trend-line {
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        animation: drawLine 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      @keyframes drawLine {
+        from {
+          stroke-dashoffset: 1000;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 160px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 160px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
 
-    /* Export dropdown styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Export dropdown styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class ErrorBarComponent {
   data = input<{ label: string; value: number; errorPlus: number; errorMinus: number; color?: string }[]>([]);
@@ -438,14 +443,14 @@ export class ErrorBarComponent {
     top: 25,
     right: 25,
     bottom: 35,
-    left: 45
+    left: 45,
   }));
 
   svgHeight = computed(() => this.height());
   innerW = computed(() => Math.max(10, this.containerWidth() - this.margin().left - this.margin().right));
   innerH = computed(() => Math.max(10, this.svgHeight() - this.margin().top - this.margin().bottom));
 
-  capWidth = computed(() => Math.max(6, Math.min(14, this.innerW() / (this.data().length || 1) * 0.15)));
+  capWidth = computed(() => Math.max(6, Math.min(14, (this.innerW() / (this.data().length || 1)) * 0.15)));
   barWidth = computed(() => Math.max(10, (this.innerW() / (this.data().length || 1)) * 0.6));
 
   yDomain = computed(() => {
@@ -461,7 +466,7 @@ export class ErrorBarComponent {
 
     return {
       min: minVal - range * 0.05,
-      max: maxVal + range * 0.05
+      max: maxVal + range * 0.05,
     };
   });
 
@@ -495,7 +500,7 @@ export class ErrorBarComponent {
         x,
         y,
         yTop,
-        yBottom
+        yBottom,
       };
     });
   });
@@ -620,7 +625,7 @@ export class ErrorBarComponent {
       label: p.label,
       value: p.value,
       errorPlus: p.errorPlus,
-      errorMinus: p.errorMinus
+      errorMinus: p.errorMinus,
     }));
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

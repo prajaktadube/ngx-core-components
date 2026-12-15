@@ -1,6 +1,14 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, HostListener, viewChild
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  HostListener,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { niceTicks, scale, fmtNum, CHART_COLORS, smoothPath } from '../shared/chart-utils';
@@ -28,11 +36,17 @@ export interface ChartSeries {
   template: `
     <div class="ngx-flags-chart" (mouseleave)="hoveredFlagIndex.set(null); tooltip.set(null)">
       <!-- Toolbar with Export option -->
-      <div class="chart-header" (mousemove)="$event.stopPropagation()" (mouseleave)="hoveredFlagIndex.set(null); tooltip.set(null)">
+      <div
+        class="chart-header"
+        (mousemove)="$event.stopPropagation()"
+        (mouseleave)="hoveredFlagIndex.set(null); tooltip.set(null)"
+      >
         <div class="chart-title-space"></div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -46,12 +60,7 @@ export interface ChartSeries {
       </div>
 
       <div class="chart-svg-container" #container>
-        <svg
-          #svgEl
-          [attr.width]="'100%'"
-          [attr.height]="height()"
-          class="chart-svg"
-        >
+        <svg #svgEl [attr.width]="'100%'" [attr.height]="height()" class="chart-svg">
           <g [attr.transform]="'translate(' + PAD_LEFT + ',' + PAD_TOP + ')'">
             <!-- Grid Lines (Horizontal) -->
             @if (showGrid() && hasDataset()) {
@@ -70,23 +79,14 @@ export interface ChartSeries {
             <!-- Y-Axis Labels -->
             @if (showLabels() && hasDataset()) {
               @for (tick of yTicks(); track tick) {
-                <text
-                  x="-10"
-                  [attr.y]="yPos(tick) + 4"
-                  class="axis-label y"
-                  text-anchor="end"
-                >{{ fmtNum(tick) }}</text>
+                <text x="-10" [attr.y]="yPos(tick) + 4" class="axis-label y" text-anchor="end">{{ fmtNum(tick) }}</text>
               }
             }
 
             <!-- Background Line Chart (if dataset is provided) -->
             @if (hasDataset() && dataset(); as ds) {
               <!-- Area Fill -->
-              <path
-                [attr.d]="areaPath(ds)"
-                fill="rgba(79, 70, 229, 0.05)"
-                stroke="none"
-              />
+              <path [attr.d]="areaPath(ds)" fill="rgba(79, 70, 229, 0.05)" stroke="none" />
               <!-- Line Path -->
               <path
                 [attr.d]="linePath(ds)"
@@ -113,12 +113,9 @@ export interface ChartSeries {
             @if (showLabels()) {
               @for (cat of categories(); track cat; let i = $index) {
                 @if (shouldShowXLabel(i)) {
-                  <text
-                    [attr.x]="xPos(i)"
-                    [attr.y]="innerH() + 20"
-                    class="axis-label x"
-                    text-anchor="middle"
-                  >{{ formatDate(cat) }}</text>
+                  <text [attr.x]="xPos(i)" [attr.y]="innerH() + 20" class="axis-label x" text-anchor="middle">
+                    {{ formatDate(cat) }}
+                  </text>
                 }
               }
             }
@@ -148,11 +145,29 @@ export interface ChartSeries {
                 @if (flag.shape === 'flag') {
                   <!-- Standard flag banner pointing right -->
                   <path
-                    [attr.d]="'M ' + flag.cx + ',' + flag.poleTop + 
-                              ' L ' + (flag.cx + flag.width) + ',' + flag.poleTop + 
-                              ' L ' + (flag.cx + flag.width - 5) + ',' + (flag.poleTop + 9) + 
-                              ' L ' + (flag.cx + flag.width) + ',' + (flag.poleTop + 18) + 
-                              ' L ' + flag.cx + ',' + (flag.poleTop + 18) + ' Z'"
+                    [attr.d]="
+                      'M ' +
+                      flag.cx +
+                      ',' +
+                      flag.poleTop +
+                      ' L ' +
+                      (flag.cx + flag.width) +
+                      ',' +
+                      flag.poleTop +
+                      ' L ' +
+                      (flag.cx + flag.width - 5) +
+                      ',' +
+                      (flag.poleTop + 9) +
+                      ' L ' +
+                      (flag.cx + flag.width) +
+                      ',' +
+                      (flag.poleTop + 18) +
+                      ' L ' +
+                      flag.cx +
+                      ',' +
+                      (flag.poleTop + 18) +
+                      ' Z'
+                    "
                     [attr.fill]="flag.color"
                     [attr.stroke]="flag.color"
                     stroke-width="1"
@@ -164,7 +179,9 @@ export interface ChartSeries {
                     fill="#ffffff"
                     font-size="9px"
                     font-weight="700"
-                  >{{ flag.title }}</text>
+                  >
+                    {{ flag.title }}
+                  </text>
                 } @else if (flag.shape === 'pin') {
                   <!-- Pin Circle shape -->
                   <circle
@@ -183,7 +200,9 @@ export interface ChartSeries {
                     fill="#ffffff"
                     font-size="9px"
                     font-weight="700"
-                  >{{ flag.title }}</text>
+                  >
+                    {{ flag.title }}
+                  </text>
                 } @else if (flag.shape === 'circle') {
                   <!-- Circle shape flag -->
                   <circle
@@ -201,7 +220,9 @@ export interface ChartSeries {
                     [attr.fill]="flag.color"
                     font-size="9px"
                     font-weight="700"
-                  >{{ flag.title }}</text>
+                  >
+                    {{ flag.title }}
+                  </text>
                 } @else {
                   <!-- Square shape flag (Default) -->
                   <rect
@@ -222,15 +243,23 @@ export interface ChartSeries {
                     fill="#ffffff"
                     font-size="9px"
                     font-weight="700"
-                  >{{ flag.title }}</text>
+                  >
+                    {{ flag.title }}
+                  </text>
                 }
               </g>
             }
 
             <!-- Base axes borders (Only when dataset is present) -->
             @if (hasDataset()) {
-              <line x1="0" [attr.x2]="innerW()" [attr.y1]="innerH()" [attr.y2]="innerH()" stroke="var(--ngx-chart-axis, #ced4da)"/>
-              <line x1="0" x2="0" y1="0" [attr.y2]="innerH()" stroke="var(--ngx-chart-axis, #ced4da)"/>
+              <line
+                x1="0"
+                [attr.x2]="innerW()"
+                [attr.y1]="innerH()"
+                [attr.y2]="innerH()"
+                stroke="var(--ngx-chart-axis, #ced4da)"
+              />
+              <line x1="0" x2="0" y1="0" [attr.y2]="innerH()" stroke="var(--ngx-chart-axis, #ced4da)" />
             }
           </g>
         </svg>
@@ -243,7 +272,9 @@ export interface ChartSeries {
               {{ t.title }}
             </div>
             <div class="tooltip-body">
-              <div class="tooltip-date">Date: <strong>{{ formatDate(t.date) }}</strong></div>
+              <div class="tooltip-date">
+                Date: <strong>{{ formatDate(t.date) }}</strong>
+              </div>
               @if (t.text) {
                 <div class="tooltip-desc">{{ t.text }}</div>
               }
@@ -259,163 +290,175 @@ export interface ChartSeries {
       </div>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-    }
-    .ngx-flags-chart {
-      position: relative;
-      background: var(--ngx-chart-bg, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-    }
-    .chart-svg-container {
-      position: relative;
-      width: 100%;
-    }
-    .chart-svg {
-      display: block;
-      overflow: visible;
-    }
-    .axis-label {
-      font-size: 10px;
-      fill: #64748b;
-      font-weight: 500;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+      }
+      .ngx-flags-chart {
+        position: relative;
+        background: var(--ngx-chart-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+      }
+      .chart-svg-container {
+        position: relative;
+        width: 100%;
+      }
+      .chart-svg {
+        display: block;
+        overflow: visible;
+      }
+      .axis-label {
+        font-size: 10px;
+        fill: #64748b;
+        font-weight: 500;
+      }
 
-    .flag-group {
-      transition: transform 0.15s ease-out;
-    }
-    .flag-group.hovered {
-      transform: scale(1.1);
-    }
+      .flag-group {
+        transition: transform 0.15s ease-out;
+      }
+      .flag-group.hovered {
+        transform: scale(1.1);
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 11px;
-      z-index: 100;
-      min-width: 160px;
-      max-width: 250px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: left 0.08s ease-out, top 0.08s ease-out;
-    }
-    .tooltip-header {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12px;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .flag-type-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .tooltip-body {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .tooltip-date {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.6);
-    }
-    .tooltip-date strong {
-      color: #38bdf8;
-    }
-    .tooltip-desc {
-      font-size: 10.5px;
-      color: rgba(248, 250, 252, 0.95);
-      margin-top: 4px;
-      line-height: 1.4;
-      word-break: break-word;
-    }
-    .tooltip-val {
-      display: flex;
-      justify-content: space-between;
-      color: rgba(248, 250, 252, 0.85);
-    }
-    .tooltip-val strong {
-      color: #f8fafc;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 11px;
+        z-index: 100;
+        min-width: 160px;
+        max-width: 250px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition:
+          left 0.08s ease-out,
+          top 0.08s ease-out;
+      }
+      .tooltip-header {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12px;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .flag-type-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .tooltip-body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .tooltip-date {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .tooltip-date strong {
+        color: #38bdf8;
+      }
+      .tooltip-desc {
+        font-size: 10.5px;
+        color: rgba(248, 250, 252, 0.95);
+        margin-top: 4px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .tooltip-val {
+        display: flex;
+        justify-content: space-between;
+        color: rgba(248, 250, 252, 0.85);
+      }
+      .tooltip-val strong {
+        color: #f8fafc;
+        font-family: monospace;
+      }
 
-    /* Export styles */
-    .chart-export-menu {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #6c757d);
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #fff;
-      color: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #fff;
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-      z-index: 60;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #343a40;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: var(--primary-color, #4f46e5);
-    }
-    .chart-header { display: flex; justify-content: space-between; align-items: center; min-height: 24px; position: relative; }
-  `]
+      /* Export styles */
+      .chart-export-menu {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #6c757d);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #fff;
+        color: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #fff;
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+        z-index: 60;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #343a40;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: var(--primary-color, #4f46e5);
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 24px;
+        position: relative;
+      }
+    `,
+  ],
 })
 export class FlagsComponent {
   readonly PAD_LEFT = 52;
@@ -521,7 +564,7 @@ export class FlagsComponent {
       // Find category index matching flag.x
       const flagXStr = String(flag.x);
       const idx = cats.findIndex(cat => String(cat) === flagXStr);
-      
+
       let cx = this.innerW() / 2;
       let cy = this.innerH() / 2;
       let yVal: number | undefined;
@@ -545,7 +588,7 @@ export class FlagsComponent {
       // Color
       const color = flag.color || this.colors()[0];
       const shape = flag.shape || 'flag';
-      
+
       // Dynamic width based on title text
       const width = Math.max(18, flag.title.length * 8 + 8);
 
@@ -559,7 +602,7 @@ export class FlagsComponent {
         title: flag.title,
         text: flag.text,
         yVal,
-        raw: flag
+        raw: flag,
       };
     });
   });
@@ -576,8 +619,7 @@ export class FlagsComponent {
     this.hoveredFlagIndex.set(index);
     const containerEl = this.container()?.nativeElement;
     if (!containerEl) return;
-    const rect = containerEl.getBoundingClientRect();
-    
+
     // Position tooltip above the flag banner
     const tooltipX = cx + this.PAD_LEFT;
     const tooltipY = poleTop + this.PAD_TOP - 10;
@@ -597,7 +639,7 @@ export class FlagsComponent {
       text: flag.text,
       date: String(flag.x),
       color: flag.color || this.colors()[0],
-      yVal
+      yVal,
     });
   }
 

@@ -32,10 +32,10 @@ export const DefaultCloud = {
       { text: 'ESBuild', value: 35 },
       { text: 'CLI', value: 40 },
       { text: 'Schematics', value: 22 },
-      { text: 'Performance', value: 60 }
+      { text: 'Performance', value: 60 },
     ],
     height: 350,
-    showExport: true
+    showExport: true,
   },
 };
 

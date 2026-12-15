@@ -54,7 +54,7 @@ export function applyMask(value: string, pattern: string): MaskResult {
         valIdx++;
       } else {
         valIdx++; // skip non-matching char
-        pIdx--;   // stay on pattern char
+        pIdx--; // stay on pattern char
       }
     } else if (pChar === 'A') {
       if (/[a-zA-Z]/.test(vChar)) {

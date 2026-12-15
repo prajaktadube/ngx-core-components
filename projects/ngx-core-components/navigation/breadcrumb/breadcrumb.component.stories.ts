@@ -13,7 +13,7 @@ const defaultBreadcrumbs = [
   { label: 'Developer Center', url: '/dev' },
   { label: 'Components Library', url: '/dev/components' },
   { label: 'Layout & Overlays', url: '/dev/components/layout' },
-  { label: 'Breadcrumb Navigation', active: true }
+  { label: 'Breadcrumb Navigation', active: true },
 ];
 
 export const Default = {

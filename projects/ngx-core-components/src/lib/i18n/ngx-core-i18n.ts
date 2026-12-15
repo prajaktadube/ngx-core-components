@@ -112,47 +112,60 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     selectAll: 'Select All',
     deselectAll: 'Deselect All',
     exportCsv: 'Export to CSV',
-    groupBy: 'Group by this column'
+    groupBy: 'Group by this column',
   },
   datePicker: {
-    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    months: [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ],
     shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     shortWeekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     today: 'Today',
     clear: 'Clear',
     cancel: 'Cancel',
-    ok: 'OK'
+    ok: 'OK',
   },
   dialog: {
     close: 'Close',
     confirm: 'Confirm',
     cancel: 'Cancel',
-    ok: 'OK'
+    ok: 'OK',
   },
   fileUpload: {
     browse: 'Browse files',
     dragDrop: 'Drag and drop files here',
     removeFile: 'Remove file',
     maxSizeError: 'File size exceeds limit',
-    invalidTypeError: 'Invalid file type'
+    invalidTypeError: 'Invalid file type',
   },
   autocomplete: {
     noResults: 'No results found',
     loading: 'Loading...',
-    clearSelection: 'Clear selection'
+    clearSelection: 'Clear selection',
   },
   dropdown: {
     noResults: 'No results found',
     selectPlaceholder: 'Select...',
     clearSelection: 'Clear selection',
-    searchPlaceholder: 'Search...'
+    searchPlaceholder: 'Search...',
   },
   multiSelect: {
     selectAll: 'Select All',
     deselectAll: 'Deselect All',
-    selectedCount: (count) => `${count} selected`,
-    searchPlaceholder: 'Search...'
+    selectedCount: count => `${count} selected`,
+    searchPlaceholder: 'Search...',
   },
   pagination: {
     of: 'of',
@@ -161,7 +174,7 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     previousPage: 'Previous Page',
     firstPage: 'First Page',
     lastPage: 'Last Page',
-    itemsPerPage: 'Items per page'
+    itemsPerPage: 'Items per page',
   },
   scheduler: {
     today: 'Today',
@@ -170,7 +183,7 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     month: 'Month',
     agenda: 'Agenda',
     allDay: 'All Day',
-    noEvents: 'No events scheduled'
+    noEvents: 'No events scheduled',
   },
   gantt: {
     addTask: 'Add Task',
@@ -180,7 +193,7 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     zoomOut: 'Zoom Out',
     today: 'Today',
     criticalPath: 'Critical Path',
-    baseline: 'Baseline'
+    baseline: 'Baseline',
   },
   common: {
     loading: 'Loading...',
@@ -194,8 +207,8 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     close: 'Close',
     search: 'Search...',
     noData: 'No data',
-    required: 'This field is required'
-  }
+    required: 'This field is required',
+  },
 };
 
 /**
@@ -203,7 +216,7 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
  */
 export const NGX_CORE_I18N = new InjectionToken<NgxCoreI18n>('ngx-core-i18n', {
   providedIn: 'root',
-  factory: () => DEFAULT_EN_I18N
+  factory: () => DEFAULT_EN_I18N,
 });
 
 /**
@@ -213,7 +226,7 @@ export function provideNgxI18n(overrides: Partial<NgxCoreI18n>): Provider {
   const merged = deepMerge(DEFAULT_EN_I18N, overrides);
   return {
     provide: NGX_CORE_I18N,
-    useValue: merged
+    useValue: merged,
   };
 }
 

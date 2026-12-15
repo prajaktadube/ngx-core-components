@@ -1,4 +1,4 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export interface WebLlmMessage {
   role: 'user' | 'assistant' | 'system';
@@ -6,11 +6,11 @@ export interface WebLlmMessage {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NgxWebLlmService {
   private engine: any = null;
-  
+
   status = signal<string>('idle');
   progress = signal<number>(0);
   isReady = signal<boolean>(false);
@@ -38,24 +38,23 @@ export class NgxWebLlmService {
 
     try {
       // Dynamic import of web-llm from CDN. Using type casting to bypass TS compilation lookup checks
-      const webLlmModule = await (Function('return import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.46/+esm")')() as Promise<any>);
-      
+      const webLlmModule = await (Function(
+        'return import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.46/+esm")'
+      )() as Promise<any>);
+
       this.status.set('downloading_model');
       this.progress.set(0);
 
-      const engine = await webLlmModule.CreateWebGPUEngine(
-        modelId,
-        {
-          initProgressCallback: (report: any) => {
-            const val = report.progress;
-            this.progress.set(Math.round(val * 100));
-            this.status.set(`loading_model: ${report.text}`);
-            if (onProgress) {
-              onProgress(val, report.text);
-            }
+      const engine = await webLlmModule.CreateWebGPUEngine(modelId, {
+        initProgressCallback: (report: any) => {
+          const val = report.progress;
+          this.progress.set(Math.round(val * 100));
+          this.status.set(`loading_model: ${report.text}`);
+          if (onProgress) {
+            onProgress(val, report.text);
           }
-        }
-      );
+        },
+      });
 
       this.engine = engine;
       this.isReady.set(true);
@@ -74,7 +73,7 @@ export class NgxWebLlmService {
       { progress: 0.3, text: 'Loading WebGPU device adapter...' },
       { progress: 0.6, text: 'Downloading model weights (simulated)...' },
       { progress: 0.9, text: 'Warming up runtime execution pipeline...' },
-      { progress: 1.0, text: 'Finished warming up' }
+      { progress: 1.0, text: 'Finished warming up' },
     ];
 
     for (const step of steps) {
@@ -100,16 +99,16 @@ export class NgxWebLlmService {
                   choices: [
                     {
                       delta: {
-                        content: token + ' '
-                      }
-                    }
-                  ]
+                        content: token + ' ',
+                      },
+                    },
+                  ],
                 };
               }
             })();
-          }
-        }
-      }
+          },
+        },
+      },
     };
     this.isReady.set(true);
     this.status.set('ready');
@@ -131,7 +130,7 @@ export class NgxWebLlmService {
         messages,
         stream: true,
         max_tokens: options?.max_tokens ?? 1024,
-        temperature: options?.temperature ?? 0.7
+        temperature: options?.temperature ?? 0.7,
       });
 
       for await (const chunk of reply) {

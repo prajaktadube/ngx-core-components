@@ -24,7 +24,7 @@ export const Default: Story = {
   args: {
     position: 'top',
   },
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-tab-strip [position]="position">

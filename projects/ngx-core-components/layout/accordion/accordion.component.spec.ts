@@ -7,32 +7,47 @@ describe('AccordionItemComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [AccordionItemComponent],
-
     }).compileComponents();
   });
 
   it('should create and render with mock data', () => {
     const fixture = TestBed.createComponent(AccordionItemComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('title', 'mock-value'); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('title', 'mock-value');
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
   it('should execute interaction handlers and export functions', () => {
     const fixture = TestBed.createComponent(AccordionItemComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('title', 'mock-value'); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('title', 'mock-value');
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

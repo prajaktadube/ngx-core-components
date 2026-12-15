@@ -1,6 +1,4 @@
-import {
-  Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit } from '@angular/core';
 import { NgTemplateOutlet, CommonModule } from '@angular/common';
 
 export interface TreeNode {
@@ -13,7 +11,9 @@ export interface TreeNode {
   data?: unknown;
 }
 
-export interface TreeNodeEvent { node: TreeNode; }
+export interface TreeNodeEvent {
+  node: TreeNode;
+}
 
 @Component({
   selector: 'ngx-tree-view',
@@ -41,7 +41,7 @@ export interface TreeNodeEvent { node: TreeNode; }
       <!-- Tree Nodes Scroll Container -->
       <div class="ngx-tree-view" role="tree" (keydown)="onKeyDown($event)" tabindex="0">
         @for (node of filteredNodes(); track node.id) {
-          <ng-container *ngTemplateOutlet="nodeTemplate; context: { node: node, depth: 0 }"/>
+          <ng-container *ngTemplateOutlet="nodeTemplate; context: { node: node, depth: 0 }" />
         }
 
         <ng-template #nodeTemplate let-node="node" let-depth="depth">
@@ -103,7 +103,7 @@ export interface TreeNodeEvent { node: TreeNode; }
           @if (isExpanded(node.id) && node.children) {
             <div class="tree-node-children-group">
               @for (child of node.children; track child.id) {
-                <ng-container *ngTemplateOutlet="nodeTemplate; context: { node: child, depth: depth + 1 }"/>
+                <ng-container *ngTemplateOutlet="nodeTemplate; context: { node: child, depth: depth + 1 }" />
               }
             </div>
           }
@@ -111,220 +111,224 @@ export interface TreeNodeEvent { node: TreeNode; }
       </div>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+      }
 
-    .ngx-tree-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
+      .ngx-tree-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+      }
 
-    /* Search Bar Input */
-    .tree-search-bar {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 100%;
-    }
-    .tree-search-input {
-      width: 100%;
-      padding: 8px 32px 8px 12px;
-      font-size: 13px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      border-radius: 8px;
-      outline: none;
-      background: var(--bg-secondary, #ffffff);
-      color: var(--text-primary, #0f172a);
-      transition: all 0.2s ease;
-    }
-    .tree-search-input:focus {
-      border-color: var(--primary-color, #4f46e5);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-    }
-    .tree-clear-btn {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #94a3b8;
-      font-size: 11px;
-      padding: 4px;
-    }
-    .tree-clear-btn:hover {
-      color: #64748b;
-    }
+      /* Search Bar Input */
+      .tree-search-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+      }
+      .tree-search-input {
+        width: 100%;
+        padding: 8px 32px 8px 12px;
+        font-size: 13px;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 8px;
+        outline: none;
+        background: var(--bg-secondary, #ffffff);
+        color: var(--text-primary, #0f172a);
+        transition: all 0.2s ease;
+      }
+      .tree-search-input:focus {
+        border-color: var(--primary-color, #4f46e5);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+      .tree-clear-btn {
+        position: absolute;
+        right: 10px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #94a3b8;
+        font-size: 11px;
+        padding: 4px;
+      }
+      .tree-clear-btn:hover {
+        color: #64748b;
+      }
 
-    /* Tree View Main Container */
-    .ngx-tree-view {
-      background: var(--bg-primary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 12px;
-      padding: 8px;
-      overflow-y: auto;
-      max-height: 480px;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      outline: none;
-    }
+      /* Tree View Main Container */
+      .ngx-tree-view {
+        background: var(--bg-primary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        padding: 8px;
+        overflow-y: auto;
+        max-height: 480px;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        outline: none;
+      }
 
-    .dark .ngx-tree-view {
-      background: var(--bg-secondary, #1e293b);
-      border-color: rgba(255, 255, 255, 0.08);
-    }
+      .dark .ngx-tree-view {
+        background: var(--bg-secondary, #1e293b);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
 
-    /* Tree Node Item Row */
-    .tree-node {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 8px;
-      cursor: pointer;
-      user-select: none;
-      border-radius: 8px;
-      margin: 1px 0;
-      transition: background 0.15s ease, color 0.15s ease;
-      position: relative;
-    }
-    .tree-node:hover {
-      background: rgba(15, 23, 42, 0.04);
-    }
-    .dark .tree-node:hover {
-      background: rgba(255, 255, 255, 0.04);
-    }
+      /* Tree Node Item Row */
+      .tree-node {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 8px;
+        cursor: pointer;
+        user-select: none;
+        border-radius: 8px;
+        margin: 1px 0;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+        position: relative;
+      }
+      .tree-node:hover {
+        background: rgba(15, 23, 42, 0.04);
+      }
+      .dark .tree-node:hover {
+        background: rgba(255, 255, 255, 0.04);
+      }
 
-    .tree-node.selected {
-      background: rgba(79, 70, 229, 0.08);
-      color: var(--primary-color, #4f46e5);
-    }
-    .dark .tree-node.selected {
-      background: rgba(99, 102, 241, 0.16);
-      color: #818cf8;
-    }
+      .tree-node.selected {
+        background: rgba(79, 70, 229, 0.08);
+        color: var(--primary-color, #4f46e5);
+      }
+      .dark .tree-node.selected {
+        background: rgba(99, 102, 241, 0.16);
+        color: #818cf8;
+      }
 
-    .tree-node.focused {
-      box-shadow: inset 0 0 0 1.5px var(--primary-color, #4f46e5);
-    }
-    .tree-node.disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
+      .tree-node.focused {
+        box-shadow: inset 0 0 0 1.5px var(--primary-color, #4f46e5);
+      }
+      .tree-node.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
 
-    /* Expand button */
-    .tree-expand-btn {
-      width: 20px;
-      height: 20px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border-radius: 4px;
-      color: #94a3b8;
-      transition: background 0.15s;
-    }
-    .tree-expand-btn:hover {
-      background: rgba(15, 23, 42, 0.08);
-      color: #475569;
-    }
-    .dark .tree-expand-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-    }
-    .expand-icon {
-      font-size: 8px;
-      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-      display: inline-block;
-    }
-    .expand-icon.expanded {
-      transform: rotate(90deg);
-    }
+      /* Expand button */
+      .tree-expand-btn {
+        width: 20px;
+        height: 20px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 4px;
+        color: #94a3b8;
+        transition: background 0.15s;
+      }
+      .tree-expand-btn:hover {
+        background: rgba(15, 23, 42, 0.08);
+        color: #475569;
+      }
+      .dark .tree-expand-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+      }
+      .expand-icon {
+        font-size: 8px;
+        transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        display: inline-block;
+      }
+      .expand-icon.expanded {
+        transform: rotate(90deg);
+      }
 
-    .tree-leaf-spacer {
-      width: 20px;
-      flex-shrink: 0;
-    }
+      .tree-leaf-spacer {
+        width: 20px;
+        flex-shrink: 0;
+      }
 
-    /* Tri-state Checkbox */
-    .tree-checkbox {
-      width: 14px;
-      height: 14px;
-      cursor: pointer;
-      flex-shrink: 0;
-      accent-color: var(--primary-color, #4f46e5);
-      border-radius: 4px;
-    }
+      /* Tri-state Checkbox */
+      .tree-checkbox {
+        width: 14px;
+        height: 14px;
+        cursor: pointer;
+        flex-shrink: 0;
+        accent-color: var(--primary-color, #4f46e5);
+        border-radius: 4px;
+      }
 
-    .tree-icon {
-      font-size: 14px;
-      flex-shrink: 0;
-    }
+      .tree-icon {
+        font-size: 14px;
+        flex-shrink: 0;
+      }
 
-    .tree-label {
-      font-size: 13px;
-      color: var(--text-primary, #1e293b);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-    .selected .tree-label {
-      font-weight: 600;
-    }
-    .dark .tree-label {
-      color: #cbd5e1;
-    }
+      .tree-label {
+        font-size: 13px;
+        color: var(--text-primary, #1e293b);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+      .selected .tree-label {
+        font-weight: 600;
+      }
+      .dark .tree-label {
+        color: #cbd5e1;
+      }
 
-    /* Inline action buttons */
-    .tree-node-actions {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-      padding-left: 8px;
-    }
-    .tree-node:hover .tree-node-actions {
-      display: flex;
-    }
-    .action-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 10px;
-      padding: 4px;
-      border-radius: 4px;
-      transition: all 0.15s;
-      opacity: 0.65;
-    }
-    .action-btn:hover {
-      opacity: 1;
-      background: rgba(15, 23, 42, 0.08);
-    }
-    .dark .action-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
+      /* Inline action buttons */
+      .tree-node-actions {
+        display: none;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        padding-left: 8px;
+      }
+      .tree-node:hover .tree-node-actions {
+        display: flex;
+      }
+      .action-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 10px;
+        padding: 4px;
+        border-radius: 4px;
+        transition: all 0.15s;
+        opacity: 0.65;
+      }
+      .action-btn:hover {
+        opacity: 1;
+        background: rgba(15, 23, 42, 0.08);
+      }
+      .dark .action-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
 
-    /* Nesting Guide Lines */
-    .tree-node-children-group {
-      position: relative;
-      border-left: 1px solid rgba(15, 23, 42, 0.08);
-      margin-left: 17px; /* Aligns with the center of the expand button */
-      padding-left: 10px;
-    }
+      /* Nesting Guide Lines */
+      .tree-node-children-group {
+        position: relative;
+        border-left: 1px solid rgba(15, 23, 42, 0.08);
+        margin-left: 17px; /* Aligns with the center of the expand button */
+        padding-left: 10px;
+      }
 
-    .dark .tree-node-children-group {
-      border-left-color: rgba(255, 255, 255, 0.08);
-    }
-  `]
+      .dark .tree-node-children-group {
+        border-left-color: rgba(255, 255, 255, 0.08);
+      }
+    `,
+  ],
 })
 export class TreeViewComponent implements OnInit {
   nodes = input<TreeNode[]>([]);
@@ -407,7 +411,7 @@ export class TreeViewComponent implements OnInit {
           }
           match.push({
             ...node,
-            children: node.children ? childrenMatches : undefined
+            children: node.children ? childrenMatches : undefined,
           });
         }
       }

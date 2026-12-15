@@ -7,11 +7,11 @@ const meta = {
   argTypes: {
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
     variant: {
       control: 'select',
-      options: ["default","primary","success","danger","warning","info"],
+      options: ['default', 'primary', 'success', 'danger', 'warning', 'info'],
     },
   },
 };

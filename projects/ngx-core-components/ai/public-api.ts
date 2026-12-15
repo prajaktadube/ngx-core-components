@@ -1,11 +1,5 @@
 export { AIChatComponent } from './ai-chat/ai-chat.component';
-export type {
-  AIMessage,
-  AgentStep,
-  AICard,
-  AICardAction,
-  QuickReply,
-} from './ai-chat/models';
+export type { AIMessage, AgentStep, AICard, AICardAction, QuickReply } from './ai-chat/models';
 
 export { AIChatWidgetComponent } from './ai-chat-widget/ai-chat-widget.component';
 export { AIPromptEditorComponent } from './ai-prompt-editor/ai-prompt-editor.component';

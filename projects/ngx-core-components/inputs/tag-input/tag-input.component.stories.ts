@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
   },
 };

@@ -41,9 +41,9 @@ module.exports = tseslint.config(
         },
       ],
       "no-console": "warn",
-      "prefer-const": "warn",
+      "prefer-const": "error",
       "@typescript-eslint/no-unused-vars": [
-        "warn",
+        "error",
         {
           argsIgnorePattern: "^_",
           varsIgnorePattern: "^_"
@@ -55,7 +55,7 @@ module.exports = tseslint.config(
       "@typescript-eslint/no-unused-expressions": "warn",
       "@typescript-eslint/no-empty-function": "warn",
       "@angular-eslint/no-empty-lifecycle-method": "warn",
-      "no-empty": "warn",
+      "no-empty": "error",
       "@typescript-eslint/ban-ts-comment": "warn",
       "@typescript-eslint/no-require-imports": "warn",
       "@typescript-eslint/no-inferrable-types": "warn",
@@ -77,10 +77,10 @@ module.exports = tseslint.config(
       "@angular-eslint/template/click-events-have-key-events": "warn",
       "@angular-eslint/template/interactive-supports-focus": "warn",
       "@angular-eslint/template/label-has-associated-control": "warn",
-      "@angular-eslint/template/alt-text": "warn",
-      "@angular-eslint/template/eqeqeq": "warn",
-      "@angular-eslint/template/prefer-control-flow": "warn",
-      "@angular-eslint/template/role-has-required-aria": "warn"
+      "@angular-eslint/template/alt-text": "error",
+      "@angular-eslint/template/eqeqeq": "error",
+      "@angular-eslint/template/prefer-control-flow": "error",
+      "@angular-eslint/template/role-has-required-aria": "error"
     },
   }
 );

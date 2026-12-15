@@ -35,7 +35,9 @@ describe('BulletChartComponent', () => {
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -45,31 +47,49 @@ describe('BulletChartComponent', () => {
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToJson();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToCsv();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToSvg();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToPdf();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('json');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('csv');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('svg');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('pdf');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

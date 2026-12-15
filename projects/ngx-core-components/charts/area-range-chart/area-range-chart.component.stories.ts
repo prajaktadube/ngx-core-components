@@ -25,15 +25,15 @@ export const Default = {
           { category: 'Sep', low: 12, high: 25 },
           { category: 'Oct', low: 7, high: 19 },
           { category: 'Nov', low: 2, high: 11 },
-          { category: 'Dec', low: -2, high: 6 }
-        ]
-      }
+          { category: 'Dec', low: -2, high: 6 },
+        ],
+      },
     ],
     height: 300,
     showGrid: true,
     showMarkers: true,
     showLegend: true,
     showExport: true,
-    colors: ['#3b82f6', '#10b981']
-  }
+    colors: ['#3b82f6', '#10b981'],
+  },
 };

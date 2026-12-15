@@ -404,7 +404,7 @@ export class SunburstChartComponent {
       if (node.children && node.children.length > 0) {
         const childrenSum = node.children.reduce((sum, c) => sum + this.getNodeValue(c), 0) || 1;
         let currStart = startAngle;
-        node.children.forEach((child, idx) => {
+        node.children.forEach(child => {
           const childVal = this.getNodeValue(child);
           const childAngle = (childVal / childrenSum) * angle;
           const childEnd = currStart + childAngle;

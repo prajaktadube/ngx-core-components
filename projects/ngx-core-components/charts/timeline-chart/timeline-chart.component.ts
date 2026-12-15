@@ -37,13 +37,19 @@ export interface TimelineEvent {
   template: `
     <div class="ngx-chart-container" #container>
       <div class="ngx-chart-header">
-        <div class="ngx-chart-legend" *ngIf="showLegend()">
-          <div class="legend-item" *ngFor="let cat of categories()">
-            <span class="legend-color" [style.background-color]="categoryColors()[cat]"></span>
-            <span class="legend-label">{{ cat }}</span>
+        @if (showLegend()) {
+          <div class="ngx-chart-legend">
+            @for (cat of categories(); track $index) {
+              <div class="legend-item">
+                <span class="legend-color" [style.background-color]="categoryColors()[cat]"></span>
+                <span class="legend-label">{{ cat }}</span>
+              </div>
+            }
           </div>
-        </div>
-        <ngx-chart-export-menu *ngIf="showExport()" (exportClicked)="onExport($event)" />
+        }
+        @if (showExport()) {
+          <ngx-chart-export-menu (exportClicked)="onExport($event)" />
+        }
       </div>
 
       <svg
@@ -54,14 +60,15 @@ export interface TimelineEvent {
       >
         <!-- Grid lines and Axis -->
         <g class="grid-lines">
-          <line
-            *ngFor="let tick of xTicks()"
-            [attr.x1]="tick.x"
-            [attr.y1]="marginTop"
-            [attr.x2]="tick.x"
-            [attr.y2]="height() - marginBottom"
-            class="ngx-chart-grid"
-          />
+          @for (tick of xTicks(); track $index) {
+            <line
+              [attr.x1]="tick.x"
+              [attr.y1]="marginTop"
+              [attr.x2]="tick.x"
+              [attr.y2]="height() - marginBottom"
+              class="ngx-chart-grid"
+            />
+          }
         </g>
 
         <g class="x-axis">
@@ -72,102 +79,111 @@ export interface TimelineEvent {
             [attr.y2]="height() - marginBottom"
             class="ngx-chart-axis"
           />
-          <text
-            *ngFor="let tick of xTicks()"
-            [attr.x]="tick.x"
-            [attr.y]="height() - marginBottom + 20"
-            text-anchor="middle"
-            class="ngx-chart-axis-text"
-          >
-            {{ tick.label }}
-          </text>
+          @for (tick of xTicks(); track $index) {
+            <text
+              [attr.x]="tick.x"
+              [attr.y]="height() - marginBottom + 20"
+              text-anchor="middle"
+              class="ngx-chart-axis-text"
+            >
+              {{ tick.label }}
+            </text>
+          }
         </g>
 
         <!-- Categories Background & Labels -->
         <g class="category-rows">
-          <g *ngFor="let cat of categories(); let i = index">
-            <rect
-              [attr.x]="0"
-              [attr.y]="yScale(i) - 20"
-              [attr.width]="width()"
-              [attr.height]="rowHeight"
-              fill="var(--ngx-chart-bg)"
-              opacity="0.5"
-            />
-            <text [attr.x]="10" [attr.y]="yScale(i) + 5" class="ngx-chart-axis-text" font-weight="bold">{{ cat }}</text>
-          </g>
+          @for (cat of categories(); track $index; let i = $index) {
+            <g>
+              <rect
+                [attr.x]="0"
+                [attr.y]="yScale(i) - 20"
+                [attr.width]="width()"
+                [attr.height]="rowHeight"
+                fill="var(--ngx-chart-bg)"
+                opacity="0.5"
+              />
+              <text [attr.x]="10" [attr.y]="yScale(i) + 5" class="ngx-chart-axis-text" font-weight="bold">
+                {{ cat }}
+              </text>
+            </g>
+          }
         </g>
 
         <!-- Events -->
         <g class="events">
-          <g
-            *ngFor="let ev of processedEvents()"
-            (mouseenter)="hoverEvent.set(ev)"
-            (mouseleave)="hoverEvent.set(null)"
-            (click)="eventClick.emit(ev.raw)"
-            (focus)="hoverEvent.set(ev)"
-            (blur)="hoverEvent.set(null)"
-            [ngxChartAccessibleMark]="accessibleEventLabel(ev.raw)"
-            [ngxChartAccessibleMarkInteractive]="true"
-            (activated)="eventClick.emit(ev.raw)"
-            class="event-group"
-          >
-            <ng-container *ngIf="ev.isDuration; else milestone">
-              <rect
-                [attr.x]="ev.x"
-                [attr.y]="ev.y - 12"
-                [attr.width]="ev.width"
-                [attr.height]="24"
-                rx="12"
-                [attr.fill]="ev.color"
-                class="event-bar"
-              />
-              <text
-                [attr.x]="ev.x + 12"
-                [attr.y]="ev.y + 4"
-                fill="#fff"
-                font-size="12"
-                class="event-text"
-                pointer-events="none"
-              >
-                {{ ev.raw.title }}
-              </text>
-            </ng-container>
-
-            <ng-template #milestone>
-              <path [attr.d]="getDiamondPath(ev.x, ev.y, 8)" [attr.fill]="ev.color" class="event-pin" />
-              <text
-                [attr.x]="ev.x"
-                [attr.y]="ev.y - 16"
-                text-anchor="middle"
-                class="ngx-chart-axis-text"
-                font-size="12"
-              >
-                {{ ev.raw.title }}
-              </text>
-            </ng-template>
-          </g>
+          @for (ev of processedEvents(); track $index) {
+            <g
+              (mouseenter)="hoverEvent.set(ev)"
+              (mouseleave)="hoverEvent.set(null)"
+              (click)="eventClick.emit(ev.raw)"
+              (focus)="hoverEvent.set(ev)"
+              (blur)="hoverEvent.set(null)"
+              [ngxChartAccessibleMark]="accessibleEventLabel(ev.raw)"
+              [ngxChartAccessibleMarkInteractive]="true"
+              (activated)="eventClick.emit(ev.raw)"
+              class="event-group"
+            >
+              @if (ev.isDuration) {
+                <rect
+                  [attr.x]="ev.x"
+                  [attr.y]="ev.y - 12"
+                  [attr.width]="ev.width"
+                  [attr.height]="24"
+                  rx="12"
+                  [attr.fill]="ev.color"
+                  class="event-bar"
+                />
+                <text
+                  [attr.x]="ev.x + 12"
+                  [attr.y]="ev.y + 4"
+                  fill="#fff"
+                  font-size="12"
+                  class="event-text"
+                  pointer-events="none"
+                >
+                  {{ ev.raw.title }}
+                </text>
+              } @else {
+                <path [attr.d]="getDiamondPath(ev.x, ev.y, 8)" [attr.fill]="ev.color" class="event-pin" />
+                <text
+                  [attr.x]="ev.x"
+                  [attr.y]="ev.y - 16"
+                  text-anchor="middle"
+                  class="ngx-chart-axis-text"
+                  font-size="12"
+                >
+                  {{ ev.raw.title }}
+                </text>
+              }
+            </g>
+          }
         </g>
 
         <!-- Tooltip -->
-        <foreignObject
-          *ngIf="hoverEvent()"
-          [attr.x]="getTooltipX(hoverEvent()!)"
-          [attr.y]="getTooltipY(hoverEvent()!)"
-          width="220"
-          height="120"
-          class="tooltip-fo"
-        >
-          <div xmlns="http://www.w3.org/1999/xhtml" class="ngx-chart-tooltip">
-            <div class="tooltip-title">{{ hoverEvent()!.raw.title }}</div>
-            <div class="tooltip-body">
-              <div>Status: {{ hoverEvent()!.raw.status || 'unknown' }}</div>
-              <div>Start: {{ formatDate(hoverEvent()!.raw.startDate) }}</div>
-              <div *ngIf="hoverEvent()!.raw.endDate">End: {{ formatDate(hoverEvent()!.raw.endDate) }}</div>
-              <div *ngIf="hoverEvent()!.raw.details" class="tooltip-details">{{ hoverEvent()!.raw.details }}</div>
+        @if (hoverEvent(); as hovered) {
+          <foreignObject
+            [attr.x]="getTooltipX(hovered)"
+            [attr.y]="getTooltipY(hovered)"
+            width="220"
+            height="120"
+            class="tooltip-fo"
+          >
+            <div xmlns="http://www.w3.org/1999/xhtml" class="ngx-chart-tooltip">
+              <div class="tooltip-title">{{ hovered.raw.title }}</div>
+              <div class="tooltip-body">
+                <div>Status: {{ hovered.raw.status || 'unknown' }}</div>
+                <div>Start: {{ formatDate(hovered.raw.startDate) }}</div>
+                @if (hovered.raw.endDate) {
+                  <div>End: {{ formatDate(hovered.raw.endDate) }}</div>
+                }
+                @if (hovered.raw.details) {
+                  <div class="tooltip-details">{{ hovered.raw.details }}</div>
+                }
+              </div>
             </div>
-          </div>
-        </foreignObject>
+          </foreignObject>
+        }
       </svg>
     </div>
   `,

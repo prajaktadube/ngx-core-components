@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/ChordDiagram',
   component: ChordDiagramComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

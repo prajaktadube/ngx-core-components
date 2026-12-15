@@ -9,13 +9,13 @@ describe('GanttPrintService', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     TestBed.configureTestingModule({
-      providers: [GanttPrintService]
+      providers: [GanttPrintService],
     });
     service = TestBed.inject(GanttPrintService);
   });

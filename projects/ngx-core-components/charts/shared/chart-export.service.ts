@@ -79,7 +79,9 @@ export class ChartExportService {
     const printWindow = win.open('', '_blank');
     if (!printWindow) {
       // Popup blocked — fail gracefully
-      console.warn(`[ChartExportService] Could not open print window for "${filename}". Allow pop-ups to enable PDF export.`);
+      console.warn(
+        `[ChartExportService] Could not open print window for "${filename}". Allow pop-ups to enable PDF export.`
+      );
       return;
     }
 

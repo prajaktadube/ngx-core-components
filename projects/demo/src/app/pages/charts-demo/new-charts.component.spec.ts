@@ -21,13 +21,13 @@ import { PolarAreaChartComponent, BulletChartComponent, ChartDataPoint } from 'n
       [ranges]="[50, 85, 100]"
       [rangeColors]="['#fee2e2', '#fef3c7', '#dcfce7']"
     />
-  `
+  `,
 })
 class TestWrapperComponent {
   polarData = signal<ChartDataPoint[]>([
     { label: 'Chrome', value: 65, color: '#4f46e5' },
     { label: 'Safari', value: 20, color: '#10b981' },
-    { label: 'Firefox', value: 15, color: '#f59e0b' }
+    { label: 'Firefox', value: 15, color: '#f59e0b' },
   ]);
   showLegend = signal(true);
   showLabels = signal(true);
@@ -47,7 +47,7 @@ describe('New Chart Components', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestWrapperComponent, PolarAreaChartComponent, BulletChartComponent]
+      imports: [TestWrapperComponent, PolarAreaChartComponent, BulletChartComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestWrapperComponent);
@@ -76,7 +76,7 @@ describe('New Chart Components', () => {
       const firstSlice = fixture.debugElement.query(By.css('.polar-slice'));
       firstSlice.nativeElement.dispatchEvent(new Event('click'));
       fixture.detectChanges();
-      
+
       expect(hostComponent.clickedSlice).toBeTruthy();
       expect(hostComponent.clickedSlice?.label).toBe('Chrome');
       expect(hostComponent.clickedSlice?.value).toBe(65);
@@ -100,7 +100,7 @@ describe('New Chart Components', () => {
     it('should render actual value bar with correct width proportional to value', () => {
       const valueBar = fixture.debugElement.query(By.css('.bullet-value-bar'));
       expect(valueBar).toBeTruthy();
-      
+
       const width = parseFloat(valueBar.attributes['width'] || '0');
       expect(width).toBeGreaterThan(0);
     });
@@ -108,7 +108,7 @@ describe('New Chart Components', () => {
     it('should render target marker line', () => {
       const targetMarker = fixture.debugElement.query(By.css('.bullet-target-marker'));
       expect(targetMarker).toBeTruthy();
-      
+
       const x = parseFloat(targetMarker.attributes['x1'] || '0');
       expect(x).toBeGreaterThan(0);
     });

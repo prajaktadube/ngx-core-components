@@ -2,7 +2,12 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { SchedulerComponent, NgxSchedulerEventTemplateDirective } from 'ngx-core-components/views';
-import { SchedulerEvent, SchedulerResource, SchedulerSlotRangeSelectEvent, SchedulerEventChangeEvent } from 'ngx-core-components/views';
+import {
+  SchedulerEvent,
+  SchedulerResource,
+  SchedulerSlotRangeSelectEvent,
+  SchedulerEventChangeEvent,
+} from 'ngx-core-components/views';
 
 @Component({
   standalone: true,
@@ -20,7 +25,7 @@ import { SchedulerEvent, SchedulerResource, SchedulerSlotRangeSelectEvent, Sched
       (eventTimeChange)="onEventTimeChange($event)"
       (eventDelete)="onEventDelete($event)"
     />
-  `
+  `,
 })
 class TestSchedulerWrapperComponent {
   events = signal<SchedulerEvent[]>([]);
@@ -55,12 +60,12 @@ class TestSchedulerWrapperComponent {
         <div class="custom-test-card">{{ event.title }} -- custom</div>
       </ng-template>
     </ngx-scheduler>
-  `
+  `,
 })
 class TestSchedulerTemplateComponent {
   testDate = new Date(2026, 5, 10);
   events: SchedulerEvent[] = [
-    { id: 't-1', title: 'Template Evt', start: new Date(2026, 5, 10, 10, 0), end: new Date(2026, 5, 10, 11, 0) }
+    { id: 't-1', title: 'Template Evt', start: new Date(2026, 5, 10, 10, 0), end: new Date(2026, 5, 10, 11, 0) },
   ];
 }
 
@@ -71,16 +76,15 @@ describe('SchedulerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestSchedulerWrapperComponent, SchedulerComponent]
+      imports: [TestSchedulerWrapperComponent, SchedulerComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestSchedulerWrapperComponent);
     wrapper = fixture.componentInstance;
     fixture.detectChanges();
 
-    component = fixture.debugElement.query(
-      el => el.componentInstance instanceof SchedulerComponent
-    ).componentInstance as SchedulerComponent;
+    component = fixture.debugElement.query(el => el.componentInstance instanceof SchedulerComponent)
+      .componentInstance as SchedulerComponent;
   });
 
   it('should initialize with default view mode and base toolbar buttons', () => {
@@ -96,7 +100,7 @@ describe('SchedulerComponent', () => {
 
   it('should toggle view mode when view mode buttons are clicked', () => {
     const viewButtons = fixture.debugElement.queryAll(By.css('.view-btn'));
-    
+
     // Find day button (normally first)
     const dayBtn = viewButtons.find(btn => btn.nativeElement.textContent.trim().toLowerCase().includes('day'));
     if (dayBtn) {
@@ -116,7 +120,7 @@ describe('SchedulerComponent', () => {
   it('should render side-by-side columns per resource in Day view when resources are supplied', () => {
     const mockResources: SchedulerResource[] = [
       { id: 'dev-alice', name: 'Alice Vance', description: 'UX Designer' },
-      { id: 'dev-bob', name: 'Bob Smith', description: 'Lead Developer' }
+      { id: 'dev-bob', name: 'Bob Smith', description: 'Lead Developer' },
     ];
 
     wrapper.resources.set(mockResources);
@@ -125,7 +129,7 @@ describe('SchedulerComponent', () => {
 
     // In day view, we group by resources side-by-side
     const colHeaders = fixture.debugElement.queryAll(By.css('.time-grid-header .column-header-cell'));
-    
+
     // Since there are 2 resources, there should be 2 headers
     // Plus potentially an empty corner/axis spacer (depending on HTML structure)
     // Let's filter for text matching resource names
@@ -141,7 +145,7 @@ describe('SchedulerComponent', () => {
 
     const colHeaders = fixture.debugElement.queryAll(By.css('.time-grid-header .column-header-cell'));
     expect(colHeaders.length).toBeGreaterThanOrEqual(1);
-    
+
     // Verify it doesn't display resource badges since they are empty
     const resourceHeaderEl = fixture.debugElement.query(By.css('.resource-header-card'));
     expect(resourceHeaderEl).toBeNull();
@@ -154,7 +158,7 @@ describe('SchedulerComponent', () => {
       start: new Date(2026, 5, 10, 9, 0),
       end: new Date(2026, 5, 10, 10, 0),
       category: 'important',
-      isAllDay: true
+      isAllDay: true,
     };
 
     wrapper.events.set([allDayEvent]);
@@ -176,7 +180,7 @@ describe('SchedulerComponent', () => {
       start: new Date(2026, 5, 10, 10, 0),
       end: new Date(2026, 5, 10, 11, 0),
       category: 'task',
-      completed: false
+      completed: false,
     };
 
     wrapper.events.set([taskEvent]);
@@ -202,7 +206,7 @@ describe('SchedulerComponent', () => {
       start: new Date(2026, 5, 10, 14, 0),
       end: new Date(2026, 5, 10, 15, 0),
       category: 'personal',
-      color: '#ff007f'
+      color: '#ff007f',
     };
 
     const styles = component.getEventStyles(customColorEvent);
@@ -217,7 +221,7 @@ describe('SchedulerComponent', () => {
     fixture.detectChanges();
 
     const testDate = new Date(2026, 5, 10);
-    
+
     // Simulate pointer interactions directly using component handlers
     const dummySlotDiv = document.createElement('div');
     spyOn(dummySlotDiv, 'setPointerCapture');
@@ -241,7 +245,7 @@ describe('SchedulerComponent', () => {
 
     // Verify emission bounds
     expect(wrapper.lastRangeSelectEvent).not.toBeNull();
-    
+
     // Starts at 9:00 AM
     const expectedStart = new Date(testDate);
     expectedStart.setHours(9, 0, 0, 0);
@@ -257,7 +261,13 @@ describe('SchedulerComponent', () => {
   it('should invoke file downloads when calling export methods', () => {
     // Set up mock events to export
     const events: SchedulerEvent[] = [
-      { id: '1', title: 'Task Alpha', start: new Date(2026, 5, 10, 10, 0), end: new Date(2026, 5, 10, 11, 0), category: 'task' }
+      {
+        id: '1',
+        title: 'Task Alpha',
+        start: new Date(2026, 5, 10, 10, 0),
+        end: new Date(2026, 5, 10, 11, 0),
+        category: 'task',
+      },
     ];
     wrapper.events.set(events);
     fixture.detectChanges();
@@ -265,7 +275,7 @@ describe('SchedulerComponent', () => {
     // Spy on browser globals to avoid downloads firing in window
     const blobSpy = spyOn(URL, 'createObjectURL').and.returnValue('blob-mock-url');
     spyOn(URL, 'revokeObjectURL');
-    
+
     const mockLink = document.createElement('a');
     spyOn(mockLink, 'click');
     spyOn(document, 'createElement').and.callFake((tagName: string) => {
@@ -297,7 +307,7 @@ describe('SchedulerComponent', () => {
     const mockEvents: SchedulerEvent[] = [
       { id: 'm-1', title: 'Evt 1', start: new Date(2026, 5, 10, 9, 0), end: new Date(2026, 5, 10, 10, 0) },
       { id: 'm-2', title: 'Evt 2', start: new Date(2026, 5, 10, 11, 0), end: new Date(2026, 5, 10, 12, 0) },
-      { id: 'm-3', title: 'Evt 3', start: new Date(2026, 5, 10, 13, 0), end: new Date(2026, 5, 10, 14, 0) }
+      { id: 'm-3', title: 'Evt 3', start: new Date(2026, 5, 10, 13, 0), end: new Date(2026, 5, 10, 14, 0) },
     ];
     wrapper.events.set(mockEvents);
     wrapper.viewMode.set('month');
@@ -315,7 +325,7 @@ describe('SchedulerComponent', () => {
     const mockEvents: SchedulerEvent[] = [
       { id: 'm-1', title: 'Evt 1', start: new Date(2026, 5, 10, 9, 0), end: new Date(2026, 5, 10, 10, 0) },
       { id: 'm-2', title: 'Evt 2', start: new Date(2026, 5, 10, 11, 0), end: new Date(2026, 5, 10, 12, 0) },
-      { id: 'm-3', title: 'Evt 3', start: new Date(2026, 5, 10, 13, 0), end: new Date(2026, 5, 10, 14, 0) }
+      { id: 'm-3', title: 'Evt 3', start: new Date(2026, 5, 10, 13, 0), end: new Date(2026, 5, 10, 14, 0) },
     ];
     wrapper.events.set(mockEvents);
     wrapper.viewMode.set('month');
@@ -356,7 +366,7 @@ describe('SchedulerComponent', () => {
 
     const initialDate = new Date(component.activeDate());
     dispatchKey('ArrowRight');
-    
+
     const nextDate = component.activeDate();
     const diff = Math.round((nextDate.getTime() - initialDate.getTime()) / 86400000);
     expect(diff).toBe(7);

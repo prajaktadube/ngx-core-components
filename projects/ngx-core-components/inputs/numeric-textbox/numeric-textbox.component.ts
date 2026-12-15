@@ -1,6 +1,4 @@
-import {
-  Component, ChangeDetectionStrategy, input, output, signal, computed, forwardRef
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
@@ -15,7 +13,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     },
   ],
   template: `
-    <div class="ngx-numeric-textbox" [class.focused]="isFocused()" [class.has-error]="status() === 'error'" [class.disabled]="disabled()">
+    <div
+      class="ngx-numeric-textbox"
+      [class.focused]="isFocused()"
+      [class.has-error]="status() === 'error'"
+      [class.disabled]="disabled()"
+    >
       @if (label()) {
         <label class="ngx-numeric-label">{{ label() }}</label>
       }
@@ -59,22 +62,98 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       }
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ngx-numeric-textbox { font-family: var(--ngx-font-family, inherit); }
-    .ngx-numeric-label { display: block; font-size: 12px; font-weight: 700; color: var(--ngx-input-label, #475569); margin-bottom: 4px; }
-    .ngx-numeric-wrap { display: flex; align-items: center; border: 1px solid var(--ngx-input-border, #cbd5e1); border-radius: var(--ngx-input-radius, 8px); background: var(--ngx-input-bg, #ffffff); overflow: hidden; transition: all 0.15s; }
-    .ngx-numeric-wrap:focus-within { border-color: var(--ngx-input-focus, #4f46e5); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
-    .ngx-numeric-wrap.status-error { border-color: #ef4444; }
-    .ngx-numeric-affix { padding: 0 10px; font-size: 13px; font-weight: 600; color: #64748b; background: #f8fafc; height: 38px; display: flex; align-items: center; }
-    .ngx-numeric-input { flex: 1; border: none; background: transparent; outline: none; padding: 8px 12px; font-size: 13px; color: var(--ngx-input-text, #0f172a); width: 100%; font-variant-numeric: tabular-nums; }
-    .ngx-numeric-spinners { display: flex; flex-direction: column; border-left: 1px solid #e2e8f0; height: 38px; }
-    .spinner-btn { flex: 1; border: none; background: #f8fafc; font-size: 8px; cursor: pointer; color: #64748b; padding: 0 6px; transition: background 0.15s; }
-    .spinner-btn:hover { background: #e2e8f0; color: #4f46e5; }
-    .ngx-numeric-clear { border: none; background: transparent; cursor: pointer; color: #94a3b8; padding: 0 8px; font-size: 12px; }
-    .ngx-numeric-error { font-size: 11px; color: #ef4444; margin-top: 4px; }
-    .ngx-numeric-hint { font-size: 11px; color: #64748b; margin-top: 4px; }
-  `]
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-numeric-textbox {
+        font-family: var(--ngx-font-family, inherit);
+      }
+      .ngx-numeric-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ngx-input-label, #475569);
+        margin-bottom: 4px;
+      }
+      .ngx-numeric-wrap {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--ngx-input-border, #cbd5e1);
+        border-radius: var(--ngx-input-radius, 8px);
+        background: var(--ngx-input-bg, #ffffff);
+        overflow: hidden;
+        transition: all 0.15s;
+      }
+      .ngx-numeric-wrap:focus-within {
+        border-color: var(--ngx-input-focus, #4f46e5);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      }
+      .ngx-numeric-wrap.status-error {
+        border-color: #ef4444;
+      }
+      .ngx-numeric-affix {
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f8fafc;
+        height: 38px;
+        display: flex;
+        align-items: center;
+      }
+      .ngx-numeric-input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        outline: none;
+        padding: 8px 12px;
+        font-size: 13px;
+        color: var(--ngx-input-text, #0f172a);
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      .ngx-numeric-spinners {
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid #e2e8f0;
+        height: 38px;
+      }
+      .spinner-btn {
+        flex: 1;
+        border: none;
+        background: #f8fafc;
+        font-size: 8px;
+        cursor: pointer;
+        color: #64748b;
+        padding: 0 6px;
+        transition: background 0.15s;
+      }
+      .spinner-btn:hover {
+        background: #e2e8f0;
+        color: #4f46e5;
+      }
+      .ngx-numeric-clear {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: #94a3b8;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+      .ngx-numeric-error {
+        font-size: 11px;
+        color: #ef4444;
+        margin-top: 4px;
+      }
+      .ngx-numeric-hint {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 4px;
+      }
+    `,
+  ],
 })
 export class NumericTextBoxComponent implements ControlValueAccessor {
   value = input<number | null>(null);
@@ -103,7 +182,7 @@ export class NumericTextBoxComponent implements ControlValueAccessor {
   private _cvaValue = signal<number | null>(null);
   private _cvaActive = false;
 
-  _resolvedValue = computed<number | null>(() => this._cvaActive ? this._cvaValue() : this.value());
+  _resolvedValue = computed<number | null>(() => (this._cvaActive ? this._cvaValue() : this.value()));
 
   formattedValue = computed(() => {
     const val = this._resolvedValue();
@@ -138,7 +217,7 @@ export class NumericTextBoxComponent implements ControlValueAccessor {
     this.onTouched = fn;
   }
 
-  setDisabledState?(isDisabled: boolean): void {
+  setDisabledState?(_isDisabled: boolean): void {
     // handled via signal input
   }
 

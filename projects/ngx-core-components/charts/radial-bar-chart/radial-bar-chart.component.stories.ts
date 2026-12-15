@@ -4,14 +4,16 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/RadialBarChart',
   component: RadialBarChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;
 
 export const Default = {
   args: {
-    data: [{ name: 'Activity', value: 80, color: '#4f46e5' }, { name: 'Rest', value: 20, color: '#e2e8f0' }],
+    data: [
+      { name: 'Activity', value: 80, color: '#4f46e5' },
+      { name: 'Rest', value: 20, color: '#e2e8f0' },
+    ],
     height: 300,
     showLegend: true,
     strokeWidth: 10,

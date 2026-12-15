@@ -23,7 +23,9 @@ describe('DateRangePickerComponent', () => {
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -33,7 +35,9 @@ describe('DateRangePickerComponent', () => {
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });
