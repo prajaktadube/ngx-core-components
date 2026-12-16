@@ -1,7 +1,7 @@
-import { Component, input, signal, computed, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, model, signal, computed, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RAGSource } from './models';
+import { RAGSource, RAGInspectorConfig } from './models';
 
 @Component({
   selector: 'ngx-ai-rag-inspector',
@@ -31,18 +31,97 @@ import { RAGSource } from './models';
             />
           </div>
 
-          <button
-            type="button"
-            class="view-mode-btn"
-            [class.active]="viewMode() === 'splitscreen'"
-            (click)="toggleViewMode()"
-            title="Toggle Side-by-Side Chunk Viewer"
-          >
-            <svg viewBox="0 0 24 24" class="mode-icon"><path d="M4 4h7v16H4V4zm9 0h7v16h-7V4z" /></svg>
-            <span>{{ viewMode() === 'splitscreen' ? 'Side-by-Side' : 'List View' }}</span>
-          </button>
+          @if (resolvedConfig().showViewToggle) {
+            <button
+              type="button"
+              class="view-mode-btn"
+              [class.active]="viewMode() === 'splitscreen'"
+              (click)="toggleViewMode()"
+              title="Toggle Side-by-Side Chunk Viewer"
+            >
+              <svg viewBox="0 0 24 24" class="mode-icon"><path d="M4 4h7v16H4V4zm9 0h7v16h-7V4z" /></svg>
+              <span>{{ viewMode() === 'splitscreen' ? 'Side-by-Side' : 'List View' }}</span>
+            </button>
+          }
         </div>
       </div>
+
+      <!-- Retrieval Telemetry & Filter Toolbar -->
+      @if (resolvedConfig().showTelemetry || resolvedConfig().showFilters) {
+        <div class="rag-telemetry-bar">
+          @if (resolvedConfig().showTelemetry) {
+            <div class="rag-stats-group">
+              <span class="rag-stat-chip"
+                >Avg Score: <strong>{{ avgScorePct() }}%</strong></span
+              >
+              <span class="rag-stat-chip"
+                >High Match: <strong>{{ highConfidenceCount() }}</strong></span
+              >
+              <span class="rag-stat-chip"
+                >Context: <strong>~{{ activeContextTokens() }} tok</strong></span
+              >
+              @if (resolvedConfig().allowCopy && filteredSources().length > 0) {
+                <button type="button" class="rag-action-chip" (click)="copyActiveContext()">
+                  {{ copiedAllContext() ? '✓ Context Copied' : 'Copy Active Context' }}
+                </button>
+              }
+              @if (resolvedConfig().allowExclude && excludedSourceIds().length > 0) {
+                <button type="button" class="rag-action-chip" (click)="includeAllSources()">
+                  Include All ({{ excludedSourceIds().length }} hidden)
+                </button>
+              }
+            </div>
+          }
+
+          @if (resolvedConfig().showFilters) {
+            <div class="rag-filters-group">
+              <div class="type-filter-pills">
+                <button
+                  type="button"
+                  class="type-pill"
+                  [class.active]="selectedType() === 'all'"
+                  (click)="selectedType.set('all')"
+                >
+                  All
+                </button>
+                @for (type of availableTypes(); track type) {
+                  <button
+                    type="button"
+                    class="type-pill"
+                    [class.active]="selectedType() === type"
+                    (click)="selectedType.set(type)"
+                  >
+                    {{ type | uppercase }}
+                  </button>
+                }
+              </div>
+
+              <label class="threshold-control">
+                <span>Min {{ minScorePct() }}%</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="95"
+                  step="5"
+                  [ngModel]="minScorePct()"
+                  (ngModelChange)="minScorePct.set(+$event)"
+                />
+              </label>
+
+              <select
+                class="sort-select"
+                [ngModel]="sortMode()"
+                (ngModelChange)="sortMode.set($event)"
+                aria-label="Sort citations"
+              >
+                <option value="score">Highest Score</option>
+                <option value="chunk">Chunk Order</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+          }
+        </div>
+      }
 
       <!-- Main Layout Body (Splitscreen or Single Column) -->
       <div class="inspector-body" [class.is-splitscreen]="viewMode() === 'splitscreen' && activeChunk() !== null">
@@ -51,7 +130,10 @@ import { RAGSource } from './models';
           @if (filteredSources().length === 0) {
             <div class="empty-state">
               <span class="empty-icon">📂</span>
-              <p class="empty-text">No document citations found for the search query.</p>
+              <p class="empty-text">No document citations found for the current filters.</p>
+              @if (sources().length > 0) {
+                <button type="button" class="rag-action-chip" (click)="resetFilters()">Reset Filters</button>
+              }
             </div>
           } @else {
             <div class="sources-list">
@@ -63,6 +145,7 @@ import { RAGSource } from './models';
                   [class.expanded]="expandedId() === src.id"
                   [class.active-selected]="activeChunk()?.id === src.id"
                   [class.has-feedback]="feedbackMap[src.id] !== undefined"
+                  [class.excluded-chunk]="isExcluded(src.id)"
                   (click)="selectChunk(src)"
                   (keydown.enter)="selectChunk(src)"
                   (keydown.space)="$event.preventDefault(); selectChunk(src)"
@@ -165,25 +248,58 @@ import { RAGSource } from './models';
                         </div>
                       }
 
-                      <!-- Helpful feedback controls -->
+                      <!-- Helpful feedback & context actions -->
                       <div class="feedback-controls">
-                        <span class="feedback-label">Helpful citation?</span>
-                        <button
-                          class="feedback-btn thumbs-up"
-                          [class.selected]="feedbackMap[src.id] === 'up'"
-                          (click)="submitFeedback(src, 'up')"
-                          title="Yes, helpful"
-                        >
-                          👍
-                        </button>
-                        <button
-                          class="feedback-btn thumbs-down"
-                          [class.selected]="feedbackMap[src.id] === 'down'"
-                          (click)="submitFeedback(src, 'down')"
-                          title="No, unhelpful"
-                        >
-                          👎
-                        </button>
+                        @if (safeUrl(src.metadata?.url); as extUrl) {
+                          <a
+                            class="rag-action-chip external-link"
+                            [href]="extUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Open ↗
+                          </a>
+                        }
+                        @if (resolvedConfig().allowCopy) {
+                          <button
+                            type="button"
+                            class="rag-action-chip"
+                            (click)="copySnippet(src)"
+                            [title]="copiedSourceId() === src.id ? 'Copied!' : 'Copy snippet'"
+                          >
+                            {{ copiedSourceId() === src.id ? '✓ Copied' : 'Copy' }}
+                          </button>
+                        }
+                        @if (resolvedConfig().allowExclude) {
+                          <button
+                            type="button"
+                            class="rag-action-chip"
+                            [class.muted]="isExcluded(src.id)"
+                            (click)="toggleExclude(src.id)"
+                            title="Include or exclude this chunk from prompt context"
+                          >
+                            {{ isExcluded(src.id) ? 'Excluded' : 'In Context' }}
+                          </button>
+                        }
+                        @if (resolvedConfig().showFeedback) {
+                          <span class="feedback-label">Helpful?</span>
+                          <button
+                            class="feedback-btn thumbs-up"
+                            [class.selected]="feedbackMap[src.id] === 'up'"
+                            (click)="submitFeedback(src, 'up')"
+                            title="Yes, helpful"
+                          >
+                            👍
+                          </button>
+                          <button
+                            class="feedback-btn thumbs-down"
+                            [class.selected]="feedbackMap[src.id] === 'down'"
+                            (click)="submitFeedback(src, 'down')"
+                            title="No, unhelpful"
+                          >
+                            👎
+                          </button>
+                        }
                       </div>
                     </div>
                   </div>
@@ -226,6 +342,11 @@ import { RAGSource } from './models';
                 }
                 @if (activeChunk()?.metadata?.chunkIndex) {
                   <span class="meta-tag">Chunk Index: #{{ activeChunk()?.metadata?.chunkIndex }}</span>
+                }
+                @if (safeUrl(activeChunk()?.metadata?.url); as chunkUrl) {
+                  <a class="rag-action-chip external-link" [href]="chunkUrl" target="_blank" rel="noopener noreferrer">
+                    Open Source ↗
+                  </a>
                 }
               </div>
 
@@ -808,7 +929,106 @@ import { RAGSource } from './models';
         font-family: inherit;
       }
 
+      /* Retrieval Telemetry & Filter Bar */
+      .rag-telemetry-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        padding: 10px 20px;
+        background: var(--bg-primary, #ffffff);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+      }
+      .rag-stats-group,
+      .rag-filters-group,
+      .type-filter-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .rag-stat-chip {
+        font-size: 11px;
+        color: #475569;
+        background: #f1f5f9;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .type-pill {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .type-pill.active {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #ffffff;
+      }
+      .threshold-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+      }
+      .threshold-control input[type='range'] {
+        width: 72px;
+        accent-color: #4f46e5;
+      }
+      .sort-select {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .source-card.excluded-chunk {
+        opacity: 0.52;
+        border-style: dashed;
+      }
+      .rag-action-chip {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .rag-action-chip.muted {
+        color: #ef4444;
+        border-color: rgba(239, 68, 68, 0.35);
+      }
+
       /* Dark Mode styling overrides */
+      .rag-inspector.dark .rag-telemetry-bar {
+        background: #0f172a;
+        border-bottom-color: #1f2937;
+      }
+      .rag-inspector.dark .rag-stat-chip {
+        background: #1e293b;
+        color: #cbd5e1;
+      }
+      .rag-inspector.dark .type-pill:not(.active),
+      .rag-inspector.dark .sort-select,
+      .rag-inspector.dark .rag-action-chip {
+        background: #1e293b;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
+      .rag-inspector.dark .threshold-control {
+        color: #cbd5e1;
+      }
       .rag-inspector.dark {
         background: #0f172a;
         border-color: #1f2937;
@@ -933,6 +1153,11 @@ import { RAGSource } from './models';
         border-color: var(--primary-color, #6366f1);
         background: rgba(99, 102, 241, 0.15);
       }
+      .external-link {
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+      }
     `,
   ],
 })
@@ -941,34 +1166,149 @@ export class AIRagInspectorComponent {
   sources = input<RAGSource[]>([]);
   title = input<string>('Search Citations & Sources');
   theme = input<'light' | 'dark'>('light');
+  config = input<Partial<RAGInspectorConfig>>({});
+  highConfidenceThreshold = input<number | undefined>(undefined);
+  showTelemetry = input<boolean | undefined>(undefined);
+  showFilters = input<boolean | undefined>(undefined);
+  showFeedback = input<boolean | undefined>(undefined);
+  showViewToggle = input<boolean | undefined>(undefined);
+  allowExclude = input<boolean | undefined>(undefined);
+  allowCopy = input<boolean | undefined>(undefined);
+
+  // Two-way bindable controls
+  minScorePct = model<number>(0);
+  sortMode = model<'score' | 'chunk' | 'title'>('score');
+  viewMode = model<'splitscreen' | 'list'>('splitscreen');
+  excludedSourceIds = model<string[]>([]);
+
+  resolvedConfig = computed<Required<RAGInspectorConfig>>(() => {
+    const cfg = this.config();
+    return {
+      highConfidenceThreshold: this.highConfidenceThreshold() ?? cfg.highConfidenceThreshold ?? 0.8,
+      showTelemetry: this.showTelemetry() ?? cfg.showTelemetry ?? true,
+      showFilters: this.showFilters() ?? cfg.showFilters ?? true,
+      showFeedback: this.showFeedback() ?? cfg.showFeedback ?? true,
+      showViewToggle: this.showViewToggle() ?? cfg.showViewToggle ?? true,
+      allowExclude: this.allowExclude() ?? cfg.allowExclude ?? true,
+      allowCopy: this.allowCopy() ?? cfg.allowCopy ?? true,
+    };
+  });
 
   // Outputs
   sourceClick = output<RAGSource>();
   sourceFeedback = output<{ sourceId: string; type: 'up' | 'down' }>();
+  excludedSourcesChange = output<string[]>();
 
   // State
   searchQuery = signal<string>('');
+  selectedType = signal<string>('all');
+  copiedSourceId = signal<string | null>(null);
+  copiedAllContext = signal(false);
   expandedId = signal<string | null>(null);
-  viewMode = signal<'splitscreen' | 'list'>('splitscreen');
   activeChunk = signal<RAGSource | null>(null);
 
   // Map to store feedback local state
   feedbackMap: Record<string, 'up' | 'down'> = {};
 
-  // Compute filtered sources based on search keyword
+  availableTypes = computed(() => {
+    const types = new Set((this.sources() || []).map(s => s.sourceType));
+    return [...types];
+  });
+
+  // Compute filtered & sorted sources based on search keyword, type, and score threshold
   filteredSources = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();
-    const list = this.sources() || [];
-
-    if (!query) return list;
-
-    return list.filter(
-      s =>
+    const typeFilter = this.selectedType();
+    const minScore = this.minScorePct() / 100;
+    const list = (this.sources() || []).filter(s => {
+      if (typeFilter !== 'all' && s.sourceType !== typeFilter) return false;
+      if (s.score < minScore) return false;
+      if (!query) return true;
+      return (
         s.title.toLowerCase().includes(query) ||
         s.snippet.toLowerCase().includes(query) ||
         (s.metadata?.filePath && s.metadata.filePath.toLowerCase().includes(query))
-    );
+      );
+    });
+
+    if (this.sortMode() === 'chunk') {
+      return [...list].sort((a, b) => (a.metadata?.chunkIndex ?? 0) - (b.metadata?.chunkIndex ?? 0));
+    }
+    if (this.sortMode() === 'title') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return [...list].sort((a, b) => b.score - a.score);
   });
+
+  avgScorePct = computed(() => {
+    const list = this.filteredSources();
+    if (!list.length) return 0;
+    return Math.round((list.reduce((sum, s) => sum + s.score, 0) / list.length) * 100);
+  });
+
+  highConfidenceCount = computed(() => {
+    const threshold = this.resolvedConfig().highConfidenceThreshold;
+    return this.filteredSources().filter(s => s.score >= threshold).length;
+  });
+
+  activeContextTokens = computed(() => {
+    const excluded = new Set(this.excludedSourceIds());
+    const chars = this.filteredSources()
+      .filter(s => !excluded.has(s.id))
+      .reduce((sum, s) => sum + (s.snippet?.length ?? 0), 0);
+    return Math.ceil(chars / 4);
+  });
+
+  isExcluded(id: string): boolean {
+    return this.excludedSourceIds().includes(id);
+  }
+
+  toggleExclude(id: string): void {
+    const current = this.excludedSourceIds();
+    const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id];
+    this.excludedSourceIds.set(next);
+    this.excludedSourcesChange.emit(next);
+  }
+
+  includeAllSources(): void {
+    this.excludedSourceIds.set([]);
+    this.excludedSourcesChange.emit([]);
+  }
+
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.selectedType.set('all');
+    this.minScorePct.set(0);
+  }
+
+  safeUrl(url?: string): string | null {
+    if (!url) return null;
+    return /^https?:\/\//i.test(url) ? url : null;
+  }
+
+  copyActiveContext(): void {
+    const excluded = new Set(this.excludedSourceIds());
+    const active = this.filteredSources().filter(s => !excluded.has(s.id));
+    if (active.length === 0) return;
+    const text = active
+      .map((s, i) => `[${i + 1}] ${s.title} (${(s.score * 100).toFixed(0)}%)\n${s.snippet}`)
+      .join('\n\n');
+    navigator.clipboard?.writeText(text).then(() => {
+      this.copiedAllContext.set(true);
+      setTimeout(() => this.copiedAllContext.set(false), 1800);
+    });
+  }
+
+  copySnippet(source: RAGSource): void {
+    navigator.clipboard?.writeText(source.snippet).then(() => {
+      this.copiedSourceId.set(source.id);
+      setTimeout(() => {
+        if (this.copiedSourceId() === source.id) {
+          this.copiedSourceId.set(null);
+        }
+      }, 1800);
+    });
+  }
 
   toggleViewMode(): void {
     this.viewMode.update(m => (m === 'splitscreen' ? 'list' : 'splitscreen'));

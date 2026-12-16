@@ -1,7 +1,9 @@
 import {
   Component,
   input,
+  model,
   output,
+  computed,
   viewChild,
   ElementRef,
   effect,
@@ -13,12 +15,56 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
+import {
+  AIMessage,
+  AgentStep,
+  AICardAction,
+  QuickReply,
+  AIArtifact,
+  AICitation,
+  AISlashCommand,
+  AIToolApproval,
+  AIContextOption,
+  AIChatConfig,
+} from './models';
+import { AIChatMessageExtrasComponent } from './components/ai-chat-message-extras.component';
+import { AIChatArtifactPaneComponent } from './components/ai-chat-artifact-pane.component';
+
+const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
+  {
+    command: '/summarize',
+    label: 'Summarize',
+    description: 'Condense context into bullet takeaways',
+    icon: '📝',
+    template: '/summarize ',
+  },
+  {
+    command: '/explain',
+    label: 'Explain Code',
+    description: 'Walk through logic line by line',
+    icon: '💡',
+    template: '/explain ',
+  },
+  {
+    command: '/refactor',
+    label: 'Refactor',
+    description: 'Suggest cleaner Signals-first pattern',
+    icon: '✨',
+    template: '/refactor ',
+  },
+  {
+    command: '/search',
+    label: 'Search Docs',
+    description: 'Query RAG knowledge citations',
+    icon: '🔍',
+    template: '/search ',
+  },
+];
 
 @Component({
   selector: 'ngx-ai-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AIChatMessageExtrasComponent, AIChatArtifactPaneComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -30,7 +76,7 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
       (drop)="onDrop($event)"
     >
       <!-- Drag & Drop Overlay -->
-      @if (isDraggingOver()) {
+      @if (isDraggingOver() && resolvedConfig().enableDragDrop) {
         <div class="drag-dropzone-overlay">
           <div class="drag-dropzone-content">
             <svg viewBox="0 0 24 24" class="drag-icon">
@@ -44,307 +90,514 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
       }
 
       <!-- Chat Header -->
-      <div class="ngx-ai-chat-header">
-        <div class="header-avatar" [style.background]="avatarBg()">
-          @if (agentAvatarUrl()) {
-            <img [src]="agentAvatarUrl()" [alt]="agentName()" />
-          } @else {
-            <span class="avatar-initials">{{ getInitials(agentName()) }}</span>
-          }
-          <span class="status-indicator" [class.online]="isOnline()"></span>
-        </div>
-        <div class="header-info">
-          <div class="agent-title">{{ agentName() }}</div>
-          <div class="agent-status">{{ isOnline() ? 'Active Now' : 'Offline' }}</div>
-        </div>
-        <div class="header-actions">
-          <button class="header-btn" (click)="clearHistory.emit()" title="Clear chat history">
-            <svg viewBox="0 0 24 24" class="svg-icon">
-              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Messages Thread -->
-      <div class="ngx-ai-chat-body" #chatBody (scroll)="onBodyScroll()">
-        <!-- Scroll-to-bottom Floating Button -->
-        @if (isUserScrolledUp()) {
-          <button type="button" class="scroll-bottom-pill" (click)="scrollToBottom(true)" title="Resume auto-scroll">
-            <svg viewBox="0 0 24 24" class="pill-icon">
-              <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
-            </svg>
-            <span>New messages</span>
-          </button>
-        }
-        <div class="messages-list">
-          @for (msg of messages(); track msg.id; let isLast = $last) {
-            <div
-              class="message-wrapper"
-              [class.user-msg]="msg.role === 'user'"
-              [class.assistant-msg]="msg.role === 'assistant'"
-            >
-              <!-- Avatar -->
-              @if (msg.role !== 'user') {
-                <div class="msg-avatar" [style.background]="avatarBg()">
-                  @if (msg.avatarUrl || agentAvatarUrl()) {
-                    <img [src]="msg.avatarUrl || agentAvatarUrl()" [alt]="msg.senderName || agentName()" />
-                  } @else {
-                    <span>{{ getInitials(msg.senderName || agentName()) }}</span>
-                  }
-                </div>
+      @if (resolvedConfig().showHeader) {
+        <div class="ngx-ai-chat-header">
+          <div class="header-avatar" [style.background]="avatarBg()">
+            @if (agentAvatarUrl()) {
+              <img [src]="agentAvatarUrl()" [alt]="agentName()" />
+            } @else {
+              <span class="avatar-initials">{{ getInitials(agentName()) }}</span>
+            }
+            <span class="status-indicator" [class.online]="isOnline()"></span>
+          </div>
+          <div class="header-info">
+            <div class="agent-title">{{ agentName() }}</div>
+            <div class="agent-status">
+              @if (isStreaming() || isTyping()) {
+                <span class="status-streaming">Generating response...</span>
+              } @else {
+                {{ isOnline() ? 'Active Now' : 'Offline' }}
               }
-
-              <!-- Content Area -->
-              <div class="msg-bubble-container">
-                <!-- Sender Name -->
-                @if (msg.role !== 'user' && showSenderNames()) {
-                  <span class="msg-sender">{{ msg.senderName || agentName() }}</span>
-                }
-
-                <div class="msg-bubble">
-                  <!-- Text Content -->
-                  <div class="msg-text">
-                    <span [innerHTML]="formatMessage(msg.content)"></span>
-                    @if (isStreaming() && isLast && msg.role === 'assistant') {
-                      <span class="streaming-cursor"></span>
-                    }
-                  </div>
-
-                  <!-- Agent Steps (Accordion) -->
-                  @if (msg.steps && msg.steps.length > 0) {
-                    <div class="agent-steps-container">
-                      <div class="steps-header">
-                        <span class="steps-title-text">Execution Steps</span>
-                        <span class="steps-badge">{{ getCompletedStepsCount(msg.steps) }}/{{ msg.steps.length }}</span>
-                      </div>
-                      <div class="steps-list">
-                        @for (step of msg.steps; track step.id) {
-                          <div class="agent-step-item" [class.step-error]="step.status === 'error'">
-                            <div
-                              class="step-summary"
-                              role="button"
-                              tabindex="0"
-                              (click)="toggleStep(step)"
-                              (keydown.enter)="toggleStep(step)"
-                              (keydown.space)="$event.preventDefault(); toggleStep(step)"
-                            >
-                              <span
-                                class="step-status-icon"
-                                [class.running]="step.status === 'running'"
-                                [class.success]="step.status === 'success'"
-                                [class.error]="step.status === 'error'"
-                              >
-                                @if (step.status === 'running') {
-                                  <span class="spinner"></span>
-                                } @else if (step.status === 'success') {
-                                  ✓
-                                } @else {
-                                  ✕
-                                }
-                              </span>
-                              <span class="step-name">{{ step.name }}</span>
-                              @if (step.duration) {
-                                <span class="step-duration">{{ step.duration }}</span>
-                              }
-                              <span class="step-chevron" [class.expanded]="!step.collapsed">▼</span>
-                            </div>
-
-                            @if (!step.collapsed) {
-                              <div class="step-details">
-                                @if (step.input) {
-                                  <div class="step-detail-section">
-                                    <div class="detail-label">Input Parameters</div>
-                                    <pre class="detail-code"><code>{{ step.input }}</code></pre>
-                                  </div>
-                                }
-                                @if (step.output) {
-                                  <div class="step-detail-section">
-                                    <div class="detail-label">Output Result</div>
-                                    <pre class="detail-code"><code>{{ step.output }}</code></pre>
-                                  </div>
-                                }
-                              </div>
-                            }
-                          </div>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-
-                <!-- Structured Cards (Carousel) -->
-                @if (msg.cards && msg.cards.length > 0) {
-                  <div class="cards-carousel">
-                    @for (card of msg.cards; track card.title) {
-                      <div class="ai-carousel-card">
-                        @if (card.imageUrl) {
-                          <div class="card-img-container">
-                            <img [src]="card.imageUrl" [alt]="card.title" />
-                          </div>
-                        }
-                        <div class="card-body">
-                          <h4 class="card-title">{{ card.title }}</h4>
-                          @if (card.subtitle) {
-                            <h5 class="card-subtitle">{{ card.subtitle }}</h5>
-                          }
-                          @if (card.description) {
-                            <p class="card-description">{{ card.description }}</p>
-                          }
-                          @if (card.actions && card.actions.length > 0) {
-                            <div class="card-actions">
-                              @for (act of card.actions; track act.label) {
-                                <button
-                                  class="card-action-btn"
-                                  [class.btn-primary]="act.variant === 'primary'"
-                                  (click)="cardActionClick.emit(act)"
-                                >
-                                  {{ act.label }}
-                                </button>
-                              }
-                            </div>
-                          }
-                        </div>
-                      </div>
-                    }
-                  </div>
-                }
-
-                <!-- Attachments inside message bubble -->
-                @if (msg.attachments && msg.attachments.length > 0) {
-                  <div class="message-attachments-list">
-                    @for (att of msg.attachments; track att.name) {
-                      <a [href]="att.url" target="_blank" class="msg-attachment-item" download>
-                        @if (att.type.startsWith('image/')) {
-                          <div class="msg-attachment-img-preview">
-                            <img [src]="att.url" [alt]="att.name" />
-                          </div>
-                        } @else {
-                          <span class="msg-attachment-icon">📄</span>
-                        }
-                        <span class="msg-attachment-name" [title]="att.name">{{ att.name }}</span>
-                      </a>
-                    }
-                  </div>
-                }
-
-                <!-- Time & Feedback -->
-                <div class="msg-meta-row">
-                  <span class="msg-time">{{ msg.timestamp | date: 'shortTime' }}</span>
-                  @if (msg.role !== 'user') {
-                    <div class="feedback-actions">
-                      <button
-                        type="button"
-                        class="feedback-tiny-btn"
-                        [class.selected]="msgFeedbackMap[msg.id] === 'like'"
-                        (click)="onMessageRating(msg.id, 'like')"
-                        title="Helpful"
-                      >
-                        👍
-                      </button>
-                      <button
-                        type="button"
-                        class="feedback-tiny-btn"
-                        [class.selected]="msgFeedbackMap[msg.id] === 'dislike'"
-                        (click)="onMessageRating(msg.id, 'dislike')"
-                        title="Unhelpful"
-                      >
-                        👎
-                      </button>
-                    </div>
-                  }
-                </div>
-              </div>
             </div>
-          }
-
-          <!-- Typing Indicator -->
-          @if (isTyping()) {
-            <div class="message-wrapper assistant-msg">
-              <div class="msg-avatar" [style.background]="avatarBg()">
-                <span>{{ getInitials(agentName()) }}</span>
-              </div>
-              <div class="msg-bubble-container">
-                <div class="msg-bubble typing-bubble">
-                  <div class="typing-indicator">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-
-      <!-- Quick Replies -->
-      @if (quickReplies() && quickReplies().length > 0) {
-        <div class="quick-replies-container">
-          <div class="quick-replies-list">
-            @for (reply of quickReplies(); track reply.value) {
-              <button class="quick-reply-btn" (click)="quickReplyClick.emit(reply)">
-                @if (reply.icon) {
-                  <span class="reply-icon">{{ reply.icon }}</span>
+          </div>
+          <div class="header-actions">
+            @if (resolvedConfig().showMetrics && sessionTokens() > 0) {
+              <span class="session-tokens-pill" title="Total session tokens">{{ sessionTokens() }} tok</span>
+            }
+            @if (availableModels().length > 0) {
+              <select
+                class="header-model-select"
+                aria-label="Select AI Model"
+                [ngModel]="selectedModel() || availableModels()[0]"
+                (ngModelChange)="selectedModel.set($event)"
+              >
+                @for (m of availableModels(); track m) {
+                  <option [value]="m">{{ m }}</option>
                 }
-                <span>{{ reply.label }}</span>
+              </select>
+            }
+            @if (resolvedConfig().showExport && messages().length > 0) {
+              <button type="button" class="header-btn" (click)="exportMarkdown()" title="Export conversation (.md)">
+                <svg viewBox="0 0 24 24" class="svg-icon">
+                  <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" />
+                </svg>
+              </button>
+            }
+            @if (resolvedConfig().showClear) {
+              <button type="button" class="header-btn" (click)="clearHistory.emit()" title="Clear chat history">
+                <svg viewBox="0 0 24 24" class="svg-icon">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                </svg>
               </button>
             }
           </div>
         </div>
       }
 
-      <!-- Chat Footer / Input -->
-      <div class="ngx-ai-chat-footer">
-        <!-- Attachment Previews -->
-        @if (attachedFiles().length > 0) {
-          <div class="attachments-preview-bar">
-            @for (file of attachedFiles(); track file.name) {
-              <div class="attachment-preview-tag">
-                @if (file.type.startsWith('image/')) {
-                  <img [src]="file.url" [alt]="file.name" class="attachment-thumb" />
-                } @else {
-                  <span class="attachment-icon">📄</span>
+      <!-- Workspace Split Container (Thread + Optional Artifact Pane) -->
+      <div class="chat-workspace" [class.has-artifact]="activeArtifact() !== null">
+        <div class="chat-main-column">
+          <!-- Messages Thread -->
+          <div class="ngx-ai-chat-body" #chatBody (scroll)="onBodyScroll()">
+            <!-- Scroll-to-bottom Floating Button -->
+            @if (isUserScrolledUp()) {
+              <button
+                type="button"
+                class="scroll-bottom-pill"
+                (click)="scrollToBottom(true)"
+                title="Resume auto-scroll"
+              >
+                <svg viewBox="0 0 24 24" class="pill-icon">
+                  <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
+                </svg>
+                <span>New messages</span>
+              </button>
+            }
+
+            @if (messages().length === 0 && !isTyping()) {
+              <div class="chat-empty-state">
+                <div class="empty-sparkle">✨</div>
+                <h4>{{ emptyTitle() || 'How can ' + agentName() + ' help today?' }}</h4>
+                <p>{{ emptySubtitle() }}</p>
+                @if (suggestedPrompts().length > 0) {
+                  <div class="suggested-prompts-grid">
+                    @for (sp of suggestedPrompts(); track sp.label) {
+                      <button type="button" class="suggested-prompt-card" (click)="useSuggestedPrompt(sp.prompt)">
+                        <strong>{{ sp.label }}</strong>
+                        @if (sp.description) {
+                          <span>{{ sp.description }}</span>
+                        }
+                      </button>
+                    }
+                  </div>
                 }
-                <span class="attachment-name">{{ file.name }}</span>
-                <button type="button" class="remove-attachment-btn" (click)="removeAttachment(file)">✕</button>
               </div>
             }
+
+            <div class="messages-list">
+              @for (msg of messages(); track msg.id; let isLast = $last) {
+                <div
+                  class="message-wrapper"
+                  [class.user-msg]="msg.role === 'user'"
+                  [class.assistant-msg]="msg.role === 'assistant'"
+                >
+                  <!-- Avatar -->
+                  @if (msg.role !== 'user') {
+                    <div class="msg-avatar" [style.background]="avatarBg()">
+                      @if (msg.avatarUrl || agentAvatarUrl()) {
+                        <img [src]="msg.avatarUrl || agentAvatarUrl()" [alt]="msg.senderName || agentName()" />
+                      } @else {
+                        <span>{{ getInitials(msg.senderName || agentName()) }}</span>
+                      }
+                    </div>
+                  }
+
+                  <!-- Content Area -->
+                  <div class="msg-bubble-container">
+                    <!-- Sender & Model Meta -->
+                    @if (msg.role !== 'user' && (showSenderNames() || msg.model)) {
+                      <div class="msg-sender-row">
+                        @if (showSenderNames()) {
+                          <span class="msg-sender">{{ msg.senderName || agentName() }}</span>
+                        }
+                        @if (msg.model) {
+                          <span class="msg-model-badge">{{ msg.model }}</span>
+                        }
+                      </div>
+                    }
+
+                    @if (msg.contextTags && msg.contextTags.length > 0) {
+                      <div class="context-tags-row">
+                        @for (tag of msg.contextTags; track tag.id) {
+                          <span class="context-chip">{{ '@' + tag.label }}</span>
+                        }
+                      </div>
+                    }
+
+                    <div class="msg-bubble">
+                      @if (msg.reasoning || msg.toolApproval || msg.artifact) {
+                        <ngx-ai-chat-message-extras
+                          [reasoning]="msg.reasoning"
+                          [toolApproval]="msg.toolApproval"
+                          [artifact]="resolvedConfig().allowArtifactPane ? msg.artifact : undefined"
+                          (toolDecision)="onToolDecision(msg, $event)"
+                          (openArtifact)="openArtifactPane($event)"
+                        />
+                      }
+
+                      @if (editingMessageId() === msg.id) {
+                        <div class="inline-edit-box">
+                          <textarea
+                            rows="2"
+                            class="inline-edit-textarea"
+                            [ngModel]="editingDraft()"
+                            (ngModelChange)="editingDraft.set($event)"
+                          ></textarea>
+                          <div class="inline-edit-actions">
+                            <button type="button" class="mini-pill-btn" (click)="cancelEditMessage()">Cancel</button>
+                            <button type="button" class="mini-pill-btn primary" (click)="saveEditMessage(msg)">
+                              Save &amp; Resend
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        <!-- Text Content -->
+                        <div class="msg-text">
+                          <span [innerHTML]="formatMessage(msg.content)"></span>
+                          @if (isStreaming() && isLast && msg.role === 'assistant') {
+                            <span class="streaming-cursor"></span>
+                          }
+                        </div>
+                      }
+
+                      <!-- Agent Steps (Accordion) -->
+                      @if (msg.steps && msg.steps.length > 0) {
+                        <ngx-ai-chat-message-extras [steps]="msg.steps" />
+                      }
+                    </div>
+
+                    <!-- Structured Cards (Carousel) -->
+                    @if (msg.cards && msg.cards.length > 0) {
+                      <div class="cards-carousel">
+                        @for (card of msg.cards; track card.title) {
+                          <div class="ai-carousel-card">
+                            @if (card.imageUrl) {
+                              <div class="card-img-container">
+                                <img [src]="card.imageUrl" [alt]="card.title" />
+                              </div>
+                            }
+                            <div class="card-body">
+                              <h4 class="card-title">{{ card.title }}</h4>
+                              @if (card.subtitle) {
+                                <h5 class="card-subtitle">{{ card.subtitle }}</h5>
+                              }
+                              @if (card.description) {
+                                <p class="card-description">{{ card.description }}</p>
+                              }
+                              @if (card.actions && card.actions.length > 0) {
+                                <div class="card-actions">
+                                  @for (act of card.actions; track act.label) {
+                                    <button
+                                      class="card-action-btn"
+                                      [class.btn-primary]="act.variant === 'primary'"
+                                      (click)="cardActionClick.emit(act)"
+                                    >
+                                      {{ act.label }}
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- Attachments inside message bubble -->
+                    @if (msg.attachments && msg.attachments.length > 0) {
+                      <div class="message-attachments-list">
+                        @for (att of msg.attachments; track att.name) {
+                          <a [href]="att.url" target="_blank" class="msg-attachment-item" download>
+                            @if (att.type.startsWith('image/')) {
+                              <div class="msg-attachment-img-preview">
+                                <img [src]="att.url" [alt]="att.name" />
+                              </div>
+                            } @else {
+                              <span class="msg-attachment-icon">📄</span>
+                            }
+                            <span class="msg-attachment-name" [title]="att.name">{{ att.name }}</span>
+                          </a>
+                        }
+                      </div>
+                    }
+
+                    <!-- Citations Row below bubble -->
+                    @if (msg.citations && msg.citations.length > 0) {
+                      <ngx-ai-chat-message-extras
+                        [citations]="msg.citations"
+                        (citationClick)="citationClick.emit($event)"
+                      />
+                    }
+
+                    <!-- Time & Feedback -->
+                    <div class="msg-meta-row">
+                      <div class="msg-meta-left">
+                        @if (resolvedConfig().showTimestamps) {
+                          <span class="msg-time">{{ msg.timestamp | date: 'shortTime' }}</span>
+                        }
+                        @if (resolvedConfig().showMetrics && msg.metrics; as metrics) {
+                          <span class="msg-telemetry">
+                            @if (metrics.tokens !== undefined) {
+                              {{ metrics.tokens }} tok
+                            }
+                            @if (metrics.latencyMs !== undefined) {
+                              · {{ (metrics.latencyMs / 1000).toFixed(2) }}s
+                            }
+                          </span>
+                        }
+                      </div>
+                      @if (
+                        msg.role === 'user' && resolvedConfig().showEditUserMessage && editingMessageId() !== msg.id
+                      ) {
+                        <div class="feedback-actions">
+                          <button
+                            type="button"
+                            class="feedback-tiny-btn msg-edit-btn"
+                            (click)="startEditMessage(msg)"
+                            title="Edit message"
+                          >
+                            ✎
+                          </button>
+                        </div>
+                      }
+                      @if (msg.role !== 'user') {
+                        <div class="feedback-actions">
+                          @if (resolvedConfig().showFeedback) {
+                            <button
+                              type="button"
+                              class="feedback-tiny-btn"
+                              [class.selected]="msgFeedbackMap[msg.id] === 'like'"
+                              (click)="onMessageRating(msg.id, 'like')"
+                              title="Helpful"
+                            >
+                              👍
+                            </button>
+                            <button
+                              type="button"
+                              class="feedback-tiny-btn"
+                              [class.selected]="msgFeedbackMap[msg.id] === 'dislike'"
+                              (click)="onMessageRating(msg.id, 'dislike')"
+                              title="Unhelpful"
+                            >
+                              👎
+                            </button>
+                          }
+                          @if (resolvedConfig().showCopy) {
+                            <button
+                              type="button"
+                              class="feedback-tiny-btn msg-copy-btn"
+                              (click)="copyFullMessage(msg)"
+                              [title]="copiedMessageId() === msg.id ? 'Copied!' : 'Copy response'"
+                            >
+                              {{ copiedMessageId() === msg.id ? '✓' : '📋' }}
+                            </button>
+                          }
+                          @if (resolvedConfig().showRegenerate) {
+                            <button
+                              type="button"
+                              class="feedback-tiny-btn msg-regen-btn"
+                              (click)="regenerateMessage.emit(msg)"
+                              title="Regenerate response"
+                            >
+                              ↻
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Typing Indicator -->
+              @if (isTyping()) {
+                <div class="message-wrapper assistant-msg">
+                  <div class="msg-avatar" [style.background]="avatarBg()">
+                    <span>{{ getInitials(agentName()) }}</span>
+                  </div>
+                  <div class="msg-bubble-container">
+                    <div class="msg-bubble typing-bubble">
+                      <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Quick Replies -->
+          @if (quickReplies() && quickReplies().length > 0) {
+            <div class="quick-replies-container">
+              <div class="quick-replies-list">
+                @for (reply of quickReplies(); track reply.value) {
+                  <button class="quick-reply-btn" (click)="quickReplyClick.emit(reply)">
+                    @if (reply.icon) {
+                      <span class="reply-icon">{{ reply.icon }}</span>
+                    }
+                    <span>{{ reply.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Chat Footer / Input -->
+          <div class="ngx-ai-chat-footer">
+            <!-- Slash Command Menu -->
+            @if (filteredSlashCommands().length > 0) {
+              <div class="slash-menu-popover" role="listbox">
+                @for (cmd of filteredSlashCommands(); track cmd.command; let i = $index) {
+                  <button
+                    type="button"
+                    class="slash-menu-item"
+                    [class.active]="slashActiveIndex() === i"
+                    (click)="applySlashCommand(cmd)"
+                  >
+                    <span class="slash-icon">{{ cmd.icon || '⚡' }}</span>
+                    <span class="slash-cmd">{{ cmd.command }}</span>
+                    <span class="slash-desc">{{ cmd.description || cmd.label }}</span>
+                  </button>
+                }
+              </div>
+            } @else if (filteredContextOptions().length > 0) {
+              <!-- @ Context Mention Popover -->
+              <div class="slash-menu-popover context-mention-popover" role="listbox">
+                @for (opt of filteredContextOptions(); track opt.id; let i = $index) {
+                  <button
+                    type="button"
+                    class="slash-menu-item"
+                    [class.active]="mentionActiveIndex() === i"
+                    (click)="applyContextMention(opt)"
+                  >
+                    <span class="slash-cmd">{{ '@' + opt.label }}</span>
+                    @if (opt.description || opt.kind) {
+                      <span class="slash-desc">{{ opt.description || opt.kind }}</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+
+            <!-- Selected Context Chips -->
+            @if (selectedContextTags().length > 0) {
+              <div class="composer-context-bar">
+                @for (tag of selectedContextTags(); track tag.id) {
+                  <span class="context-chip">
+                    {{ '@' + tag.label }}
+                    <button type="button" class="remove-attachment-btn" (click)="removeContextTag(tag.id)">✕</button>
+                  </span>
+                }
+              </div>
+            }
+
+            @if (attachmentError()) {
+              <div class="attachment-error-banner">
+                <span>{{ attachmentError() }}</span>
+                <button type="button" class="remove-attachment-btn" (click)="attachmentError.set('')">✕</button>
+              </div>
+            }
+
+            <!-- Attachment Previews -->
+            @if (attachedFiles().length > 0) {
+              <div class="attachments-preview-bar">
+                @for (file of attachedFiles(); track file.name) {
+                  <div class="attachment-preview-tag">
+                    @if (file.type.startsWith('image/')) {
+                      <img [src]="file.url" [alt]="file.name" class="attachment-thumb" />
+                    } @else {
+                      <span class="attachment-icon">📄</span>
+                    }
+                    <span class="attachment-name">{{ file.name }}</span>
+                    <button type="button" class="remove-attachment-btn" (click)="removeAttachment(file)">✕</button>
+                  </div>
+                }
+              </div>
+            }
+            <form (ngSubmit)="onSubmit()" class="input-form">
+              @if (resolvedConfig().showAttachments) {
+                <button
+                  type="button"
+                  class="attach-btn"
+                  (click)="fileInput.click()"
+                  title="Attach files"
+                  [disabled]="disabled()"
+                >
+                  <svg viewBox="0 0 24 24" class="svg-icon">
+                    <path
+                      d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5V5a4 4 0 0 0-8 0v12c0 3.86 3.14 7 7 7s7-3.14 7-7V6h-1.5z"
+                    />
+                  </svg>
+                </button>
+                <input
+                  #fileInput
+                  type="file"
+                  style="display: none"
+                  [accept]="resolvedConfig().acceptedFileTypes"
+                  (change)="onFileSelected($event)"
+                  multiple
+                />
+              }
+              @if (resolvedConfig().showVoiceButton) {
+                <button
+                  type="button"
+                  class="attach-btn"
+                  (click)="voiceInputClick.emit()"
+                  title="Voice input"
+                  [disabled]="disabled()"
+                >
+                  🎤
+                </button>
+              }
+              <textarea
+                rows="1"
+                class="chat-input"
+                [placeholder]="placeholder()"
+                [attr.maxlength]="resolvedConfig().maxLength > 0 ? resolvedConfig().maxLength : null"
+                [(ngModel)]="inputText"
+                (ngModelChange)="onComposerChange($event)"
+                (keydown)="onComposerKeyDown($event)"
+                name="messageText"
+                [disabled]="disabled()"
+                autocomplete="off"
+              ></textarea>
+              @if (resolvedConfig().showCharCount) {
+                <span class="char-counter">
+                  {{ inputText.length }}{{ resolvedConfig().maxLength > 0 ? '/' + resolvedConfig().maxLength : '' }}
+                </span>
+              }
+              @if (isStreaming() || isTyping()) {
+                <button type="button" class="stop-btn" (click)="stopGeneration.emit()" title="Stop generating">
+                  ■
+                </button>
+              }
+              <button
+                type="submit"
+                class="send-btn"
+                [disabled]="
+                  (!inputText.trim() && attachedFiles().length === 0 && selectedContextTags().length === 0) ||
+                  disabled()
+                "
+                title="Send message"
+              >
+                <svg viewBox="0 0 24 24" class="svg-icon"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        @if (resolvedConfig().allowArtifactPane && activeArtifact(); as art) {
+          <div class="artifact-split-panel">
+            <ngx-ai-chat-artifact-pane
+              [artifact]="art"
+              [dark]="theme() === 'dark'"
+              (closePane)="activeArtifact.set(null)"
+            />
           </div>
         }
-        <form (ngSubmit)="onSubmit()" class="input-form">
-          <button
-            type="button"
-            class="attach-btn"
-            (click)="fileInput.click()"
-            title="Attach files"
-            [disabled]="disabled()"
-          >
-            <svg viewBox="0 0 24 24" class="svg-icon">
-              <path
-                d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5V6H9v9.5c0 2.48 2.02 4.5 4.5 4.5s4.5-2.02 4.5-4.5V5a4 4 0 0 0-8 0v12c0 3.86 3.14 7 7 7s7-3.14 7-7V6h-1.5z"
-              />
-            </svg>
-          </button>
-          <input #fileInput type="file" style="display: none" (change)="onFileSelected($event)" multiple />
-          <input
-            type="text"
-            class="chat-input"
-            [placeholder]="placeholder()"
-            [(ngModel)]="inputText"
-            name="messageText"
-            [disabled]="disabled()"
-            autocomplete="off"
-          />
-          <button
-            type="submit"
-            class="send-btn"
-            [disabled]="(!inputText.trim() && attachedFiles().length === 0) || disabled()"
-            title="Send message"
-          >
-            <svg viewBox="0 0 24 24" class="svg-icon"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
-          </button>
-        </form>
       </div>
     </div>
   `,
@@ -568,144 +821,6 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
         margin: 0 4px;
       }
 
-      /* Agent Steps Accordion */
-      .agent-steps-container {
-        margin-top: 10px;
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        border-radius: 8px;
-        overflow: hidden;
-        background: rgba(255, 255, 255, 0.05);
-      }
-
-      .steps-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 12px;
-        background: rgba(148, 163, 184, 0.1);
-        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-      }
-
-      .steps-title-text {
-        font-size: 12px;
-        font-weight: 600;
-        opacity: 0.8;
-      }
-
-      .steps-badge {
-        font-size: 10px;
-        font-weight: 700;
-        background: rgba(148, 163, 184, 0.2);
-        padding: 2px 6px;
-        border-radius: 10px;
-      }
-
-      .steps-list {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .agent-step-item {
-        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      }
-
-      .agent-step-item:last-child {
-        border-bottom: none;
-      }
-
-      .step-summary {
-        display: flex;
-        align-items: center;
-        padding: 8px 12px;
-        cursor: pointer;
-        font-size: 12px;
-        gap: 8px;
-        transition: background-color 0.2s;
-      }
-
-      .step-summary:hover {
-        background: rgba(148, 163, 184, 0.05);
-      }
-
-      .step-status-icon {
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        font-weight: bold;
-        color: #fff;
-      }
-
-      .step-status-icon.success {
-        background: #10b981;
-      }
-
-      .step-status-icon.error {
-        background: #ef4444;
-      }
-
-      .step-status-icon.running {
-        background: #3b82f6;
-      }
-
-      .step-name {
-        flex: 1;
-        font-weight: 500;
-      }
-
-      .step-duration {
-        font-size: 10px;
-        opacity: 0.6;
-      }
-
-      .step-chevron {
-        font-size: 8px;
-        transition: transform 0.2s;
-        opacity: 0.5;
-      }
-
-      .step-chevron.expanded {
-        transform: rotate(180deg);
-      }
-
-      .step-details {
-        padding: 8px 12px;
-        background: rgba(0, 0, 0, 0.02);
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        border-top: 1px solid rgba(148, 163, 184, 0.05);
-      }
-
-      .step-detail-section {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .detail-label {
-        font-size: 10px;
-        font-weight: 600;
-        opacity: 0.6;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-      }
-
-      .detail-code {
-        margin: 0;
-        padding: 6px 10px;
-        background: rgba(0, 0, 0, 0.05);
-        border-radius: 4px;
-        font-family: monospace;
-        font-size: 11px;
-        overflow-x: auto;
-        white-space: pre-wrap;
-        max-height: 120px;
-      }
-
       /* Structured Response Carousel Cards */
       .cards-carousel {
         display: flex;
@@ -861,22 +976,6 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
         }
         50% {
           background-color: var(--ngx-ai-chat-primary, #3b82f6);
-        }
-      }
-
-      /* Spinner */
-      .spinner {
-        width: 10px;
-        height: 10px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: #fff;
-        animation: spin 1s ease-in-out infinite;
-      }
-
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
         }
       }
 
@@ -1261,7 +1360,220 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
         color: #60a5fa;
       }
 
+      /* Split Workspace & New UI Features */
+      .chat-workspace {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .chat-main-column {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+      }
+      .artifact-split-panel {
+        width: 45%;
+        min-width: 260px;
+        max-width: 520px;
+        height: 100%;
+      }
+      .status-streaming {
+        color: #4f46e5;
+        font-weight: 600;
+      }
+      .header-model-select {
+        border: 1px solid var(--ngx-ai-chat-border, #e2e8f0);
+        background: var(--ngx-ai-chat-bg, #ffffff);
+        color: var(--ngx-ai-header-text, #1e293b);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        outline: none;
+        cursor: pointer;
+      }
+      .chat-empty-state {
+        margin: auto;
+        text-align: center;
+        max-width: 480px;
+        padding: 24px 12px;
+      }
+      .empty-sparkle {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+      .chat-empty-state h4 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .chat-empty-state p {
+        margin: 0 0 16px;
+        font-size: 12.5px;
+        color: #64748b;
+      }
+      .suggested-prompts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 8px;
+      }
+      .suggested-prompt-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--ngx-ai-chat-border, #e2e8f0);
+        background: var(--ngx-ai-header-bg, #f8fafc);
+        color: inherit;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .suggested-prompt-card:hover {
+        border-color: #4f46e5;
+      }
+      .suggested-prompt-card span {
+        font-size: 11px;
+        color: #64748b;
+      }
+      .msg-sender-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .msg-model-badge {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.12);
+        color: #4f46e5;
+      }
+      .context-tags-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .context-chip {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.12);
+        color: #2563eb;
+      }
+      .msg-meta-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .msg-telemetry {
+        font-size: 10px;
+        color: #94a3b8;
+        font-family: monospace;
+      }
+      .ngx-ai-chat-footer {
+        position: relative;
+      }
+      .slash-menu-popover {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: calc(100% + 6px);
+        background: var(--ngx-ai-chat-bg, #ffffff);
+        border: 1px solid var(--ngx-ai-chat-border, #e2e8f0);
+        border-radius: 10px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        z-index: 30;
+      }
+      .slash-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+        font-size: 12px;
+      }
+      .slash-menu-item:hover,
+      .slash-menu-item.active {
+        background: rgba(79, 70, 229, 0.1);
+      }
+      .slash-cmd {
+        font-weight: 700;
+        color: #4f46e5;
+      }
+      .slash-desc {
+        color: #64748b;
+        font-size: 11px;
+      }
+      textarea.chat-input {
+        resize: none;
+        font-family: inherit;
+        line-height: 1.4;
+        max-height: 120px;
+      }
+      .stop-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        border: 1px solid #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        cursor: pointer;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      ::ng-deep .md-heading {
+        margin: 6px 0 4px;
+        font-weight: 700;
+        font-size: 14.5px;
+      }
+      ::ng-deep .md-li {
+        display: block;
+        padding-left: 12px;
+      }
+      ::ng-deep .md-link {
+        color: #3b82f6;
+        text-decoration: underline;
+      }
+
       /* Dark Mode specific overrides */
+      .dark-mode .header-model-select {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f8fafc;
+      }
+      .dark-mode .msg-model-badge,
+      .dark-mode .slash-cmd {
+        color: #a5b4fc;
+      }
+      .dark-mode .context-chip {
+        color: #93c5fd;
+      }
+      .dark-mode .suggested-prompt-card {
+        background: #0f172a;
+        border-color: #334155;
+      }
+      .dark-mode .slash-menu-popover {
+        background: #0f172a;
+        border-color: #334155;
+        color: #f8fafc;
+      }
       .dark-mode .attachments-preview-bar {
         border-bottom-color: var(--ngx-ai-chat-border, #334155);
         background: var(--ngx-ai-chat-bg, #1e293b);
@@ -1293,6 +1605,69 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
       .dark-mode .feedback-tiny-btn.selected {
         background: rgba(255, 255, 255, 0.15);
       }
+      .session-tokens-pill,
+      .char-counter {
+        font-size: 10.5px;
+        font-family: monospace;
+        color: #64748b;
+        white-space: nowrap;
+      }
+      .session-tokens-pill {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(79, 70, 229, 0.1);
+        color: #4f46e5;
+      }
+      .composer-context-bar,
+      .attachment-error-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--ngx-ai-chat-border, #e2e8f0);
+      }
+      .attachment-error-banner {
+        justify-content: space-between;
+        background: rgba(239, 68, 68, 0.08);
+        color: #dc2626;
+        font-size: 11.5px;
+      }
+      .inline-edit-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 220px;
+      }
+      .inline-edit-textarea {
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        padding: 6px 8px;
+        background: rgba(255, 255, 255, 0.15);
+        color: inherit;
+        font: inherit;
+        resize: vertical;
+      }
+      .inline-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .mini-pill-btn {
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: transparent;
+        color: inherit;
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .mini-pill-btn.primary {
+        background: #ffffff;
+        color: #2563eb;
+        font-weight: 600;
+      }
     `,
   ],
 })
@@ -1310,6 +1685,62 @@ export class AIChatComponent {
   disabled = input(false);
   quickReplies = input<QuickReply[]>([]);
   avatarBg = input('#4f46e5');
+  availableModels = input<string[]>([]);
+  selectedModel = model<string>('');
+  slashCommands = input<AISlashCommand[]>(DEFAULT_SLASH_COMMANDS);
+  contextOptions = input<AIContextOption[]>([]);
+  suggestedPrompts = input<{ label: string; prompt: string; description?: string }[]>([]);
+  emptyTitle = input('');
+  emptySubtitle = input('Type a prompt, use / for commands, @ for context, or drop files anywhere to attach context.');
+
+  // Unified configuration object + individual granular overrides
+  config = input<Partial<AIChatConfig>>({});
+  showHeader = input<boolean | undefined>(undefined);
+  showAttachments = input<boolean | undefined>(undefined);
+  showExport = input<boolean | undefined>(undefined);
+  showVoiceButton = input<boolean | undefined>(undefined);
+  showClear = input<boolean | undefined>(undefined);
+  showFeedback = input<boolean | undefined>(undefined);
+  showCopy = input<boolean | undefined>(undefined);
+  showRegenerate = input<boolean | undefined>(undefined);
+  showEditUserMessage = input<boolean | undefined>(undefined);
+  showMetrics = input<boolean | undefined>(undefined);
+  showTimestamps = input<boolean | undefined>(undefined);
+  showCharCount = input<boolean | undefined>(undefined);
+  enableDragDrop = input<boolean | undefined>(undefined);
+  submitOnEnter = input<boolean | undefined>(undefined);
+  acceptedFileTypes = input<string | undefined>(undefined);
+  maxAttachments = input<number | undefined>(undefined);
+  maxFileSizeBytes = input<number | undefined>(undefined);
+  maxLength = input<number | undefined>(undefined);
+  autoScroll = input<boolean | undefined>(undefined);
+  allowArtifactPane = input<boolean | undefined>(undefined);
+
+  resolvedConfig = computed<Required<AIChatConfig>>(() => {
+    const cfg = this.config();
+    return {
+      showHeader: this.showHeader() ?? cfg.showHeader ?? true,
+      showAttachments: this.showAttachments() ?? cfg.showAttachments ?? true,
+      showVoiceButton: this.showVoiceButton() ?? cfg.showVoiceButton ?? false,
+      showExport: this.showExport() ?? cfg.showExport ?? true,
+      showClear: this.showClear() ?? cfg.showClear ?? true,
+      showFeedback: this.showFeedback() ?? cfg.showFeedback ?? true,
+      showCopy: this.showCopy() ?? cfg.showCopy ?? true,
+      showRegenerate: this.showRegenerate() ?? cfg.showRegenerate ?? true,
+      showEditUserMessage: this.showEditUserMessage() ?? cfg.showEditUserMessage ?? true,
+      showMetrics: this.showMetrics() ?? cfg.showMetrics ?? true,
+      showTimestamps: this.showTimestamps() ?? cfg.showTimestamps ?? true,
+      showCharCount: this.showCharCount() ?? cfg.showCharCount ?? false,
+      enableDragDrop: this.enableDragDrop() ?? cfg.enableDragDrop ?? true,
+      submitOnEnter: this.submitOnEnter() ?? cfg.submitOnEnter ?? true,
+      acceptedFileTypes: this.acceptedFileTypes() ?? cfg.acceptedFileTypes ?? '*/*',
+      maxAttachments: this.maxAttachments() ?? cfg.maxAttachments ?? 10,
+      maxFileSizeBytes: this.maxFileSizeBytes() ?? cfg.maxFileSizeBytes ?? 25 * 1024 * 1024,
+      maxLength: this.maxLength() ?? cfg.maxLength ?? 4000,
+      autoScroll: this.autoScroll() ?? cfg.autoScroll ?? true,
+      allowArtifactPane: this.allowArtifactPane() ?? cfg.allowArtifactPane ?? true,
+    };
+  });
 
   sendMessage = output<string>();
   quickReplyClick = output<QuickReply>();
@@ -1320,13 +1751,50 @@ export class AIChatComponent {
   messageSent = output<{
     content: string;
     attachments: { name: string; url: string; type: string; size?: number }[];
+    contextTags?: AIContextOption[];
   }>();
+  editMessage = output<{ messageId: string; content: string }>();
+  stopGeneration = output<void>();
+  regenerateMessage = output<AIMessage>();
+  toolDecision = output<{ messageId: string; approval: AIToolApproval; decision: 'approved' | 'rejected' }>();
+  citationClick = output<AICitation>();
+  artifactOpen = output<AIArtifact>();
+  voiceInputClick = output<void>();
 
   chatBody = viewChild<ElementRef>('chatBody');
 
   inputText = '';
+  composerQuery = signal('');
+  slashActiveIndex = signal(0);
+  mentionActiveIndex = signal(0);
+  activeArtifact = signal<AIArtifact | null>(null);
+  copiedMessageId = signal<string | null>(null);
+  editingMessageId = signal<string | null>(null);
+  editingDraft = signal('');
+  attachmentError = signal('');
+  selectedContextTags = signal<AIContextOption[]>([]);
   attachedFiles = signal<{ name: string; type: string; size: number; url: string; rawFile: File }[]>([]);
   msgFeedbackMap: Record<string, 'like' | 'dislike'> = {};
+
+  sessionTokens = computed(() => this.messages().reduce((sum, m) => sum + (m.metrics?.tokens ?? 0), 0));
+
+  filteredSlashCommands = computed(() => {
+    const q = this.composerQuery().trim();
+    if (!q.startsWith('/') || q.includes(' ')) return [];
+    const lower = q.toLowerCase();
+    return this.slashCommands().filter(c => c.command.toLowerCase().startsWith(lower));
+  });
+
+  filteredContextOptions = computed(() => {
+    if (this.filteredSlashCommands().length > 0) return [];
+    const opts = this.contextOptions();
+    if (opts.length === 0) return [];
+    const match = this.composerQuery().match(/(?:^|\s)@([^\s]*)$/);
+    if (!match) return [];
+    const term = match[1].toLowerCase();
+    const chosen = new Set(this.selectedContextTags().map(t => t.id));
+    return opts.filter(o => !chosen.has(o.id) && o.label.toLowerCase().includes(term));
+  });
 
   isUserScrolledUp = signal(false);
   isDraggingOver = signal(false);
@@ -1358,7 +1826,7 @@ export class AIChatComponent {
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!this.disabled()) {
+    if (!this.disabled() && this.resolvedConfig().enableDragDrop) {
       this.isDraggingOver.set(true);
     }
   }
@@ -1373,7 +1841,7 @@ export class AIChatComponent {
     event.preventDefault();
     event.stopPropagation();
     this.isDraggingOver.set(false);
-    if (this.disabled()) return;
+    if (this.disabled() || !this.resolvedConfig().enableDragDrop) return;
     if (event.dataTransfer && event.dataTransfer.files.length > 0) {
       this.processFiles(Array.from(event.dataTransfer.files));
     }
@@ -1388,7 +1856,18 @@ export class AIChatComponent {
   }
 
   private processFiles(filesArray: File[]) {
+    const cfg = this.resolvedConfig();
+    this.attachmentError.set('');
     filesArray.forEach(file => {
+      if (this.attachedFiles().length >= cfg.maxAttachments) {
+        this.attachmentError.set(`Maximum ${cfg.maxAttachments} attachment(s) allowed.`);
+        return;
+      }
+      if (cfg.maxFileSizeBytes > 0 && file.size > cfg.maxFileSizeBytes) {
+        const maxMb = (cfg.maxFileSizeBytes / (1024 * 1024)).toFixed(1);
+        this.attachmentError.set(`"${file.name}" exceeds the ${maxMb} MB limit.`);
+        return;
+      }
       const fileUrl = URL.createObjectURL(file);
       const attachment = {
         name: file.name,
@@ -1426,13 +1905,16 @@ export class AIChatComponent {
     effect(() => {
       this.messages();
       this.isTyping();
-      this.scrollToBottom();
+      if (this.resolvedConfig().autoScroll) {
+        this.scrollToBottom();
+      }
     });
   }
 
   onSubmit(): void {
     const text = this.inputText.trim();
-    if (!text && this.attachedFiles().length === 0) return;
+    const tags = this.selectedContextTags();
+    if (!text && this.attachedFiles().length === 0 && tags.length === 0) return;
     if (this.disabled()) return;
 
     const attachmentsData = this.attachedFiles().map(f => ({
@@ -1443,11 +1925,154 @@ export class AIChatComponent {
     }));
 
     this.sendMessage.emit(text);
-    this.messageSent.emit({ content: text, attachments: attachmentsData });
+    this.messageSent.emit({ content: text, attachments: attachmentsData, contextTags: tags });
 
     this.attachedFiles.set([]);
+    this.selectedContextTags.set([]);
+    this.attachmentError.set('');
     this.inputText = '';
+    this.composerQuery.set('');
     this.scrollToBottom(true);
+  }
+
+  onComposerChange(value: string): void {
+    this.composerQuery.set(value || '');
+    this.slashActiveIndex.set(0);
+    this.mentionActiveIndex.set(0);
+  }
+
+  onComposerKeyDown(event: KeyboardEvent): void {
+    const cmds = this.filteredSlashCommands();
+    if (cmds.length > 0) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.slashActiveIndex.update(i => (i + 1) % cmds.length);
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.slashActiveIndex.update(i => (i - 1 + cmds.length) % cmds.length);
+        return;
+      }
+      if (event.key === 'Escape') {
+        this.composerQuery.set('');
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        this.applySlashCommand(cmds[this.slashActiveIndex()] ?? cmds[0]);
+        return;
+      }
+    }
+
+    const mentions = this.filteredContextOptions();
+    if (mentions.length > 0) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.mentionActiveIndex.update(i => (i + 1) % mentions.length);
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.mentionActiveIndex.update(i => (i - 1 + mentions.length) % mentions.length);
+        return;
+      }
+      if (event.key === 'Escape') {
+        this.composerQuery.set('');
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        this.applyContextMention(mentions[this.mentionActiveIndex()] ?? mentions[0]);
+        return;
+      }
+    }
+
+    const enterSubmits = this.resolvedConfig().submitOnEnter;
+    if (
+      event.key === 'Enter' &&
+      ((enterSubmits && !event.shiftKey) || (!enterSubmits && (event.ctrlKey || event.metaKey)))
+    ) {
+      event.preventDefault();
+      this.onSubmit();
+    }
+  }
+
+  applySlashCommand(cmd: AISlashCommand): void {
+    this.inputText = cmd.template ?? `${cmd.command} `;
+    this.composerQuery.set('');
+  }
+
+  applyContextMention(option: AIContextOption): void {
+    this.selectedContextTags.update(list => (list.some(t => t.id === option.id) ? list : [...list, option]));
+    this.inputText = this.inputText.replace(/(?:^|\s)@[^\s]*$/, match => (match.startsWith(' ') ? ' ' : ''));
+    this.composerQuery.set('');
+  }
+
+  removeContextTag(tagId: string): void {
+    this.selectedContextTags.update(list => list.filter(t => t.id !== tagId));
+  }
+
+  startEditMessage(msg: AIMessage): void {
+    this.editingMessageId.set(msg.id);
+    this.editingDraft.set(msg.content);
+  }
+
+  cancelEditMessage(): void {
+    this.editingMessageId.set(null);
+    this.editingDraft.set('');
+  }
+
+  saveEditMessage(msg: AIMessage): void {
+    const trimmed = this.editingDraft().trim();
+    if (trimmed) {
+      this.editMessage.emit({ messageId: msg.id, content: trimmed });
+    }
+    this.cancelEditMessage();
+  }
+
+  useSuggestedPrompt(promptText: string): void {
+    this.inputText = promptText;
+    this.onSubmit();
+  }
+
+  onToolDecision(msg: AIMessage, decision: 'approved' | 'rejected'): void {
+    if (!msg.toolApproval) return;
+    msg.toolApproval.status = decision;
+    this.toolDecision.emit({ messageId: msg.id, approval: msg.toolApproval, decision });
+  }
+
+  openArtifactPane(artifact: AIArtifact): void {
+    this.activeArtifact.set(artifact);
+    this.artifactOpen.emit(artifact);
+  }
+
+  copyFullMessage(msg: AIMessage): void {
+    navigator.clipboard?.writeText(msg.content).then(() => {
+      this.copiedMessageId.set(msg.id);
+      setTimeout(() => {
+        if (this.copiedMessageId() === msg.id) {
+          this.copiedMessageId.set(null);
+        }
+      }, 1800);
+    });
+  }
+
+  exportMarkdown(): void {
+    const lines = this.messages().map(
+      m =>
+        `### ${m.role === 'user' ? 'User' : m.senderName || this.agentName()} (${m.timestamp.toISOString()})\n\n${m.content}\n`
+    );
+    const md = lines.join('\n---\n\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ai-conversation.md';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   toggleStep(step: AgentStep): void {
@@ -1564,7 +2189,16 @@ export class AIChatComponent {
 
     const boldCount = (withoutInline.match(/\*\*/g) || []).length;
     const balancedBold = boldCount % 2 !== 0 ? `${withoutInline}**` : withoutInline;
-    let formatted = this.escapeHtml(balancedBold).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    let formatted = this.escapeHtml(balancedBold)
+      .replace(/^### (.+)$/gm, '<div class="md-heading">$1</div>')
+      .replace(/^## (.+)$/gm, '<div class="md-heading">$1</div>')
+      .replace(/^# (.+)$/gm, '<div class="md-heading">$1</div>')
+      .replace(/^- (.+)$/gm, '<span class="md-li">• $1</span>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a class="md-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
 
     const restorePattern = new RegExp(`${markerPrefix}(CODE|INLINE)_(\\d+)__`, 'g');
     formatted = formatted.replace(restorePattern, (_, kind: string, index: string) =>

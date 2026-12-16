@@ -14,6 +14,10 @@ import {
   AIModel,
   AIRagInspectorComponent,
   RAGSource,
+  AIChatConfig,
+  AIContextOption,
+  PromptModelOption,
+  PromptPreset,
 } from 'ngx-core-components/ai';
 
 @Component({
@@ -78,6 +82,22 @@ import {
                     class="control-input"
                   />
                 </label>
+                <label class="control-label">
+                  <input type="checkbox" [ngModel]="showChatMetrics()" (ngModelChange)="showChatMetrics.set($event)" />
+                  <span>Metrics</span>
+                </label>
+                <label class="control-label">
+                  <input
+                    type="checkbox"
+                    [ngModel]="showChatCharCount()"
+                    (ngModelChange)="showChatCharCount.set($event)"
+                  />
+                  <span>Char Count</span>
+                </label>
+                <label class="control-label">
+                  <input type="checkbox" [ngModel]="submitOnEnter()" (ngModelChange)="submitOnEnter.set($event)" />
+                  <span>Enter Sends</span>
+                </label>
               </div>
             </div>
             <div class="chat-container-wrap">
@@ -86,15 +106,27 @@ import {
                 [agentName]="agentName()"
                 [isOnline]="isOnline()"
                 [isTyping]="isTyping()"
+                [isStreaming]="isStreaming()"
+                [showSenderNames]="true"
+                [availableModels]="consoleModels"
+                [(selectedModel)]="consoleModel"
+                [contextOptions]="contextOptions"
+                [config]="chatConfig()"
+                [suggestedPrompts]="suggestedPrompts"
                 [theme]="chatTheme()"
                 [quickReplies]="replies()"
                 (sendMessage)="onSendMessage($event)"
+                (editMessage)="onEditMessage($event)"
                 (quickReplyClick)="onQuickReplyClick($event)"
                 (cardActionClick)="onCardActionClick($event)"
                 (clearHistory)="onClearHistory()"
                 (messageFeedback)="onMessageFeedback($event)"
                 (fileAttached)="onFileAttached($event)"
                 (messageSent)="onMessageSentWithFiles($event)"
+                (stopGeneration)="onStopGeneration()"
+                (regenerateMessage)="onRegenerateMessage($event)"
+                (toolDecision)="onToolDecision($event)"
+                (citationClick)="onCitationClick($event)"
               />
             </div>
           </div>
@@ -109,22 +141,25 @@ import {
 
             <div class="feature-bullets">
               <div class="bullet-item">
-                <div class="bullet-icon">⚙️</div>
+                <div class="bullet-icon">🧠</div>
                 <div>
-                  <strong>Collapsible Agent Steps:</strong> Render detailed nested logs of tool inputs, durations, and
-                  outputs directly inside the message bubble.
+                  <strong>Reasoning Traces &amp; Steps:</strong> Collapsible Thought Process accordions alongside nested
+                  tool execution logs.
                 </div>
               </div>
               <div class="bullet-item">
-                <div class="bullet-icon">▦</div>
+                <div class="bullet-icon">🛡️</div>
                 <div>
-                  <strong>Card Carousels (Decks):</strong> Return structured product offers, documents, or option arrays
-                  that scroll horizontally.
+                  <strong>Human-in-the-Loop Approvals:</strong> Approve or decline privileged tool executions inline
+                  before the agent continues.
                 </div>
               </div>
               <div class="bullet-item">
-                <div class="bullet-icon">⚡</div>
-                <div><strong>Quick Replies:</strong> Prompt user actions using interactive pills below the thread.</div>
+                <div class="bullet-icon">✨</div>
+                <div>
+                  <strong>Artifacts, Citations &amp; Slash Commands:</strong> Split-screen code/preview canvas, numbered
+                  source pills, and <code>/</code> command palette.
+                </div>
               </div>
             </div>
 
@@ -228,7 +263,14 @@ import {
           </div>
 
           <div class="studio-card-container">
-            <ngx-ai-prompt-editor [initialTemplate]="currentTemplate()" [initialSystem]="currentSystem()" />
+            <ngx-ai-prompt-editor
+              [initialTemplate]="currentTemplate()"
+              [initialSystem]="currentSystem()"
+              [initialVariables]="studioInitialVariables"
+              [models]="studioModels"
+              [presets]="studioPresets"
+              [theme]="demoCodeTheme()"
+            />
           </div>
         </div>
       }
@@ -435,6 +477,7 @@ import {
             <ngx-ai-rag-inspector
               [sources]="ragSources()"
               [theme]="demoCodeTheme()"
+              [highConfidenceThreshold]="0.85"
               [title]="'Retrieval Citations Inspector'"
             />
           </div>
@@ -1249,45 +1292,139 @@ function binarySearch(arr: number[], target: number): number {
   agentName = signal('Antigravity Core');
   isOnline = signal(true);
   isTyping = signal(false);
+  isStreaming = signal(false);
   chatTheme = signal<'light' | 'dark'>('light');
+  showChatMetrics = signal(true);
+  showChatCharCount = signal(true);
+  submitOnEnter = signal(true);
+  chatConfig = computed<AIChatConfig>(() => ({
+    showMetrics: this.showChatMetrics(),
+    showCharCount: this.showChatCharCount(),
+    submitOnEnter: this.submitOnEnter(),
+    maxLength: 2000,
+    maxAttachments: 5,
+  }));
+  contextOptions: AIContextOption[] = [
+    { id: 'ctx-grid', label: 'data-grid.component.ts', kind: 'file', description: 'Signals grid API' },
+    { id: 'ctx-sched', label: 'scheduler.component.ts', kind: 'file', description: 'Resource timeline' },
+    { id: 'ctx-rag', label: 'architecture-docs', kind: 'knowledge', description: 'Indexed library docs' },
+  ];
+  studioModels: PromptModelOption[] = [
+    { id: 'claude-3-7-sonnet', name: 'Claude 3.7 Sonnet', ratePer1k: 0.003, maxContext: 200000 },
+    { id: 'gemini-2-5-pro', name: 'Gemini 2.5 Pro', ratePer1k: 0.00125, maxContext: 1000000 },
+    { id: 'gpt-4o', name: 'GPT-4o', ratePer1k: 0.0025, maxContext: 128000 },
+    { id: 'local-llama-3', name: 'Local Llama 3.3 70B', ratePer1k: 0, maxContext: 128000 },
+  ];
+  studioInitialVariables: Record<string, string> = {
+    user_name: 'Engineering Lead',
+    product_name: 'ngx-core-components',
+    audience: 'Angular Enterprise Teams',
+  };
+  studioPresets: PromptPreset[] = [
+    {
+      id: 'preset-release',
+      name: 'Release Announcement',
+      system: 'You are a concise developer advocate.',
+      template: 'Draft release notes for {{product_name}} highlighting Signals support for {{audience}}.',
+      variables: { product_name: 'ngx-core-components', audience: 'Enterprise Angular Devs' },
+      model: 'claude-3-7-sonnet',
+      temperature: 0.4,
+    },
+    {
+      id: 'preset-rag',
+      name: 'RAG Grounding Check',
+      system: 'Answer strictly from provided citations. Return JSON.',
+      template: 'Verify claim "{{claim}}" against {{source_doc}}.',
+      variables: { claim: 'Zero UI runtime dependencies', source_doc: 'README.md' },
+      model: 'gemini-2-5-pro',
+      temperature: 0.1,
+    },
+  ];
+  consoleModels = ['claude-3-7-sonnet', 'gemini-2-5-pro', 'gpt-4o'];
+  consoleModel = signal('claude-3-7-sonnet');
+  private streamTimerId?: ReturnType<typeof setInterval>;
+
+  suggestedPrompts = [
+    {
+      label: 'Generate DataGrid Config',
+      prompt: '/code Generate a DataGrid config with Signals',
+      description: 'Opens interactive Artifact canvas',
+    },
+    {
+      label: 'Test HITL Tool Approval',
+      prompt: 'Deploy staging preview build',
+      description: 'Requires manual approve/reject step',
+    },
+    {
+      label: 'Simulate Agent Steps',
+      prompt: 'Test Agent Workflow Simulation',
+      description: 'Streams multi-step diagnostics',
+    },
+  ];
 
   messages = signal<AIMessage[]>([
     {
       id: '1',
       role: 'assistant',
-      content: 'Hello! I am your AI Agent console. Ask me to research components, evaluate schemas, or test layouts.',
+      content:
+        'Hello! I am your **Agentic AI Console**. Try typing `/` for slash commands, inspecting the thought trace below, or opening the interactive Artifact canvas.',
       timestamp: new Date(Date.now() - 3600000),
       senderName: 'Antigravity Core',
+      model: 'claude-3-7-sonnet',
     },
     {
       id: '2',
       role: 'user',
-      content: 'What components can I use for displaying a timeline of operations and dependencies?',
+      content: 'Show how to wire NgxSchedulerComponent in Day Resource Timeline mode.',
+      contextTags: [{ id: 'ctx-1', label: 'scheduler.component.ts' }],
       timestamp: new Date(Date.now() - 3500000),
     },
     {
       id: '3',
       role: 'assistant',
       content:
-        'I analyzed the library structure. Here is what I found:\n\nFor complex operations and dependencies, we have the high-performance **Gantt Chart** component. For simple indicators, you can use **Sparkline** or **ProgressBar**.',
+        "Here is a standalone **Signals-first** setup for vertical resource rows with horizontal hours:\n\n```typescript\nimport { SchedulerComponent } from 'ngx-core-components/views';\n\nconst viewMode = signal<'day'>('day');\n```\n\n- Pass `[resources]` in Day mode to render sticky team rows\n- Open the **Artifact Card** below for the complete template",
       timestamp: new Date(Date.now() - 3400000),
       senderName: 'Antigravity Core',
+      model: 'claude-3-7-sonnet',
+      metrics: { tokens: 342, latencyMs: 780 },
+      reasoning: {
+        summary: 'Verified Day Resource Timeline inputs and Signal bindings',
+        duration: '0.78s',
+        collapsed: true,
+        content:
+          '1. Checked views/scheduler/scheduler.component.ts public inputs.\n2. Confirmed isResourceTimelineView triggers when activeMode === "day" and resources.length > 0.',
+      },
+      artifact: {
+        id: 'art-scheduler-1',
+        title: 'team-scheduler.component.ts',
+        type: 'code',
+        language: 'typescript',
+        content:
+          "import { Component, signal } from '@angular/core';\nimport { SchedulerComponent, SchedulerResource } from 'ngx-core-components/views';\n\n@Component({\n  standalone: true,\n  imports: [SchedulerComponent],\n  template: `<ngx-scheduler [viewMode]=\"'day'\" [resources]=\"team\" [showWorkHoursOnly]=\"true\" />`,\n})\nexport class TeamSchedulerComponent {\n  team: SchedulerResource[] = [\n    { id: 'a1', name: 'Alice Vance', description: 'UX Designer' },\n    { id: 'b2', name: 'Bob Smith', description: 'Lead Dev' },\n  ];\n}",
+      },
+      citations: [
+        {
+          id: 'cit-1',
+          title: 'SchedulerComponent API Docs',
+          score: 0.96,
+          snippet: 'Inputs: events, currentDate, viewMode, resources, showWorkHoursOnly',
+        },
+        {
+          id: 'cit-2',
+          title: 'Angular Signals Guide',
+          score: 0.89,
+          snippet: 'Use computed() and input() for zero-zone reactive change detection.',
+        },
+      ],
       steps: [
         {
           id: 'step-1',
           name: 'Inspect Library Modules',
           status: 'success',
           duration: '340ms',
-          input: 'query: timeline components\npath: projects/ngx-core-components',
-          output: 'Found: gantt-chart, progress-bar, sparkline, stepper',
-        },
-        {
-          id: 'step-2',
-          name: 'Verify Dependencies Support',
-          status: 'success',
-          duration: '180ms',
-          input: 'target: GanttChartComponent\nproperty: dependencies',
-          output: 'Confirmed: Supports FinishToStart, StartToStart, FinishToFinish',
+          input: 'query: scheduler resource timeline\npath: projects/ngx-core-components/views',
+          output: 'Found: SchedulerComponent, SchedulerResourceTimelineComponent',
         },
       ],
       cards: [
@@ -1299,20 +1436,12 @@ function binarySearch(arr: number[], target: number): number {
           imageUrl: 'https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?auto=format&fit=crop&w=400&q=80',
           actions: [{ label: 'View Gantt Docs', value: 'view_gantt', variant: 'primary' }],
         },
-        {
-          title: 'Stepper Component',
-          subtitle: 'ngx-stepper',
-          description:
-            'A linear layout showing sequential operational phases with custom icons and complete validation hooks.',
-          imageUrl: 'https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=400&q=80',
-          actions: [{ label: 'View Stepper Docs', value: 'view_stepper', variant: 'secondary' }],
-        },
       ],
     },
   ]);
 
   replies = signal<QuickReply[]>([
-    { label: 'Show Gantt Configuration', value: 'show_gantt_config', icon: '📅' },
+    { label: 'Deploy Staging Preview (HITL)', value: 'hitl_deploy', icon: '🛡️' },
     { label: 'Test Agent Workflow Simulation', value: 'simulate_workflow', icon: '🤖' },
     { label: 'Clear Console Logs', value: 'clear_logs', icon: '🗑️' },
   ]);
@@ -1326,11 +1455,109 @@ function binarySearch(arr: number[], target: number): number {
     };
     this.messages.update(msgs => [...msgs, userMsg]);
 
-    if (content.toLowerCase().includes('simulate') || content.includes('simulate_workflow')) {
+    if (content.toLowerCase().includes('deploy') || content.toLowerCase().includes('hitl')) {
+      this.simulateHitlApproval();
+    } else if (content.toLowerCase().includes('simulate') || content.includes('simulate_workflow')) {
       this.simulateAgentWorkflow();
     } else {
-      this.simulateSimpleResponse(content);
+      this.simulateStreamingResponse(content);
     }
+  }
+
+  onStopGeneration(): void {
+    if (this.streamTimerId) {
+      clearInterval(this.streamTimerId);
+      this.streamTimerId = undefined;
+    }
+    this.isStreaming.set(false);
+    this.isTyping.set(false);
+  }
+
+  onRegenerateMessage(msg: AIMessage): void {
+    this.simulateStreamingResponse(`Regenerated insight for message "${msg.content.slice(0, 40)}..."`);
+  }
+
+  onEditMessage(evt: { messageId: string; content: string }): void {
+    this.messages.update(msgs => msgs.map(m => (m.id === evt.messageId ? { ...m, content: evt.content } : m)));
+    this.simulateStreamingResponse(evt.content);
+  }
+
+  onToolDecision(evt: { messageId: string; approval: any; decision: 'approved' | 'rejected' }): void {
+    this.messages.update(msgs =>
+      msgs.map(m =>
+        m.id === evt.messageId && m.toolApproval
+          ? { ...m, toolApproval: { ...m.toolApproval, status: evt.decision } }
+          : m
+      )
+    );
+    if (evt.decision === 'approved') {
+      this.simulateStreamingResponse('Staging preview deployed cleanly to preview-04.example.dev!');
+    }
+  }
+
+  onCitationClick(cit: { title: string }): void {
+    this.voiceLogs.update(logs => [...logs, `Opened citation: ${cit.title}`]);
+  }
+
+  private simulateHitlApproval(): void {
+    const msgId = `hitl-${Date.now()}`;
+    this.messages.update(msgs => [
+      ...msgs,
+      {
+        id: msgId,
+        role: 'assistant',
+        content: 'I prepared a staging deployment command. Please review and approve before execution:',
+        timestamp: new Date(),
+        senderName: this.agentName(),
+        model: this.consoleModel(),
+        toolApproval: {
+          id: 'tool-deploy-1',
+          toolName: 'deploy_preview_environment',
+          description: 'Builds demo bundle and publishes ephemeral staging URL',
+          parameters: '{\n  "target": "staging-preview",\n  "branch": "feature/ui-updates"\n}',
+          status: 'pending',
+        },
+      },
+    ]);
+  }
+
+  private simulateStreamingResponse(userQuery: string): void {
+    this.onStopGeneration();
+    const id = `stream-${Date.now()}`;
+    const fullText = `Analyzed **"${userQuery}"** using **${this.consoleModel()}**.\n\n- Streaming token output with live cursor\n- Zero external chart/UI dependencies\n\n\`\`\`typescript\nconst status = signal('ready');\n\`\`\``;
+    this.isStreaming.set(true);
+    this.messages.update(msgs => [
+      ...msgs,
+      {
+        id,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date(),
+        senderName: this.agentName(),
+        model: this.consoleModel(),
+      },
+    ]);
+
+    let cursor = 0;
+    this.streamTimerId = setInterval(() => {
+      cursor += 8;
+      const done = cursor >= fullText.length;
+      const chunk = fullText.slice(0, cursor);
+      this.messages.update(msgs =>
+        msgs.map(m =>
+          m.id === id
+            ? {
+                ...m,
+                content: chunk,
+                ...(done ? { metrics: { tokens: 128, latencyMs: 640 } } : {}),
+              }
+            : m
+        )
+      );
+      if (done) {
+        this.onStopGeneration();
+      }
+    }, 35);
   }
 
   onQuickReplyClick(reply: QuickReply): void {
@@ -1347,22 +1574,6 @@ function binarySearch(arr: number[], target: number): number {
 
   onClearHistory(): void {
     this.messages.set([]);
-  }
-
-  private simulateSimpleResponse(userQuery: string): void {
-    this.isTyping.set(true);
-
-    setTimeout(() => {
-      this.isTyping.set(false);
-      const assistantMsg: AIMessage = {
-        id: Date.now().toString(),
-        role: 'assistant',
-        content: `I received your query: "**${userQuery}**".\n\nI can run automated background operations, call external APIs, or execute scripts to resolve your request. Try clicking "**Test Agent Workflow Simulation**" below to see a live tool calling execution sequence!`,
-        timestamp: new Date(),
-        senderName: this.agentName(),
-      };
-      this.messages.update(msgs => [...msgs, assistantMsg]);
-    }, 1200);
   }
 
   private simulateAgentWorkflow(): void {

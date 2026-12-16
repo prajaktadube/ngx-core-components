@@ -66,4 +66,108 @@ describe('AIChatComponent', () => {
     expect(decodeURIComponent(copyBtn?.getAttribute('data-code') ?? '')).toBe(rawSnippet);
     expect(el.querySelector('pre code')?.innerHTML).not.toContain('token-kw">class</span>="token-str"');
   });
+
+  it('renders reasoning trace, HITL tool approval, citations, artifact split pane, and slash commands', () => {
+    const fixture = TestBed.createComponent(AIChatComponent);
+    const comp = fixture.componentInstance;
+    const toolSpy = spyOn(comp.toolDecision, 'emit');
+
+    fixture.componentRef.setInput('messages', [
+      {
+        id: 'm2',
+        role: 'assistant',
+        content: 'Ready to deploy [Docs](https://example.com) [Bad](javascript:alert(1))',
+        timestamp: new Date(),
+        model: 'claude-3-7-sonnet',
+        metrics: { tokens: 120, latencyMs: 500 },
+        reasoning: {
+          summary: 'Checked bundle health',
+          duration: '0.5s',
+          content: 'Verified entry points',
+          collapsed: false,
+        },
+        toolApproval: {
+          id: 't1',
+          toolName: 'deploy_build',
+          parameters: '{"env":"staging"}',
+          status: 'pending',
+        },
+        artifact: {
+          id: 'a1',
+          title: 'config.ts',
+          type: 'code',
+          language: 'typescript',
+          content: 'export const ok = true;',
+        },
+        citations: [{ id: 'c1', title: 'Deploy Spec', score: 0.92 }],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Checked bundle health');
+    expect(el.textContent).toContain('deploy_build');
+    expect(el.textContent).toContain('Deploy Spec');
+    expect(el.querySelectorAll('a.md-link').length).toBe(1);
+
+    (el.querySelector('.tool-btn.approve') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(toolSpy).toHaveBeenCalled();
+
+    (el.querySelector('.artifact-card-trigger') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('ngx-ai-chat-artifact-pane')).not.toBeNull();
+
+    comp.onComposerChange('/sum');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.slash-menu-item').length).toBe(1);
+  });
+
+  it('supports AIChatConfig visibility flags, @ context mentions, inline user edit, and attachment limits', () => {
+    const fixture = TestBed.createComponent(AIChatComponent);
+    const comp = fixture.componentInstance;
+    const editSpy = spyOn(comp.editMessage, 'emit');
+    const sentSpy = spyOn(comp.messageSent, 'emit');
+
+    fixture.componentRef.setInput('config', {
+      showHeader: false,
+      showCharCount: true,
+      maxLength: 500,
+      maxAttachments: 1,
+      showEditUserMessage: true,
+    });
+    fixture.componentRef.setInput('contextOptions', [
+      { id: 'ctx-1', label: 'schema.sql', kind: 'db', description: 'Database tables' },
+    ]);
+    fixture.componentRef.setInput('messages', [
+      { id: 'u1', role: 'user', content: 'Original prompt', timestamp: new Date() },
+    ]);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.ngx-ai-chat-header')).toBeNull();
+    expect(el.querySelector('.char-counter')).not.toBeNull();
+
+    comp.onComposerChange('Review @sch');
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.context-mention-popover .slash-menu-item').length).toBe(1);
+    (el.querySelector('.context-mention-popover .slash-menu-item') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(comp.selectedContextTags().length).toBe(1);
+
+    comp.inputText = 'Check indexes';
+    comp.onSubmit();
+    expect(sentSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        content: 'Check indexes',
+        contextTags: [{ id: 'ctx-1', label: 'schema.sql', kind: 'db', description: 'Database tables' }],
+      })
+    );
+
+    (el.querySelector('.msg-edit-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    comp.editingDraft.set('Updated prompt');
+    (el.querySelector('.inline-edit-actions .primary') as HTMLButtonElement).click();
+    expect(editSpy).toHaveBeenCalledWith({ messageId: 'u1', content: 'Updated prompt' });
+  });
 });
