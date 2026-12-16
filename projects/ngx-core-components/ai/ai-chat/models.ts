@@ -22,6 +22,84 @@ export interface AICard {
   actions?: AICardAction[];
 }
 
+export interface AIReasoningTrace {
+  summary?: string;
+  content: string;
+  duration?: string;
+  isThinking?: boolean;
+  collapsed?: boolean;
+}
+
+export interface AIToolApproval {
+  id: string;
+  toolName: string;
+  description?: string;
+  parameters?: string;
+  status: 'pending' | 'approved' | 'rejected';
+}
+
+export interface AICitation {
+  id: string;
+  label?: string;
+  title: string;
+  url?: string;
+  sourceType?: 'pdf' | 'docx' | 'txt' | 'csv' | 'web' | 'other';
+  score?: number;
+  snippet?: string;
+}
+
+export interface AIArtifact {
+  id: string;
+  title: string;
+  type: 'code' | 'markdown' | 'html' | 'json';
+  language?: string;
+  content: string;
+}
+
+export interface AISlashCommand {
+  command: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  template?: string;
+}
+
+export interface AIMessageMetrics {
+  tokens?: number;
+  latencyMs?: number;
+  cost?: string;
+}
+
+export interface AIContextOption {
+  id: string;
+  label: string;
+  kind?: string;
+  description?: string;
+}
+
+export interface AIChatConfig {
+  showHeader?: boolean;
+  showAttachments?: boolean;
+  showVoiceButton?: boolean;
+  showExport?: boolean;
+  showClear?: boolean;
+  showFeedback?: boolean;
+  showCopy?: boolean;
+  showRegenerate?: boolean;
+  showEditUserMessage?: boolean;
+  showMetrics?: boolean;
+  showTimestamps?: boolean;
+  showCharCount?: boolean;
+  enableDragDrop?: boolean;
+  submitOnEnter?: boolean;
+  acceptedFileTypes?: string;
+  maxAttachments?: number;
+  maxFileSizeBytes?: number;
+  maxLength?: number;
+  autoScroll?: boolean;
+  allowArtifactPane?: boolean;
+}
+
 export interface AIMessage {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -29,8 +107,15 @@ export interface AIMessage {
   timestamp: Date;
   senderName?: string;
   avatarUrl?: string;
+  model?: string;
+  metrics?: AIMessageMetrics;
+  reasoning?: AIReasoningTrace;
+  toolApproval?: AIToolApproval;
+  citations?: AICitation[];
+  artifact?: AIArtifact;
   steps?: AgentStep[];
   cards?: AICard[];
+  contextTags?: AIContextOption[];
   attachments?: { name: string; url: string; type: string; size?: number }[];
 }
 

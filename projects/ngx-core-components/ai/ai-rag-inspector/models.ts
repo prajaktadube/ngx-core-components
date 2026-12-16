@@ -7,9 +7,20 @@ export interface RAGSource {
   metadata?: {
     pageNumber?: number;
     filePath?: string;
+    url?: string;
     author?: string;
     publishDate?: string;
     chunkIndex?: number;
     [key: string]: any;
   };
+}
+
+export interface RAGInspectorConfig {
+  highConfidenceThreshold?: number;
+  showTelemetry?: boolean;
+  showFilters?: boolean;
+  showFeedback?: boolean;
+  showViewToggle?: boolean;
+  allowExclude?: boolean;
+  allowCopy?: boolean;
 }

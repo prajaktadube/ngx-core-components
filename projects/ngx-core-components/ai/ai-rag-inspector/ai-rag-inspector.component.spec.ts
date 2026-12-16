@@ -41,4 +41,61 @@ describe('AIRagInspectorComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  it('filters by type/threshold, computes retrieval telemetry, and excludes chunks from context', () => {
+    const fixture = TestBed.createComponent(AIRagInspectorComponent);
+    const component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('sources', [
+      { id: '1', title: 'Doc A.pdf', sourceType: 'pdf', score: 0.92, snippet: 'Alpha text content' },
+      { id: '2', title: 'Doc B.csv', sourceType: 'csv', score: 0.45, snippet: 'Beta text content' },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.filteredSources().length).toBe(2);
+    expect(component.highConfidenceCount()).toBe(1);
+
+    component.minScorePct.set(80);
+    fixture.detectChanges();
+    expect(component.filteredSources().length).toBe(1);
+
+    component.toggleExclude('1');
+    expect(component.isExcluded('1')).toBeTrue();
+    expect(component.activeContextTokens()).toBe(0);
+  });
+
+  it('supports configurable thresholds, visibility flags, filter reset, and includeAllSources', () => {
+    const fixture = TestBed.createComponent(AIRagInspectorComponent);
+    const component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('sources', [
+      {
+        id: '1',
+        title: 'Doc A.pdf',
+        sourceType: 'pdf',
+        score: 0.85,
+        snippet: 'Alpha',
+        metadata: { url: 'https://example.com/doc' },
+      },
+    ]);
+    fixture.componentRef.setInput('highConfidenceThreshold', 0.9);
+    fixture.componentRef.setInput('showViewToggle', false);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.view-mode-btn')).toBeNull();
+    expect(component.highConfidenceCount()).toBe(0);
+    expect(el.querySelector('a.external-link')?.getAttribute('href')).toBe('https://example.com/doc');
+
+    component.toggleExclude('1');
+    expect(component.excludedSourceIds()).toEqual(['1']);
+    component.includeAllSources();
+    expect(component.excludedSourceIds()).toEqual([]);
+
+    component.minScorePct.set(95);
+    fixture.detectChanges();
+    expect(component.filteredSources().length).toBe(0);
+    component.resetFilters();
+    expect(component.filteredSources().length).toBe(1);
+  });
 });
