@@ -3,6 +3,10 @@
 > Standalone Angular component library for data-rich applications, with interactive grids, native SVG charts, workflow views, and form controls.
 
 [![npm version](https://img.shields.io/npm/v/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
+[![npm downloads](https://img.shields.io/npm/dm/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
+[![npm provenance](https://img.shields.io/badge/provenance-SLSA-brightgreen?logo=npm)](https://www.npmjs.com/package/ngx-core-components)
+[![Snyk Package Health](https://snyk.io/advisor/npm-package/ngx-core-components/badge.svg)](https://snyk.io/advisor/npm-package/ngx-core-components)
+[![Known Vulnerabilities](https://img.shields.io/snyk/vulnerabilities/npm/ngx-core-components)](https://security.snyk.io/package/npm/ngx-core-components)
 [![CI](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml/badge.svg)](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml)
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/ngx-core-components)](https://bundlephobia.com/package/ngx-core-components)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -45,23 +49,23 @@ For design tokens and dark mode overrides, see [THEMING.md](THEMING.md).
 
 ## Components
 
-| Entry point | Summary |
-| --- | --- |
-| `ngx-core-components` | Primary entry (`TooltipDirective`, `PopoverComponent`, `NgxThemeService`, `provideNgxTheme`) plus re-exports |
-| `ngx-core-components/charts` | Native SVG charts (core, statistical, relational, financial, AI/ML, geospatial, and Gantt) |
-| `ngx-core-components/inputs` | Form controls, Currency/Phone/InlineEdit, pickers, Form Builder (repeaters, formulas, custom registry, JSON Schema import) |
-| `ngx-core-components/grid` | Data Grid (sort, filter, group, paginate, inline edit, `valueGetter`, `sizeColumnsToFit`, virtualization, export) and Pivot Grid |
-| `ngx-core-components/views` | Tree View, List View, Kanban, Timeline, Scheduler, Virtual List, Org Chart, Calendar, JSON Viewer |
-| `ngx-core-components/layout` | Card, Tab Strip, Accordion, Stepper, Splitter, Dashboard Layout, Carousel, Drawer |
-| `ngx-core-components/buttons` | Button, Button Group, Chip, Split Button, Dropdown Button, Speed Dial |
-| `ngx-core-components/feedback` | Badge, Progress Bar, Skeleton, Notification, Alert, Avatar, Stat Card, Countdown, Empty State, Feature Tour, Copy Button, `[ngxLoading]` |
-| `ngx-core-components/navigation` | App Shell, Breadcrumb, Menu, Command Palette, Context Menu, Back-to-Top, Paginator |
-| `ngx-core-components/dialog` | Programmatic `DialogService` (`confirm`, `prompt`), `NgxOverlayService`, and `DialogContainerComponent` |
-| `ngx-core-components/ai` | AI Chat, Chat Widget, Prompt Editor, Code Editor, Audio Wave, Model Compare, RAG Inspector, Form Copilot |
-| `ngx-core-components/barcodes` | QR Code and Code 128-B Barcode |
-| `ngx-core-components/i18n` | Translation provider, built-in locale presets (`es`, `fr`, `de`, `ja`, `ar`), and RTL helpers |
-| `ngx-core-components/testing` | Component test harnesses (`NgxComponentTestHarness`, Grid, Dropdown, DatePicker, Dialog, FormBuilder, Button, TextBox, TabStrip, etc.) |
-| `ngx-core-components/unstyled` | Headless ARIA behavior directives (Switch, Dropdown, Accordion, Tabs, Dialog) |
+| Entry point                      | Summary                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ngx-core-components`            | Primary entry (`TooltipDirective`, `PopoverComponent`, `NgxThemeService`, `provideNgxTheme`) plus re-exports                             |
+| `ngx-core-components/charts`     | Native SVG charts (core, statistical, relational, financial, AI/ML, geospatial, and Gantt)                                               |
+| `ngx-core-components/inputs`     | Form controls, Currency/Phone/InlineEdit, pickers, Form Builder (repeaters, formulas, custom registry, JSON Schema import)               |
+| `ngx-core-components/grid`       | Data Grid (sort, filter, group, paginate, inline edit, `valueGetter`, `sizeColumnsToFit`, virtualization, export) and Pivot Grid         |
+| `ngx-core-components/views`      | Tree View, List View, Kanban, Timeline, Scheduler, Virtual List, Org Chart, Calendar, JSON Viewer                                        |
+| `ngx-core-components/layout`     | Card, Tab Strip, Accordion, Stepper, Splitter, Dashboard Layout, Carousel, Drawer                                                        |
+| `ngx-core-components/buttons`    | Button, Button Group, Chip, Split Button, Dropdown Button, Speed Dial                                                                    |
+| `ngx-core-components/feedback`   | Badge, Progress Bar, Skeleton, Notification, Alert, Avatar, Stat Card, Countdown, Empty State, Feature Tour, Copy Button, `[ngxLoading]` |
+| `ngx-core-components/navigation` | App Shell, Breadcrumb, Menu, Command Palette, Context Menu, Back-to-Top, Paginator                                                       |
+| `ngx-core-components/dialog`     | Programmatic `DialogService` (`confirm`, `prompt`), `NgxOverlayService`, and `DialogContainerComponent`                                  |
+| `ngx-core-components/ai`         | AI Chat, Chat Widget, Prompt Editor, Code Editor, Audio Wave, Model Compare, RAG Inspector, Form Copilot                                 |
+| `ngx-core-components/barcodes`   | QR Code and Code 128-B Barcode                                                                                                           |
+| `ngx-core-components/i18n`       | Translation provider, built-in locale presets (`es`, `fr`, `de`, `ja`, `ar`), and RTL helpers                                            |
+| `ngx-core-components/testing`    | Component test harnesses (`NgxComponentTestHarness`, Grid, Dropdown, DatePicker, Dialog, FormBuilder, Button, TextBox, TabStrip, etc.)   |
+| `ngx-core-components/unstyled`   | Headless ARIA behavior directives (Switch, Dropdown, Accordion, Tabs, Dialog)                                                            |
 
 ## Documentation
 

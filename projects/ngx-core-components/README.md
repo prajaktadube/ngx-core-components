@@ -3,7 +3,12 @@
 > Angular 19–21 standalone UI component library built with Signals and `OnPush` change detection — including Data Grid, Gantt Chart, native SVG charts, workflow views, AI components, and form controls.
 
 [![npm version](https://img.shields.io/npm/v/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
+[![npm downloads](https://img.shields.io/npm/dm/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
+[![npm provenance](https://img.shields.io/badge/provenance-SLSA-brightgreen?logo=npm)](https://www.npmjs.com/package/ngx-core-components)
+[![Snyk Package Health](https://snyk.io/advisor/npm-package/ngx-core-components/badge.svg)](https://snyk.io/advisor/npm-package/ngx-core-components)
+[![Known Vulnerabilities](https://img.shields.io/snyk/vulnerabilities/npm/ngx-core-components)](https://security.snyk.io/package/npm/ngx-core-components)
 [![CI](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml/badge.svg)](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml)
+[![Bundle Size](https://img.shields.io/bundlephobia/minzip/ngx-core-components)](https://bundlephobia.com/package/ngx-core-components)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/prajaktadube/ngx-core-components/blob/main/LICENSE)
 [![StackBlitz](https://img.shields.io/badge/StackBlitz-Try_It_Live-blue?logo=stackblitz)](https://stackblitz.com/github/prajaktadube/ngx-core-components?file=projects%2Fdemo%2Fsrc%2Fapp%2Fapp.component.ts)
 
