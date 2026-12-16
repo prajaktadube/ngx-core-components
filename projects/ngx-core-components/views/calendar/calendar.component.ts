@@ -5,6 +5,7 @@ import {
   signal,
   computed,
   model,
+  inject,
   ContentChild,
   TemplateRef,
   ElementRef,
@@ -13,6 +14,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 
 export interface CalendarEvent {
   id?: string;
@@ -42,50 +44,110 @@ export interface CalendarCell {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ngx-calendar-container" role="application" aria-label="Interactive Calendar">
+    <div
+      class="ngx-calendar-container"
+      [class.dark]="theme() === 'dark'"
+      role="application"
+      [attr.aria-label]="i18n.views?.calendarLabel || 'Interactive Calendar'"
+      (click)="closeOverflow()"
+      (keydown.escape)="closeOverflow()"
+    >
       <!-- HEADER -->
       <div class="ngx-calendar-header">
-        <h2 class="ngx-calendar-title" aria-live="polite">
-          @if (currentView() === 'month') {
-            <button class="ngx-calendar-title-link" (click)="setView('month-picker')" type="button">
-              {{ monthLabel() }}
-            </button>
-          } @else if (currentView() === 'month-picker') {
-            <button class="ngx-calendar-title-link" (click)="setView('year-picker')" type="button">
-              {{ activeMonthDate().getFullYear() }}
-            </button>
-          } @else {
-            <span class="ngx-calendar-title-static"> Select Year </span>
-          }
-        </h2>
-        <div class="ngx-calendar-actions">
-          @if (currentView() === 'month') {
-            <button class="ngx-cal-btn prev-btn" (click)="prevMonth()" type="button" aria-label="Previous Month">
-              ‹
-            </button>
-            <button class="ngx-cal-btn today-btn" (click)="goToToday()" type="button" aria-label="Go to Today">
-              Today
-            </button>
-            <button class="ngx-cal-btn next-btn" (click)="nextMonth()" type="button" aria-label="Next Month">›</button>
-          } @else if (currentView() === 'month-picker') {
-            <button class="ngx-cal-btn prev-btn" (click)="changeYear(-1)" type="button" aria-label="Previous Year">
-              ‹
-            </button>
-            <button class="ngx-cal-btn back-btn" (click)="setView('month')" type="button">Back</button>
-            <button class="ngx-cal-btn next-btn" (click)="changeYear(1)" type="button" aria-label="Next Year">›</button>
-          } @else {
-            <button
-              class="ngx-cal-btn prev-btn"
-              (click)="changeYearRange(-12)"
-              type="button"
-              aria-label="Previous Years"
-            >
-              ‹
-            </button>
-            <button class="ngx-cal-btn back-btn" (click)="setView('month-picker')" type="button">Back</button>
-            <button class="ngx-cal-btn next-btn" (click)="changeYearRange(12)" type="button" aria-label="Next Years">
-              ›
-            </button>
+        <div class="header-title-wrap">
+          <div class="ngx-calendar-actions nav-buttons-group">
+            @if (currentView() === 'month') {
+              <button
+                class="ngx-cal-btn prev-btn"
+                (click)="$event.stopPropagation(); prevMonth()"
+                type="button"
+                [attr.aria-label]="i18n.views?.previousMonth || 'Previous Month'"
+              >
+                ‹
+              </button>
+              <button
+                class="ngx-cal-btn today-btn"
+                (click)="$event.stopPropagation(); goToToday()"
+                type="button"
+                [attr.aria-label]="i18n.datePicker.today"
+              >
+                {{ i18n.datePicker.today }}
+              </button>
+              <button
+                class="ngx-cal-btn next-btn"
+                (click)="$event.stopPropagation(); nextMonth()"
+                type="button"
+                [attr.aria-label]="i18n.views?.nextMonth || 'Next Month'"
+              >
+                ›
+              </button>
+            } @else if (currentView() === 'month-picker') {
+              <button
+                class="ngx-cal-btn prev-btn"
+                (click)="$event.stopPropagation(); changeYear(-1)"
+                type="button"
+                [attr.aria-label]="i18n.views?.previousYear || 'Previous Year'"
+              >
+                ‹
+              </button>
+              <button class="ngx-cal-btn back-btn" (click)="$event.stopPropagation(); setView('month')" type="button">
+                {{ i18n.views?.back || 'Back' }}
+              </button>
+              <button
+                class="ngx-cal-btn next-btn"
+                (click)="$event.stopPropagation(); changeYear(1)"
+                type="button"
+                [attr.aria-label]="i18n.views?.nextYear || 'Next Year'"
+              >
+                ›
+              </button>
+            } @else {
+              <button
+                class="ngx-cal-btn prev-btn"
+                (click)="$event.stopPropagation(); changeYearRange(-12)"
+                type="button"
+                aria-label="Previous Years"
+              >
+                ‹
+              </button>
+              <button
+                class="ngx-cal-btn back-btn"
+                (click)="$event.stopPropagation(); setView('month-picker')"
+                type="button"
+              >
+                {{ i18n.views?.back || 'Back' }}
+              </button>
+              <button
+                class="ngx-cal-btn next-btn"
+                (click)="$event.stopPropagation(); changeYearRange(12)"
+                type="button"
+                aria-label="Next Years"
+              >
+                ›
+              </button>
+            }
+          </div>
+
+          <h2 class="ngx-calendar-title" aria-live="polite">
+            @if (currentView() === 'month') {
+              <button class="ngx-calendar-title-link" (click)="setView('month-picker')" type="button">
+                <span>{{ monthLabel() }}</span>
+                <span class="title-caret" aria-hidden="true">▾</span>
+              </button>
+            } @else if (currentView() === 'month-picker') {
+              <button class="ngx-calendar-title-link" (click)="setView('year-picker')" type="button">
+                <span>{{ activeMonthDate().getFullYear() }}</span>
+                <span class="title-caret" aria-hidden="true">▾</span>
+              </button>
+            } @else {
+              <span class="ngx-calendar-title-static">{{ i18n.views?.selectYear || 'Select Year' }}</span>
+            }
+          </h2>
+        </div>
+
+        <div class="header-view-meta">
+          @if (currentMonthEventCount() > 0 && currentView() === 'month') {
+            <span class="month-event-badge">{{ currentMonthEventCount() }} events</span>
           }
         </div>
       </div>
@@ -97,9 +159,9 @@ export interface CalendarCell {
           <div class="ngx-calendar-grid" role="grid" [attr.aria-label]="monthLabel()">
             <!-- WEEKDAYS HEADER -->
             <div class="ngx-calendar-row weekdays-row" role="row">
-              @for (day of weekDays(); track day) {
-                <div class="ngx-calendar-weekday" role="columnheader" [attr.aria-label]="day">
-                  {{ day.slice(0, 3) }}
+              @for (day of shortWeekDays(); track $index) {
+                <div class="ngx-calendar-weekday" role="columnheader" [attr.aria-label]="weekDays()[$index]">
+                  {{ day }}
                 </div>
               }
             </div>
@@ -127,7 +189,7 @@ export interface CalendarCell {
                       [attr.aria-disabled]="cell.isDisabled"
                       [attr.aria-label]="cell.date | date: 'longDate'"
                       [attr.tabindex]="cell.isFocused && !readonly() && !cell.isDisabled ? '0' : '-1'"
-                      (click)="selectCell(cell)"
+                      (click)="$event.stopPropagation(); selectCell(cell)"
                       (keydown)="onCellKeyDown($event, cell)"
                     >
                       <!-- Cell Header (Day Number) -->
@@ -145,7 +207,7 @@ export interface CalendarCell {
                             *ngTemplateOutlet="dayTemplate()!; context: { $implicit: cell.date, events: cell.events }"
                           ></ng-container>
                         } @else {
-                          @for (event of cell.events.slice(0, 3); track event.title) {
+                          @for (event of cell.events.slice(0, maxEventsPerCell()); track event.title + $index) {
                             <div
                               class="calendar-event-pill"
                               role="button"
@@ -156,14 +218,57 @@ export interface CalendarCell {
                               (keydown.enter)="onEventClick($event, event)"
                               (keydown.space)="$event.preventDefault(); onEventClick($event, event)"
                             >
-                              {{ event.title }}
+                              <span
+                                class="event-color-dot"
+                                [style.background-color]="event.color || '#4f46e5'"
+                                aria-hidden="true"
+                              ></span>
+                              <span class="event-pill-text">{{ event.title }}</span>
                             </div>
                           }
-                          @if (cell.events.length > 3) {
-                            <div class="events-overflow-indicator">+{{ cell.events.length - 3 }} more</div>
+                          @if (cell.events.length > maxEventsPerCell()) {
+                            <button
+                              type="button"
+                              class="events-overflow-indicator"
+                              (click)="toggleOverflow($event, cell.date)"
+                            >
+                              +{{ cell.events.length - maxEventsPerCell() }} more
+                            </button>
                           }
                         }
                       </div>
+
+                      <!-- Day Events Overflow Popover (Scheduler Parity) -->
+                      @if (overflowCellKey() === cellKey(cell.date)) {
+                        <div
+                          class="calendar-events-popover"
+                          role="dialog"
+                          tabindex="-1"
+                          [attr.aria-label]="cell.date | date: 'mediumDate'"
+                          (click)="$event.stopPropagation()"
+                          (keydown.escape)="$event.stopPropagation(); closeOverflow()"
+                        >
+                          <div class="popover-header">
+                            <span class="popover-date">{{ cell.date | date: 'EEE, MMM d' }}</span>
+                            <button type="button" class="popover-close" aria-label="Close" (click)="closeOverflow()">
+                              ×
+                            </button>
+                          </div>
+                          <div class="popover-body">
+                            @for (ev of cell.events; track ev.title + $index) {
+                              <button
+                                type="button"
+                                class="calendar-event-pill popover-event-btn"
+                                [style.border-left-color]="ev.color || '#4f46e5'"
+                                (click)="onEventClick($event, ev)"
+                              >
+                                <span class="event-color-dot" [style.background-color]="ev.color || '#4f46e5'"></span>
+                                <span class="event-pill-text">{{ ev.title }}</span>
+                              </button>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
                   }
                 </div>
@@ -175,14 +280,14 @@ export interface CalendarCell {
         <!-- MONTH PICKER GRID -->
         @if (currentView() === 'month-picker') {
           <div class="ngx-calendar-picker-grid month-picker-grid">
-            @for (month of monthsList(); track $index) {
+            @for (month of shortMonthsList(); track $index) {
               <button
                 class="ngx-picker-item"
                 [class.active]="isCurrentActiveMonth($index)"
                 (click)="selectMonth($index)"
                 type="button"
               >
-                {{ month.slice(0, 3) }}
+                {{ month }}
               </button>
             }
           </div>
@@ -211,39 +316,40 @@ export interface CalendarCell {
       :host {
         display: block;
         width: 100%;
-        --ngx-calendar-border: #cbd5e1;
+        --ngx-calendar-border: #e2e8f0;
         --ngx-calendar-bg: #ffffff;
         --ngx-calendar-header-bg: #f8fafc;
         --ngx-calendar-text: #0f172a;
         --ngx-calendar-text-muted: #64748b;
         --ngx-calendar-cell-other-bg: #f8fafc;
-        --ngx-calendar-hover-bg: #f1f5f9;
+        --ngx-calendar-hover-bg: rgba(79, 70, 229, 0.04);
         --ngx-calendar-focus-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
         --ngx-calendar-active-color: #4f46e5;
-        --ngx-calendar-selected-bg: rgba(79, 70, 229, 0.05);
+        --ngx-calendar-selected-bg: rgba(79, 70, 229, 0.07);
         --ngx-calendar-selected-border: #4f46e5;
 
         --event-pill-bg: #f1f5f9;
-        --event-pill-text: #334155;
+        --event-pill-text: #1e293b;
       }
 
       :host-context(body.dark),
       :host-context(.dark),
-      :host-context(.dark-theme) {
+      :host-context(.dark-theme),
+      .ngx-calendar-container.dark {
         --ngx-calendar-border: #334155;
         --ngx-calendar-bg: #0f172a;
         --ngx-calendar-header-bg: #1e293b;
         --ngx-calendar-text: #f8fafc;
         --ngx-calendar-text-muted: #94a3b8;
-        --ngx-calendar-cell-other-bg: #0b0f19;
-        --ngx-calendar-hover-bg: #1e293b;
+        --ngx-calendar-cell-other-bg: #0b1120;
+        --ngx-calendar-hover-bg: rgba(129, 140, 248, 0.08);
         --ngx-calendar-focus-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
         --ngx-calendar-active-color: #818cf8;
-        --ngx-calendar-selected-bg: rgba(129, 140, 248, 0.08);
+        --ngx-calendar-selected-bg: rgba(129, 140, 248, 0.14);
         --ngx-calendar-selected-border: #818cf8;
 
         --event-pill-bg: #1e293b;
-        --event-pill-text: #cbd5e1;
+        --event-pill-text: #e2e8f0;
       }
 
       .ngx-calendar-container {
@@ -253,27 +359,60 @@ export interface CalendarCell {
         border-radius: 12px;
         background: var(--ngx-calendar-bg);
         color: var(--ngx-calendar-text);
-        font-family: inherit;
+        font-family: var(--ngx-font-family, system-ui, -apple-system, sans-serif);
         overflow: hidden;
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-md, 0 4px 20px -2px rgba(0, 0, 0, 0.06));
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       }
 
-      /* HEADER */
+      /* HEADER (Scheduler Toolbar Parity) */
       .ngx-calendar-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 24px;
+        padding: 12px 18px;
         background: var(--ngx-calendar-header-bg);
         border-bottom: 1px solid var(--ngx-calendar-border);
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .header-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .nav-buttons-group {
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--ngx-calendar-border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--ngx-calendar-bg);
+        gap: 0 !important;
       }
 
       .ngx-calendar-title {
         margin: 0;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.2px;
+      }
+
+      .title-caret {
+        font-size: 11px;
+        margin-left: 5px;
+        opacity: 0.65;
+      }
+
+      .month-event-badge {
+        font-size: 11px;
+        font-weight: 650;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--ngx-calendar-selected-bg);
+        color: var(--ngx-calendar-active-color);
       }
 
       .ngx-calendar-title-link {
@@ -308,23 +447,28 @@ export interface CalendarCell {
 
       .ngx-cal-btn {
         background: var(--ngx-calendar-bg);
-        border: 1px solid var(--ngx-calendar-border);
-        border-radius: 8px;
+        border: none;
+        border-right: 1px solid var(--ngx-calendar-border);
         color: var(--ngx-calendar-text);
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
-        padding: 6px 12px;
+        height: 32px;
+        padding: 0 12px;
         cursor: pointer;
         font-family: inherit;
-        transition: all 0.2s ease;
+        transition:
+          background 0.15s,
+          color 0.15s;
         display: inline-flex;
         align-items: center;
         justify-content: center;
       }
+      .ngx-cal-btn:last-child {
+        border-right: none;
+      }
 
       .ngx-cal-btn:hover {
         background: var(--ngx-calendar-hover-bg);
-        border-color: var(--ngx-calendar-active-color);
         color: var(--ngx-calendar-active-color);
       }
 
@@ -530,18 +674,32 @@ export interface CalendarCell {
 
       .calendar-event-pill {
         font-size: 11px;
-        font-weight: 550;
+        font-weight: 600;
         padding: 3px 6px;
-        border-radius: 4px;
+        border-radius: 5px;
         border-left: 3px solid #4f46e5;
         background: var(--event-pill-bg);
         color: var(--event-pill-text);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
         transition:
           transform 0.15s ease,
           background-color 0.15s ease;
+      }
+
+      .event-color-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .event-pill-text {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
       }
 
       .calendar-event-pill:hover {
@@ -550,11 +708,75 @@ export interface CalendarCell {
       }
 
       .events-overflow-indicator {
+        background: var(--ngx-calendar-selected-bg);
+        color: var(--ngx-calendar-active-color);
+        border: none;
+        border-radius: 4px;
         font-size: 10px;
         font-weight: 700;
-        color: var(--ngx-calendar-active-color);
-        padding-left: 6px;
+        padding: 2px 6px;
         margin-top: 2px;
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+      }
+
+      .calendar-events-popover {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        background: var(--ngx-calendar-bg);
+        border: 1px solid var(--ngx-calendar-border);
+        border-radius: 10px;
+        box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.2);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        min-width: 185px;
+        max-width: 240px;
+      }
+      .ngx-calendar-cell:nth-child(7n) .calendar-events-popover,
+      .ngx-calendar-cell:nth-child(7n-1) .calendar-events-popover {
+        left: auto;
+        right: 6px;
+      }
+      .popover-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--ngx-calendar-border);
+        padding-bottom: 4px;
+      }
+      .popover-date {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ngx-calendar-text-muted);
+      }
+      .popover-close {
+        background: none;
+        border: none;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ngx-calendar-text-muted);
+        cursor: pointer;
+        line-height: 1;
+        padding: 0 2px;
+      }
+      .popover-body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-height: 180px;
+        overflow-y: auto;
+      }
+      .popover-event-btn {
+        border-top: none;
+        border-right: none;
+        border-bottom: none;
+        text-align: left;
+        width: 100%;
       }
 
       /* PICKER GRID */
@@ -642,6 +864,8 @@ export interface CalendarCell {
   ],
 })
 export class CalendarComponent {
+  readonly i18n = inject(NGX_CORE_I18N);
+
   value = model<Date | null>(null);
   rangeStart = model<Date | null>(null);
   rangeEnd = model<Date | null>(null);
@@ -650,6 +874,9 @@ export class CalendarComponent {
   selectionMode = input<'single' | 'range'>('single');
   min = input<Date | string | null>(null);
   max = input<Date | string | null>(null);
+  theme = input<'light' | 'dark'>('light');
+  firstDayOfWeek = input<0 | 1>(0);
+  maxEventsPerCell = input<number>(3);
 
   // Content Projection for custom cell
   @ContentChild('dayTemplate') dayTemplateSignal?: TemplateRef<{ $implicit: Date; events: CalendarEvent[] }>;
@@ -660,36 +887,43 @@ export class CalendarComponent {
   focusedDate = signal<Date>(new Date());
   currentView = signal<'month' | 'month-picker' | 'year-picker'>('month');
   yearPickerStart = signal<number>(new Date().getFullYear() - 5);
+  overflowCellKey = signal<string | null>(null);
 
   dateSelect = output<Date>();
   rangeSelect = output<{ start: Date | null; end: Date | null }>();
   monthChange = output<{ year: number; month: number }>();
   eventClick = output<CalendarEvent>();
 
-  weekDays = signal<string[]>(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+  weekDays = computed(() => {
+    const base = this.i18n.datePicker.weekdays;
+    const offset = this.firstDayOfWeek();
+    return [...base.slice(offset), ...base.slice(0, offset)];
+  });
 
-  monthsList = signal<string[]>([
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ]);
+  shortWeekDays = computed(() => {
+    const base = this.i18n.datePicker.shortWeekdays;
+    const offset = this.firstDayOfWeek();
+    return [...base.slice(offset), ...base.slice(0, offset)];
+  });
+
+  monthsList = computed(() => this.i18n.datePicker.months);
+  shortMonthsList = computed(() => this.i18n.datePicker.shortMonths);
 
   @ViewChildren('cellEl') cellElements!: QueryList<ElementRef<HTMLDivElement>>;
 
   monthLabel = computed(() => {
-    return this.activeMonthDate().toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-    });
+    const active = this.activeMonthDate();
+    return `${this.monthsList()[active.getMonth()]} ${active.getFullYear()}`;
+  });
+
+  currentMonthEventCount = computed(() => {
+    const active = this.activeMonthDate();
+    const y = active.getFullYear();
+    const m = active.getMonth();
+    return this.events().filter(e => {
+      const d = typeof e.date === 'string' ? new Date(e.date) : e.date;
+      return d.getFullYear() === y && d.getMonth() === m;
+    }).length;
   });
 
   yearPickerYears = computed(() => {
@@ -704,7 +938,7 @@ export class CalendarComponent {
     const month = activeDate.getMonth();
 
     const firstDay = new Date(year, month, 1);
-    const startDayOfWeek = firstDay.getDay();
+    const startDayOfWeek = (firstDay.getDay() - this.firstDayOfWeek() + 7) % 7;
     const totalDays = new Date(year, month + 1, 0).getDate();
     const prevMonthTotalDays = new Date(year, month, 0).getDate();
 
@@ -736,6 +970,20 @@ export class CalendarComponent {
 
     return cells;
   });
+
+  cellKey(date: Date): string {
+    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  }
+
+  toggleOverflow(event: Event, date: Date): void {
+    event.stopPropagation();
+    const key = this.cellKey(date);
+    this.overflowCellKey.set(this.overflowCellKey() === key ? null : key);
+  }
+
+  closeOverflow(): void {
+    this.overflowCellKey.set(null);
+  }
 
   // Group cells by 7 for visual rows
   gridRows = computed(() => {
@@ -813,6 +1061,7 @@ export class CalendarComponent {
   }
 
   prevMonth(): void {
+    this.closeOverflow();
     const current = this.activeMonthDate();
     const prev = new Date(current.getFullYear(), current.getMonth() - 1, 1);
     this.activeMonthDate.set(prev);
@@ -822,6 +1071,7 @@ export class CalendarComponent {
   }
 
   nextMonth(): void {
+    this.closeOverflow();
     const current = this.activeMonthDate();
     const next = new Date(current.getFullYear(), current.getMonth() + 1, 1);
     this.activeMonthDate.set(next);
@@ -831,6 +1081,7 @@ export class CalendarComponent {
   }
 
   goToToday(): void {
+    this.closeOverflow();
     const today = new Date();
     this.activeMonthDate.set(new Date(today.getFullYear(), today.getMonth(), 1));
     this.focusedDate.set(today);
@@ -930,6 +1181,7 @@ export class CalendarComponent {
   onEventClick(event: Event, calEvent: CalendarEvent): void {
     event.stopPropagation();
     if (this.readonly()) return;
+    this.closeOverflow();
     this.eventClick.emit(calEvent);
   }
 

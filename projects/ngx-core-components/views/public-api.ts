@@ -16,12 +16,23 @@ export type {
 
 // Kanban Board — visual drag-and-drop workflow task board
 export { KanbanComponent } from './kanban/kanban.component';
+export { DEFAULT_AGENTIC_SDLC_COLUMNS } from './kanban/models';
 export type {
   KanbanCard,
   KanbanColumn,
   KanbanSwimlane,
   KanbanCardMoveEvent,
   KanbanMoveRejectedEvent,
+  KanbanComment,
+  KanbanAttachment,
+  KanbanLink,
+  KanbanSubtask,
+  KanbanWorkItemType,
+  KanbanStageKind,
+  KanbanTestReport,
+  KanbanApprovalGate,
+  KanbanAgentRun,
+  KanbanActivityEntry,
 } from './kanban/models';
 
 // Timeline Component — chronological events list vertical/horizontal

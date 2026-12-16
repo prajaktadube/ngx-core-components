@@ -285,6 +285,14 @@ export class AppComponent {
     }
     if (!this.isBrowser) return;
 
+    const win = window as Window & { dataLayer?: Record<string, unknown>[] };
+    if (Array.isArray(win.dataLayer)) {
+      win.dataLayer.push({
+        event: 'page_view',
+        page_path: urlAfterRedirects,
+      });
+    }
+
     const fragment = this.router.parseUrl(urlAfterRedirects).fragment;
     if (fragment) {
       this.scrollToFragment(fragment);

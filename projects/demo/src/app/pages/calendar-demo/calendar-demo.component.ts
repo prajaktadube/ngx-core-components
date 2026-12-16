@@ -77,6 +77,46 @@ interface ApiRow {
                   </div>
                 </div>
 
+                <div class="control-group">
+                  <label class="control-label">Theme &amp; Week Start</label>
+                  <div class="mode-toggles">
+                    <button
+                      class="mode-btn"
+                      [class.active]="calendarTheme() === 'light'"
+                      (click)="calendarTheme.set('light')"
+                      type="button"
+                    >
+                      Light
+                    </button>
+                    <button
+                      class="mode-btn"
+                      [class.active]="calendarTheme() === 'dark'"
+                      (click)="calendarTheme.set('dark')"
+                      type="button"
+                    >
+                      Dark
+                    </button>
+                  </div>
+                  <div class="mode-toggles" style="margin-top: 6px;">
+                    <button
+                      class="mode-btn"
+                      [class.active]="firstDayOfWeek() === 0"
+                      (click)="firstDayOfWeek.set(0)"
+                      type="button"
+                    >
+                      Sun Start
+                    </button>
+                    <button
+                      class="mode-btn"
+                      [class.active]="firstDayOfWeek() === 1"
+                      (click)="firstDayOfWeek.set(1)"
+                      type="button"
+                    >
+                      Mon Start
+                    </button>
+                  </div>
+                </div>
+
                 <div class="control-group check-group">
                   <label> <input type="checkbox" [(ngModel)]="readonlyMode" /> Readonly Mode </label>
                 </div>
@@ -128,6 +168,8 @@ interface ApiRow {
                   [(rangeStart)]="rangeStartVal"
                   [(rangeEnd)]="rangeEndVal"
                   [selectionMode]="selectionMode()"
+                  [theme]="calendarTheme()"
+                  [firstDayOfWeek]="firstDayOfWeek()"
                   [min]="enableLimits ? minDateVal() : null"
                   [max]="enableLimits ? maxDateVal() : null"
                   [events]="eventsList()"
@@ -652,6 +694,8 @@ export class CalendarDemoComponent {
   readonlyMode = false;
   enableLimits = false;
   selectionMode = signal<'single' | 'range'>('single');
+  calendarTheme = signal<'light' | 'dark'>('light');
+  firstDayOfWeek = signal<0 | 1>(0);
 
   selectedDate = signal<Date | null>(new Date());
   rangeStartVal = signal<Date | null>(new Date());
@@ -738,6 +782,18 @@ export class CalendarExampleComponent {
         date: new Date(today),
         color: '#f59e0b',
         description: 'Review buttons and inputs layouts',
+      },
+      {
+        title: 'API Freeze Sync',
+        date: new Date(today),
+        color: '#10b981',
+        description: 'Verify signal models and public-api exports',
+      },
+      {
+        title: 'Accessibility Audit',
+        date: new Date(today),
+        color: '#8b5cf6',
+        description: 'Keyboard navigation & contrast validation',
       },
       {
         title: 'Release Core Library',
@@ -852,7 +908,30 @@ export class CalendarExampleComponent {
       default: '[]',
       description: 'Array of event markers to display inside calendar cells.',
     },
-    { name: 'readonly', type: 'input<boolean>', default: 'false', description: 'When true, disables selecting dates.' },
+    {
+      name: 'readonly',
+      type: 'input<boolean>',
+      default: 'false',
+      description: 'When true, disables selecting dates.',
+    },
+    {
+      name: 'theme',
+      type: "input<'light' | 'dark'>",
+      default: "'light'",
+      description: 'Toggles Scheduler-aligned light or dark palette.',
+    },
+    {
+      name: 'firstDayOfWeek',
+      type: 'input<0 | 1>',
+      default: '0',
+      description: 'Starts calendar weeks on Sunday (0) or Monday (1) using localized labels.',
+    },
+    {
+      name: 'maxEventsPerCell',
+      type: 'input<number>',
+      default: '3',
+      description: 'Controls visible pills per day cell before showing clickable +N more popover.',
+    },
     {
       name: 'dayTemplate',
       type: 'ContentChild<TemplateRef>',
