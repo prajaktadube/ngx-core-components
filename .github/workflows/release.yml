@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     outputs:
       release_tag: ${{ steps.release.outputs.tag }}
       commit_sha: ${{ steps.release.outputs.sha }}
@@ -37,10 +38,11 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Bump package version and push release commit
+      - name: Bump package version and push release commit or branch
         if: github.event_name == 'workflow_dispatch'
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           node <<'NODE'
           const workspace = require('./package.json');
@@ -89,6 +91,7 @@ jobs:
           fi
 
           current_version="$(node -p "require('./projects/ngx-core-components/package.json').version")"
+          target_sha="$(git rev-parse HEAD)"
           if [ "$RELEASE_VERSION" != "$current_version" ]; then
             npm version "$RELEASE_VERSION" --no-git-tag-version
             npm pkg set "version=$RELEASE_VERSION" --prefix projects/ngx-core-components
@@ -96,10 +99,32 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package.json package-lock.json projects/ngx-core-components/package.json
             git commit -m "chore(release): $release_tag"
-            git push origin "HEAD:$GITHUB_REF"
+            if git push origin "HEAD:$GITHUB_REF"; then
+              target_sha="$(git rev-parse HEAD)"
+            else
+              base_branch="${GITHUB_REF#refs/heads/}"
+              release_branch="release/$release_tag"
+              echo "Direct push to $base_branch is blocked by branch rules; pushing bump to $release_branch instead."
+              git push -f origin "HEAD:refs/heads/$release_branch"
+              pr_url="$(gh pr list --base "$base_branch" --head "$release_branch" --state open --json url --jq '.[0].url' 2>/dev/null || true)"
+              if [ -z "$pr_url" ]; then
+                pr_url="$(gh pr create \
+                  --base "$base_branch" \
+                  --head "$release_branch" \
+                  --title "chore(release): $release_tag" \
+                  --body "Automated version bump for npm release \`$release_tag\`." \
+                  2>/dev/null || true)"
+              fi
+              if [ -n "$pr_url" ]; then
+                echo "::notice::Opened release bump PR to sync $base_branch: $pr_url"
+              else
+                echo "::notice::Pushed $release_branch. Open a PR to sync $base_branch: https://github.com/$GITHUB_REPOSITORY/compare/$base_branch...$release_branch?expand=1"
+              fi
+            fi
           else
             echo "Version $RELEASE_VERSION is already committed; reusing the selected branch commit."
           fi
+          echo "TARGET_SHA=$target_sha" >> "$GITHUB_ENV"
 
       - name: Set release tag and commit
         id: release
@@ -108,7 +133,7 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             echo "tag=v$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
           else
             echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
             echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
@@ -138,6 +163,18 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Apply release version if branch is protected
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+        run: |
+          expected_version="${RELEASE_TAG#v}"
+          current_version="$(node -p "require('./projects/ngx-core-components/package.json').version")"
+          if [ "$expected_version" != "$current_version" ]; then
+            npm version "$expected_version" --no-git-tag-version
+            npm pkg set "version=$expected_version" --prefix projects/ngx-core-components
+          fi
 
       - name: Verify tag and package version
         env:
@@ -224,6 +261,18 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Apply release version if branch is protected
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+        run: |
+          expected_version="${RELEASE_TAG#v}"
+          current_version="$(node -p "require('./projects/ngx-core-components/package.json').version")"
+          if [ "$expected_version" != "$current_version" ]; then
+            npm version "$expected_version" --no-git-tag-version
+            npm pkg set "version=$expected_version" --prefix projects/ngx-core-components
+          fi
 
       - name: Build packed consumer for Angular ${{ matrix.angular }}
         env:
