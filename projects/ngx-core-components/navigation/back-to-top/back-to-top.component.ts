@@ -167,40 +167,37 @@ export class BackToTopComponent {
   });
 
   constructor() {
-    effect(
-      onCleanup => {
-        if (typeof window === 'undefined') return;
-        const targetSel = this.target();
-        this.threshold(); // Track threshold changes too
+    effect(onCleanup => {
+      if (typeof window === 'undefined') return;
+      const targetSel = this.target();
+      this.threshold(); // Track threshold changes too
 
-        let scrollEl: HTMLElement | Window | null = null;
-        if (typeof document !== 'undefined') {
-          if (typeof targetSel === 'string') {
-            scrollEl = document.querySelector(targetSel) as HTMLElement | null;
-          } else if (targetSel instanceof HTMLElement) {
-            scrollEl = targetSel;
-          }
+      let scrollEl: HTMLElement | Window | null = null;
+      if (typeof document !== 'undefined') {
+        if (typeof targetSel === 'string') {
+          scrollEl = document.querySelector(targetSel) as HTMLElement | null;
+        } else if (targetSel instanceof HTMLElement) {
+          scrollEl = targetSel;
         }
+      }
 
-        if (!scrollEl) {
-          scrollEl = window;
-        }
+      if (!scrollEl) {
+        scrollEl = window;
+      }
 
-        const listener = () => {
-          this.checkScroll(scrollEl);
-        };
-
-        scrollEl.addEventListener('scroll', listener, { passive: true });
+      const listener = () => {
         this.checkScroll(scrollEl);
+      };
 
-        onCleanup(() => {
-          if (scrollEl) {
-            scrollEl.removeEventListener('scroll', listener);
-          }
-        });
-      },
-      { allowSignalWrites: true }
-    );
+      scrollEl.addEventListener('scroll', listener, { passive: true });
+      this.checkScroll(scrollEl);
+
+      onCleanup(() => {
+        if (scrollEl) {
+          scrollEl.removeEventListener('scroll', listener);
+        }
+      });
+    });
   }
 
   private checkScroll(scrollEl: HTMLElement | Window | null) {

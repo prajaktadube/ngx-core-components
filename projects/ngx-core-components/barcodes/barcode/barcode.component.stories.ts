@@ -9,7 +9,10 @@ const meta: Meta<BarcodeComponent> = {
     value: { control: 'text', description: 'Barcode alphanumeric value' },
     label: { control: 'text', description: 'Optional display text below barcode (falls back to value)' },
     height: { control: { type: 'range', min: 30, max: 200, step: 10 }, description: 'Barcode height in pixels' },
-    barWidth: { control: { type: 'range', min: 1, max: 5, step: 1 }, description: 'Width of each individual line segment' },
+    barWidth: {
+      control: { type: 'range', min: 1, max: 5, step: 1 },
+      description: 'Width of each individual line segment',
+    },
     foreground: { control: 'color', description: 'Hex or CSS color for barcode lines' },
     background: { control: 'color', description: 'Hex or CSS color for background canvas' },
   },

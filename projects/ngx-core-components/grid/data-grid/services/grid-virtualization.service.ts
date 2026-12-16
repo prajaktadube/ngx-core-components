@@ -32,7 +32,7 @@ export class GridVirtualizationService {
   readonly infiniteScrollEnabled = signal<boolean>(false);
   readonly infiniteScrollThreshold = signal<number>(200); // px from bottom
   readonly isLoadingMore = signal<boolean>(false);
-  private loadedBlockRanges: Array<{ start: number; end: number }> = [];
+  private loadedBlockRanges: { start: number; end: number }[] = [];
 
   // ─── Row Virtualization Computed Signals ─────────────────────────────
 

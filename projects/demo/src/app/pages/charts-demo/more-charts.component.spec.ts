@@ -2,76 +2,66 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Component, signal } from '@angular/core';
 import {
-  DumbbellChartComponent, LollipopChartComponent, SlopeChartComponent, SankeyChartComponent,
-  DumbbellItem, ChartDataPoint, SlopeDataPoint, SankeyNode, SankeyLink
+  DumbbellChartComponent,
+  LollipopChartComponent,
+  SlopeChartComponent,
+  SankeyChartComponent,
+  DumbbellItem,
+  ChartDataPoint,
+  SlopeDataPoint,
+  SankeyNode,
+  SankeyLink,
 } from 'ngx-core-components';
 
 @Component({
   standalone: true,
-  imports: [
-    DumbbellChartComponent, LollipopChartComponent, SlopeChartComponent, SankeyChartComponent
-  ],
+  imports: [DumbbellChartComponent, LollipopChartComponent, SlopeChartComponent, SankeyChartComponent],
   template: `
-    <ngx-dumbbell-chart
-      [data]="dumbbellData()"
-      [height]="300"
-    />
-    <ngx-lollipop-chart
-      [data]="lollipopData()"
-      [orientation]="orientation()"
-      [height]="300"
-    />
-    <ngx-slope-chart
-      [data]="slopeData()"
-      [height]="300"
-    />
-    <ngx-sankey-chart
-      [nodes]="sankeyNodes()"
-      [links]="sankeyLinks()"
-      [height]="300"
-    />
-  `
+    <ngx-dumbbell-chart [data]="dumbbellData()" [height]="300" />
+    <ngx-lollipop-chart [data]="lollipopData()" [orientation]="orientation()" [height]="300" />
+    <ngx-slope-chart [data]="slopeData()" [height]="300" />
+    <ngx-sankey-chart [nodes]="sankeyNodes()" [links]="sankeyLinks()" [height]="300" />
+  `,
 })
 class TestMoreChartsWrapperComponent {
   dumbbellData = signal<DumbbellItem[]>([
     { label: 'A', startValue: 10, endValue: 40 },
-    { label: 'B', startValue: 20, endValue: 60 }
+    { label: 'B', startValue: 20, endValue: 60 },
   ]);
 
   lollipopData = signal<ChartDataPoint[]>([
     { label: 'X', value: 50 },
-    { label: 'Y', value: 80 }
+    { label: 'Y', value: 80 },
   ]);
   orientation = signal<'horizontal' | 'vertical'>('horizontal');
 
   slopeData = signal<SlopeDataPoint[]>([
     { label: 'Alpha', startValue: 40, endValue: 80 },
-    { label: 'Beta', startValue: 70, endValue: 30 }
+    { label: 'Beta', startValue: 70, endValue: 30 },
   ]);
 
   sankeyNodes = signal<SankeyNode[]>([
     { id: 'n1', label: 'Source' },
-    { id: 'n2', label: 'Sink' }
+    { id: 'n2', label: 'Sink' },
   ]);
-  sankeyLinks = signal<SankeyLink[]>([
-    { source: 'n1', target: 'n2', value: 100 }
-  ]);
+  sankeyLinks = signal<SankeyLink[]>([{ source: 'n1', target: 'n2', value: 100 }]);
 }
 
 describe('More Chart Components (Dumbbell, Lollipop, Slope, Sankey)', () => {
   let fixture: ComponentFixture<TestMoreChartsWrapperComponent>;
-  let hostComponent: TestMoreChartsWrapperComponent;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TestMoreChartsWrapperComponent,
-        DumbbellChartComponent, LollipopChartComponent, SlopeChartComponent, SankeyChartComponent
-      ]
+        DumbbellChartComponent,
+        LollipopChartComponent,
+        SlopeChartComponent,
+        SankeyChartComponent,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestMoreChartsWrapperComponent);
-    hostComponent = fixture.componentInstance;
     fixture.detectChanges();
   });
 

@@ -1,16 +1,31 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  Component,
+  Injector,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NGX_CORE_I18N, type NgxCoreI18n } from 'ngx-core-components/i18n';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
+import { CurrencyInputComponent } from '../currency-input/currency-input.component';
 import { DateRangePickerComponent } from '../date-range-picker/date-range-picker.component';
 import { type DropdownOption } from '../dropdown/dropdown.component';
 import { FileUploadComponent } from '../file-upload/file-upload.component';
 import { MultiSelectComponent } from '../multi-select/multi-select.component';
+import { PhoneInputComponent } from '../phone-input/phone-input.component';
 import { RatingComponent } from '../rating/rating.component';
 import { SegmentedControlComponent, type SegmentedOption } from '../segmented-control/segmented-control.component';
 import { SignaturePadComponent } from '../signature-pad/signature-pad.component';
 import { SliderComponent } from '../slider/slider.component';
 import { TagInputComponent } from '../tag-input/tag-input.component';
+import { NGX_FORM_FIELD_CONTEXT, NGX_FORM_FIELD_REGISTRY, type NgxFormFieldRegistryEntry } from './form-field-registry';
+import { evaluateFormFormula } from './form-formula.util';
 
 export interface FormBuilderOption {
   label: string;
@@ -49,7 +64,11 @@ export interface FormBuilderField {
     | 'range'
     | 'autocomplete'
     | 'tag-input'
-    | 'section';
+    | 'currency'
+    | 'phone'
+    | 'repeater'
+    | 'section'
+    | (string & {});
   placeholder?: string;
   required?: boolean;
   requiredMessage?: string;
@@ -73,6 +92,18 @@ export interface FormBuilderField {
   hint?: string;
   formStep?: number;
   stepTitle?: string;
+  /** Optional formula expression (e.g. `qty * price`, `SUM(items)`). Computed safely without `eval`. */
+  formula?: string;
+  /** Currency ISO code for `type: 'currency'` fields (defaults to `'USD'`). */
+  currency?: string;
+  /** BCP-47 locale for `type: 'currency'` formatting (defaults to `'en-US'`). */
+  locale?: string;
+  /** Sub-fields schema when `type === 'repeater'`. */
+  itemFields?: FormBuilderField[];
+  /** Minimum row count for `type: 'repeater'`. */
+  minItems?: number;
+  /** Maximum row count for `type: 'repeater'`. */
+  maxItems?: number;
   asyncValidator?: (value: unknown, formValue: Readonly<Record<string, unknown>>) => Promise<string | null>;
 }
 
@@ -129,16 +160,19 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
   standalone: true,
   imports: [
     CommonModule,
+    CurrencyInputComponent,
     MultiSelectComponent,
     AutocompleteComponent,
     DateRangePickerComponent,
     FileUploadComponent,
+    PhoneInputComponent,
     RatingComponent,
     SegmentedControlComponent,
     SignaturePadComponent,
     SliderComponent,
     TagInputComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="ngx-form-builder" [attr.dir]="activeI18n().dir || 'ltr'" (submit)="submit($event)">
       @if (schemaErrors().length > 0) {
@@ -361,19 +395,120 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
                     (change)="updateValue(field.key, $any($event.target).value)"
                   />
                 }
-                @default {
-                  <input
-                    [id]="field.key"
-                    [type]="field.type || 'text'"
-                    [placeholder]="field.placeholder || ''"
-                    [required]="field.required || false"
+                @case ('currency') {
+                  <ngx-currency-input
+                    [value]="nullableNumberValueFor(field.key)"
+                    [currency]="field.currency || 'USD'"
+                    [locale]="field.locale || 'en-US'"
+                    [min]="nullableBound(field.min)"
+                    [max]="nullableBound(field.max)"
                     [disabled]="isFieldDisabled(field)"
-                    [min]="field.min ?? null"
-                    [max]="field.max ?? null"
-                    [step]="field.step ?? null"
-                    [value]="valueFor(field.key)"
-                    (input)="updateValue(field.key, coerceInputValue(field, $any($event.target).value))"
+                    [placeholder]="field.placeholder || '0.00'"
+                    (valueChange)="updateValue(field.key, $event)"
                   />
+                }
+                @case ('phone') {
+                  <ngx-phone-input
+                    [value]="stringValueFor(field.key)"
+                    [disabled]="isFieldDisabled(field)"
+                    [placeholder]="field.placeholder || '555 010 9900'"
+                    (valueChange)="updateValue(field.key, $event)"
+                  />
+                }
+                @case ('repeater') {
+                  <div class="repeater-box" [attr.id]="field.key">
+                    @for (row of repeaterRowsFor(field.key); track $index; let rIdx = $index) {
+                      <div class="repeater-row">
+                        <div class="repeater-row-fields">
+                          @for (sub of repeaterItemFields(field); track sub.key) {
+                            <div class="repeater-cell">
+                              <label class="repeater-sub-label" [attr.for]="field.key + '-' + rIdx + '-' + sub.key">
+                                {{ sub.label }}
+                                @if (sub.required) {
+                                  <strong class="req-star">*</strong>
+                                }
+                              </label>
+                              @if (sub.type === 'select') {
+                                <select
+                                  [id]="field.key + '-' + rIdx + '-' + sub.key"
+                                  [disabled]="isFieldDisabled(field)"
+                                  [value]="row[sub.key] ?? ''"
+                                  (change)="updateRepeaterCell(field.key, rIdx, sub, $any($event.target).value)"
+                                >
+                                  <option value="">{{ activeI18n().dropdown.selectPlaceholder }}</option>
+                                  @for (opt of sub.options || []; track opt.value) {
+                                    <option
+                                      [value]="opt.value"
+                                      [selected]="'' + opt.value === '' + (row[sub.key] ?? '')"
+                                    >
+                                      {{ opt.label }}
+                                    </option>
+                                  }
+                                </select>
+                              } @else if (sub.type === 'checkbox') {
+                                <input
+                                  type="checkbox"
+                                  [id]="field.key + '-' + rIdx + '-' + sub.key"
+                                  [checked]="!!row[sub.key]"
+                                  [disabled]="isFieldDisabled(field)"
+                                  (change)="updateRepeaterCell(field.key, rIdx, sub, $any($event.target).checked)"
+                                />
+                              } @else {
+                                <input
+                                  [id]="field.key + '-' + rIdx + '-' + sub.key"
+                                  [type]="sub.type || 'text'"
+                                  [placeholder]="sub.placeholder || ''"
+                                  [disabled]="isFieldDisabled(field)"
+                                  [value]="row[sub.key] ?? ''"
+                                  (input)="updateRepeaterCell(field.key, rIdx, sub, $any($event.target).value)"
+                                />
+                              }
+                            </div>
+                          }
+                        </div>
+                        @if (!isFieldDisabled(field) && repeaterRowsFor(field.key).length > (field.minItems ?? 0)) {
+                          <button
+                            type="button"
+                            class="repeater-remove-btn"
+                            [attr.aria-label]="'Remove item ' + (rIdx + 1)"
+                            (click)="removeRepeaterRow(field.key, rIdx)"
+                          >
+                            ✕
+                          </button>
+                        }
+                      </div>
+                    }
+                    @if (
+                      !isFieldDisabled(field) &&
+                      (field.maxItems === undefined || repeaterRowsFor(field.key).length < field.maxItems)
+                    ) {
+                      <button type="button" class="repeater-add-btn" (click)="addRepeaterRow(field)">
+                        + Add {{ field.label }} Item
+                      </button>
+                    }
+                  </div>
+                }
+                @default {
+                  @if (customComponentFor(field.type); as customEntry) {
+                    <ng-container
+                      *ngComponentOutlet="customEntry.component; injector: customFieldInjector(field, customEntry)"
+                    />
+                  } @else {
+                    <input
+                      [id]="field.key"
+                      [type]="field.type || 'text'"
+                      [placeholder]="field.placeholder || ''"
+                      [required]="field.required || false"
+                      [disabled]="isFieldDisabled(field)"
+                      [readOnly]="!!field.formula"
+                      [class.is-computed]="!!field.formula"
+                      [min]="field.min ?? null"
+                      [max]="field.max ?? null"
+                      [step]="field.step ?? null"
+                      [value]="valueFor(field.key)"
+                      (input)="updateValue(field.key, coerceInputValue(field, $any($event.target).value))"
+                    />
+                  }
                 }
               }
 
@@ -628,11 +763,67 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
       .switch-wrap input:checked + .switch-slider::before {
         transform: translateX(16px);
       }
+      .repeater-box {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        border: 1px dashed var(--ngx-input-border, #cbd5e1);
+        border-radius: 8px;
+        background: var(--ngx-color-surface-alt, #f8fafc);
+      }
+      .repeater-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 6px;
+        background: var(--ngx-input-bg, #ffffff);
+        border: 1px solid var(--ngx-input-border, #e2e8f0);
+      }
+      .repeater-row-fields {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+      }
+      .repeater-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .repeater-sub-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-color-text-secondary, #64748b);
+      }
+      .repeater-remove-btn,
+      .repeater-add-btn {
+        border: 1px solid var(--ngx-input-border, #cbd5e1);
+        background: var(--ngx-input-bg, #ffffff);
+        color: inherit;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        align-self: flex-start;
+      }
+      .repeater-remove-btn {
+        color: #dc2626;
+      }
+      input.is-computed {
+        background: var(--ngx-color-surface-alt, #f8fafc);
+        font-weight: 600;
+      }
     `,
   ],
 })
 export class FormBuilderComponent {
   readonly i18n = inject(NGX_CORE_I18N);
+  private readonly injector = inject(Injector);
+  private readonly customRegistry = (inject(NGX_FORM_FIELD_REGISTRY, { optional: true }) ?? []).flat();
+  private readonly customInjectorCache = new Map<string, { component: unknown; injector: Injector }>();
   fields = input<FormBuilderField[]>([]);
   value = input<Record<string, unknown>>({});
   submitLabel = input<string>('Submit');
@@ -680,32 +871,26 @@ export class FormBuilderComponent {
   readonly isLastStep = computed(() => this.steps().length === 0 || this.stepIndex() >= this.steps().length - 1);
 
   constructor() {
-    effect(
-      () => {
-        const initial = this.value() || {};
-        const fields = this.fields();
-        const next: Record<string, unknown> = { ...initial };
+    effect(() => {
+      const initial = this.value() || {};
+      const fields = this.fields();
+      const next: Record<string, unknown> = { ...initial };
 
-        fields.forEach(f => {
-          if (f.type !== 'section' && next[f.key] === undefined && f.value !== undefined) {
-            next[f.key] = f.value;
-          }
-        });
-
-        this.formState.set(next);
-      },
-      { allowSignalWrites: true }
-    );
-
-    effect(
-      () => {
-        const stepCount = this.steps().length;
-        if (stepCount > 0 && untracked(() => this.stepIndex()) >= stepCount) {
-          this.stepIndex.set(0);
+      fields.forEach(f => {
+        if (f.type !== 'section' && next[f.key] === undefined && f.value !== undefined) {
+          next[f.key] = f.value;
         }
-      },
-      { allowSignalWrites: true }
-    );
+      });
+
+      this.formState.set(this.applyFormulas(next, fields));
+    });
+
+    effect(() => {
+      const stepCount = this.steps().length;
+      if (stepCount > 0 && untracked(() => this.stepIndex()) >= stepCount) {
+        this.stepIndex.set(0);
+      }
+    });
   }
 
   stepTitleFor(step: number, index: number): string {
@@ -741,6 +926,86 @@ export class FormBuilderComponent {
     if (typeof bound === 'number' && !isNaN(bound)) return bound;
     if (typeof bound === 'string' && bound.trim() !== '' && !isNaN(Number(bound))) return Number(bound);
     return fallback;
+  }
+
+  nullableNumberValueFor(key: string): number | null {
+    const val = this.formState()[key];
+    if (val === null || val === undefined || val === '') return null;
+    const num = Number(val);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  nullableBound(bound: number | string | undefined): number | null {
+    if (bound === undefined || bound === '') return null;
+    const num = Number(bound);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  stringValueFor(key: string): string {
+    const val = this.formState()[key];
+    return val === null || val === undefined ? '' : String(val);
+  }
+
+  customComponentFor(type: string | undefined): NgxFormFieldRegistryEntry | undefined {
+    if (!type) return undefined;
+    return this.customRegistry.find(entry => entry.type === type);
+  }
+
+  customFieldInjector(field: FormBuilderField, entry: NgxFormFieldRegistryEntry): Injector {
+    const existing = this.customInjectorCache.get(field.key);
+    if (existing && existing.component === entry.component) {
+      return existing.injector;
+    }
+    const child = Injector.create({
+      parent: this.injector,
+      providers: [
+        {
+          provide: NGX_FORM_FIELD_CONTEXT,
+          useValue: {
+            field,
+            value: () => this.valueFor(field.key),
+            disabled: () => this.isFieldDisabled(field),
+            error: () => this.validationErrors()[field.key] ?? '',
+            setValue: (val: unknown) => this.updateValue(field.key, val),
+          },
+        },
+      ],
+    });
+    this.customInjectorCache.set(field.key, { component: entry.component, injector: child });
+    return child;
+  }
+
+  repeaterItemFields(field: FormBuilderField): FormBuilderField[] {
+    return field.itemFields && field.itemFields.length > 0
+      ? field.itemFields
+      : [{ key: 'value', label: 'Value', type: 'text' }];
+  }
+
+  repeaterRowsFor(key: string): Record<string, unknown>[] {
+    const val = this.formState()[key];
+    return Array.isArray(val) ? (val as Record<string, unknown>[]) : [];
+  }
+
+  addRepeaterRow(field: FormBuilderField): void {
+    const rows = [...this.repeaterRowsFor(field.key)];
+    if (field.maxItems !== undefined && rows.length >= field.maxItems) return;
+    const blank: Record<string, unknown> = {};
+    for (const sub of this.repeaterItemFields(field)) {
+      if (sub.value !== undefined) blank[sub.key] = sub.value;
+    }
+    rows.push(blank);
+    this.updateValue(field.key, rows);
+  }
+
+  removeRepeaterRow(key: string, rowIndex: number): void {
+    const rows = this.repeaterRowsFor(key).filter((_, idx) => idx !== rowIndex);
+    this.updateValue(key, rows);
+  }
+
+  updateRepeaterCell(key: string, rowIndex: number, sub: FormBuilderField, raw: unknown): void {
+    const coerced = typeof raw === 'boolean' ? raw : this.coerceInputValue(sub, String(raw ?? ''));
+    const rows = this.repeaterRowsFor(key).map((row, idx) => (idx === rowIndex ? { ...row, [sub.key]: coerced } : row));
+    this.updateValue(key, rows);
   }
 
   dateRangePart(key: string, part: 'start' | 'end'): string | null {
@@ -787,7 +1052,7 @@ export class FormBuilderComponent {
     const errors = { ...this.validationErrors() };
     delete errors[key];
     this.validationErrors.set(errors);
-    const updated = { ...this.formState(), [key]: val };
+    const updated = this.applyFormulas({ ...this.formState(), [key]: val }, this.fields());
     this.formState.set(updated);
     this.formChange.emit(updated);
   }
@@ -803,9 +1068,20 @@ export class FormBuilderComponent {
         next[field.key] = field.value;
       }
     }
-    this.formState.set(next);
+    const evaluated = this.applyFormulas(next, this.fields());
+    this.formState.set(evaluated);
     this.resetGeneration.update(n => n + 1);
-    this.formChange.emit(next);
+    this.formChange.emit(evaluated);
+  }
+
+  private applyFormulas(state: Record<string, unknown>, fields: FormBuilderField[]): Record<string, unknown> {
+    const formulaFields = fields.filter(f => Boolean(f.formula?.trim()));
+    if (formulaFields.length === 0) return state;
+    const next = { ...state };
+    for (const field of formulaFields) {
+      next[field.key] = evaluateFormFormula(field.formula!, next);
+    }
+    return next;
   }
 
   async goToStep(targetIndex: number): Promise<void> {
@@ -919,6 +1195,24 @@ export class FormBuilderComponent {
       }
       if (field.max !== undefined && field.max !== '' && !isNaN(Number(field.max)) && numericVal > Number(field.max)) {
         return `Maximum value is ${field.max}.`;
+      }
+    }
+
+    if (field.type === 'repeater' && Array.isArray(value)) {
+      if (field.minItems !== undefined && value.length < field.minItems) {
+        return `Add at least ${field.minItems} item(s).`;
+      }
+      if (field.maxItems !== undefined && value.length > field.maxItems) {
+        return `Maximum ${field.maxItems} item(s) allowed.`;
+      }
+      for (const item of this.repeaterItemFields(field)) {
+        if (!item.required) continue;
+        const invalidRow = (value as Record<string, unknown>[]).find(
+          row => row?.[item.key] === undefined || row?.[item.key] === null || row?.[item.key] === ''
+        );
+        if (invalidRow) {
+          return `${item.label} is required in every item.`;
+        }
       }
     }
 

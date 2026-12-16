@@ -11,6 +11,13 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { DEFAULT_EN_I18N, NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { DialogContainerComponent } from './dialog-container.component';
+import { NgxOverlayService } from './overlay.service';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogOptions,
+  PromptDialogComponent,
+  PromptDialogOptions,
+} from './confirm-prompt-dialog.component';
 
 export interface DialogConfig<D = unknown> {
   /** Data passed to the dialog content component via the `dialogData` input. */
@@ -48,16 +55,20 @@ export class DialogService {
   private injector = inject(EnvironmentInjector);
   private platformId = inject(PLATFORM_ID);
   private i18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
+  private overlay = inject(NgxOverlayService);
 
   open<C, D = unknown, R = unknown>(component: Type<C>, config?: DialogConfig<D>): DialogRef<R> {
     const closedSignal = signal<R | undefined>(undefined);
-    let remove = () => {};
+    let remove: () => void = () => undefined;
+    let isClosed = false;
 
     const previouslyFocused = isPlatformBrowser(this.platformId) ? (document.activeElement as HTMLElement) : null;
 
     const dialogRef: DialogRef<R> = {
       closed: closedSignal,
       close: (result?: R) => {
+        if (isClosed) return;
+        isClosed = true;
         closedSignal.set(result);
         if (isPlatformBrowser(this.platformId)) {
           remove();
@@ -77,6 +88,13 @@ export class DialogService {
       maxWidth: config?.maxWidth ?? '560px',
     };
 
+    const overlayEntry = this.overlay.register({
+      close: () => {
+        if (cfg.closeOnBackdrop) dialogRef.close();
+      },
+      closeOnEscape: cfg.closeOnBackdrop,
+    });
+
     // Create a host element appended to <body>
     const hostEl = document.createElement('ngx-dialog-host');
     document.body.appendChild(hostEl);
@@ -90,6 +108,8 @@ export class DialogService {
     const container = containerRef.instance;
     container.ariaLabel = cfg.ariaLabel;
     container.maxWidth = cfg.maxWidth;
+    container.zIndex = overlayEntry.zIndex;
+    container.overlayId = overlayEntry.id;
     container.panelClass = Array.isArray(cfg.panelClass) ? cfg.panelClass.join(' ') : cfg.panelClass;
 
     container.backdropClick = () => {
@@ -112,10 +132,14 @@ export class DialogService {
     if (typeof contentRef.setInput === 'function') {
       try {
         contentRef.setInput('dialogData', cfg.data);
-      } catch {}
+      } catch {
+        // Ignored when dynamic content component has no matching @Input
+      }
       try {
         contentRef.setInput('dialogRef', dialogRef);
-      } catch {}
+      } catch {
+        // Ignored when dynamic content component has no matching @Input
+      }
     }
 
     container.attachContent(contentRef.hostView);
@@ -127,6 +151,7 @@ export class DialogService {
     containerRef.changeDetectorRef.detectChanges();
 
     remove = () => {
+      this.overlay.unregister(overlayEntry.id);
       this.appRef.detachView(containerRef.hostView);
       contentRef.destroy();
       containerRef.destroy();
@@ -139,5 +164,45 @@ export class DialogService {
     };
 
     return dialogRef;
+  }
+
+  /** Open a standard confirmation dialog and resolve to `true` when confirmed or `false` when cancelled. */
+  confirm(options: ConfirmDialogOptions): Promise<boolean> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return Promise.resolve(false);
+    }
+    return new Promise<boolean>(resolve => {
+      const ref = this.open<ConfirmDialogComponent, ConfirmDialogOptions, boolean>(ConfirmDialogComponent, {
+        data: options,
+        ariaLabel: options.title,
+        maxWidth: '440px',
+        closeOnBackdrop: options.closeOnBackdrop ?? true,
+      });
+      const origClose = ref.close;
+      ref.close = (result?: boolean) => {
+        origClose(result);
+        resolve(result === true);
+      };
+    });
+  }
+
+  /** Open a prompt dialog with a text input and resolve to the entered string or `null` on cancel. */
+  prompt(options: PromptDialogOptions): Promise<string | null> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return Promise.resolve(null);
+    }
+    return new Promise<string | null>(resolve => {
+      const ref = this.open<PromptDialogComponent, PromptDialogOptions, string | null>(PromptDialogComponent, {
+        data: options,
+        ariaLabel: options.title,
+        maxWidth: '460px',
+        closeOnBackdrop: options.closeOnBackdrop ?? true,
+      });
+      const origClose = ref.close;
+      ref.close = (result?: string | null) => {
+        origClose(result);
+        resolve(result ?? null);
+      };
+    });
   }
 }

@@ -6,8 +6,6 @@ import {
   AIChatWidgetComponent,
   AIPromptEditorComponent,
   AIMessage,
-  AgentStep,
-  AICard,
   AICardAction,
   QuickReply,
   AICodeEditorComponent,
@@ -15,7 +13,7 @@ import {
   AIModelCompareComponent,
   AIModel,
   AIRagInspectorComponent,
-  RAGSource
+  RAGSource,
 } from 'ngx-core-components/ai';
 
 @Component({
@@ -30,7 +28,7 @@ import {
     AICodeEditorComponent,
     AIAudioWaveComponent,
     AIModelCompareComponent,
-    AIRagInspectorComponent
+    AIRagInspectorComponent,
   ],
   template: `
     <div class="demo-page">
@@ -38,7 +36,8 @@ import {
         <div class="page-header-text">
           <h1>AI Chat &amp; Agentic Components</h1>
           <p>
-            An interactive suite of agentic UI components including intermediate logging console, floating chatbot widgets, and dynamic prompt engineering studios.
+            An interactive suite of agentic UI components including intermediate logging console, floating chatbot
+            widgets, and dynamic prompt engineering studios.
           </p>
         </div>
         <div class="header-badges">
@@ -72,7 +71,12 @@ import {
                 </label>
                 <label class="control-label">
                   <span>Agent Name:</span>
-                  <input type="text" [ngModel]="agentName()" (ngModelChange)="agentName.set($event)" class="control-input" />
+                  <input
+                    type="text"
+                    [ngModel]="agentName()"
+                    (ngModelChange)="agentName.set($event)"
+                    class="control-input"
+                  />
                 </label>
               </div>
             </div>
@@ -99,27 +103,28 @@ import {
           <div class="demo-card doc-panel">
             <h3>Component Capabilities</h3>
             <p>
-              Traditional chat UIs only display user/assistant message pairs. For <strong>Agentic AI</strong>, showing intermediate steps (thoughts, tool runs, sub-processes) is vital.
+              Traditional chat UIs only display user/assistant message pairs. For <strong>Agentic AI</strong>, showing
+              intermediate steps (thoughts, tool runs, sub-processes) is vital.
             </p>
 
             <div class="feature-bullets">
               <div class="bullet-item">
                 <div class="bullet-icon">⚙️</div>
                 <div>
-                  <strong>Collapsible Agent Steps:</strong> Render detailed nested logs of tool inputs, durations, and outputs directly inside the message bubble.
+                  <strong>Collapsible Agent Steps:</strong> Render detailed nested logs of tool inputs, durations, and
+                  outputs directly inside the message bubble.
                 </div>
               </div>
               <div class="bullet-item">
                 <div class="bullet-icon">▦</div>
                 <div>
-                  <strong>Card Carousels (Decks):</strong> Return structured product offers, documents, or option arrays that scroll horizontally.
+                  <strong>Card Carousels (Decks):</strong> Return structured product offers, documents, or option arrays
+                  that scroll horizontally.
                 </div>
               </div>
               <div class="bullet-item">
                 <div class="bullet-icon">⚡</div>
-                <div>
-                  <strong>Quick Replies:</strong> Prompt user actions using interactive pills below the thread.
-                </div>
+                <div><strong>Quick Replies:</strong> Prompt user actions using interactive pills below the thread.</div>
               </div>
             </div>
 
@@ -138,21 +143,36 @@ import {
               <h3>Widget Configurations</h3>
               <p>Configure and trigger the floating action button (FAB) in the bottom-right corner.</p>
             </div>
-            
+
             <div class="widget-demo-form">
               <div class="form-group">
                 <label class="control-label-block">Agent Name</label>
-                <input type="text" [ngModel]="widgetAgentName()" (ngModelChange)="widgetAgentName.set($event)" class="control-input-large" />
+                <input
+                  type="text"
+                  [ngModel]="widgetAgentName()"
+                  (ngModelChange)="widgetAgentName.set($event)"
+                  class="control-input-large"
+                />
               </div>
 
               <div class="form-group">
                 <label class="control-label-block">Welcome Message</label>
-                <textarea [ngModel]="widgetWelcome()" (ngModelChange)="widgetWelcome.set($event)" rows="3" class="control-textarea-large"></textarea>
+                <textarea
+                  [ngModel]="widgetWelcome()"
+                  (ngModelChange)="widgetWelcome.set($event)"
+                  rows="3"
+                  class="control-textarea-large"
+                ></textarea>
               </div>
 
               <div class="form-group">
                 <label class="control-label-block">Quick Replies (Comma Separated)</label>
-                <input type="text" [ngModel]="widgetRepliesCsv()" (ngModelChange)="onWidgetRepliesCsvChange($event)" class="control-input-large" />
+                <input
+                  type="text"
+                  [ngModel]="widgetRepliesCsv()"
+                  (ngModelChange)="onWidgetRepliesCsvChange($event)"
+                  class="control-input-large"
+                />
               </div>
 
               <div class="widget-action-buttons">
@@ -166,14 +186,19 @@ import {
           <div class="demo-card logs-panel">
             <h3>Event Logs</h3>
             <p>Monitors events emitted by the floating chatbot overlay in real-time.</p>
-            
+
             <div class="logs-container">
               @if (widgetLogs().length === 0) {
                 <div class="empty-logs">No activity yet. Click the chat icon or trigger buttons to begin.</div>
               } @else {
                 @for (log of widgetLogs(); track $index) {
-                  <div class="log-entry" [class.log-user]="log.startsWith('[User]')" [class.log-system]="log.startsWith('[Assistant]')" [class.log-sys-act]="log.startsWith('System')">
-                    <span class="log-time">[{{ logTime | date:'HH:mm:ss' }}]</span> {{ log }}
+                  <div
+                    class="log-entry"
+                    [class.log-user]="log.startsWith('[User]')"
+                    [class.log-system]="log.startsWith('[Assistant]')"
+                    [class.log-sys-act]="log.startsWith('System')"
+                  >
+                    <span class="log-time">[{{ logTime | date: 'HH:mm:ss' }}]</span> {{ log }}
                   </div>
                 }
               }
@@ -203,10 +228,7 @@ import {
           </div>
 
           <div class="studio-card-container">
-            <ngx-ai-prompt-editor
-              [initialTemplate]="currentTemplate()"
-              [initialSystem]="currentSystem()"
-            />
+            <ngx-ai-prompt-editor [initialTemplate]="currentTemplate()" [initialSystem]="currentSystem()" />
           </div>
         </div>
       }
@@ -220,16 +242,22 @@ import {
               <div class="console-controls">
                 <label class="control-label">
                   <span>Theme:</span>
-                  <select [ngModel]="demoCodeTheme()" (ngModelChange)="demoCodeTheme.set($event)" class="control-select">
+                  <select
+                    [ngModel]="demoCodeTheme()"
+                    (ngModelChange)="demoCodeTheme.set($event)"
+                    class="control-select"
+                  >
                     <option value="light">Light Theme</option>
                     <option value="dark">Dark Theme</option>
                   </select>
                 </label>
               </div>
             </div>
-            
+
             <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
-              Simulates a copilot editing session. Click inside the code editor area to focus and type. Faint suggestion text will show up at the cursor. Press <kbd class="editor-kbd">Tab</kbd> to accept it, or <kbd class="editor-kbd">Esc</kbd> to decline.
+              Simulates a copilot editing session. Click inside the code editor area to focus and type. Faint suggestion
+              text will show up at the cursor. Press <kbd class="editor-kbd">Tab</kbd> to accept it, or
+              <kbd class="editor-kbd">Esc</kbd> to decline.
             </p>
 
             <ngx-ai-code-editor
@@ -255,7 +283,7 @@ import {
               } @else {
                 @for (log of editorLogs(); track $index) {
                   <div class="log-entry" style="color: #60a5fa;">
-                    <span class="log-time">[{{ logTime | date:'HH:mm:ss' }}]</span> {{ log }}
+                    <span class="log-time">[{{ logTime | date: 'HH:mm:ss' }}]</span> {{ log }}
                   </div>
                 }
               }
@@ -270,7 +298,8 @@ import {
           <div class="demo-card">
             <h3>Voice Streaming Wave Equalizer</h3>
             <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
-              Renders a pulsing, responsive sound visualizer depicting AI voice agent interaction states. Toggle active states or mute microphone settings using the configuration forms.
+              Renders a pulsing, responsive sound visualizer depicting AI voice agent interaction states. Toggle active
+              states or mute microphone settings using the configuration forms.
             </p>
 
             <div style="margin-bottom: 24px;">
@@ -291,11 +320,7 @@ import {
                 <label class="control-label-block">Agent State Control</label>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   @for (st of voiceStates; track st) {
-                    <button
-                      class="preset-select-btn"
-                      [class.active]="voiceState() === st"
-                      (click)="voiceState.set(st)"
-                    >
+                    <button class="preset-select-btn" [class.active]="voiceState() === st" (click)="voiceState.set(st)">
                       {{ st | uppercase }}
                     </button>
                   }
@@ -304,11 +329,7 @@ import {
 
               <div class="form-group" style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
                 <label class="control-label" style="cursor: pointer;">
-                  <input
-                    type="checkbox"
-                    [ngModel]="voiceMuted()"
-                    (ngModelChange)="voiceMuted.set($event)"
-                  />
+                  <input type="checkbox" [ngModel]="voiceMuted()" (ngModelChange)="voiceMuted.set($event)" />
                   <span>Mute Audio Output</span>
                 </label>
                 <label class="control-label" style="cursor: pointer; margin-left: 16px;">
@@ -333,7 +354,7 @@ import {
               } @else {
                 @for (log of voiceLogs(); track $index) {
                   <div class="log-entry" style="color: #34d399;">
-                    <span class="log-time">[{{ logTime | date:'HH:mm:ss' }}]</span> {{ log }}
+                    <span class="log-time">[{{ logTime | date: 'HH:mm:ss' }}]</span> {{ log }}
                   </div>
                 }
               }
@@ -348,7 +369,8 @@ import {
           <div class="demo-card">
             <h3>Model Capability & Pricing Comparison Matrix</h3>
             <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
-              Compare pricing, relative response latency, parameter sizing, context window capabilities, and rating recommendations across various LLM model families.
+              Compare pricing, relative response latency, parameter sizing, context window capabilities, and rating
+              recommendations across various LLM model families.
             </p>
 
             <ngx-ai-model-compare
@@ -359,10 +381,15 @@ import {
           </div>
 
           <!-- Detail Card -->
-          <div class="demo-card" style="background: var(--border-light, #f1f5f9); border: 1px solid var(--border-color, #e2e8f0);">
+          <div
+            class="demo-card"
+            style="background: var(--border-light, #f1f5f9); border: 1px solid var(--border-color, #e2e8f0);"
+          >
             <h3>Selected Model Insights</h3>
             @if (selectedModelInfo(); as m) {
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 12px; font-family: var(--ngx-font-family, sans-serif);">
+              <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 12px; font-family: var(--ngx-font-family, sans-serif);"
+              >
                 <div>
                   <span class="control-label-block">Model Name</span>
                   <strong style="font-size: 15px; color: var(--primary-color, #4f46e5);">{{ m.name }}</strong>
@@ -381,13 +408,19 @@ import {
                 </div>
                 <div>
                   <span class="control-label-block">Status / Quality</span>
-                  <span class="badge" [class.badge-blue]="m.status === 'stable'" [class.badge-purple]="m.status === 'beta'">
+                  <span
+                    class="badge"
+                    [class.badge-blue]="m.status === 'stable'"
+                    [class.badge-purple]="m.status === 'beta'"
+                  >
                     {{ m.status | uppercase }}
                   </span>
                 </div>
               </div>
             } @else {
-              <div style="color: var(--text-secondary, #475569); font-style: italic; padding: 12px 0; font-family: var(--ngx-font-family, sans-serif); font-size: 13px;">
+              <div
+                style="color: var(--text-secondary, #475569); font-style: italic; padding: 12px 0; font-family: var(--ngx-font-family, sans-serif); font-size: 13px;"
+              >
                 Select a model row from the table above to view detailed insights.
               </div>
             }
@@ -405,30 +438,33 @@ import {
               [title]="'Retrieval Citations Inspector'"
             />
           </div>
-          
+
           <div class="demo-card doc-panel">
             <h3>Enterprise RAG Citation Architecture</h3>
             <p>
-              In large language model workflows, Hallucinations are mitigated by supplying document chunks from vector databases. 
-              The <strong>AIRagInspector</strong> parses:
+              In large language model workflows, Hallucinations are mitigated by supplying document chunks from vector
+              databases. The <strong>AIRagInspector</strong> parses:
             </p>
             <div class="feature-bullets">
               <div class="bullet-item">
                 <div class="bullet-icon">📄</div>
                 <div>
-                  <strong>Similarity Scores:</strong> Real-time representation of vector distance relevance scores, color-coded by strength.
+                  <strong>Similarity Scores:</strong> Real-time representation of vector distance relevance scores,
+                  color-coded by strength.
                 </div>
               </div>
               <div class="bullet-item">
                 <div class="bullet-icon">🔎</div>
                 <div>
-                  <strong>Text Highlight Parsing:</strong> Inline dynamic highlighting matches search queries with precise citation snippets.
+                  <strong>Text Highlight Parsing:</strong> Inline dynamic highlighting matches search queries with
+                  precise citation snippets.
                 </div>
               </div>
               <div class="bullet-item">
                 <div class="bullet-icon">👍</div>
                 <div>
-                  <strong>Feedback Loops:</strong> Native thumbs-up/down interaction controls allowing downstream model reinforcement learning context loops.
+                  <strong>Feedback Loops:</strong> Native thumbs-up/down interaction controls allowing downstream model
+                  reinforcement learning context loops.
                 </div>
               </div>
             </div>
@@ -446,410 +482,424 @@ import {
       (messageSent)="onWidgetMessageSent($event)"
     />
   `,
-  styles: [`
-    .demo-page {
-      padding: 24px 28px;
-      max-width: 1200px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      height: 100%;
-      overflow-y: auto;
-      box-sizing: border-box;
-    }
-
-    .page-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #e9ecef;
-    }
-
-    .page-header-text h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      color: #1a1a2e;
-    }
-
-    .page-header-text p {
-      margin: 0;
-      font-size: 13px;
-      color: #6c757d;
-      line-height: 1.6;
-      max-width: 700px;
-    }
-
-    .header-badges {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-    }
-
-    .badge-purple { background: #f3e8ff; color: #7c3aed; }
-    .badge-blue { background: #e8f0fe; color: #1a73e8; }
-    .badge-green { background: #dcfce7; color: #166534; }
-
-    .tab-nav {
-      display: flex;
-      gap: 8px;
-      border-bottom: 2px solid var(--border-color, #e2e8f0);
-      padding-bottom: 0px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      padding: 10px 18px;
-      background: none;
-      border: none;
-      font-size: 14px;
-      font-weight: 550;
-      color: var(--text-secondary, #64748b);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-    .tab-btn:hover {
-      color: var(--text-primary, #0f172a);
-    }
-    .tab-btn.active {
-      color: var(--primary-color, #4f46e5);
-      border-bottom-color: var(--primary-color, #4f46e5);
-      font-weight: 700;
-    }
-
-    /* Widget form & playground styles */
-    .widget-demo-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      margin-top: 12px;
-    }
-    .control-label-block {
-      font-size: 11px;
-      font-weight: 750;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-secondary, #64748b);
-      margin-bottom: 6px;
-      display: block;
-    }
-    .control-input-large {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 13px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 8px;
-      background: var(--bg-primary, #f8fafc);
-      color: var(--text-primary, #0f172a);
-      outline: none;
-      font-family: inherit;
-    }
-    .control-input-large:focus, .control-textarea-large:focus {
-      border-color: var(--primary-color, #4f46e5);
-    }
-    .control-textarea-large {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 13px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 8px;
-      background: var(--bg-primary, #f8fafc);
-      color: var(--text-primary, #0f172a);
-      outline: none;
-      font-family: inherit;
-      resize: vertical;
-    }
-    .widget-action-buttons {
-      display: flex;
-      gap: 12px;
-      margin-top: 8px;
-    }
-    .primary-action-btn {
-      background: var(--primary-gradient, linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%));
-      color: #ffffff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .primary-action-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
-    }
-    .secondary-action-btn {
-      background: var(--bg-primary, #f8fafc);
-      color: var(--text-primary, #0f172a);
-      border: 1px solid var(--border-color, #e2e8f0);
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .secondary-action-btn:hover {
-      background: var(--border-light, #f1f5f9);
-    }
-
-    /* Logs panel styles */
-    .logs-panel {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-    .logs-container {
-      flex: 1;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 8px;
-      padding: 14px;
-      background: #0f172a;
-      color: #38bdf8;
-      font-family: monospace;
-      font-size: 12px;
-      min-height: 300px;
-      max-height: 450px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .empty-logs {
-      color: #94a3b8;
-      font-style: italic;
-      text-align: center;
-      margin-top: 40px;
-    }
-    .log-entry {
-      line-height: 1.5;
-      word-break: break-all;
-    }
-    .log-time {
-      color: #64748b;
-    }
-    .log-user {
-      color: #f472b6;
-    }
-    .log-system {
-      color: #34d399;
-    }
-    .log-sys-act {
-      color: #e2e8f0;
-      font-weight: bold;
-    }
-
-    /* Prompt Playground Layout styles */
-    .prompt-playground-container {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .presets-section {
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 12px;
-      padding: 16px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    .presets-header {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .presets-header h4 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 750;
-      color: var(--text-secondary, #64748b);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .presets-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .preset-select-btn {
-      padding: 6px 12px;
-      background: var(--bg-primary, #f8fafc);
-      border: 1px solid var(--border-color, #e2e8f0);
-      color: var(--text-primary, #0f172a);
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .preset-select-btn:hover {
-      background: var(--border-light, #f1f5f9);
-    }
-    .preset-select-btn.active {
-      background: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
-
-    .demo-layout {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) {
-      .demo-layout {
-        grid-template-columns: 1fr;
+  styles: [
+    `
+      .demo-page {
+        padding: 24px 28px;
+        max-width: 1200px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        height: 100%;
+        overflow-y: auto;
+        box-sizing: border-box;
       }
-    }
 
-    .demo-card {
-      background: #ffffff;
-      border: 1px solid #e9ecef;
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-    }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e9ecef;
+      }
 
-    .chat-showcase {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+      .page-header-text h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #1a1a2e;
+      }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+      .page-header-text p {
+        margin: 0;
+        font-size: 13px;
+        color: #6c757d;
+        line-height: 1.6;
+        max-width: 700px;
+      }
 
-    .card-header h3 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: #1a1a2e;
-    }
+      .header-badges {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
 
-    .console-controls {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 12px;
+      }
 
-    .control-label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #495057;
-      font-weight: 500;
-    }
+      .badge-purple {
+        background: #f3e8ff;
+        color: #7c3aed;
+      }
+      .badge-blue {
+        background: #e8f0fe;
+        color: #1a73e8;
+      }
+      .badge-green {
+        background: #dcfce7;
+        color: #166534;
+      }
 
-    .control-select, .control-input {
-      padding: 4px 8px;
-      font-size: 12px;
-      border: 1px solid #ced4da;
-      border-radius: 6px;
-      background: #fff;
-      color: #495057;
-      outline: none;
-    }
+      .tab-nav {
+        display: flex;
+        gap: 8px;
+        border-bottom: 2px solid var(--border-color, #e2e8f0);
+        padding-bottom: 0px;
+        margin-bottom: 12px;
+      }
+      .tab-btn {
+        padding: 10px 18px;
+        background: none;
+        border: none;
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--text-secondary, #64748b);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+      }
+      .tab-btn:hover {
+        color: var(--text-primary, #0f172a);
+      }
+      .tab-btn.active {
+        color: var(--primary-color, #4f46e5);
+        border-bottom-color: var(--primary-color, #4f46e5);
+        font-weight: 700;
+      }
 
-    .control-select:focus, .control-input:focus {
-      border-color: #1a73e8;
-    }
+      /* Widget form & playground styles */
+      .widget-demo-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 12px;
+      }
+      .control-label-block {
+        font-size: 11px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary, #64748b);
+        margin-bottom: 6px;
+        display: block;
+      }
+      .control-input-large {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 13px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        background: var(--bg-primary, #f8fafc);
+        color: var(--text-primary, #0f172a);
+        outline: none;
+        font-family: inherit;
+      }
+      .control-input-large:focus,
+      .control-textarea-large:focus {
+        border-color: var(--primary-color, #4f46e5);
+      }
+      .control-textarea-large {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 13px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        background: var(--bg-primary, #f8fafc);
+        color: var(--text-primary, #0f172a);
+        outline: none;
+        font-family: inherit;
+        resize: vertical;
+      }
+      .widget-action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .primary-action-btn {
+        background: var(--primary-gradient, linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%));
+        color: #ffffff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .primary-action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      }
+      .secondary-action-btn {
+        background: var(--bg-primary, #f8fafc);
+        color: var(--text-primary, #0f172a);
+        border: 1px solid var(--border-color, #e2e8f0);
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .secondary-action-btn:hover {
+        background: var(--border-light, #f1f5f9);
+      }
 
-    .chat-container-wrap {
-      height: 550px;
-      border-radius: 12px;
-      overflow: hidden;
-    }
+      /* Logs panel styles */
+      .logs-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .logs-container {
+        flex: 1;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        padding: 14px;
+        background: #0f172a;
+        color: #38bdf8;
+        font-family: monospace;
+        font-size: 12px;
+        min-height: 300px;
+        max-height: 450px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .empty-logs {
+        color: #94a3b8;
+        font-style: italic;
+        text-align: center;
+        margin-top: 40px;
+      }
+      .log-entry {
+        line-height: 1.5;
+        word-break: break-all;
+      }
+      .log-time {
+        color: #64748b;
+      }
+      .log-user {
+        color: #f472b6;
+      }
+      .log-system {
+        color: #34d399;
+      }
+      .log-sys-act {
+        color: #e2e8f0;
+        font-weight: bold;
+      }
 
-    /* Documentation styling */
-    .doc-panel h3 {
-      margin: 0 0 10px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #1a1a2e;
-    }
+      /* Prompt Playground Layout styles */
+      .prompt-playground-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .presets-section {
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: var(--shadow-sm);
+      }
+      .presets-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .presets-header h4 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 750;
+        color: var(--text-secondary, #64748b);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .presets-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .preset-select-btn {
+        padding: 6px 12px;
+        background: var(--bg-primary, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-primary, #0f172a);
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .preset-select-btn:hover {
+        background: var(--border-light, #f1f5f9);
+      }
+      .preset-select-btn.active {
+        background: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
 
-    .doc-panel p {
-      font-size: 13px;
-      color: #495057;
-      line-height: 1.6;
-      margin: 0 0 20px;
-    }
+      .demo-layout {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
 
-    .feature-bullets {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+      @media (max-width: 960px) {
+        .demo-layout {
+          grid-template-columns: 1fr;
+        }
+      }
 
-    .bullet-item {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
+      .demo-card {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      }
 
-    .bullet-icon {
-      font-size: 16px;
-      line-height: 1.2;
-    }
+      .chat-showcase {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
 
-    .bullet-item strong {
-      display: block;
-      font-size: 13px;
-      color: #1e293b;
-      margin-bottom: 2px;
-    }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
 
-    .bullet-item div {
-      font-size: 12px;
-      color: #64748b;
-      line-height: 1.5;
-    }
+      .card-header h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
 
-    .section-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #6c757d;
-      margin-bottom: 8px;
-    }
+      .console-controls {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
 
-    .code-block {
-      background: #1e1e1e;
-      color: #d4d4d4;
-      padding: 16px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-family: monospace;
-      overflow-x: auto;
-      white-space: pre;
-      margin: 0;
-    }
-  `]
+      .control-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #495057;
+        font-weight: 500;
+      }
+
+      .control-select,
+      .control-input {
+        padding: 4px 8px;
+        font-size: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background: #fff;
+        color: #495057;
+        outline: none;
+      }
+
+      .control-select:focus,
+      .control-input:focus {
+        border-color: #1a73e8;
+      }
+
+      .chat-container-wrap {
+        height: 550px;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      /* Documentation styling */
+      .doc-panel h3 {
+        margin: 0 0 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
+
+      .doc-panel p {
+        font-size: 13px;
+        color: #495057;
+        line-height: 1.6;
+        margin: 0 0 20px;
+      }
+
+      .feature-bullets {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .bullet-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .bullet-icon {
+        font-size: 16px;
+        line-height: 1.2;
+      }
+
+      .bullet-item strong {
+        display: block;
+        font-size: 13px;
+        color: #1e293b;
+        margin-bottom: 2px;
+      }
+
+      .bullet-item div {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.5;
+      }
+
+      .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        margin-bottom: 8px;
+      }
+
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 16px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-family: monospace;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 0;
+      }
+    `,
+  ],
 })
 export class AiDemoComponent {
   // Tab states
@@ -861,7 +911,7 @@ export class AiDemoComponent {
     'Code Completion Editor',
     'Voice Audio Wave',
     'Model Matrix Compare',
-    'RAG Citation Inspector'
+    'RAG Citation Inspector',
   ];
 
   // Floating Chat Widget setup
@@ -869,7 +919,10 @@ export class AiDemoComponent {
   widgetWelcome = signal('Hello! Interested in enterprise packages? Ask me anything!');
   widgetRepliesCsv = signal('View Pricing, Request Demo, Talk to Human');
   widgetReplies = computed(() => {
-    return this.widgetRepliesCsv().split(',').map(s => s.trim()).filter(Boolean);
+    return this.widgetRepliesCsv()
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
   });
   widgetLogs = signal<string[]>([]);
   logTime = new Date();
@@ -884,21 +937,21 @@ export class AiDemoComponent {
     {
       name: 'Marketing Copy',
       system: 'You are an encouraging and helpful copywriter.',
-      template: 'Write a marketing email for {{product_name}} targeting {{audience}}.'
+      template: 'Write a marketing email for {{product_name}} targeting {{audience}}.',
     },
     {
       name: 'Data Schema Query',
       system: 'You are a Senior database administrator. Output ONLY valid SQL queries.',
-      template: 'Write a SQL query to get {{fields}} from table {{table}} where {{conditions}}.'
+      template: 'Write a SQL query to get {{fields}} from table {{table}} where {{conditions}}.',
     },
     {
       name: 'Security Code Audit',
       system: 'You are a strict security auditor and code reviewer.',
-      template: 'Review the following {{language}} code for vulnerabilities:\n\n{{code}}'
-    }
+      template: 'Review the following {{language}} code for vulnerabilities:\n\n{{code}}',
+    },
   ];
 
-  selectPreset(preset: typeof this.promptPresets[0]): void {
+  selectPreset(preset: (typeof this.promptPresets)[0]): void {
     this.currentTemplate.set(preset.template);
     this.currentSystem.set(preset.system);
   }
@@ -934,11 +987,13 @@ function binarySearch(arr: number[], target: number): number {
     if (val < target) left = mid + 1;
     else right = mid - 1;
   }
-  return -1;`
+  return -1;`,
   ]);
   demoLanguage = signal('typescript');
   demoCodeTheme = signal<'light' | 'dark'>('light');
-  demoExplanation = signal('This snippet implements the core logic of a binary search algorithm. It checks the mid-point element: if it matches the target, it returns the index. If the mid-point value is less than the target, it narrows the search space to the right half; otherwise, it narrows it to the left half. If the loop completes without finding the target, it returns -1.');
+  demoExplanation = signal(
+    'This snippet implements the core logic of a binary search algorithm. It checks the mid-point element: if it matches the target, it returns the index. If the mid-point value is less than the target, it narrows the search space to the right half; otherwise, it narrows it to the left half. If the loop completes without finding the target, it returns -1.'
+  );
   editorLogs = signal<string[]>([]);
 
   onCodeChange(val: string) {
@@ -956,11 +1011,13 @@ function binarySearch(arr: number[], target: number): number {
 
   onRegenerateSuggestion() {
     this.editorLogs.update(logs => [...logs, `⚡ Triggered AI suggestion regeneration`]);
-    this.demoCode.set(`// Define a binary search function\nfunction binarySearch(arr: number[], target: number): number {\n  let left = 0;\n  let right = arr.length - 1;\n\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2);\n    if (arr[mid] === target) {\n      return mid;\n    }\n    `);
+    this.demoCode.set(
+      `// Define a binary search function\nfunction binarySearch(arr: number[], target: number): number {\n  let left = 0;\n  let right = arr.length - 1;\n\n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2);\n    if (arr[mid] === target) {\n      return mid;\n    }\n    `
+    );
     this.demoSuggestions.set([
       `if (arr[mid] < target) {\n      left = mid + 1;\n    } else {\n      right = mid - 1;\n    }\n  }\n  return -1;`,
       `if (arr[mid] > target) {\n      right = mid - 1;\n    } else {\n      left = mid + 1;\n    }\n  }\n  return -1;`,
-      `const val = arr[mid];\n    if (val < target) left = mid + 1;\n    else right = mid - 1;\n  }\n  return -1;`
+      `const val = arr[mid];\n    if (val < target) left = mid + 1;\n    else right = mid - 1;\n  }\n  return -1;`,
     ]);
   }
 
@@ -985,16 +1042,13 @@ function binarySearch(arr: number[], target: number): number {
   }
 
   onMessageFeedback(event: any) {
-    this.voiceLogs.update(logs => [
-      ...logs,
-      `Feedback received: message ${event.messageId} rated as ${event.rating}`
-    ]);
+    this.voiceLogs.update(logs => [...logs, `Feedback received: message ${event.messageId} rated as ${event.rating}`]);
   }
 
   onFileAttached(event: any) {
     this.voiceLogs.update(logs => [
       ...logs,
-      `File attachment registered: ${event.name} (${(event.size / 1024).toFixed(1)} KB)`
+      `File attachment registered: ${event.name} (${(event.size / 1024).toFixed(1)} KB)`,
     ]);
   }
 
@@ -1003,10 +1057,7 @@ function binarySearch(arr: number[], target: number): number {
       this.messages.update(msgs => {
         const last = msgs[msgs.length - 1];
         if (last && last.role === 'user' && !last.attachments) {
-          return [
-            ...msgs.slice(0, -1),
-            { ...last, attachments: event.attachments }
-          ];
+          return [...msgs.slice(0, -1), { ...last, attachments: event.attachments }];
         }
         return msgs;
       });
@@ -1020,47 +1071,51 @@ function binarySearch(arr: number[], target: number): number {
       title: 'Angular Signals Technical Specification.pdf',
       sourceType: 'pdf',
       score: 0.94,
-      snippet: 'Signals are the new reactive primitive in Angular. They track consumer execution contexts automatically and schedule precise DOM updates when their underlying values change, eliminating the need for global Zone.js digest cycles.',
+      snippet:
+        'Signals are the new reactive primitive in Angular. They track consumer execution contexts automatically and schedule precise DOM updates when their underlying values change, eliminating the need for global Zone.js digest cycles.',
       metadata: {
         pageNumber: 4,
         filePath: '/docs/spec/angular_signals_v16.pdf',
-        chunkIndex: 12
-      }
+        chunkIndex: 12,
+      },
     },
     {
       id: 'src-2',
       title: 'Enterprise Architecture Deployment Guide.docx',
       sourceType: 'docx',
       score: 0.81,
-      snippet: 'For hybrid cloud deployments, it is recommended to run the ngx-core-components library in server-side rendered (SSR) mode using Angular Universal. Set the caching header max-age value to 3600 for optimized static bundle distributions.',
+      snippet:
+        'For hybrid cloud deployments, it is recommended to run the ngx-core-components library in server-side rendered (SSR) mode using Angular Universal. Set the caching header max-age value to 3600 for optimized static bundle distributions.',
       metadata: {
         pageNumber: 27,
         filePath: '/internal/architecture/deployment_guide_2026.docx',
-        chunkIndex: 89
-      }
+        chunkIndex: 89,
+      },
     },
     {
       id: 'src-3',
       title: 'Model Sizing & Pricing Benchmarks.csv',
       sourceType: 'csv',
       score: 0.68,
-      snippet: 'Antigravity-Large-1.5,DeepMind,405B,2M,$3.00,$9.00,1.8s,text|code|vision,5,stable,true\\nAntigravity-Flash-2.0,DeepMind,8B,1M,$0.15,$0.60,0.45s,text|code|vision|audio,5,stable,false',
+      snippet:
+        'Antigravity-Large-1.5,DeepMind,405B,2M,$3.00,$9.00,1.8s,text|code|vision,5,stable,true\\nAntigravity-Flash-2.0,DeepMind,8B,1M,$0.15,$0.60,0.45s,text|code|vision|audio,5,stable,false',
       metadata: {
         filePath: '/assets/data/llm_pricing_matrix.csv',
-        chunkIndex: 2
-      }
+        chunkIndex: 2,
+      },
     },
     {
       id: 'src-4',
       title: 'DeepMind Antigravity Release Notes',
       sourceType: 'web',
       score: 0.52,
-      snippet: 'The new Antigravity series represents a leap in agentic capabilities, natively reasoning through sub-task decomposition loops, tool usages, and citation inspections for verified citation sources.',
+      snippet:
+        'The new Antigravity series represents a leap in agentic capabilities, natively reasoning through sub-task decomposition loops, tool usages, and citation inspections for verified citation sources.',
       metadata: {
         filePath: 'https://deepmind.google/blog/antigravity-releases',
-        chunkIndex: 1
-      }
-    }
+        chunkIndex: 1,
+      },
+    },
   ]);
 
   // Model Compare Setup
@@ -1076,7 +1131,7 @@ function binarySearch(arr: number[], target: number): number {
       capabilities: ['text', 'code', 'vision'],
       rating: 5,
       status: 'stable',
-      recommended: true
+      recommended: true,
     },
     {
       name: 'Antigravity-Flash-2.0',
@@ -1088,7 +1143,7 @@ function binarySearch(arr: number[], target: number): number {
       avgLatency: 0.45,
       capabilities: ['text', 'code', 'vision', 'audio'],
       rating: 5,
-      status: 'stable'
+      status: 'stable',
     },
     {
       name: 'Gemini-2.0-Pro',
@@ -1101,7 +1156,7 @@ function binarySearch(arr: number[], target: number): number {
       capabilities: ['text', 'code', 'vision'],
       rating: 5,
       status: 'stable',
-      recommended: true
+      recommended: true,
     },
     {
       name: 'Llama-3-70B-Instruct',
@@ -1113,7 +1168,7 @@ function binarySearch(arr: number[], target: number): number {
       avgLatency: 0.95,
       capabilities: ['text', 'code'],
       rating: 4,
-      status: 'stable'
+      status: 'stable',
     },
     {
       name: 'Mistral-Large-2',
@@ -1125,7 +1180,7 @@ function binarySearch(arr: number[], target: number): number {
       avgLatency: 1.6,
       capabilities: ['text', 'code'],
       rating: 4,
-      status: 'stable'
+      status: 'stable',
     },
     {
       name: 'Agent-Specialist-Beta',
@@ -1137,8 +1192,8 @@ function binarySearch(arr: number[], target: number): number {
       avgLatency: 2.6,
       capabilities: ['text', 'code'],
       rating: 3,
-      status: 'beta'
-    }
+      status: 'beta',
+    },
   ]);
   selectedModelInfo = signal<AIModel | null>(null);
 
@@ -1151,9 +1206,7 @@ function binarySearch(arr: number[], target: number): number {
     if (this.chatWidget) {
       this.chatWidget.isOpen.set(true);
       if (this.chatWidget.messages().length === 0) {
-        this.chatWidget.messages.set([
-          { sender: 'assistant', text: this.widgetWelcome(), timestamp: new Date() }
-        ]);
+        this.chatWidget.messages.set([{ sender: 'assistant', text: this.widgetWelcome(), timestamp: new Date() }]);
       }
       this.widgetLogs.update(logs => [...logs, 'System: Widget Opened']);
     }
@@ -1172,7 +1225,7 @@ function binarySearch(arr: number[], target: number): number {
 
   onWidgetMessageSent(content: string): void {
     this.widgetLogs.update(logs => [...logs, `[User]: ${content}`]);
-    
+
     // Simulate automated response
     setTimeout(() => {
       let reply = '';
@@ -1180,7 +1233,8 @@ function binarySearch(arr: number[], target: number): number {
       if (lower.includes('pricing') || lower.includes('cost')) {
         reply = 'Our enterprise tier starts at $49/user/month billed annually. Contact sales for custom bundles!';
       } else if (lower.includes('demo') || lower.includes('preview')) {
-        reply = 'I have scheduled your demo preview! One of our team specialists will reach out via your registered email.';
+        reply =
+          'I have scheduled your demo preview! One of our team specialists will reach out via your registered email.';
       } else if (lower.includes('human') || lower.includes('support')) {
         reply = 'Connecting you to a human agent... Please hold for 1-2 minutes.';
       } else {
@@ -1203,18 +1257,19 @@ function binarySearch(arr: number[], target: number): number {
       role: 'assistant',
       content: 'Hello! I am your AI Agent console. Ask me to research components, evaluate schemas, or test layouts.',
       timestamp: new Date(Date.now() - 3600000),
-      senderName: 'Antigravity Core'
+      senderName: 'Antigravity Core',
     },
     {
       id: '2',
       role: 'user',
       content: 'What components can I use for displaying a timeline of operations and dependencies?',
-      timestamp: new Date(Date.now() - 3500000)
+      timestamp: new Date(Date.now() - 3500000),
     },
     {
       id: '3',
       role: 'assistant',
-      content: 'I analyzed the library structure. Here is what I found:\n\nFor complex operations and dependencies, we have the high-performance **Gantt Chart** component. For simple indicators, you can use **Sparkline** or **ProgressBar**.',
+      content:
+        'I analyzed the library structure. Here is what I found:\n\nFor complex operations and dependencies, we have the high-performance **Gantt Chart** component. For simple indicators, you can use **Sparkline** or **ProgressBar**.',
       timestamp: new Date(Date.now() - 3400000),
       senderName: 'Antigravity Core',
       steps: [
@@ -1224,7 +1279,7 @@ function binarySearch(arr: number[], target: number): number {
           status: 'success',
           duration: '340ms',
           input: 'query: timeline components\npath: projects/ngx-core-components',
-          output: 'Found: gantt-chart, progress-bar, sparkline, stepper'
+          output: 'Found: gantt-chart, progress-bar, sparkline, stepper',
         },
         {
           id: 'step-2',
@@ -1232,36 +1287,34 @@ function binarySearch(arr: number[], target: number): number {
           status: 'success',
           duration: '180ms',
           input: 'target: GanttChartComponent\nproperty: dependencies',
-          output: 'Confirmed: Supports FinishToStart, StartToStart, FinishToFinish'
-        }
+          output: 'Confirmed: Supports FinishToStart, StartToStart, FinishToFinish',
+        },
       ],
       cards: [
         {
           title: 'Gantt Chart Component',
           subtitle: 'ngx-gantt-chart',
-          description: 'Renders tasks, baseline estimates, dependencies, and supports custom tooltips with high-res timestamp options.',
+          description:
+            'Renders tasks, baseline estimates, dependencies, and supports custom tooltips with high-res timestamp options.',
           imageUrl: 'https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?auto=format&fit=crop&w=400&q=80',
-          actions: [
-            { label: 'View Gantt Docs', value: 'view_gantt', variant: 'primary' }
-          ]
+          actions: [{ label: 'View Gantt Docs', value: 'view_gantt', variant: 'primary' }],
         },
         {
           title: 'Stepper Component',
           subtitle: 'ngx-stepper',
-          description: 'A linear layout showing sequential operational phases with custom icons and complete validation hooks.',
+          description:
+            'A linear layout showing sequential operational phases with custom icons and complete validation hooks.',
           imageUrl: 'https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=400&q=80',
-          actions: [
-            { label: 'View Stepper Docs', value: 'view_stepper', variant: 'secondary' }
-          ]
-        }
-      ]
-    }
+          actions: [{ label: 'View Stepper Docs', value: 'view_stepper', variant: 'secondary' }],
+        },
+      ],
+    },
   ]);
 
   replies = signal<QuickReply[]>([
     { label: 'Show Gantt Configuration', value: 'show_gantt_config', icon: '📅' },
     { label: 'Test Agent Workflow Simulation', value: 'simulate_workflow', icon: '🤖' },
-    { label: 'Clear Console Logs', value: 'clear_logs', icon: '🗑️' }
+    { label: 'Clear Console Logs', value: 'clear_logs', icon: '🗑️' },
   ]);
 
   onSendMessage(content: string): void {
@@ -1269,7 +1322,7 @@ function binarySearch(arr: number[], target: number): number {
       id: Date.now().toString(),
       role: 'user',
       content,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
     this.messages.update(msgs => [...msgs, userMsg]);
 
@@ -1306,7 +1359,7 @@ function binarySearch(arr: number[], target: number): number {
         role: 'assistant',
         content: `I received your query: "**${userQuery}**".\n\nI can run automated background operations, call external APIs, or execute scripts to resolve your request. Try clicking "**Test Agent Workflow Simulation**" below to see a live tool calling execution sequence!`,
         timestamp: new Date(),
-        senderName: this.agentName()
+        senderName: this.agentName(),
       };
       this.messages.update(msgs => [...msgs, assistantMsg]);
     }, 1200);
@@ -1325,9 +1378,9 @@ function binarySearch(arr: number[], target: number): number {
           id: 's-1',
           name: 'Planner: Decompose Task',
           status: 'running',
-          collapsed: false
-        }
-      ]
+          collapsed: false,
+        },
+      ],
     };
 
     this.messages.update(msgs => [...msgs, assistantMsg]);
@@ -1341,19 +1394,20 @@ function binarySearch(arr: number[], target: number): number {
               ...steps[0],
               status: 'success',
               duration: '420ms',
-              output: 'Goal: Run diagnostics on UI component layout.\n1. Run layout lint checks\n2. Compute responsive breakpoint ratios'
+              output:
+                'Goal: Run diagnostics on UI component layout.\n1. Run layout lint checks\n2. Compute responsive breakpoint ratios',
             };
             steps.push({
               id: 's-2',
               name: 'Tool: CSS Breakpoint Analyzer',
               status: 'running',
               input: 'path: projects/demo/src/styles.scss\nbreakpoints: [480, 768, 1024]',
-              collapsed: false
+              collapsed: false,
             });
             return {
               ...m,
               content: 'Running component diagnostics...',
-              steps
+              steps,
             };
           }
           return m;
@@ -1370,12 +1424,14 @@ function binarySearch(arr: number[], target: number): number {
               ...steps[1],
               status: 'success',
               duration: '850ms',
-              output: 'Result:\n- 480px: Mobile shell conforms to 100vw width\n- 768px: Sidebar collapses successfully\n- 1024px: Column-count auto-scales with correct gap ratio.'
+              output:
+                'Result:\n- 480px: Mobile shell conforms to 100vw width\n- 768px: Sidebar collapses successfully\n- 1024px: Column-count auto-scales with correct gap ratio.',
             };
             return {
               ...m,
-              content: '✅ **Layout Diagnostics Complete**\n\nThe CSS breakpoint analysis succeeded. Responsive grid rendering matches standard flex ratios across all breakpoints.',
-              steps
+              content:
+                '✅ **Layout Diagnostics Complete**\n\nThe CSS breakpoint analysis succeeded. Responsive grid rendering matches standard flex ratios across all breakpoints.',
+              steps,
             };
           }
           return m;

@@ -374,7 +374,6 @@ export class NestedDonutChartComponent {
   }
 
   onMouseEnter(event: MouseEvent, ringName: string, slice: any): void {
-    const rect = (event.target as HTMLElement).getBoundingClientRect();
     this.activeSlice.set({ ring: ringName, label: slice.label });
     this.tooltip.set({
       x: event.clientX,

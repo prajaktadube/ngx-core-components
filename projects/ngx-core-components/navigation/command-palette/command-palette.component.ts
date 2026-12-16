@@ -1,4 +1,15 @@
-import { Component, input, signal, computed, HostListener, output, effect, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  input,
+  signal,
+  computed,
+  HostListener,
+  output,
+  effect,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface CommandItem {
@@ -14,13 +25,18 @@ export interface CommandItem {
   selector: 'ngx-command-palette',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Global Overlay Backdrop -->
     @if (isOpen()) {
-      <div class="ngx-palette-overlay" (click)="closePalette()">
+      <div class="ngx-palette-overlay" role="presentation" (click)="closePalette()">
         <div
           class="ngx-palette-modal"
+          role="dialog"
+          aria-modal="true"
+          tabindex="-1"
           (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()"
         >
           <!-- Search Header input console -->
           <div class="ngx-palette-header">
@@ -51,9 +67,14 @@ export interface CommandItem {
                 @for (cmd of group.items; track cmd.id) {
                   <div
                     class="command-row"
+                    role="option"
+                    tabindex="0"
+                    [attr.aria-selected]="activeItem()?.id === cmd.id"
                     [class.active]="activeItem()?.id === cmd.id"
                     (mouseenter)="activeItem.set(cmd)"
                     (click)="executeCommand(cmd)"
+                    (keydown.enter)="executeCommand(cmd)"
+                    (keydown.space)="$event.preventDefault(); executeCommand(cmd)"
                   >
                     <div class="command-start">
                       @if (cmd.icon) {
@@ -86,193 +107,205 @@ export interface CommandItem {
       </div>
     }
   `,
-  styles: [`
-    .ngx-palette-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(12, 19, 36, 0.45);
-      backdrop-filter: blur(8px);
-      z-index: 9999;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 15vh;
-      animation: fade-in 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+  styles: [
+    `
+      .ngx-palette-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 19, 36, 0.45);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 15vh;
+        animation: fade-in 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      }
 
-    @keyframes fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
 
-    /* Palette Modal container box */
-    .ngx-palette-modal {
-      width: 100%;
-      max-width: 600px;
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 12px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      font-family: inherit;
-      animation: scale-up 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
+      /* Palette Modal container box */
+      .ngx-palette-modal {
+        width: 100%;
+        max-width: 600px;
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.2),
+          0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: inherit;
+        animation: scale-up 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
 
-    @keyframes scale-up {
-      from { transform: scale(0.95) translateY(-10px); }
-      to { transform: scale(1) translateY(0); }
-    }
+      @keyframes scale-up {
+        from {
+          transform: scale(0.95) translateY(-10px);
+        }
+        to {
+          transform: scale(1) translateY(0);
+        }
+      }
 
-    /* Search Header console input */
-    .ngx-palette-header {
-      display: flex;
-      align-items: center;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-      gap: 12px;
-    }
-    .search-icon {
-      font-size: 16px;
-      color: var(--text-secondary, #64748b);
-    }
-    .palette-input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 14px;
-      color: var(--text-primary, #0f172a);
-      font-family: inherit;
-    }
-    .palette-input::placeholder {
-      color: var(--text-secondary, #64748b);
-      opacity: 0.8;
-    }
-    .esc-badge {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-secondary, #64748b);
-      background: var(--border-light, #f1f5f9);
-      padding: 3px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      box-shadow: var(--shadow-sm);
-    }
+      /* Search Header console input */
+      .ngx-palette-header {
+        display: flex;
+        align-items: center;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        gap: 12px;
+      }
+      .search-icon {
+        font-size: 16px;
+        color: var(--text-secondary, #64748b);
+      }
+      .palette-input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 14px;
+        color: var(--text-primary, #0f172a);
+        font-family: inherit;
+      }
+      .palette-input::placeholder {
+        color: var(--text-secondary, #64748b);
+        opacity: 0.8;
+      }
+      .esc-badge {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-secondary, #64748b);
+        background: var(--border-light, #f1f5f9);
+        padding: 3px 6px;
+        border-radius: 4px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow: var(--shadow-sm);
+      }
 
-    /* Command Results List block */
-    .ngx-palette-results {
-      max-height: 320px;
-      overflow-y: auto;
-      padding: 8px 0;
-    }
+      /* Command Results List block */
+      .ngx-palette-results {
+        max-height: 320px;
+        overflow-y: auto;
+        padding: 8px 0;
+      }
 
-    .empty-state {
-      padding: 24px;
-      text-align: center;
-      color: var(--text-secondary, #64748b);
-      font-size: 13px;
-      font-style: italic;
-    }
+      .empty-state {
+        padding: 24px;
+        text-align: center;
+        color: var(--text-secondary, #64748b);
+        font-size: 13px;
+        font-style: italic;
+      }
 
-    /* Category Group titles */
-    .category-group {
-      display: flex;
-      flex-direction: column;
-    }
-    .category-header {
-      padding: 8px 18px;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-secondary, #64748b);
-      opacity: 0.85;
-    }
+      /* Category Group titles */
+      .category-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .category-header {
+        padding: 8px 18px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--text-secondary, #64748b);
+        opacity: 0.85;
+      }
 
-    /* Single Command row items */
-    .command-row {
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: background-color 0.12s ease;
-      gap: 16px;
-    }
-    .command-row.active {
-      background: var(--primary-glow, rgba(79, 70, 229, 0.08));
-    }
-    
-    .command-start {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .command-icon {
-      font-size: 16px;
-      line-height: 1;
-    }
-    .command-details {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .command-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary, #0f172a);
-    }
-    .command-row.active .command-label {
-      color: var(--primary-color, #4f46e5);
-    }
-    .command-desc {
-      font-size: 11px;
-      color: var(--text-secondary, #64748b);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    /* Shortcut keycaps style */
-    .command-shortcut {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-secondary, #64748b);
-      background: var(--border-light, #f1f5f9);
-      border: 1px solid var(--border-color, #e2e8f0);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: monospace;
-    }
+      /* Single Command row items */
+      .command-row {
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+        gap: 16px;
+      }
+      .command-row.active {
+        background: var(--primary-glow, rgba(79, 70, 229, 0.08));
+      }
 
-    /* Footer help commands guides */
-    .ngx-palette-footer {
-      display: flex;
-      padding: 12px 18px;
-      background: var(--border-light, #f1f5f9);
-      border-top: 1px solid var(--border-color, #e2e8f0);
-      gap: 18px;
-    }
-    .help-item {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary, #64748b);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .help-item span {
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      padding: 1px 4px;
-      border-radius: 3px;
-      font-weight: 700;
-      font-size: 9px;
-    }
-  `]
+      .command-start {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .command-icon {
+        font-size: 16px;
+        line-height: 1;
+      }
+      .command-details {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .command-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary, #0f172a);
+      }
+      .command-row.active .command-label {
+        color: var(--primary-color, #4f46e5);
+      }
+      .command-desc {
+        font-size: 11px;
+        color: var(--text-secondary, #64748b);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Shortcut keycaps style */
+      .command-shortcut {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-secondary, #64748b);
+        background: var(--border-light, #f1f5f9);
+        border: 1px solid var(--border-color, #e2e8f0);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: monospace;
+      }
+
+      /* Footer help commands guides */
+      .ngx-palette-footer {
+        display: flex;
+        padding: 12px 18px;
+        background: var(--border-light, #f1f5f9);
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        gap: 18px;
+      }
+      .help-item {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-secondary, #64748b);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .help-item span {
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-weight: 700;
+        font-size: 9px;
+      }
+    `,
+  ],
 })
 export class CommandPaletteComponent {
   // Inputs configs
@@ -307,10 +340,11 @@ export class CommandPaletteComponent {
     const query = this.filterQuery().toLowerCase().trim();
     if (!query) return this.commands();
 
-    return this.commands().filter(c =>
-      c.label.toLowerCase().includes(query) ||
-      (c.desc && c.desc.toLowerCase().includes(query)) ||
-      (c.category && c.category.toLowerCase().includes(query))
+    return this.commands().filter(
+      c =>
+        c.label.toLowerCase().includes(query) ||
+        (c.desc && c.desc.toLowerCase().includes(query)) ||
+        (c.category && c.category.toLowerCase().includes(query))
     );
   });
 

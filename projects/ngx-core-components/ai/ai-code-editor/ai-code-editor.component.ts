@@ -1,4 +1,4 @@
-import { Component, input, signal, output, HostListener, ViewChild, computed } from '@angular/core';
+import { Component, input, signal, output, ViewChild, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'ngx-ai-code-editor',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="code-editor-wrapper" [class.dark]="theme() === 'dark'" [class.focused]="isFocused()">
       <!-- Toolbar Header -->
@@ -17,14 +18,11 @@ import { FormsModule } from '@angular/forms';
           <span class="editor-lang-badge">{{ language() | uppercase }}</span>
         </div>
         <div class="header-right">
-          <button 
-            *ngIf="hasSuggestion() && !suggestionAccepted()"
-            class="toolbar-toggle-btn"
-            [class.active]="diffMode()"
-            (click)="toggleDiffMode()"
-          >
-            {{ diffMode() ? '👁️ Editor' : '🔍 Diff View' }}
-          </button>
+          @if (hasSuggestion() && !suggestionAccepted()) {
+            <button class="toolbar-toggle-btn" [class.active]="diffMode()" (click)="toggleDiffMode()">
+              {{ diffMode() ? '👁️ Editor' : '🔍 Diff View' }}
+            </button>
+          }
           <span class="ai-pill">✨ AI Suggestion Active</span>
           <button class="icon-btn" (click)="copyCode()" [title]="copyTooltip()">
             {{ copyText() }}
@@ -33,570 +31,653 @@ import { FormsModule } from '@angular/forms';
       </div>
 
       <!-- Editor Canvas -->
-      <div class="editor-canvas" *ngIf="!diffMode()" (click)="focusTextarea()">
-        <!-- Line Numbers -->
-        <div class="line-numbers">
-          @for (line of lines(); track $index) {
-            <div class="line-num">{{ $index + 1 }}</div>
-          }
+      @if (!diffMode()) {
+        <div class="editor-canvas" role="presentation" (click)="focusTextarea()">
+          <!-- Line Numbers -->
+          <div class="line-numbers">
+            @for (line of lines(); track $index) {
+              <div class="line-num">{{ $index + 1 }}</div>
+            }
+          </div>
+
+          <!-- Code Content Area -->
+          <div class="code-content-container">
+            <textarea
+              #editorInput
+              class="hidden-textarea"
+              [ngModel]="code()"
+              (ngModelChange)="onCodeChange($event)"
+              (focus)="isFocused.set(true)"
+              (blur)="isFocused.set(false)"
+              (keydown)="handleKeydown($event)"
+              [disabled]="disabled()"
+            ></textarea>
+
+            <!-- Rendered Code Grid with Ghost Text -->
+            <pre
+              class="rendered-code"
+            ><code><span [innerHTML]="highlightedCode()"></span>@if (isFocused()) {<span class="cursor-pipe">|</span>}@if (hasSuggestion() && !suggestionAccepted()) {<span class="ghost-text">{{ currentSuggestion() }}</span>}</code></pre>
+          </div>
         </div>
- 
-        <!-- Code Content Area -->
-        <div class="code-content-container">
-          <textarea
-            #editorInput
-            class="hidden-textarea"
-            [ngModel]="code()"
-            (ngModelChange)="onCodeChange($event)"
-            (focus)="isFocused.set(true)"
-            (blur)="isFocused.set(false)"
-            (keydown)="handleKeydown($event)"
-            [disabled]="disabled()"
-          ></textarea>
- 
-          <!-- Rendered Code Grid with Ghost Text -->
-          <pre class="rendered-code"><code><span [innerHTML]="highlightedCode()"></span><span class="cursor-pipe" *ngIf="isFocused()">|</span><span 
-            *ngIf="hasSuggestion() && !suggestionAccepted()" 
-            class="ghost-text"
-          >{{ currentSuggestion() }}</span></code></pre>
-        </div>
-      </div>
+      }
 
       <!-- Diff Canvas -->
-      <div class="diff-canvas" *ngIf="diffMode() && hasSuggestion() && !suggestionAccepted()">
-        <!-- Left original panel -->
-        <div class="diff-pane original-pane">
-          <div class="diff-pane-title">Original</div>
-          <pre class="diff-code"><code>{{ code() }}</code></pre>
+      @if (diffMode() && hasSuggestion() && !suggestionAccepted()) {
+        <div class="diff-canvas">
+          <!-- Left original panel -->
+          <div class="diff-pane original-pane">
+            <div class="diff-pane-title">Original</div>
+            <pre class="diff-code"><code>{{ code() }}</code></pre>
+          </div>
+          <!-- Right proposed panel -->
+          <div class="diff-pane proposed-pane">
+            <div class="diff-pane-title">Proposed</div>
+            <pre
+              class="diff-code"
+            ><code>{{ code() }}<span class="diff-highlight">{{ currentSuggestion() }}</span></code></pre>
+          </div>
         </div>
-        <!-- Right proposed panel -->
-        <div class="diff-pane proposed-pane">
-          <div class="diff-pane-title">Proposed</div>
-          <pre class="diff-code"><code>{{ code() }}<span class="diff-highlight">{{ currentSuggestion() }}</span></code></pre>
-        </div>
-      </div>
+      }
 
       <!-- Suggestion Panel Controls -->
-      <div class="editor-footer" *ngIf="hasSuggestion() && !suggestionAccepted()">
-        <div class="suggestion-info">
-          <span class="sparkle">✨</span>
-          <span class="desc">Press <kbd class="editor-kbd">Tab</kbd> to accept, or <kbd class="editor-kbd">Esc</kbd> to dismiss.</span>
-          @if (suggestions().length > 1) {
-            <div class="suggestions-navigator">
-              <button type="button" class="nav-arrow" (click)="prevSuggestion()" title="Previous suggestion">◀</button>
-              <span class="nav-count">{{ activeSuggestionIndex() + 1 }} / {{ suggestions().length }}</span>
-              <button type="button" class="nav-arrow" (click)="nextSuggestion()" title="Next suggestion">▶</button>
-            </div>
-          }
+      @if (hasSuggestion() && !suggestionAccepted()) {
+        <div class="editor-footer">
+          <div class="suggestion-info">
+            <span class="sparkle">✨</span>
+            <span class="desc"
+              >Press <kbd class="editor-kbd">Tab</kbd> to accept, or <kbd class="editor-kbd">Esc</kbd> to dismiss.</span
+            >
+            @if (suggestions().length > 1) {
+              <div class="suggestions-navigator">
+                <button type="button" class="nav-arrow" (click)="prevSuggestion()" title="Previous suggestion">
+                  ◀
+                </button>
+                <span class="nav-count">{{ activeSuggestionIndex() + 1 }} / {{ suggestions().length }}</span>
+                <button type="button" class="nav-arrow" (click)="nextSuggestion()" title="Next suggestion">▶</button>
+              </div>
+            }
+          </div>
+          <div class="action-buttons">
+            <button class="footer-btn reject-btn" (click)="decline()">Decline (Esc)</button>
+            <button class="footer-btn accept-btn" (click)="accept()">Accept (Tab)</button>
+          </div>
         </div>
-        <div class="action-buttons">
-          <button class="footer-btn reject-btn" (click)="decline()">Decline (Esc)</button>
-          <button class="footer-btn accept-btn" (click)="accept()">Accept (Tab)</button>
-        </div>
-      </div>
+      }
 
       <!-- Explanation Panel -->
-      <div class="explanation-panel" *ngIf="explanation() && showExplanation()">
-        <div class="explanation-header">
-          <span class="sparkle">💡 AI Explanation</span>
-          <button class="close-explanation-btn" (click)="showExplanation.set(false)">✕</button>
+      @if (explanation() && showExplanation()) {
+        <div class="explanation-panel">
+          <div class="explanation-header">
+            <span class="sparkle">💡 AI Explanation</span>
+            <button class="close-explanation-btn" (click)="showExplanation.set(false)">✕</button>
+          </div>
+          <div class="explanation-body">
+            {{ explanation() }}
+          </div>
         </div>
-        <div class="explanation-body">
-          {{ explanation() }}
-        </div>
-      </div>
+      }
 
       <!-- Secondary Panel Controls (when suggestion is accepted or inactive) -->
-      <div class="editor-footer justify-end" *ngIf="!hasSuggestion() || suggestionAccepted()">
-        <div class="action-buttons">
-          <button class="footer-btn secondary-btn" (click)="explainSuggestedCode()">Explain Code</button>
-          <button class="footer-btn primary-btn" (click)="triggerRegenerate()">Re-generate Suggestion</button>
+      @if (!hasSuggestion() || suggestionAccepted()) {
+        <div class="editor-footer justify-end">
+          <div class="action-buttons">
+            <button class="footer-btn secondary-btn" (click)="explainSuggestedCode()">Explain Code</button>
+            <button class="footer-btn primary-btn" (click)="triggerRegenerate()">Re-generate Suggestion</button>
+          </div>
         </div>
-      </div>
+      }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-      font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+        font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+      }
 
-    .code-editor-wrapper {
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: var(--radius-md, 10px);
-      background: var(--bg-secondary, #ffffff);
-      box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.08));
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+      .code-editor-wrapper {
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: var(--radius-md, 10px);
+        background: var(--bg-secondary, #ffffff);
+        box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.08));
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
 
-    .code-editor-wrapper.focused {
-      border-color: var(--primary-color, #4f46e5);
-      box-shadow: 0 0 0 3px var(--primary-glow, rgba(79, 70, 229, 0.15));
-    }
+      .code-editor-wrapper.focused {
+        border-color: var(--primary-color, #4f46e5);
+        box-shadow: 0 0 0 3px var(--primary-glow, rgba(79, 70, 229, 0.15));
+      }
 
-    /* Toolbar Header */
-    .editor-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
-      background: var(--border-light, #f1f5f9);
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-    }
+      /* Toolbar Header */
+      .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 16px;
+        background: var(--border-light, #f1f5f9);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+      }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
 
-    .editor-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .editor-dot.red { background: #ef4444; }
-    .editor-dot.yellow { background: #f59e0b; }
-    .editor-dot.green { background: #10b981; }
+      .editor-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .editor-dot.red {
+        background: #ef4444;
+      }
+      .editor-dot.yellow {
+        background: #f59e0b;
+      }
+      .editor-dot.green {
+        background: #10b981;
+      }
 
-    .editor-lang-badge {
-      margin-left: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary, #475569);
-      background: rgba(0, 0, 0, 0.05);
-      padding: 2px 6px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-    }
+      .editor-lang-badge {
+        margin-left: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-secondary, #475569);
+        background: rgba(0, 0, 0, 0.05);
+        padding: 2px 6px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+      }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
 
-    .ai-pill {
-      font-size: 11px;
-      font-weight: 600;
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
-      color: #6d28d9;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      border: 1px solid rgba(124, 58, 237, 0.2);
-    }
+      .ai-pill {
+        font-size: 11px;
+        font-weight: 600;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+        color: #6d28d9;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        border: 1px solid rgba(124, 58, 237, 0.2);
+      }
 
-    .icon-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary, #475569);
-      cursor: pointer;
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-    .icon-btn:hover {
-      background: rgba(0, 0, 0, 0.05);
-      color: var(--text-primary, #0f172a);
-    }
+      .icon-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary, #475569);
+        cursor: pointer;
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+      .icon-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+        color: var(--text-primary, #0f172a);
+      }
 
-    /* Editor Canvas */
-    .editor-canvas {
-      display: flex;
-      flex-direction: row;
-      position: relative;
-      min-height: 150px;
-      background: var(--bg-secondary, #ffffff);
-      cursor: text;
-    }
+      /* Editor Canvas */
+      .editor-canvas {
+        display: flex;
+        flex-direction: row;
+        position: relative;
+        min-height: 150px;
+        background: var(--bg-secondary, #ffffff);
+        cursor: text;
+      }
 
-    .line-numbers {
-      padding: 16px 8px 16px 12px;
-      border-right: 1px solid var(--border-color, #e2e8f0);
-      background: rgba(0, 0, 0, 0.01);
-      user-select: none;
-      text-align: right;
-      min-width: 40px;
-    }
+      .line-numbers {
+        padding: 16px 8px 16px 12px;
+        border-right: 1px solid var(--border-color, #e2e8f0);
+        background: rgba(0, 0, 0, 0.01);
+        user-select: none;
+        text-align: right;
+        min-width: 40px;
+      }
 
-    .line-num {
-      color: var(--text-muted, #94a3b8);
-      font-size: 12px;
-      line-height: 1.6;
-      height: 19.2px;
-    }
+      .line-num {
+        color: var(--text-muted, #94a3b8);
+        font-size: 12px;
+        line-height: 1.6;
+        height: 19.2px;
+      }
 
-    .code-content-container {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-    }
+      .code-content-container {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+      }
 
-    .hidden-textarea {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      z-index: 2;
-      resize: none;
-      border: none;
-      outline: none;
-      padding: 16px;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
+      .hidden-textarea {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        z-index: 2;
+        resize: none;
+        border: none;
+        outline: none;
+        padding: 16px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
 
-    .rendered-code {
-      margin: 0;
-      padding: 16px;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--text-primary, #0f172a);
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      pointer-events: none;
-      z-index: 1;
-      overflow-y: auto;
-    }
+      .rendered-code {
+        margin: 0;
+        padding: 16px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--text-primary, #0f172a);
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        pointer-events: none;
+        z-index: 1;
+        overflow-y: auto;
+      }
 
-    .cursor-pipe {
-      color: var(--primary-color, #4f46e5);
-      font-weight: bold;
-      animation: blink 1s step-end infinite;
-    }
+      .cursor-pipe {
+        color: var(--primary-color, #4f46e5);
+        font-weight: bold;
+        animation: blink 1s step-end infinite;
+      }
 
-    @keyframes blink {
-      from, to { opacity: 0; }
-      50% { opacity: 1; }
-    }
+      @keyframes blink {
+        from,
+        to {
+          opacity: 0;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
 
-    .ghost-text {
-      color: var(--text-muted, #94a3b8);
-      font-style: italic;
-      opacity: 0.7;
-    }
+      .ghost-text {
+        color: var(--text-muted, #94a3b8);
+        font-style: italic;
+        opacity: 0.7;
+      }
 
-    /* Footer controls */
-    .editor-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: var(--border-light, #f1f5f9);
-      border-top: 1px solid var(--border-color, #e2e8f0);
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+      /* Footer controls */
+      .editor-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: var(--border-light, #f1f5f9);
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        gap: 12px;
+        flex-wrap: wrap;
+      }
 
-    .editor-footer.justify-end {
-      justify-content: flex-end;
-    }
+      .editor-footer.justify-end {
+        justify-content: flex-end;
+      }
 
-    .suggestion-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary, #475569);
-    }
+      .suggestion-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-secondary, #475569);
+      }
 
-    .sparkle {
-      font-size: 14px;
-    }
+      .sparkle {
+        font-size: 14px;
+      }
 
-    .editor-kbd {
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 3px;
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
-      padding: 1px 4px;
-      font-size: 11px;
-      font-family: sans-serif;
-      font-weight: 600;
-      color: var(--text-primary, #0f172a);
-    }
+      .editor-kbd {
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 3px;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.1);
+        padding: 1px 4px;
+        font-size: 11px;
+        font-family: sans-serif;
+        font-weight: 600;
+        color: var(--text-primary, #0f172a);
+      }
 
-    .action-buttons {
-      display: flex;
-      gap: 8px;
-    }
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+      }
 
-    .footer-btn {
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: var(--ngx-font-family, sans-serif);
-      transition: all 0.2s;
-    }
+      .footer-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: var(--ngx-font-family, sans-serif);
+        transition: all 0.2s;
+      }
 
-    .accept-btn {
-      background: var(--primary-color, #4f46e5);
-      border: 1px solid var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
-    .accept-btn:hover {
-      background: var(--primary-hover, #4338ca);
-    }
+      .accept-btn {
+        background: var(--primary-color, #4f46e5);
+        border: 1px solid var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
+      .accept-btn:hover {
+        background: var(--primary-hover, #4338ca);
+      }
 
-    .reject-btn {
-      background: transparent;
-      border: 1px solid var(--border-color, #e2e8f0);
-      color: var(--text-secondary, #475569);
-    }
-    .reject-btn:hover {
-      background: rgba(0, 0, 0, 0.04);
-      border-color: var(--text-secondary, #475569);
-    }
+      .reject-btn {
+        background: transparent;
+        border: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-secondary, #475569);
+      }
+      .reject-btn:hover {
+        background: rgba(0, 0, 0, 0.04);
+        border-color: var(--text-secondary, #475569);
+      }
 
-    .primary-btn {
-      background: var(--primary-color, #4f46e5);
-      border: 1px solid var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
-    .primary-btn:hover {
-      background: var(--primary-hover, #4338ca);
-    }
+      .primary-btn {
+        background: var(--primary-color, #4f46e5);
+        border: 1px solid var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
+      .primary-btn:hover {
+        background: var(--primary-hover, #4338ca);
+      }
 
-    .secondary-btn {
-      background: transparent;
-      border: 1px solid var(--border-color, #e2e8f0);
-      color: var(--text-secondary, #475569);
-    }
-    .secondary-btn:hover {
-      background: rgba(0, 0, 0, 0.04);
-    }
+      .secondary-btn {
+        background: transparent;
+        border: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-secondary, #475569);
+      }
+      .secondary-btn:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
 
-    /* Explanation Panel */
-    .explanation-panel {
-      background: linear-gradient(to right, rgba(79, 70, 229, 0.03), rgba(124, 58, 237, 0.03));
-      border-top: 1px solid var(--border-color, #e2e8f0);
-      padding: 16px;
-    }
+      /* Explanation Panel */
+      .explanation-panel {
+        background: linear-gradient(to right, rgba(79, 70, 229, 0.03), rgba(124, 58, 237, 0.03));
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        padding: 16px;
+      }
 
-    .explanation-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--primary-color, #4f46e5);
-      font-family: var(--ngx-font-family, sans-serif);
-    }
+      .explanation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--primary-color, #4f46e5);
+        font-family: var(--ngx-font-family, sans-serif);
+      }
 
-    .close-explanation-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted, #94a3b8);
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .close-explanation-btn:hover {
-      color: var(--text-primary, #0f172a);
-    }
+      .close-explanation-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted, #94a3b8);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .close-explanation-btn:hover {
+        color: var(--text-primary, #0f172a);
+      }
 
-    .explanation-body {
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--text-secondary, #475569);
-      font-family: var(--ngx-font-family, sans-serif);
-    }
+      .explanation-body {
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--text-secondary, #475569);
+        font-family: var(--ngx-font-family, sans-serif);
+      }
 
-    /* Toolbar Toggle Button */
-    .toolbar-toggle-btn {
-      background: transparent;
-      border: 1px solid var(--border-color, #cbd5e1);
-      border-radius: 6px;
-      color: var(--text-secondary, #475569);
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      font-family: inherit;
-      transition: all 0.2s;
-    }
-    .toolbar-toggle-btn:hover {
-      background: rgba(0, 0, 0, 0.05);
-      border-color: var(--text-primary, #0f172a);
-      color: var(--text-primary, #0f172a);
-    }
-    .toolbar-toggle-btn.active {
-      background: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
+      /* Toolbar Toggle Button */
+      .toolbar-toggle-btn {
+        background: transparent;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 6px;
+        color: var(--text-secondary, #475569);
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 8px;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .toolbar-toggle-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+        border-color: var(--text-primary, #0f172a);
+        color: var(--text-primary, #0f172a);
+      }
+      .toolbar-toggle-btn.active {
+        background: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
 
-    /* Diff Canvas */
-    .diff-canvas {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 180px;
-      background: var(--bg-secondary, #ffffff);
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-    }
-    .diff-pane {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border-color, #e2e8f0);
-    }
-    .diff-pane:last-child {
-      border-right: none;
-    }
-    .diff-pane-title {
-      padding: 6px 12px;
-      background: rgba(0, 0, 0, 0.02);
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--text-secondary, #64748b);
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-    }
-    .diff-code {
-      margin: 0;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 12px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-y: auto;
-      flex: 1;
-    }
-    .original-pane .diff-code {
-      background: rgba(239, 68, 68, 0.02);
-      color: #991b1b;
-    }
-    .proposed-pane .diff-code {
-      background: rgba(16, 185, 129, 0.02);
-    }
-    .diff-highlight {
-      background: rgba(16, 185, 129, 0.15);
-      color: #065f46;
-      border-radius: 2px;
-      padding: 1px 2px;
-      font-weight: 600;
-    }
+      /* Diff Canvas */
+      .diff-canvas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 180px;
+        background: var(--bg-secondary, #ffffff);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+      }
+      .diff-pane {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border-color, #e2e8f0);
+      }
+      .diff-pane:last-child {
+        border-right: none;
+      }
+      .diff-pane-title {
+        padding: 6px 12px;
+        background: rgba(0, 0, 0, 0.02);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-secondary, #64748b);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+      }
+      .diff-code {
+        margin: 0;
+        padding: 12px;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .original-pane .diff-code {
+        background: rgba(239, 68, 68, 0.02);
+        color: #991b1b;
+      }
+      .proposed-pane .diff-code {
+        background: rgba(16, 185, 129, 0.02);
+      }
+      .diff-highlight {
+        background: rgba(16, 185, 129, 0.15);
+        color: #065f46;
+        border-radius: 2px;
+        padding: 1px 2px;
+        font-weight: 600;
+      }
 
-    /* Suggestions Navigator */
-    .suggestions-navigator {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: 12px;
-      padding-left: 12px;
-      border-left: 1px solid var(--border-color, #cbd5e1);
-    }
-    .nav-arrow {
-      background: none;
-      border: none;
-      color: var(--primary-color, #4f46e5);
-      cursor: pointer;
-      font-size: 10px;
-      padding: 2px 4px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-    .nav-arrow:hover {
-      background: rgba(79, 70, 229, 0.1);
-    }
-    .nav-count {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-primary, #0f172a);
-    }
+      /* Suggestions Navigator */
+      .suggestions-navigator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 12px;
+        padding-left: 12px;
+        border-left: 1px solid var(--border-color, #cbd5e1);
+      }
+      .nav-arrow {
+        background: none;
+        border: none;
+        color: var(--primary-color, #4f46e5);
+        cursor: pointer;
+        font-size: 10px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+      .nav-arrow:hover {
+        background: rgba(79, 70, 229, 0.1);
+      }
+      .nav-count {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-primary, #0f172a);
+      }
 
-    /* Dark Mode Diff Styling */
-    .code-editor-wrapper.dark .toolbar-toggle-btn {
-      border-color: #374151;
-      color: #94a3b8;
-    }
-    .code-editor-wrapper.dark .toolbar-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-    }
-    .code-editor-wrapper.dark .toolbar-toggle-btn.active {
-      background: var(--primary-color, #6366f1);
-      border-color: var(--primary-color, #6366f1);
-      color: #ffffff;
-    }
-    .code-editor-wrapper.dark .diff-canvas {
-      background: #0f172a;
-      border-bottom-color: #1f2937;
-    }
-    .code-editor-wrapper.dark .diff-pane {
-      border-right-color: #1f2937;
-    }
-    .code-editor-wrapper.dark .diff-pane-title {
-      background: rgba(255, 255, 255, 0.02);
-      color: #94a3b8;
-      border-bottom-color: #1f2937;
-    }
-    .code-editor-wrapper.dark .original-pane .diff-code {
-      background: rgba(239, 68, 68, 0.05);
-      color: #fca5a5;
-    }
-    .code-editor-wrapper.dark .proposed-pane .diff-code {
-      background: rgba(16, 185, 129, 0.05);
-      color: #e2e8f0;
-    }
-    .code-editor-wrapper.dark .diff-highlight {
-      background: rgba(16, 185, 129, 0.25);
-      color: #34d399;
-    }
-    .code-editor-wrapper.dark .suggestions-navigator {
-      border-left-color: #374151;
-    }
-    .code-editor-wrapper.dark .nav-count {
-      color: #cbd5e1;
-    }
-    .code-editor-wrapper.dark .nav-arrow {
-      color: #818cf8;
-    }
-    .code-editor-wrapper.dark .nav-arrow:hover {
-      background: rgba(99, 102, 241, 0.15);
-    }
+      /* Dark Mode Diff Styling */
+      .code-editor-wrapper.dark .toolbar-toggle-btn {
+        border-color: #374151;
+        color: #94a3b8;
+      }
+      .code-editor-wrapper.dark .toolbar-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #f8fafc;
+      }
+      .code-editor-wrapper.dark .toolbar-toggle-btn.active {
+        background: var(--primary-color, #6366f1);
+        border-color: var(--primary-color, #6366f1);
+        color: #ffffff;
+      }
+      .code-editor-wrapper.dark .diff-canvas {
+        background: #0f172a;
+        border-bottom-color: #1f2937;
+      }
+      .code-editor-wrapper.dark .diff-pane {
+        border-right-color: #1f2937;
+      }
+      .code-editor-wrapper.dark .diff-pane-title {
+        background: rgba(255, 255, 255, 0.02);
+        color: #94a3b8;
+        border-bottom-color: #1f2937;
+      }
+      .code-editor-wrapper.dark .original-pane .diff-code {
+        background: rgba(239, 68, 68, 0.05);
+        color: #fca5a5;
+      }
+      .code-editor-wrapper.dark .proposed-pane .diff-code {
+        background: rgba(16, 185, 129, 0.05);
+        color: #e2e8f0;
+      }
+      .code-editor-wrapper.dark .diff-highlight {
+        background: rgba(16, 185, 129, 0.25);
+        color: #34d399;
+      }
+      .code-editor-wrapper.dark .suggestions-navigator {
+        border-left-color: #374151;
+      }
+      .code-editor-wrapper.dark .nav-count {
+        color: #cbd5e1;
+      }
+      .code-editor-wrapper.dark .nav-arrow {
+        color: #818cf8;
+      }
+      .code-editor-wrapper.dark .nav-arrow:hover {
+        background: rgba(99, 102, 241, 0.15);
+      }
 
-    /* Syntax Highlighting */
-    .hl-keyword { color: #2563eb; font-weight: 600; }
-    .hl-builtin { color: #7c3aed; }
-    .hl-number { color: #ea580c; }
-    .hl-string { color: #16a34a; }
-    .hl-comment { color: #94a3b8; font-style: italic; }
-    .hl-function { color: #d97706; }
-    .hl-tag { color: #2563eb; }
-    .hl-attr { color: #7c3aed; }
-    .hl-class { color: #d97706; }
-    .hl-id { color: #ef4444; }
-    .hl-pseudo { color: #8b5cf6; }
-    .hl-property { color: #0284c7; }
-    .hl-key { color: #2563eb; font-weight: 600; }
+      /* Syntax Highlighting */
+      .hl-keyword {
+        color: #2563eb;
+        font-weight: 600;
+      }
+      .hl-builtin {
+        color: #7c3aed;
+      }
+      .hl-number {
+        color: #ea580c;
+      }
+      .hl-string {
+        color: #16a34a;
+      }
+      .hl-comment {
+        color: #94a3b8;
+        font-style: italic;
+      }
+      .hl-function {
+        color: #d97706;
+      }
+      .hl-tag {
+        color: #2563eb;
+      }
+      .hl-attr {
+        color: #7c3aed;
+      }
+      .hl-class {
+        color: #d97706;
+      }
+      .hl-id {
+        color: #ef4444;
+      }
+      .hl-pseudo {
+        color: #8b5cf6;
+      }
+      .hl-property {
+        color: #0284c7;
+      }
+      .hl-key {
+        color: #2563eb;
+        font-weight: 600;
+      }
 
-    .code-editor-wrapper.dark .hl-keyword { color: #60a5fa; }
-    .code-editor-wrapper.dark .hl-builtin { color: #a78bfa; }
-    .code-editor-wrapper.dark .hl-number { color: #fb923c; }
-    .code-editor-wrapper.dark .hl-string { color: #4ade80; }
-    .code-editor-wrapper.dark .hl-comment { color: #64748b; }
-    .code-editor-wrapper.dark .hl-function { color: #f59e0b; }
-    .code-editor-wrapper.dark .hl-tag { color: #60a5fa; }
-    .code-editor-wrapper.dark .hl-attr { color: #a78bfa; }
-    .code-editor-wrapper.dark .hl-class { color: #f59e0b; }
-    .code-editor-wrapper.dark .hl-id { color: #f87171; }
-    .code-editor-wrapper.dark .hl-pseudo { color: #c084fc; }
-    .code-editor-wrapper.dark .hl-property { color: #38bdf8; }
-    .code-editor-wrapper.dark .hl-key { color: #60a5fa; }
-  `]
+      .code-editor-wrapper.dark .hl-keyword {
+        color: #60a5fa;
+      }
+      .code-editor-wrapper.dark .hl-builtin {
+        color: #a78bfa;
+      }
+      .code-editor-wrapper.dark .hl-number {
+        color: #fb923c;
+      }
+      .code-editor-wrapper.dark .hl-string {
+        color: #4ade80;
+      }
+      .code-editor-wrapper.dark .hl-comment {
+        color: #64748b;
+      }
+      .code-editor-wrapper.dark .hl-function {
+        color: #f59e0b;
+      }
+      .code-editor-wrapper.dark .hl-tag {
+        color: #60a5fa;
+      }
+      .code-editor-wrapper.dark .hl-attr {
+        color: #a78bfa;
+      }
+      .code-editor-wrapper.dark .hl-class {
+        color: #f59e0b;
+      }
+      .code-editor-wrapper.dark .hl-id {
+        color: #f87171;
+      }
+      .code-editor-wrapper.dark .hl-pseudo {
+        color: #c084fc;
+      }
+      .code-editor-wrapper.dark .hl-property {
+        color: #38bdf8;
+      }
+      .code-editor-wrapper.dark .hl-key {
+        color: #60a5fa;
+      }
+    `,
+  ],
 })
 export class AICodeEditorComponent {
   // Inputs
@@ -665,43 +746,98 @@ export class AICodeEditorComponent {
     const strings: string[] = [];
     let temp = text;
 
-    temp = temp.replace(/\/\*[\s\S]*?\*\//g, (match) => {
+    temp = temp.replace(/\/\*[\s\S]*?\*\//g, match => {
       comments.push(match);
       return `___COMMENT_${comments.length - 1}___`;
     });
 
-    temp = temp.replace(/(?<!:)\/\/.*$/gm, (match) => {
+    temp = temp.replace(/(?<!:)\/\/.*$/gm, match => {
       comments.push(match);
       return `___COMMENT_${comments.length - 1}___`;
     });
 
-    temp = temp.replace(/"(\\.|[^"\\])*"/g, (match) => {
+    temp = temp.replace(/"(\\.|[^"\\])*"/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });
 
-    temp = temp.replace(/'(\\.|[^'\\])*'/g, (match) => {
+    temp = temp.replace(/'(\\.|[^'\\])*'/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });
 
-    temp = temp.replace(/`(\\.|[^`\\])*`/g, (match) => {
+    temp = temp.replace(/`(\\.|[^`\\])*`/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });
 
     const keywords = [
-      'const', 'let', 'var', 'function', 'class', 'return', 'import', 'export', 'from', 'as',
-      'extends', 'implements', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'break',
-      'continue', 'default', 'new', 'this', 'typeof', 'instanceof', 'async', 'await',
-      'try', 'catch', 'finally', 'throw', 'interface', 'type', 'readonly', 'private',
-      'public', 'protected', 'constructor', 'super', 'get', 'set'
+      'const',
+      'let',
+      'var',
+      'function',
+      'class',
+      'return',
+      'import',
+      'export',
+      'from',
+      'as',
+      'extends',
+      'implements',
+      'if',
+      'else',
+      'for',
+      'while',
+      'do',
+      'switch',
+      'case',
+      'break',
+      'continue',
+      'default',
+      'new',
+      'this',
+      'typeof',
+      'instanceof',
+      'async',
+      'await',
+      'try',
+      'catch',
+      'finally',
+      'throw',
+      'interface',
+      'type',
+      'readonly',
+      'private',
+      'public',
+      'protected',
+      'constructor',
+      'super',
+      'get',
+      'set',
     ];
 
     const builtins = [
-      'String', 'Number', 'Boolean', 'Array', 'Object', 'Function', 'Promise', 'Observable',
-      'signal', 'computed', 'input', 'output', 'Component', 'Injectable', 'Directive', 'Pipe', 'NgModule',
-      'true', 'false', 'null', 'undefined'
+      'String',
+      'Number',
+      'Boolean',
+      'Array',
+      'Object',
+      'Function',
+      'Promise',
+      'Observable',
+      'signal',
+      'computed',
+      'input',
+      'output',
+      'Component',
+      'Injectable',
+      'Directive',
+      'Pipe',
+      'NgModule',
+      'true',
+      'false',
+      'null',
+      'undefined',
     ];
 
     const keywordRegex = new RegExp(`\\b(${keywords.join('|')})\\b`, 'g');
@@ -729,16 +865,16 @@ export class AICodeEditorComponent {
     const strings: string[] = [];
     let temp = text;
 
-    temp = temp.replace(/\/\*[\s\S]*?\*\//g, (match) => {
+    temp = temp.replace(/\/\*[\s\S]*?\*\//g, match => {
       comments.push(match);
       return `___COMMENT_${comments.length - 1}___`;
     });
 
-    temp = temp.replace(/"(\\.|[^"\\])*"/g, (match) => {
+    temp = temp.replace(/"(\\.|[^"\\])*"/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });
-    temp = temp.replace(/'(\\.|[^'\\])*'/g, (match) => {
+    temp = temp.replace(/'(\\.|[^'\\])*'/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });
@@ -762,7 +898,7 @@ export class AICodeEditorComponent {
   private highlightHTML(text: string): string {
     let temp = text;
     const comments: string[] = [];
-    temp = temp.replace(/&lt;!--[\s\S]*?--&gt;/g, (match) => {
+    temp = temp.replace(/&lt;!--[\s\S]*?--&gt;/g, match => {
       comments.push(match);
       return `___COMMENT_${comments.length - 1}___`;
     });
@@ -794,7 +930,7 @@ export class AICodeEditorComponent {
   private highlightJSON(text: string): string {
     let temp = text;
     const strings: string[] = [];
-    temp = temp.replace(/"(\\.|[^"\\])*"/g, (match) => {
+    temp = temp.replace(/"(\\.|[^"\\])*"/g, match => {
       strings.push(match);
       return `___STRING_${strings.length - 1}___`;
     });

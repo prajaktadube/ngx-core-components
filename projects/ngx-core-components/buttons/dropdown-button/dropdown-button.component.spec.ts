@@ -7,14 +7,13 @@ describe('DropDownButtonComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [DropDownButtonComponent],
-
     }).compileComponents();
   });
 
@@ -22,7 +21,11 @@ describe('DropDownButtonComponent', () => {
     const fixture = TestBed.createComponent(DropDownButtonComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -30,7 +33,11 @@ describe('DropDownButtonComponent', () => {
     const fixture = TestBed.createComponent(DropDownButtonComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

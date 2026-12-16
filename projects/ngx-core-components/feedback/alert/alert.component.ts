@@ -8,6 +8,7 @@ export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
   selector: 'ngx-alert',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (visible()) {
       <div

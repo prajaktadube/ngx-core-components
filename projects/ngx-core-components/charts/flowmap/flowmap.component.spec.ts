@@ -7,48 +7,133 @@ describe('FlowmapComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [FlowmapComponent],
-
     }).compileComponents();
   });
 
   it('should create and render with mock data', () => {
     const fixture = TestBed.createComponent(FlowmapComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('nodes', [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }]); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('nodes', [
+        { id: 'A', label: 'A' },
+        { id: 'B', label: 'B' },
+      ]);
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
   it('should execute interaction handlers and export functions', () => {
     const fixture = TestBed.createComponent(FlowmapComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('nodes', [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }]); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('nodes', [
+        { id: 'A', label: 'A' },
+        { id: 'B', label: 'B' },
+      ]);
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
-    try { (component as any).exportToJson(); } catch(e) {}
-    try { (component as any).exportToCsv(); } catch(e) {}
-    try { (component as any).exportToSvg(); } catch(e) {}
-    try { (component as any).exportToPdf(); } catch(e) {}
-    try { (component as any).onExport('json'); } catch(e) {}
-    try { (component as any).onExport('csv'); } catch(e) {}
-    try { (component as any).onExport('svg'); } catch(e) {}
-    try { (component as any).onExport('pdf'); } catch(e) {}
-    try { (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(new MouseEvent('mousemove')); } catch(e) {}
-    try { (component as any).onMouseLeave(); } catch(e) {}
-    try { (component as any).onNodeHover(0, 0, new MouseEvent('mousemove'), {} as any); } catch(e) {}
-    try { (component as any).onNodeHover(0, new MouseEvent('click'), {} as any); } catch(e) {}
-    try { (component as any).onNodeHover(new MouseEvent('mousemove')); } catch(e) {}
-    try { (component as any).onNodeHover(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToJson();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToCsv();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToSvg();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToPdf();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('json');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('csv');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('svg');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('pdf');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(new MouseEvent('mousemove'));
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onNodeHover(0, 0, new MouseEvent('mousemove'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onNodeHover(0, new MouseEvent('click'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onNodeHover(new MouseEvent('mousemove'));
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onNodeHover();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

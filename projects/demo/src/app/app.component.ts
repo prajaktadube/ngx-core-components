@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
@@ -29,9 +29,10 @@ export class AppComponent {
     'AI & Intelligence': false,
     'Feedback & Utilities': false,
   });
+  private router = inject(Router);
   expandedItems = signal<Record<string, boolean>>({});
 
-  constructor(private router: Router) {
+  constructor() {
     this.currentUrl.set(this.normalizePath(this.router.url));
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {

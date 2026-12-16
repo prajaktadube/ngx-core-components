@@ -8,7 +8,7 @@ describe('CalendarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalendarComponent]
+      imports: [CalendarComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CalendarComponent);
@@ -27,7 +27,7 @@ describe('CalendarComponent', () => {
 
   it('should change navigated month when clicking next and prev buttons', () => {
     const initialMonth = component.activeMonthDate();
-    
+
     // Click next month
     const nextBtn = fixture.debugElement.query(By.css('.next-btn')).nativeElement;
     nextBtn.click();
@@ -47,7 +47,7 @@ describe('CalendarComponent', () => {
 
   it('should emit selected date on cell click', () => {
     spyOn(component.dateSelect, 'emit');
-    
+
     // Click a current month day cell (e.g. 15th cell)
     const cells = fixture.debugElement.queryAll(By.css('.current-month'));
     const targetCell = cells[Math.floor(cells.length / 2)];
@@ -60,10 +60,8 @@ describe('CalendarComponent', () => {
 
   it('should render events inside cells matching their date', () => {
     const today = new Date();
-    const mockEvents: CalendarEvent[] = [
-      { title: 'Release Party', date: today, color: '#ff0000' }
-    ];
-    
+    const mockEvents: CalendarEvent[] = [{ title: 'Release Party', date: today, color: '#ff0000' }];
+
     fixture.componentRef.setInput('events', mockEvents);
     fixture.detectChanges();
 
@@ -79,7 +77,7 @@ describe('CalendarComponent', () => {
 
     // Trigger keydown ArrowRight on focused cell
     const cellEl = fixture.debugElement.query(By.css('.ngx-calendar-cell.focused'));
-    
+
     const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
     cellEl.nativeElement.dispatchEvent(event);
     tick();
@@ -142,10 +140,8 @@ describe('CalendarComponent', () => {
 
   it('should emit eventClick when an event pill is clicked', () => {
     const today = new Date();
-    const mockEvents: CalendarEvent[] = [
-      { title: 'Release Party', date: today, color: '#ff0000' }
-    ];
-    
+    const mockEvents: CalendarEvent[] = [{ title: 'Release Party', date: today, color: '#ff0000' }];
+
     fixture.componentRef.setInput('events', mockEvents);
     fixture.detectChanges();
 

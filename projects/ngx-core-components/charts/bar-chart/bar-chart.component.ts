@@ -497,9 +497,8 @@ export class BarChartComponent {
     return i * this.groupW() + this.groupW() / 2;
   }
 
-  barX(ci: number, si: number): number {
-    const n = this.series().length;
-    const gx = ci * this.groupW() + 4;
+  barX(_ci: number, si: number): number {
+    const gx = _ci * this.groupW() + 4;
     return gx + si * this.singleBarWidth();
   }
 

@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/AreaChart',
   component: AreaChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

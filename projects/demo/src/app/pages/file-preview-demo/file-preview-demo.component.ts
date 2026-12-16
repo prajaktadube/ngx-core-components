@@ -4,7 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { FilePreviewComponent } from 'ngx-core-components/inputs';
 import { UploadFileItem } from 'ngx-core-components/inputs';
 
-interface ApiRow { name: string; type: string; default: string; description: string; }
+interface ApiRow {
+  name: string;
+  type: string;
+  default: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-file-preview-demo',
@@ -15,7 +20,10 @@ interface ApiRow { name: string; type: string; default: string; description: str
     <div class="demo-page">
       <header class="demo-header">
         <h1>Folder Preview & File Queue View</h1>
-        <p>A specialized companion component for uploading queues or folder explorers. Visualizes thumbnails, sizes, types, and progress tracking.</p>
+        <p>
+          A specialized companion component for uploading queues or folder explorers. Visualizes thumbnails, sizes,
+          types, and progress tracking.
+        </p>
       </header>
 
       <!-- TAB NAV -->
@@ -31,8 +39,10 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <!-- Layout & Sizing Configuration -->
           <section class="demo-section">
             <h2>Interactive Preview Queue Dashboard</h2>
-            <p class="section-desc">Add mock files, change the layout display from grid to list, toggle permissions, and trace actions.</p>
-            
+            <p class="section-desc">
+              Add mock files, change the layout display from grid to list, toggle permissions, and trace actions.
+            </p>
+
             <div class="playground-layout">
               <div class="settings-sidebar">
                 <div class="setting-group">
@@ -56,29 +66,21 @@ interface ApiRow { name: string; type: string; default: string; description: str
                 </div>
 
                 <div class="setting-group check-group">
-                  <label>
-                    <input type="checkbox" [(ngModel)]="allowDelete" /> Allow Deletion
-                  </label>
+                  <label> <input type="checkbox" [(ngModel)]="allowDelete" /> Allow Deletion </label>
                 </div>
 
                 <div class="setting-group check-group">
-                  <label>
-                    <input type="checkbox" [(ngModel)]="allowDownload" /> Allow Download
-                  </label>
+                  <label> <input type="checkbox" [(ngModel)]="allowDownload" /> Allow Download </label>
                 </div>
 
                 <div class="setting-group">
                   <label>Simulation Actions</label>
                   <div class="action-buttons">
-                    <button class="mock-action-btn btn-add" (click)="addMockFile()">
-                      ➕ Add Random File
-                    </button>
+                    <button class="mock-action-btn btn-add" (click)="addMockFile()">➕ Add Random File</button>
                     <button class="mock-action-btn btn-progress" (click)="simulateUpload()">
                       ⚡ Simulate Upload Progress
                     </button>
-                    <button class="mock-action-btn btn-clear" (click)="clearFiles()">
-                      🗑️ Clear All
-                    </button>
+                    <button class="mock-action-btn btn-clear" (click)="clearFiles()">🗑️ Clear All</button>
                   </div>
                 </div>
               </div>
@@ -108,8 +110,11 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <!-- Standard Files Showcase -->
           <section class="demo-section">
             <h2>Rendering standard Javascript <code>File</code> items</h2>
-            <p class="section-desc">Pass raw Javascript <code>File[]</code> collections (e.g. from <code>&lt;input type="file"&gt;</code>) directly into the component. It standardizes formats and creates safe object URLs dynamically.</p>
-            
+            <p class="section-desc">
+              Pass raw Javascript <code>File[]</code> collections (e.g. from <code>&lt;input type="file"&gt;</code>)
+              directly into the component. It standardizes formats and creates safe object URLs dynamically.
+            </p>
+
             <div class="std-files-box">
               <ngx-file-preview
                 [files]="standardFiles"
@@ -131,7 +136,14 @@ interface ApiRow { name: string; type: string; default: string; description: str
           <div class="section-label">File Preview Component (ngx-file-preview)</div>
           <div class="api-table-wrap">
             <table class="api-table">
-              <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (row of apiRef; track row.name) {
                   <tr>
@@ -148,230 +160,331 @@ interface ApiRow { name: string; type: string; default: string; description: str
       }
     </div>
   `,
-  styles: [`
-    :host { display: block; }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
 
-    .demo-page {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 32px 24px 80px;
-    }
+      .demo-page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
 
-    .demo-header {
-      margin-bottom: 24px;
-    }
+      .demo-header {
+        margin-bottom: 24px;
+      }
 
-    .demo-header h1 {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-primary, #0f172a);
-      margin: 0 0 8px;
-    }
+      .demo-header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-primary, #0f172a);
+        margin: 0 0 8px;
+      }
 
-    .demo-header p {
-      font-size: 15px;
-      color: var(--text-secondary, #64748b);
-      margin: 0;
-    }
+      .demo-header p {
+        font-size: 15px;
+        color: var(--text-secondary, #64748b);
+        margin: 0;
+      }
 
-    .tab-nav { display: flex; gap: 0; border-bottom: 2px solid #e9ecef; overflow-x: auto; padding-bottom: 0; margin-bottom: 24px; }
-    .tab-btn { padding: 12px 20px; background: none; border: none; font-size: 13px; font-weight: 500; color: #6c757d; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; font-family: inherit; transition: all 0.2s ease; white-space: nowrap; }
-    .tab-btn:hover { color: #495057; background: rgba(26, 115, 232, 0.05); }
-    .tab-btn.active { color: #1a73e8; border-bottom-color: #1a73e8; font-weight: 600; background: rgba(26, 115, 232, 0.04); }
-    .tab-content { display: flex; flex-direction: column; gap: 20px; }
+      .tab-nav {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid #e9ecef;
+        overflow-x: auto;
+        padding-bottom: 0;
+        margin-bottom: 24px;
+      }
+      .tab-btn {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6c757d;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: #495057;
+        background: rgba(26, 115, 232, 0.05);
+      }
+      .tab-btn.active {
+        color: #1a73e8;
+        border-bottom-color: #1a73e8;
+        font-weight: 600;
+        background: rgba(26, 115, 232, 0.04);
+      }
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
 
-    .demo-section {
-      margin-bottom: 20px;
-    }
+      .demo-section {
+        margin-bottom: 20px;
+      }
 
-    .demo-section h2 {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-primary, #0f172a);
-      margin: 0 0 8px;
-    }
+      .demo-section h2 {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text-primary, #0f172a);
+        margin: 0 0 8px;
+      }
 
-    .section-desc {
-      font-size: 13px;
-      color: var(--text-secondary, #64748b);
-      margin: 0 0 20px;
-    }
+      .section-desc {
+        font-size: 13px;
+        color: var(--text-secondary, #64748b);
+        margin: 0 0 20px;
+      }
 
-    /* ── Dashboard Layout ── */
-    .playground-layout {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 24px;
-      background: var(--bg-secondary, #f8fafc);
-      padding: 24px;
-      border-radius: 16px;
-      border: 1px solid rgba(0, 0, 0, 0.04);
-    }
+      /* ── Dashboard Layout ── */
+      .playground-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 24px;
+        background: var(--bg-secondary, #f8fafc);
+        padding: 24px;
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+      }
 
-    .settings-sidebar {
-      background: white;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+      .settings-sidebar {
+        background: white;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
 
-    .setting-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+      .setting-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
 
-    .setting-group label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #64748b;
-      letter-spacing: 0.5px;
-    }
+      .setting-group label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        letter-spacing: 0.5px;
+      }
 
-    /* Btn group */
-    .btn-group {
-      display: flex;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      overflow: hidden;
-    }
+      /* Btn group */
+      .btn-group {
+        display: flex;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        overflow: hidden;
+      }
 
-    .layout-btn {
-      flex: 1;
-      border: none;
-      background: #f8fafc;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
+      .layout-btn {
+        flex: 1;
+        border: none;
+        background: #f8fafc;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
 
-    .layout-btn.active {
-      background: var(--primary-color, #3b82f6);
-      color: white;
-    }
+      .layout-btn.active {
+        background: var(--primary-color, #3b82f6);
+        color: white;
+      }
 
-    .check-group label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-    }
+      .check-group label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
 
-    .action-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+      .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
 
-    .mock-action-btn {
-      width: 100%;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      background: white;
-      transition: all 0.2s ease;
-    }
+      .mock-action-btn {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        background: white;
+        transition: all 0.2s ease;
+      }
 
-    .mock-action-btn:hover {
-      background: #f8fafc;
-    }
+      .mock-action-btn:hover {
+        background: #f8fafc;
+      }
 
-    .mock-action-btn.btn-add {
-      border-color: rgba(59, 130, 246, 0.2);
-      color: #3b82f6;
-    }
-    .mock-action-btn.btn-add:hover {
-      background: rgba(59, 130, 246, 0.05);
-    }
+      .mock-action-btn.btn-add {
+        border-color: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+      }
+      .mock-action-btn.btn-add:hover {
+        background: rgba(59, 130, 246, 0.05);
+      }
 
-    .mock-action-btn.btn-progress {
-      border-color: rgba(16, 185, 129, 0.2);
-      color: #10b981;
-    }
-    .mock-action-btn.btn-progress:hover {
-      background: rgba(16, 185, 129, 0.05);
-    }
+      .mock-action-btn.btn-progress {
+        border-color: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+      }
+      .mock-action-btn.btn-progress:hover {
+        background: rgba(16, 185, 129, 0.05);
+      }
 
-    .mock-action-btn.btn-clear {
-      border-color: rgba(239, 68, 68, 0.2);
-      color: #ef4444;
-    }
-    .mock-action-btn.btn-clear:hover {
-      background: rgba(239, 68, 68, 0.05);
-    }
+      .mock-action-btn.btn-clear {
+        border-color: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+      }
+      .mock-action-btn.btn-clear:hover {
+        background: rgba(239, 68, 68, 0.05);
+      }
 
-    /* Display Board */
-    .display-board {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+      /* Display Board */
+      .display-board {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
 
-    .event-logs {
-      background: #0f172a;
-      border-radius: 12px;
-      padding: 14px;
-      color: #38bdf8;
-      font-family: monospace;
-      font-size: 12px;
-    }
+      .event-logs {
+        background: #0f172a;
+        border-radius: 12px;
+        padding: 14px;
+        color: #38bdf8;
+        font-family: monospace;
+        font-size: 12px;
+      }
 
-    .event-logs h4 {
-      margin: 0 0 8px 0;
-      font-size: 12px;
-      color: #94a3b8;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 4px;
-    }
+      .event-logs h4 {
+        margin: 0 0 8px 0;
+        font-size: 12px;
+        color: #94a3b8;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 4px;
+      }
 
-    .log-lines {
-      height: 90px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 4px;
-    }
+      .log-lines {
+        height: 90px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 4px;
+      }
 
-    .log-line {
-      white-space: pre-wrap;
-    }
+      .log-line {
+        white-space: pre-wrap;
+      }
 
-    /* Standard Files display box */
-    .std-files-box {
-      background: white;
-      padding: 24px;
-      border-radius: 16px;
-      border: 1.5px solid rgba(0, 0, 0, 0.05);
-    }
+      /* Standard Files display box */
+      .std-files-box {
+        background: white;
+        padding: 24px;
+        border-radius: 16px;
+        border: 1.5px solid rgba(0, 0, 0, 0.05);
+      }
 
-    .section-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #8892a0; border-bottom: 2px solid #e9ecef; padding-bottom: 12px; margin-top: 16px; }
-    .code-block { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 8px; font-size: 12px; font-family: 'Cascadia Code', Consolas, monospace; overflow-x: auto; white-space: pre; margin: 0; }
-    
-    .api-table-wrap { overflow-x: auto; border: 1px solid #e9ecef; border-radius: 10px; margin-bottom: 24px; }
-    .api-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .api-table thead tr { background: linear-gradient(135deg, #f8f9fa 0%, #f3f5f9 100%); }
-    .api-table th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #495057; border-bottom: 2px solid #e9ecef; white-space: nowrap; }
-    .api-table td { padding: 12px 16px; border-bottom: 1px solid #f1f3f5; color: #495057; vertical-align: top; }
-    .api-table tbody tr { transition: background 0.2s ease; }
-    .api-table tbody tr:hover td { background: #f8f9fa; }
-    .api-table tbody tr:last-child td { border-bottom: none; }
-    .api-name { color: #1a73e8 !important; font-family: monospace; font-weight: 700; white-space: nowrap; }
-    .api-type { color: #8e44ad !important; font-family: monospace; white-space: nowrap; }
-    .api-default { font-family: monospace; white-space: nowrap; color: #ff6b6b; font-weight: 500; }
-  `]
+      .section-label {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        color: #8892a0;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 12px;
+        margin-top: 16px;
+      }
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 0;
+      }
+
+      .api-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        margin-bottom: 24px;
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: linear-gradient(135deg, #f8f9fa 0%, #f3f5f9 100%);
+      }
+      .api-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #495057;
+        border-bottom: 2px solid #e9ecef;
+        white-space: nowrap;
+      }
+      .api-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f3f5;
+        color: #495057;
+        vertical-align: top;
+      }
+      .api-table tbody tr {
+        transition: background 0.2s ease;
+      }
+      .api-table tbody tr:hover td {
+        background: #f8f9fa;
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-name {
+        color: #1a73e8 !important;
+        font-family: monospace;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .api-type {
+        color: #8e44ad !important;
+        font-family: monospace;
+        white-space: nowrap;
+      }
+      .api-default {
+        font-family: monospace;
+        white-space: nowrap;
+        color: #ff6b6b;
+        font-weight: 500;
+      }
+    `,
+  ],
 })
 export class FilePreviewDemoComponent {
   activeTab = signal('Demo');
@@ -417,13 +530,49 @@ export class MyFileQueueComponent {
 }`;
 
   apiRef: ApiRow[] = [
-    { name: 'files', type: 'InputSignal<UploadFileItem[] | File[] | null>', default: 'null', description: 'List of files to display inside the preview container. Accepts raw JS Files or formatted item structures.' },
-    { name: 'layout', type: "InputSignal<'grid' | 'list'>", default: "'grid'", description: 'The display template pattern for individual cards.' },
-    { name: 'allowDelete', type: 'InputSignal<boolean>', default: 'true', description: 'Renders a deletion trashcan trigger. Requires delete output subscription.' },
-    { name: 'allowDownload', type: 'InputSignal<boolean>', default: 'true', description: 'Renders a download download icon trigger. Requires download output subscription.' },
-    { name: 'theme', type: "InputSignal<'light' | 'dark'>", default: "'light'", description: 'Styling appearance theme.' },
-    { name: 'delete', type: 'OutputEmitterRef<any>', default: 'output()', description: 'Fired when a user initiates file removal. Emits the target file item.' },
-    { name: 'download', type: 'OutputEmitterRef<any>', default: 'output()', description: 'Fired when download triggers are clicked. Emits the target file item.' }
+    {
+      name: 'files',
+      type: 'InputSignal<UploadFileItem[] | File[] | null>',
+      default: 'null',
+      description:
+        'List of files to display inside the preview container. Accepts raw JS Files or formatted item structures.',
+    },
+    {
+      name: 'layout',
+      type: "InputSignal<'grid' | 'list'>",
+      default: "'grid'",
+      description: 'The display template pattern for individual cards.',
+    },
+    {
+      name: 'allowDelete',
+      type: 'InputSignal<boolean>',
+      default: 'true',
+      description: 'Renders a deletion trashcan trigger. Requires delete output subscription.',
+    },
+    {
+      name: 'allowDownload',
+      type: 'InputSignal<boolean>',
+      default: 'true',
+      description: 'Renders a download download icon trigger. Requires download output subscription.',
+    },
+    {
+      name: 'theme',
+      type: "InputSignal<'light' | 'dark'>",
+      default: "'light'",
+      description: 'Styling appearance theme.',
+    },
+    {
+      name: 'delete',
+      type: 'OutputEmitterRef<any>',
+      default: 'output()',
+      description: 'Fired when a user initiates file removal. Emits the target file item.',
+    },
+    {
+      name: 'download',
+      type: 'OutputEmitterRef<any>',
+      default: 'output()',
+      description: 'Fired when download triggers are clicked. Emits the target file item.',
+    },
   ];
 
   // Simulation files
@@ -436,7 +585,7 @@ export class MyFileQueueComponent {
       progress: 100,
       status: 'success',
       formattedSize: '1.18 MB',
-      fileObject: new File([''], 'invoice-report.pdf', { type: 'application/pdf' })
+      fileObject: new File([''], 'invoice-report.pdf', { type: 'application/pdf' }),
     },
     {
       id: 'file-2',
@@ -446,7 +595,7 @@ export class MyFileQueueComponent {
       progress: 65,
       status: 'uploading',
       formattedSize: '4.49 MB',
-      fileObject: new File([''], 'banner-draft.png', { type: 'image/png' })
+      fileObject: new File([''], 'banner-draft.png', { type: 'image/png' }),
     },
     {
       id: 'file-3',
@@ -456,7 +605,7 @@ export class MyFileQueueComponent {
       progress: 0,
       status: 'pending',
       formattedSize: '46.26 MB',
-      fileObject: new File([''], 'backup-configuration.zip', { type: 'application/zip' })
+      fileObject: new File([''], 'backup-configuration.zip', { type: 'application/zip' }),
     },
     {
       id: 'file-4',
@@ -467,16 +616,22 @@ export class MyFileQueueComponent {
       status: 'error',
       errorMessage: 'Invalid file extension (xyz)',
       formattedSize: '12.1 KB',
-      fileObject: new File([''], 'unsupported-file-extension.xyz', { type: 'text/plain' })
-    }
+      fileObject: new File([''], 'unsupported-file-extension.xyz', { type: 'text/plain' }),
+    },
   ]);
 
   // Standard File List (Mocked files)
   standardFiles: File[] = [
-    new File([''], 'annual-projection-sheet.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-    new File([''], 'product-specs-word.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
-    new File([''], 'intro-slides.pptx', { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }),
-    new File([''], 'application-api.ts', { type: 'text/typescript' })
+    new File([''], 'annual-projection-sheet.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+    new File([''], 'product-specs-word.docx', {
+      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    }),
+    new File([''], 'intro-slides.pptx', {
+      type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    }),
+    new File([''], 'application-api.ts', { type: 'text/typescript' }),
   ];
 
   private mockExtensions = [
@@ -485,7 +640,7 @@ export class MyFileQueueComponent {
     { ext: 'zip', type: 'application/zip', name: 'database-sql-dump' },
     { ext: 'mp3', type: 'audio/mp3', name: 'marketing-podcast' },
     { ext: 'mp4', type: 'video/mp4', name: 'training-video' },
-    { ext: 'json', type: 'application/json', name: 'package-manifest' }
+    { ext: 'json', type: 'application/json', name: 'package-manifest' },
   ];
 
   addMockFile() {
@@ -501,7 +656,7 @@ export class MyFileQueueComponent {
       progress: 0,
       status: 'pending',
       formattedSize: this.formatBytes(size),
-      fileObject: new File([''], name, { type: randomItem.type })
+      fileObject: new File([''], name, { type: randomItem.type }),
     };
 
     this.filesList.update(list => [...list, newFileItem]);
@@ -510,7 +665,7 @@ export class MyFileQueueComponent {
 
   simulateUpload() {
     this.actionLogs.update(logs => [...logs, '⚡ Simulating Upload: Upload ticks started...']);
-    
+
     const interval = setInterval(() => {
       let activeUploads = false;
       this.filesList.update(list => {
@@ -546,20 +701,14 @@ export class MyFileQueueComponent {
   onFileDeleted(file: any) {
     const fileName = file.name;
     this.filesList.update(list => list.filter(item => item.id !== file.id && item.name !== file.name));
-    this.actionLogs.update(logs => [
-      ...logs,
-      `❌ Event: delete() triggered for file "${fileName}"`
-    ].slice(-10));
+    this.actionLogs.update(logs => [...logs, `❌ Event: delete() triggered for file "${fileName}"`].slice(-10));
   }
 
   onFileDownloaded(file: any) {
-    this.actionLogs.update(logs => [
-      ...logs,
-      `💾 Event: download() triggered for file "${file.name}"`
-    ].slice(-10));
+    this.actionLogs.update(logs => [...logs, `💾 Event: download() triggered for file "${file.name}"`].slice(-10));
   }
 
-  private formatBytes(bytes: number, decimals: number = 2): string {
+  private formatBytes(bytes: number, decimals = 2): string {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
@@ -568,4 +717,3 @@ export class MyFileQueueComponent {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
   }
 }
-

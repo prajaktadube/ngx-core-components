@@ -71,108 +71,116 @@ import { GridStatusBarAggregates } from '../../models';
       </div>
     }
   `,
-  styles: [`
-    :host { display: block; }
+  styles: [
+    `
+      :host {
+        display: block;
+      }
 
-    .grid-status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 16px;
-      background: var(--ngx-grid-header-bg, #f8fafc);
-      border-top: 1px solid var(--ngx-grid-border, #e2e8f0);
-      font-family: var(--ngx-font-family, inherit);
-      font-size: 12px;
-      color: var(--ngx-grid-text-secondary, #64748b);
-      min-height: 38px;
-      gap: 16px;
-      transition: all 0.2s ease;
-    }
+      .grid-status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 16px;
+        background: var(--ngx-grid-header-bg, #f8fafc);
+        border-top: 1px solid var(--ngx-grid-border, #e2e8f0);
+        font-family: var(--ngx-font-family, inherit);
+        font-size: 12px;
+        color: var(--ngx-grid-text-secondary, #64748b);
+        min-height: 38px;
+        gap: 16px;
+        transition: all 0.2s ease;
+      }
 
-    .status-section {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+      .status-section {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
 
-    .status-icon {
-      font-size: 13px;
-    }
+      .status-icon {
+        font-size: 13px;
+      }
 
-    .status-label {
-      font-weight: 700;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ngx-grid-text-secondary, #64748b);
-    }
+      .status-label {
+        font-weight: 700;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ngx-grid-text-secondary, #64748b);
+      }
 
-    .status-metrics {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
+      .status-metrics {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
 
-    .metric {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+      .metric {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
 
-    .metric-label {
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ngx-grid-text-secondary, #94a3b8);
-    }
+      .metric-label {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ngx-grid-text-secondary, #94a3b8);
+      }
 
-    .metric-value {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ngx-grid-text, #0f172a);
-      font-variant-numeric: tabular-nums;
-    }
+      .metric-value {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ngx-grid-text, #0f172a);
+        font-variant-numeric: tabular-nums;
+      }
 
-    .metric-value-primary {
-      color: var(--ngx-input-focus, #4f46e5);
-    }
+      .metric-value-primary {
+        color: var(--ngx-input-focus, #4f46e5);
+      }
 
-    .metric-value-success {
-      color: #059669;
-    }
+      .metric-value-success {
+        color: #059669;
+      }
 
-    .metric-value-warning {
-      color: #d97706;
-    }
+      .metric-value-warning {
+        color: #d97706;
+      }
 
-    .metric-divider {
-      width: 1px;
-      height: 18px;
-      background: var(--ngx-grid-border, #e2e8f0);
-    }
+      .metric-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--ngx-grid-border, #e2e8f0);
+      }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 600;
-      border-radius: 10px;
-      background: rgba(79, 70, 229, 0.08);
-      color: var(--ngx-input-focus, #4f46e5);
-      white-space: nowrap;
-    }
-  `]
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        font-size: 10px;
+        font-weight: 600;
+        border-radius: 10px;
+        background: rgba(79, 70, 229, 0.08);
+        color: var(--ngx-input-focus, #4f46e5);
+        white-space: nowrap;
+      }
+    `,
+  ],
 })
 export class GridStatusBarComponent {
   /** Aggregation metrics computed from selected cells */
   aggregates = input<GridStatusBarAggregates>({
-    count: 0, sum: null, average: null, min: null, max: null
+    count: 0,
+    sum: null,
+    average: null,
+    min: null,
+    max: null,
   });
 
   /** Whether the status bar should be visible */

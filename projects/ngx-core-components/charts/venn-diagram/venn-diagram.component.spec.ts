@@ -7,14 +7,13 @@ describe('VennDiagramComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [VennDiagramComponent],
-
     }).compileComponents();
   });
 
@@ -22,7 +21,11 @@ describe('VennDiagramComponent', () => {
     const fixture = TestBed.createComponent(VennDiagramComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -30,19 +33,71 @@ describe('VennDiagramComponent', () => {
     const fixture = TestBed.createComponent(VennDiagramComponent);
     const component = fixture.componentInstance;
 
-    try { fixture.detectChanges(); } catch(e) {}
-    try { (component as any).exportToJson(); } catch(e) {}
-    try { (component as any).exportToCsv(); } catch(e) {}
-    try { (component as any).exportToSvg(); } catch(e) {}
-    try { (component as any).exportToPdf(); } catch(e) {}
-    try { (component as any).onExport('json'); } catch(e) {}
-    try { (component as any).onExport('csv'); } catch(e) {}
-    try { (component as any).onExport('svg'); } catch(e) {}
-    try { (component as any).onExport('pdf'); } catch(e) {}
-    try { (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any); } catch(e) {}
-    try { (component as any).onMouseLeave(new MouseEvent('mousemove')); } catch(e) {}
-    try { (component as any).onMouseLeave(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToJson();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToCsv();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToSvg();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).exportToPdf();
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('json');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('csv');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('svg');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onExport('pdf');
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any);
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave(new MouseEvent('mousemove'));
+    } catch {
+      /* ignored */
+    }
+    try {
+      (component as any).onMouseLeave();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

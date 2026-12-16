@@ -1,6 +1,15 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, TemplateRef, viewChild, HostListener
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  TemplateRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { CHART_COLORS, fmtNum } from '../shared/chart-utils';
@@ -26,10 +35,12 @@ export interface VennRegion {
           <span class="header-title">Venn Diagram Overlap</span>
           <span class="header-subtitle">Sets: {{ sets().join(', ') }}</span>
         </div>
-        
+
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -77,24 +88,11 @@ export interface VennRegion {
 
           <!-- Centroid Labels -->
           @for (r of computedRegions(); track r.key; let i = $index) {
-            <g
-              class="region-label-group"
-              [class.highlighted]="hoveredRegionKey() === r.key"
-            >
-              <text
-                [attr.x]="r.textX"
-                [attr.y]="r.textY"
-                text-anchor="middle"
-                class="region-label"
-              >
+            <g class="region-label-group" [class.highlighted]="hoveredRegionKey() === r.key">
+              <text [attr.x]="r.textX" [attr.y]="r.textY" text-anchor="middle" class="region-label">
                 {{ r.label }}
               </text>
-              <text
-                [attr.x]="r.textX"
-                [attr.y]="r.textY + 12"
-                text-anchor="middle"
-                class="region-val"
-              >
+              <text [attr.x]="r.textX" [attr.y]="r.textY + 12" text-anchor="middle" class="region-val">
                 {{ formatNumber(r.value) }}
               </text>
             </g>
@@ -106,9 +104,7 @@ export interface VennRegion {
       @if (tooltip(); as t) {
         <div class="chart-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
           @if (tooltipTemplate()) {
-            <ng-container
-              *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"
-            ></ng-container>
+            <ng-container *ngTemplateOutlet="tooltipTemplate()!; context: { $implicit: t }"></ng-container>
           } @else {
             <div class="tt-cat" [style.color]="t.color">{{ t.label }}</div>
             <div class="tt-row">
@@ -120,169 +116,179 @@ export interface VennRegion {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      position: relative;
-    }
-    .ngx-venn {
-      background: var(--ngx-chart-bg, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      min-height: 24px;
-      position: relative;
-    }
-    .header-info {
-      display: flex;
-      flex-direction: column;
-    }
-    .header-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ngx-chart-axis-text, #334155);
-    }
-    .header-subtitle {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ngx-chart-axis-text, #64748b);
-    }
-    .venn-svg {
-      display: block;
-      overflow: visible;
-    }
-    .venn-circle-shape {
-      mix-blend-mode: multiply;
-      opacity: 0.35;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .venn-circle-shape.active-c {
-      opacity: 0.55;
-    }
-    .region-label-group {
-      pointer-events: none;
-      user-select: none;
-      opacity: 0.75;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-    .region-label-group.highlighted {
-      opacity: 1;
-      transform: scale(1.05);
-    }
-    .region-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      fill: #1e293b;
-    }
-    .region-val {
-      font-size: 9px;
-      font-weight: 600;
-      fill: #475569;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        position: relative;
+      }
+      .ngx-venn {
+        background: var(--ngx-chart-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        min-height: 24px;
+        position: relative;
+      }
+      .header-info {
+        display: flex;
+        flex-direction: column;
+      }
+      .header-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ngx-chart-axis-text, #334155);
+      }
+      .header-subtitle {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ngx-chart-axis-text, #64748b);
+      }
+      .venn-svg {
+        display: block;
+        overflow: visible;
+      }
+      .venn-circle-shape {
+        mix-blend-mode: multiply;
+        opacity: 0.35;
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+      .venn-circle-shape.active-c {
+        opacity: 0.55;
+      }
+      .region-label-group {
+        pointer-events: none;
+        user-select: none;
+        opacity: 0.75;
+        transition:
+          opacity 0.15s ease,
+          transform 0.15s ease;
+      }
+      .region-label-group.highlighted {
+        opacity: 1;
+        transform: scale(1.05);
+      }
+      .region-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        fill: #1e293b;
+      }
+      .region-val {
+        font-size: 9px;
+        font-weight: 600;
+        fill: #475569;
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-10px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 140px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-10px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 140px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
 
-    /* Export dropdown styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Export dropdown styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class VennDiagramComponent {
   sets = input<string[]>(['A', 'B']);
@@ -306,7 +312,7 @@ export class VennDiagramComponent {
     top: 10,
     right: 10,
     bottom: 10,
-    left: 10
+    left: 10,
   }));
 
   svgHeight = computed(() => this.height());
@@ -331,7 +337,7 @@ export class VennDiagramComponent {
 
       return [
         { id: 'A', cx: cxA, cy, r, color: cols[0] || '#4a90d9' },
-        { id: 'B', cx: cxB, cy, r, color: cols[1] || '#ff6358' }
+        { id: 'B', cx: cxB, cy, r, color: cols[1] || '#ff6358' },
       ];
     } else {
       // 3 circles
@@ -346,7 +352,7 @@ export class VennDiagramComponent {
       return [
         { id: 'A', cx: cxA, cy: cyA, r, color: cols[0] || '#4a90d9' },
         { id: 'B', cx: cxB, cy: cyB, r, color: cols[1] || '#ff6358' },
-        { id: 'C', cx: cxC, cy: cyC, r, color: cols[2] || '#27ae60' }
+        { id: 'C', cx: cxC, cy: cyC, r, color: cols[2] || '#27ae60' },
       ];
     }
   });
@@ -372,7 +378,7 @@ export class VennDiagramComponent {
           value: sizeMap['A'] ?? 100,
           color: cA.color,
           textX: cA.cx - cA.r * 0.4,
-          textY: cA.cy - 5
+          textY: cA.cy - 5,
         },
         {
           key: 'B',
@@ -380,7 +386,7 @@ export class VennDiagramComponent {
           value: sizeMap['B'] ?? 80,
           color: cB.color,
           textX: cB.cx + cB.r * 0.4,
-          textY: cB.cy - 5
+          textY: cB.cy - 5,
         },
         {
           key: 'A&B',
@@ -388,8 +394,8 @@ export class VennDiagramComponent {
           value: sizeMap['A&B'] ?? 30,
           color: cols[2] || '#f39c12',
           textX: (cA.cx + cB.cx) / 2,
-          textY: cA.cy - 5
-        }
+          textY: cA.cy - 5,
+        },
       ];
     } else {
       const labelC = labels[2] || 'C';
@@ -404,7 +410,7 @@ export class VennDiagramComponent {
           value: sizeMap['A'] ?? 120,
           color: cA.color,
           textX: cA.cx,
-          textY: cA.cy - cA.r * 0.45
+          textY: cA.cy - cA.r * 0.45,
         },
         {
           key: 'B',
@@ -412,7 +418,7 @@ export class VennDiagramComponent {
           value: sizeMap['B'] ?? 100,
           color: cB.color,
           textX: cB.cx - cB.r * 0.4,
-          textY: cB.cy + cB.r * 0.25
+          textY: cB.cy + cB.r * 0.25,
         },
         {
           key: 'C',
@@ -420,7 +426,7 @@ export class VennDiagramComponent {
           value: sizeMap['C'] ?? 90,
           color: cC.color,
           textX: cC.cx + cC.r * 0.4,
-          textY: cC.cy + cC.r * 0.25
+          textY: cC.cy + cC.r * 0.25,
         },
         {
           key: 'A&B',
@@ -428,7 +434,7 @@ export class VennDiagramComponent {
           value: sizeMap['A&B'] ?? 40,
           color: cols[3] || '#f39c12',
           textX: (cA.cx + cB.cx) / 2 - 10,
-          textY: (cA.cy + cB.cy) / 2 - 10
+          textY: (cA.cy + cB.cy) / 2 - 10,
         },
         {
           key: 'B&C',
@@ -436,7 +442,7 @@ export class VennDiagramComponent {
           value: sizeMap['B&C'] ?? 30,
           color: cols[4] || '#8e44ad',
           textX: (cB.cx + cC.cx) / 2,
-          textY: (cB.cy + cC.cy) / 2 + 15
+          textY: (cB.cy + cC.cy) / 2 + 15,
         },
         {
           key: 'A&C',
@@ -444,7 +450,7 @@ export class VennDiagramComponent {
           value: sizeMap['A&C'] ?? 25,
           color: cols[5] || '#1abc9c',
           textX: (cA.cx + cC.cx) / 2 + 10,
-          textY: (cA.cy + cC.cy) / 2 - 10
+          textY: (cA.cy + cC.cy) / 2 - 10,
         },
         {
           key: 'A&B&C',
@@ -452,8 +458,8 @@ export class VennDiagramComponent {
           value: sizeMap['A&B&C'] ?? 15,
           color: '#34495e',
           textX: cA.cx,
-          textY: (cA.cy + cB.cy) / 2 + 5
-        }
+          textY: (cA.cy + cB.cy) / 2 + 5,
+        },
       ];
     }
   });
@@ -581,7 +587,7 @@ export class VennDiagramComponent {
     const data = regions.map(r => ({
       regionKey: r.key,
       label: r.label,
-      value: r.value
+      value: r.value,
     }));
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -598,10 +604,10 @@ export class VennDiagramComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
-    if (!source.match(/^<svg[^>]+xmlns\:xlink="http\:\/\/www\.w3\.org\/1999\/xlink"/)) {
+    if (!source.match(/^<svg[^>]+xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink"/)) {
       source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;

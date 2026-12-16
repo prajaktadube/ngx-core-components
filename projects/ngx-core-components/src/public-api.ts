@@ -291,9 +291,20 @@ export { JsonViewerComponent, CalendarComponent } from 'ngx-core-components/view
 export type { OrgChartNode, CalendarEvent, CalendarCell } from 'ngx-core-components/views';
 
 // ===== Dialog (also available via ngx-core-components/dialog) =====
-export { DialogService } from 'ngx-core-components/dialog';
-export type { DialogRef, DialogConfig } from 'ngx-core-components/dialog';
-export { DialogContainerComponent } from 'ngx-core-components/dialog';
+export {
+  DialogService,
+  DialogContainerComponent,
+  NgxOverlayService,
+  ConfirmDialogComponent,
+  PromptDialogComponent,
+} from 'ngx-core-components/dialog';
+export type {
+  DialogRef,
+  DialogConfig,
+  NgxOverlayEntry,
+  ConfirmDialogOptions,
+  PromptDialogOptions,
+} from 'ngx-core-components/dialog';
 
 export {
   ButtonComponent,
@@ -349,6 +360,8 @@ export {
   EmptyStateComponent,
   TourService,
   TourOverlayComponent,
+  CopyButtonComponent,
+  LoadingOverlayDirective,
 } from 'ngx-core-components/feedback';
 export type {
   BadgeVariant,
@@ -377,6 +390,7 @@ export {
   ContextMenuComponent,
   BackToTopComponent,
   PaginatorComponent,
+  AppShellComponent,
 } from 'ngx-core-components/navigation';
 export type {
   BreadcrumbItem,
@@ -384,6 +398,7 @@ export type {
   CommandItem,
   ContextMenuItem,
   PaginatorChangeEvent,
+  AppShellNavItem,
 } from 'ngx-core-components/navigation';
 
 // ===== Additional Inputs (also available via ngx-core-components/inputs) =====
@@ -407,6 +422,15 @@ export {
   OtpInputComponent,
   MarkdownEditorComponent,
   TransferListComponent,
+  CurrencyInputComponent,
+  PhoneInputComponent,
+  DEFAULT_PHONE_COUNTRIES,
+  InlineEditComponent,
+  NGX_FORM_FIELD_CONTEXT,
+  NGX_FORM_FIELD_REGISTRY,
+  provideNgxFormFields,
+  evaluateFormFormula,
+  jsonSchemaToFormFields,
 } from 'ngx-core-components/inputs';
 export type {
   UploadFileItem,
@@ -417,6 +441,9 @@ export type {
   MaskedInputPreset,
   MarkdownEditorMode,
   TransferListItem,
+  PhoneCountryCode,
+  NgxFormFieldContext,
+  NgxFormFieldRegistryEntry,
 } from 'ngx-core-components/inputs';
 
 // ===== Barcodes (also available via ngx-core-components/barcodes) =====
@@ -448,6 +475,10 @@ export {
 } from 'ngx-core-components/i18n';
 export type { DeepPartial, NgxCoreI18n, NgxSupportedLocale } from 'ngx-core-components/i18n';
 
+// ===== Theme Service (primary entry) =====
+export { NgxThemeService, NGX_THEME_CONFIG, provideNgxTheme } from './lib/theme/theme.service';
+export type { NgxThemeMode, NgxDensityMode, NgxThemeConfig } from './lib/theme/theme.service';
+
 // ===== Headless / Unstyled Primitives (also available via ngx-core-components/unstyled) =====
 export {
   NgxHeadlessSwitchDirective,
@@ -459,4 +490,12 @@ export {
   NgxHeadlessAccordionItemDirective,
   NgxHeadlessAccordionTriggerDirective,
   NgxHeadlessAccordionPanelDirective,
+  NgxHeadlessTabsDirective,
+  NgxHeadlessTabListDirective,
+  NgxHeadlessTabDirective,
+  NgxHeadlessTabPanelDirective,
+  NgxHeadlessDialogDirective,
+  NgxHeadlessDialogTriggerDirective,
+  NgxHeadlessDialogBackdropDirective,
+  NgxHeadlessDialogPanelDirective,
 } from 'ngx-core-components/unstyled';

@@ -35,7 +35,7 @@ export const Default = {
           <button style="padding: 6px 12px; border: none; border-radius: 6px; background: #4f46e5; color: #fff; font-size: 11px; cursor: pointer; font-weight: 600;">View Details</button>
         </div>
       </ngx-card>
-    `
+    `,
   }),
   args: {
     title: 'Developer Analytics',
@@ -47,7 +47,7 @@ export const Default = {
     hoverable: true,
     selectable: false,
     selected: false,
-  }
+  },
 };
 
 export const GlassTheme = {
@@ -55,8 +55,8 @@ export const GlassTheme = {
   args: {
     ...Default.args,
     variant: 'glass',
-    imageUrl: ''
-  }
+    imageUrl: '',
+  },
 };
 
 export const Elevated = {
@@ -64,6 +64,6 @@ export const Elevated = {
   args: {
     ...Default.args,
     variant: 'elevated',
-    hoverable: true
-  }
+    hoverable: true,
+  },
 };

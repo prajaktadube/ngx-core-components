@@ -9,13 +9,13 @@ describe('NotificationService', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     TestBed.configureTestingModule({
-      providers: [NotificationService]
+      providers: [NotificationService],
     });
     service = TestBed.inject(NotificationService);
   });

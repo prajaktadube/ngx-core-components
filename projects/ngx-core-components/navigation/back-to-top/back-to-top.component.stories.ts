@@ -39,13 +39,13 @@ export const Default = {
           />
         </div>
       </div>
-    `
+    `,
   }),
   args: {
     threshold: 150,
     theme: 'light',
-    showProgress: true
-  }
+    showProgress: true,
+  },
 };
 
 export const DarkThemeProgress = {
@@ -53,6 +53,6 @@ export const DarkThemeProgress = {
   args: {
     threshold: 150,
     theme: 'dark',
-    showProgress: true
-  }
+    showProgress: true,
+  },
 };

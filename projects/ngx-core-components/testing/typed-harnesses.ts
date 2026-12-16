@@ -257,3 +257,201 @@ export class NgxFormBuilderHarness<T = unknown> extends NgxComponentTestHarness<
     this.detectChanges();
   }
 }
+
+/**
+ * Typed test harness for `ButtonComponent`.
+ */
+export class NgxButtonHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getText(): string {
+    return this.query<HTMLElement>('button.ngx-btn .btn-text')?.textContent?.trim() ?? '';
+  }
+
+  isDisabled(): boolean {
+    return Boolean(this.query<HTMLButtonElement>('button.ngx-btn')?.disabled);
+  }
+
+  isLoading(): boolean {
+    return this.query('button.ngx-btn.btn-loading') !== null;
+  }
+
+  click(): void {
+    this.query<HTMLButtonElement>('button.ngx-btn')?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `TextBoxComponent`.
+ */
+export class NgxTextBoxHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getValue(): string {
+    return this.query<HTMLInputElement>('input.ngx-textbox-input')?.value ?? '';
+  }
+
+  setValue(value: string): void {
+    const input = this.query<HTMLInputElement>('input.ngx-textbox-input');
+    if (!input) return;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    this.detectChanges();
+  }
+
+  clear(): void {
+    this.query<HTMLButtonElement>('button.ngx-textbox-clear')?.click();
+    this.detectChanges();
+  }
+
+  hasError(): boolean {
+    return this.query('.ngx-textbox.has-error') !== null;
+  }
+}
+
+/**
+ * Typed test harness for `MultiSelectComponent`.
+ */
+export class NgxMultiSelectHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  isOpen(): boolean {
+    return this.query('.ms-popup') !== null;
+  }
+
+  open(): void {
+    if (!this.isOpen()) {
+      this.query<HTMLElement>('.ms-trigger')?.click();
+      this.detectChanges();
+    }
+  }
+
+  getSelectedTags(): string[] {
+    return this.queryAll<HTMLElement>('.ms-tag').map(el => el.textContent?.replace('✕', '').trim() ?? '');
+  }
+
+  toggleOptionByText(label: string): void {
+    this.open();
+    const item = this.queryAll<HTMLElement>('.ms-list .ms-item').find(el => el.textContent?.includes(label));
+    const checkbox = item?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    if (checkbox) {
+      checkbox.click();
+    } else {
+      item?.click();
+    }
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `TabStripComponent`.
+ */
+export class NgxTabStripHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getTabTitles(): string[] {
+    return this.queryAll<HTMLElement>('button.tab-btn .tab-title').map(el => el.textContent?.trim() ?? '');
+  }
+
+  getActiveTabTitle(): string {
+    return this.query<HTMLElement>('button.tab-btn.active .tab-title')?.textContent?.trim() ?? '';
+  }
+
+  selectTab(title: string): void {
+    const tab = this.queryAll<HTMLButtonElement>('button.tab-btn').find(
+      btn => btn.querySelector('.tab-title')?.textContent?.trim() === title
+    );
+    tab?.click();
+    this.detectChanges();
+  }
+
+  closeTab(title: string): void {
+    const item = this.queryAll<HTMLElement>('.tab-item').find(
+      el => el.querySelector('.tab-title')?.textContent?.trim() === title
+    );
+    item?.querySelector<HTMLButtonElement>('button.tab-close-btn')?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `PaginatorComponent`.
+ */
+export class NgxPaginatorHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getSummaryText(): string {
+    return this.query<HTMLElement>('.paginator-summary')?.textContent?.trim() ?? '';
+  }
+
+  getCurrentPage(): number {
+    return Number(this.query<HTMLElement>('button.page-btn.active')?.textContent?.trim() ?? '1');
+  }
+
+  goToPage(page: number): void {
+    const btn = this.queryAll<HTMLButtonElement>('button.page-btn').find(b => Number(b.textContent?.trim()) === page);
+    btn?.click();
+    this.detectChanges();
+  }
+
+  nextPage(): void {
+    const btns = this.queryAll<HTMLButtonElement>('button.page-btn');
+    btns.find(b => b.textContent?.trim() === '›' || b.textContent?.trim() === '‹')?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `StepperComponent`.
+ */
+export class NgxStepperHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getStepLabels(): string[] {
+    return this.queryAll<HTMLElement>('.step-label').map(el => el.textContent?.trim() ?? '');
+  }
+
+  getActiveStepLabel(): string {
+    return this.query<HTMLElement>('.stepper-step.active .step-label')?.textContent?.trim() ?? '';
+  }
+
+  clickNext(): void {
+    this.query<HTMLButtonElement>('button.stepper-btn-next')?.click();
+    this.detectChanges();
+  }
+
+  clickBack(): void {
+    this.query<HTMLButtonElement>('button.stepper-btn-back')?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `DrawerComponent`.
+ */
+export class NgxDrawerHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  isOpen(): boolean {
+    return this.query('.ngx-drawer-container.open') !== null;
+  }
+
+  getTitle(): string {
+    return this.query<HTMLElement>('.ngx-drawer-title')?.textContent?.trim() ?? '';
+  }
+
+  close(): void {
+    this.query<HTMLButtonElement>('button.ngx-drawer-close-btn')?.click();
+    this.detectChanges();
+  }
+
+  clickBackdrop(): void {
+    this.query<HTMLElement>('.ngx-drawer-backdrop')?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `NotificationContainerComponent`.
+ */
+export class NgxNotificationHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getNotificationTitles(): string[] {
+    return this.queryAll<HTMLElement>('.toast-title, .ngx-notification-title').map(el => el.textContent?.trim() ?? '');
+  }
+
+  getCount(): number {
+    return this.queryAll('.toast-item, .ngx-notification-item').length;
+  }
+
+  dismissFirst(): void {
+    this.query<HTMLButtonElement>('.toast-close, .ngx-notification-close')?.click();
+    this.detectChanges();
+  }
+}

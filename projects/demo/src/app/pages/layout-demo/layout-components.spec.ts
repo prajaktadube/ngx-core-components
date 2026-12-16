@@ -1,15 +1,15 @@
 import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
 import { Component, signal, viewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { 
-  CardComponent, 
-  TabStripComponent, 
-  TabComponent, 
-  AccordionComponent, 
-  AccordionItemComponent, 
-  StepperComponent, 
+import {
+  CardComponent,
+  TabStripComponent,
+  TabComponent,
+  AccordionComponent,
+  AccordionItemComponent,
+  StepperComponent,
   NgxStepContentDirective,
-  StepperStep
+  StepperStep,
 } from 'ngx-core-components/layout';
 
 // Wrapper component to test Card Component
@@ -17,18 +17,18 @@ import {
   standalone: true,
   imports: [CardComponent],
   template: `
-    <ngx-card 
-      [title]="title()" 
-      [subtitle]="subtitle()" 
-      [variant]="variant()" 
-      [hoverable]="hoverable()" 
-      [selectable]="selectable()" 
+    <ngx-card
+      [title]="title()"
+      [subtitle]="subtitle()"
+      [variant]="variant()"
+      [hoverable]="hoverable()"
+      [selectable]="selectable()"
       [selected]="selected()"
       (cardClick)="onCardClick($event)"
     >
       Card body content
     </ngx-card>
-  `
+  `,
 })
 class TestCardWrapperComponent {
   title = signal('Test Title');
@@ -39,7 +39,7 @@ class TestCardWrapperComponent {
   selected = signal(false);
 
   clicked = false;
-  onCardClick(event: MouseEvent) {
+  onCardClick(_event: MouseEvent) {
     this.clicked = true;
   }
 }
@@ -56,13 +56,13 @@ class TestCardWrapperComponent {
         </ngx-tab>
       }
     </ngx-tab-strip>
-  `
+  `,
 })
 class TestTabStripWrapperComponent {
   position = signal<'top' | 'bottom' | 'left' | 'right'>('top');
   tabs = signal([
     { title: 'Tab 1', icon: '1', closable: true, badge: '5' },
-    { title: 'Tab 2', icon: '2', closable: false, badge: '' }
+    { title: 'Tab 2', icon: '2', closable: false, badge: '' },
   ]);
 
   lastChangedIdx: number | null = null;
@@ -86,7 +86,7 @@ class TestTabStripWrapperComponent {
       <ngx-accordion-item title="Item 2">Content 2</ngx-accordion-item>
       <ngx-accordion-item title="Item 3">Content 3</ngx-accordion-item>
     </ngx-accordion>
-  `
+  `,
 })
 class TestAccordionWrapperComponent {
   multi = signal(false);
@@ -98,10 +98,10 @@ class TestAccordionWrapperComponent {
   standalone: true,
   imports: [StepperComponent, NgxStepContentDirective],
   template: `
-    <ngx-stepper 
-      [steps]="steps()" 
-      [linear]="linear()" 
-      [showContent]="true" 
+    <ngx-stepper
+      [steps]="steps()"
+      [linear]="linear()"
+      [showContent]="true"
       [showActions]="true"
       (stepChange)="onStepChange($event)"
     >
@@ -112,13 +112,13 @@ class TestAccordionWrapperComponent {
         <div class="test-step-content-2">Content Step 2</div>
       </ng-template>
     </ngx-stepper>
-  `
+  `,
 })
 class TestStepperWrapperComponent {
   linear = signal(true);
   steps = signal<StepperStep[]>([
     { label: 'Step A', description: 'Desc A' },
-    { label: 'Step B', description: 'Desc B' }
+    { label: 'Step B', description: 'Desc B' },
   ]);
 
   lastStepIdx: number | null = null;
@@ -128,14 +128,13 @@ class TestStepperWrapperComponent {
 }
 
 describe('Layout Components Unit Tests', () => {
-
   describe('CardComponent', () => {
     let fixture: ComponentFixture<TestCardWrapperComponent>;
     let wrapper: TestCardWrapperComponent;
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestCardWrapperComponent]
+        imports: [TestCardWrapperComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(TestCardWrapperComponent);
@@ -159,7 +158,7 @@ describe('Layout Components Unit Tests', () => {
 
     it('should emit click event only if hoverable or selectable', () => {
       const cardEl = fixture.debugElement.query(By.css('.ngx-card'));
-      
+
       // Default: not clickable
       cardEl.nativeElement.click();
       fixture.detectChanges();
@@ -180,7 +179,7 @@ describe('Layout Components Unit Tests', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestTabStripWrapperComponent]
+        imports: [TestTabStripWrapperComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(TestTabStripWrapperComponent);
@@ -195,7 +194,7 @@ describe('Layout Components Unit Tests', () => {
       const firstBtn = btns[0].nativeElement;
       expect(firstBtn.textContent).toContain('Tab 1');
       expect(firstBtn.textContent).toContain('1'); // icon
-      
+
       const badge = fixture.debugElement.query(By.css('.tab-badge'));
       expect(badge.nativeElement.textContent).toBe('5');
     });
@@ -235,7 +234,7 @@ describe('Layout Components Unit Tests', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestAccordionWrapperComponent]
+        imports: [TestAccordionWrapperComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(TestAccordionWrapperComponent);
@@ -284,7 +283,7 @@ describe('Layout Components Unit Tests', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [TestStepperWrapperComponent]
+        imports: [TestStepperWrapperComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(TestStepperWrapperComponent);
@@ -312,16 +311,10 @@ describe('Layout Components Unit Tests', () => {
     });
 
     it('should restrict jumping step indices in linear mode', () => {
-      const stepHeader2 = fixture.debugElement.queryAll(By.css('.stepper-step'))[1];
-      
       // Step 2 is not completed, we are at step 1. Linear mode should block click jumps to Step 2 (which is currentStep + 1, wait, actually selectStep allows jumping to currentStep+1, let's see)
       // Wait, selectStep allows i <= currentStep || i === currentStep + 1. So jumping to Step 2 is allowed.
       // But jumping to Step 3 (index 2, if it existed) would be blocked. Let's add an index 2 and test.
-      wrapper.steps.set([
-        { label: 'Step A' },
-        { label: 'Step B' },
-        { label: 'Step C' }
-      ]);
+      wrapper.steps.set([{ label: 'Step A' }, { label: 'Step B' }, { label: 'Step C' }]);
       fixture.detectChanges();
 
       const stepHeaders = fixture.debugElement.queryAll(By.css('.stepper-step'));
@@ -330,7 +323,7 @@ describe('Layout Components Unit Tests', () => {
       // Attempt to click step 3 (index 2) directly while at step 1 (index 0)
       stepHeaders[2].nativeElement.click();
       fixture.detectChanges();
-      
+
       expect(wrapper.lastStepIdx).toBeNull(); // Blocked!
     });
   });

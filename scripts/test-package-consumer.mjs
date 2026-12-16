@@ -61,6 +61,7 @@ const consumerRoot = join(tempRoot, 'consumer');
 
 try {
   run(process.execPath, [ngCli, 'build', 'ngx-core-components']);
+  run(process.execPath, [join(workspaceRoot, 'scripts', 'generate-devex-artifacts.mjs')]);
   await mkdir(join(consumerRoot, 'src'), { recursive: true });
 
   const packArgs = ['pack', join(workspaceRoot, 'dist', packageName), '--pack-destination', tempRoot, '--json'];
@@ -71,8 +72,17 @@ try {
   const tarballPath = join(tempRoot, packResult[0].filename);
   const packedFiles = new Set(packResult[0].files.map(file => file.path));
 
-  if (!packedFiles.has('themes/theme.css')) {
-    throw new Error('The npm tarball does not contain themes/theme.css.');
+  for (const requiredAsset of [
+    'themes/theme.css',
+    'themes/design-tokens.json',
+    'themes/tailwind-v4.css',
+    'web-types.json',
+    'vscode-html-custom-data.json',
+    'llms.txt',
+  ]) {
+    if (!packedFiles.has(requiredAsset)) {
+      throw new Error(`The npm tarball does not contain ${requiredAsset}.`);
+    }
   }
 
   for (const entryPoint of entryPoints) {
@@ -265,7 +275,7 @@ try {
   console.log(
     `Covered entry points: root, ${entryPoints.map(entryPoint => `${packageName}/${entryPoint}`).join(', ')}.`
   );
-  console.log('Verified package asset: themes/theme.css.');
+  console.log('Verified package assets: themes/theme.css, themes/design-tokens.json, themes/tailwind-v4.css, web-types.json, vscode-html-custom-data.json, llms.txt.');
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }

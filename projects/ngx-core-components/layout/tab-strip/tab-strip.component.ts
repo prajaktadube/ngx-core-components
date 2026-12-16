@@ -9,12 +9,14 @@ import {
   viewChild,
   effect,
   inject,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 
 @Component({
   selector: 'ngx-tab',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       [hidden]="!isActive()"
@@ -58,6 +60,7 @@ export class TabComponent {
   selector: 'ngx-tab-strip',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-tab-strip" [class]="'tabs-' + position()">
       <div class="tab-list" #tabList role="tablist">

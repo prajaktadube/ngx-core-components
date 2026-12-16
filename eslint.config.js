@@ -40,31 +40,37 @@ module.exports = tseslint.config(
           style: "kebab-case",
         },
       ],
-      "no-console": "warn",
-      "prefer-const": "warn",
+      "no-console": ["error", { allow: ["warn", "error"] }],
+      "prefer-const": "error",
       "@typescript-eslint/no-unused-vars": [
-        "warn",
+        "error",
         {
           argsIgnorePattern: "^_",
           varsIgnorePattern: "^_"
         }
       ],
       "@typescript-eslint/no-explicit-any": "off",
-      "@angular-eslint/prefer-inject": "warn",
+      "@angular-eslint/prefer-inject": "error",
       "@typescript-eslint/consistent-indexed-object-style": "off",
-      "@typescript-eslint/no-unused-expressions": "warn",
-      "@typescript-eslint/no-empty-function": "warn",
-      "@angular-eslint/no-empty-lifecycle-method": "warn",
-      "no-empty": "warn",
+      "@typescript-eslint/no-unused-expressions": "error",
+      "@typescript-eslint/no-empty-function": "error",
+      "@angular-eslint/no-empty-lifecycle-method": "error",
+      "no-empty": "error",
       "@typescript-eslint/ban-ts-comment": "warn",
       "@typescript-eslint/no-require-imports": "warn",
-      "@typescript-eslint/no-inferrable-types": "warn",
-      "@typescript-eslint/array-type": "warn",
-      "@typescript-eslint/prefer-for-of": "warn",
+      "@typescript-eslint/no-inferrable-types": "error",
+      "@typescript-eslint/array-type": "error",
+      "@typescript-eslint/prefer-for-of": "error",
       "@angular-eslint/no-input-rename": "warn",
       "@angular-eslint/no-output-native": "warn",
-      "@angular-eslint/use-lifecycle-interface": "warn",
-      "no-useless-escape": "warn"
+      "@angular-eslint/use-lifecycle-interface": "error",
+      "no-useless-escape": "error"
+    },
+  },
+  {
+    files: ["**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-empty-function": "off",
     },
   },
   {
@@ -74,13 +80,13 @@ module.exports = tseslint.config(
       ...angular.configs.templateAccessibility,
     ],
     rules: {
-      "@angular-eslint/template/click-events-have-key-events": "warn",
-      "@angular-eslint/template/interactive-supports-focus": "warn",
+      "@angular-eslint/template/click-events-have-key-events": "error",
+      "@angular-eslint/template/interactive-supports-focus": "error",
       "@angular-eslint/template/label-has-associated-control": "warn",
-      "@angular-eslint/template/alt-text": "warn",
-      "@angular-eslint/template/eqeqeq": "warn",
-      "@angular-eslint/template/prefer-control-flow": "warn",
-      "@angular-eslint/template/role-has-required-aria": "warn"
+      "@angular-eslint/template/alt-text": "error",
+      "@angular-eslint/template/eqeqeq": "error",
+      "@angular-eslint/template/prefer-control-flow": "error",
+      "@angular-eslint/template/role-has-required-aria": "error"
     },
   }
 );

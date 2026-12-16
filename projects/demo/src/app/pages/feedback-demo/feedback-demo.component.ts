@@ -6,6 +6,8 @@ import {
   NotificationService,
   AlertComponent,
   TourService,
+  CopyButtonComponent,
+  LoadingOverlayDirective,
 } from 'ngx-core-components/feedback';
 
 interface ApiRow {
@@ -18,7 +20,14 @@ interface ApiRow {
 @Component({
   selector: 'app-feedback-demo',
   standalone: true,
-  imports: [BadgeComponent, ProgressBarComponent, SkeletonComponent, AlertComponent],
+  imports: [
+    BadgeComponent,
+    ProgressBarComponent,
+    SkeletonComponent,
+    AlertComponent,
+    CopyButtonComponent,
+    LoadingOverlayDirective,
+  ],
   template: `
     <div class="demo-page">
       <!-- Page Header -->
@@ -148,6 +157,49 @@ interface ApiRow {
               >Highlights targets with spotlight backdrop, ARIA dialog semantics, Escape close, and focus
               restoration.</span
             >
+          </div>
+
+          <div class="section-label">Copy Button (ngx-copy-button) &amp; Loading Overlay ([ngxLoading])</div>
+          <div
+            style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;"
+          >
+            <div
+              style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;display:flex;flex-direction:column;gap:12px;"
+            >
+              <strong style="font-size:13px;color:#0f172a;">SSR-Safe Clipboard Copy</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <ngx-copy-button
+                  value="npm install ngx-core-components"
+                  label="Copy install"
+                  copiedLabel="Copied!"
+                  (copiedChange)="copyLog.set('Copied: ' + $event)"
+                />
+                <ngx-copy-button
+                  value="v0.4.0"
+                  [compact]="true"
+                  [iconOnly]="true"
+                  label="Copy version"
+                  (copiedChange)="copyLog.set('Copied: ' + $event)"
+                />
+              </div>
+              <div class="value-display" style="margin:0;">{{ copyLog() || 'Click either button to copy' }}</div>
+            </div>
+
+            <div
+              [ngxLoading]="overlayLoading()"
+              ngxLoadingLabel="Refreshing telemetry..."
+              style="padding:16px;border:1px solid #cbd5e1;border-radius:10px;display:flex;flex-direction:column;gap:12px;background:#fff;"
+            >
+              <strong style="font-size:13px;color:#0f172a;">Directive Loading Mask</strong>
+              <p style="margin:0;font-size:13px;color:#475569;">
+                Applies <code>aria-busy="true"</code> and an accessible status overlay over any container.
+              </p>
+              <div>
+                <button class="notif-btn info" type="button" (click)="toggleOverlayLoading()">
+                  {{ overlayLoading() ? 'Stop Loading' : 'Simulate Loading Overlay' }}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="section-label">How to Use</div>
@@ -303,6 +355,31 @@ interface ApiRow {
                   <td class="api-name">isActive / activeStep</td>
                   <td class="api-type">Signal&lt;boolean&gt; / Signal&lt;TourStep | null&gt;</td>
                   <td>Reactive tour status and active step signals.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-label">CopyButton &amp; LoadingOverlay</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Inputs / Outputs</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="api-name">ngx-copy-button</td>
+                  <td class="api-type">value, label, copiedLabel, compact, iconOnly, (copiedChange)</td>
+                  <td>Copies text cleanly to clipboard with polite screen-reader announcement.</td>
+                </tr>
+                <tr>
+                  <td class="api-name">[ngxLoading]</td>
+                  <td class="api-type">ngxLoading: boolean, ngxLoadingLabel: string</td>
+                  <td>Mounts an accessible status overlay and sets aria-busy on the host element.</td>
                 </tr>
               </tbody>
             </table>
@@ -552,9 +629,15 @@ export class FeedbackDemoComponent {
   activeTab = signal('Demo');
   tabs = ['Demo', 'API Reference'];
   alertLog = signal<string>('');
+  copyLog = signal<string>('');
+  overlayLoading = signal<boolean>(false);
 
   logAlertAction(msg: string): void {
     this.alertLog.set(msg);
+  }
+
+  toggleOverlayLoading(): void {
+    this.overlayLoading.update(v => !v);
   }
 
   howToCode = `import { Component, inject } from '@angular/core';

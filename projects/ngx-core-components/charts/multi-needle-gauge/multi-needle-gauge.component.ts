@@ -38,21 +38,26 @@ export interface GaugeThreshold {
   template: `
     <div class="ngx-chart-container" #container>
       <div class="ngx-chart-header">
-        <div class="ngx-chart-legend" *ngIf="showLegend()">
-          <button
-            type="button"
-            class="legend-item"
-            *ngFor="let n of needles()"
-            [attr.aria-label]="accessibleNeedleLabel(n)"
-            (click)="needleClick.emit(n)"
-            (focus)="onNeedleFocus($event, n)"
-            (blur)="focusedNeedle.set(null)"
-          >
-            <span class="legend-color" [style.background-color]="n.color"></span>
-            <span class="legend-label">{{ n.label }}: {{ n.value }}{{ units() }}</span>
-          </button>
-        </div>
-        <ngx-chart-export-menu *ngIf="showExport()" (exportClicked)="onExport($event)" />
+        @if (showLegend()) {
+          <div class="ngx-chart-legend">
+            @for (n of needles(); track $index) {
+              <button
+                type="button"
+                class="legend-item"
+                [attr.aria-label]="accessibleNeedleLabel(n)"
+                (click)="needleClick.emit(n)"
+                (focus)="onNeedleFocus($event, n)"
+                (blur)="focusedNeedle.set(null)"
+              >
+                <span class="legend-color" [style.background-color]="n.color"></span>
+                <span class="legend-label">{{ n.label }}: {{ n.value }}{{ units() }}</span>
+              </button>
+            }
+          </div>
+        }
+        @if (showExport()) {
+          <ngx-chart-export-menu (exportClicked)="onExport($event)" />
+        }
       </div>
 
       <svg
@@ -72,64 +77,68 @@ export interface GaugeThreshold {
           />
 
           <!-- Threshold bands -->
-          <path
-            *ngFor="let band of bands()"
-            [attr.d]="band.path"
-            fill="none"
-            [attr.stroke]="band.color"
-            [attr.stroke-width]="trackWidth"
-            stroke-linecap="butt"
-          />
+          @for (band of bands(); track $index) {
+            <path
+              [attr.d]="band.path"
+              fill="none"
+              [attr.stroke]="band.color"
+              [attr.stroke-width]="trackWidth"
+              stroke-linecap="butt"
+            />
+          }
 
           <!-- Ticks -->
-          <g *ngFor="let tick of ticks()">
-            <line
-              [attr.x1]="tick.x1"
-              [attr.y1]="tick.y1"
-              [attr.x2]="tick.x2"
-              [attr.y2]="tick.y2"
-              stroke="var(--ngx-chart-axis, #94a3b8)"
-              stroke-width="2"
-            />
-            <text
-              [attr.x]="tick.tx"
-              [attr.y]="tick.ty"
-              class="ngx-chart-axis-text"
-              text-anchor="middle"
-              dominant-baseline="middle"
-            >
-              {{ tick.label }}
-            </text>
-          </g>
+          @for (tick of ticks(); track $index) {
+            <g>
+              <line
+                [attr.x1]="tick.x1"
+                [attr.y1]="tick.y1"
+                [attr.x2]="tick.x2"
+                [attr.y2]="tick.y2"
+                stroke="var(--ngx-chart-axis, #94a3b8)"
+                stroke-width="2"
+              />
+              <text
+                [attr.x]="tick.tx"
+                [attr.y]="tick.ty"
+                class="ngx-chart-axis-text"
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                {{ tick.label }}
+              </text>
+            </g>
+          }
 
           <!-- Needles -->
-          <g
-            *ngFor="let n of processedNeedles(); let i = index"
-            [ngxChartAccessibleMark]="accessibleNeedleLabel(n)"
-            (focus)="onNeedleFocus($event, n)"
-            (blur)="focusedNeedle.set(null)"
-            class="needle-mark"
-          >
-            <ng-container *ngIf="n.type === 'needle'">
-              <polygon [attr.points]="n.points" [attr.fill]="n.color" class="needle-path" />
-              <circle cx="0" cy="0" [attr.r]="pivotRadius" [attr.fill]="n.color" />
-            </ng-container>
+          @for (n of processedNeedles(); track $index) {
+            <g
+              [ngxChartAccessibleMark]="accessibleNeedleLabel(n)"
+              (focus)="onNeedleFocus($event, n)"
+              (blur)="focusedNeedle.set(null)"
+              class="needle-mark"
+            >
+              @if (n.type === 'needle') {
+                <polygon [attr.points]="n.points" [attr.fill]="n.color" class="needle-path" />
+                <circle cx="0" cy="0" [attr.r]="pivotRadius" [attr.fill]="n.color" />
+              }
 
-            <ng-container *ngIf="n.type === 'pointer'">
-              <path [attr.d]="n.points" [attr.fill]="n.color" class="needle-path" />
-            </ng-container>
+              @if (n.type === 'pointer') {
+                <path [attr.d]="n.points" [attr.fill]="n.color" class="needle-path" />
+              }
 
-            <ng-container *ngIf="n.type === 'target-line'">
-              <line
-                [attr.x1]="n.tx1"
-                [attr.y1]="n.ty1"
-                [attr.x2]="n.tx2"
-                [attr.y2]="n.ty2"
-                [attr.stroke]="n.color"
-                stroke-width="4"
-              />
-            </ng-container>
-          </g>
+              @if (n.type === 'target-line') {
+                <line
+                  [attr.x1]="n.tx1"
+                  [attr.y1]="n.ty1"
+                  [attr.x2]="n.tx2"
+                  [attr.y2]="n.ty2"
+                  [attr.stroke]="n.color"
+                  stroke-width="4"
+                />
+              }
+            </g>
+          }
 
           <!-- Center Value -->
           <circle
@@ -148,10 +157,12 @@ export interface GaugeThreshold {
           </text>
         </g>
       </svg>
-      <div *ngIf="focusedNeedle() as n" class="needle-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
-        <strong>{{ n.label }}</strong>
-        <span>{{ n.value }}{{ units() }}</span>
-      </div>
+      @if (focusedNeedle(); as n) {
+        <div class="needle-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
+          <strong>{{ n.label }}</strong>
+          <span>{{ n.value }}{{ units() }}</span>
+        </div>
+      }
     </div>
   `,
   styles: [

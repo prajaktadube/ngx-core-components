@@ -1,6 +1,12 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, viewChild, HostListener
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  viewChild,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CHART_COLORS, fmtNum } from '../shared/chart-utils';
@@ -9,7 +15,7 @@ export interface TreeGraphNode {
   id: string;
   label: string;
   parentId?: string; // Undefined for root node
-  value?: number;    // Optional node value/size
+  value?: number; // Optional node value/size
   color?: string;
 }
 
@@ -43,7 +49,9 @@ interface TreeLink {
         <div class="chart-title-space"></div>
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -121,139 +129,172 @@ interface TreeLink {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      position: relative;
-    }
-    .ngx-treegraph {
-      position: relative;
-      background: var(--ngx-chart-bg, #fff);
-      font-family: inherit;
-      overflow: hidden;
-      padding: 16px;
-      border-radius: 16px;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 24px;
-      position: relative;
-      margin-bottom: 8px;
-    }
-    .chart-body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .chart-svg {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      min-width: 0;
-    }
-    .link-line {
-      transition: stroke 0.25s, stroke-width 0.25s;
-    }
-    .link-line.highlighted {
-      stroke: var(--primary-color, #4f46e5);
-      stroke-width: 3px;
-    }
-    .node-group {
-      cursor: pointer;
-      transition: transform 0.2s ease-out;
-    }
-    .node-circle {
-      transition: stroke 0.15s, stroke-width 0.15s, r 0.15s;
-    }
-    .node-group:hover .node-circle {
-      r: 9;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
-    }
-    .node-label {
-      fill: var(--ngx-chart-text, #1e293b);
-      font-size: 11px;
-      font-weight: 600;
-      pointer-events: none;
-      user-select: none;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        position: relative;
+      }
+      .ngx-treegraph {
+        position: relative;
+        background: var(--ngx-chart-bg, #fff);
+        font-family: inherit;
+        overflow: hidden;
+        padding: 16px;
+        border-radius: 16px;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 24px;
+        position: relative;
+        margin-bottom: 8px;
+      }
+      .chart-body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chart-svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        min-width: 0;
+      }
+      .link-line {
+        transition:
+          stroke 0.25s,
+          stroke-width 0.25s;
+      }
+      .link-line.highlighted {
+        stroke: var(--primary-color, #4f46e5);
+        stroke-width: 3px;
+      }
+      .node-group {
+        cursor: pointer;
+        transition: transform 0.2s ease-out;
+      }
+      .node-circle {
+        transition:
+          stroke 0.15s,
+          stroke-width 0.15s,
+          r 0.15s;
+      }
+      .node-group:hover .node-circle {
+        r: 9;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+      }
+      .node-label {
+        fill: var(--ngx-chart-text, #1e293b);
+        font-size: 11px;
+        font-weight: 600;
+        pointer-events: none;
+        user-select: none;
+      }
 
-    /* Premium Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute; pointer-events: none; transform: translate(-50%, -100%) translateY(-8px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc); padding: 10px 14px;
-      border-radius: 10px; font-size: 12px; min-width: 145px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      display: flex; align-items: flex-start; gap: 8px;
-      transition: left 0.12s cubic-bezier(0.16, 1, 0.3, 1), top 0.12s cubic-bezier(0.16, 1, 0.3, 1);
-      font-family: inherit;
-    }
-    .tt-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; }
-    .tt-content { display: flex; flex-direction: column; gap: 2px; }
-    .tt-sub { font-size: 10px; color: rgba(248, 250, 252, 0.7); }
-    .tt-val { font-weight: 700; }
+      /* Premium Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-8px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 145px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        transition:
+          left 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+        font-family: inherit;
+      }
+      .tt-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 4px;
+      }
+      .tt-content {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .tt-sub {
+        font-size: 10px;
+        color: rgba(248, 250, 252, 0.7);
+      }
+      .tt-val {
+        font-weight: 700;
+      }
 
-    /* Export styles */
-    .chart-export-menu {
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #6c757d);
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #fff;
-      color: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #fff;
-      border: 1px solid var(--ngx-chart-grid, #ebedf0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #343a40;
-      border-radius: 4px;
-      font-family: inherit;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: var(--primary-color, #4f46e5);
-    }
-  `]
+      /* Export styles */
+      .chart-export-menu {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #6c757d);
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #fff;
+        color: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #fff;
+        border: 1px solid var(--ngx-chart-grid, #ebedf0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #343a40;
+        border-radius: 4px;
+        font-family: inherit;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: var(--primary-color, #4f46e5);
+      }
+    `,
+  ],
 })
 export class TreeGraphComponent {
   data = input<TreeGraphNode[]>([]);
@@ -286,7 +327,7 @@ export class TreeGraphComponent {
         x: 0,
         y: 0,
         color: item.color || '',
-        children: []
+        children: [],
       });
     });
 
@@ -336,7 +377,7 @@ export class TreeGraphComponent {
 
     let leafIndex = 0;
     const leaves: ProcessedNode[] = [];
-    
+
     // Count leaves recursively
     const findLeaves = (node: ProcessedNode) => {
       if (node.children.length === 0) {
@@ -394,7 +435,7 @@ export class TreeGraphComponent {
         links.push({
           parentId: node.id,
           childId: child.id,
-          path
+          path,
         });
       });
     });
@@ -412,7 +453,7 @@ export class TreeGraphComponent {
       depth: node.depth,
       value: node.value,
       childrenCount: node.children.length,
-      color: node.color
+      color: node.color,
     });
   }
 
@@ -467,7 +508,7 @@ export class TreeGraphComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;

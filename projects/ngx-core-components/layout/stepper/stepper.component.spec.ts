@@ -7,32 +7,47 @@ describe('StepperComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     await TestBed.configureTestingModule({
       imports: [StepperComponent],
-
     }).compileComponents();
   });
 
   it('should create and render with mock data', () => {
     const fixture = TestBed.createComponent(StepperComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('stepIndex', 10); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('stepIndex', 10);
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
   it('should execute interaction handlers and export functions', () => {
     const fixture = TestBed.createComponent(StepperComponent);
     const component = fixture.componentInstance;
-    try { fixture.componentRef.setInput('stepIndex', 10); } catch(e) {}
+    try {
+      fixture.componentRef.setInput('stepIndex', 10);
+    } catch {
+      /* ignored */
+    }
 
-    try { fixture.detectChanges(); } catch(e) {}
+    try {
+      fixture.detectChanges();
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

@@ -20,7 +20,7 @@ export interface PastedCellChange {
 }
 
 export interface PasteApplicationResult<T> {
-  rowUpdates: Array<{ index: number; previous: T; updated: T }>;
+  rowUpdates: { index: number; previous: T; updated: T }[];
   pastedCells: PastedCellChange[];
 }
 
@@ -232,7 +232,7 @@ export function applyTsvPasteToRows<T extends object>(
   startColIndex: number,
   matrix: string[][]
 ): PasteApplicationResult<T> {
-  const rowUpdates: Array<{ index: number; previous: T; updated: T }> = [];
+  const rowUpdates: { index: number; previous: T; updated: T }[] = [];
   const pastedCells: PastedCellChange[] = [];
 
   if (startRowIndex < 0 || startColIndex < 0 || matrix.length === 0) {

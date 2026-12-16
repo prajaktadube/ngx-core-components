@@ -470,7 +470,7 @@ export class BubbleChartComponent {
   }
 
   scaledPoints = computed(() => {
-    return this.data().map((pt, i) => {
+    return this.data().map(pt => {
       const cx = this.xPos(pt.x);
       const cy = this.yPos(pt.y);
       // Size mapping between 5 and 35 radius

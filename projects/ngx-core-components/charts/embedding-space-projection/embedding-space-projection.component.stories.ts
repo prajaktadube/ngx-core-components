@@ -4,7 +4,7 @@ import { EmbeddingSpaceProjectionComponent, type EmbeddingPoint } from './embedd
 // Helper to generate clustered semantic mock dataset
 const generateMockEmbeddings = (): EmbeddingPoint[] => {
   const points: EmbeddingPoint[] = [];
-  
+
   // Cluster 1: NLP / LLM (Center: 2, 2)
   for (let i = 0; i < 200; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -14,7 +14,7 @@ const generateMockEmbeddings = (): EmbeddingPoint[] => {
       x: 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 0.3,
       y: 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 0.3,
       group: 'NLP / Generative Models',
-      label: `nlp-vector-${i}`
+      label: `nlp-vector-${i}`,
     });
   }
 
@@ -27,7 +27,7 @@ const generateMockEmbeddings = (): EmbeddingPoint[] => {
       x: -2 + Math.cos(angle) * r + (Math.random() - 0.5) * 0.3,
       y: -2 + Math.sin(angle) * r + (Math.random() - 0.5) * 0.3,
       group: 'Computer Vision / CNNs',
-      label: `vision-vector-${i}`
+      label: `vision-vector-${i}`,
     });
   }
 
@@ -40,7 +40,7 @@ const generateMockEmbeddings = (): EmbeddingPoint[] => {
       x: -3 + Math.cos(angle) * r + (Math.random() - 0.5) * 0.2,
       y: 3 + Math.sin(angle) * r + (Math.random() - 0.5) * 0.2,
       group: 'Audio & Speech Recognition',
-      label: `audio-vector-${i}`
+      label: `audio-vector-${i}`,
     });
   }
 
@@ -51,7 +51,7 @@ const generateMockEmbeddings = (): EmbeddingPoint[] => {
       x: (Math.random() - 0.5) * 10,
       y: (Math.random() - 0.5) * 10,
       group: 'Outliers / Noise',
-      label: `outlier-vector-${i}`
+      label: `outlier-vector-${i}`,
     });
   }
 
@@ -66,8 +66,8 @@ const meta: Meta<EmbeddingSpaceProjectionComponent> = {
     width: { control: 'number' },
     height: { control: 'number' },
     dotRadius: { control: 'number' },
-    showExport: { control: 'boolean' }
-  }
+    showExport: { control: 'boolean' },
+  },
 };
 
 export default meta;
@@ -79,6 +79,6 @@ export const Default: Story = {
     width: 650,
     height: 400,
     dotRadius: 3.5,
-    showExport: true
-  }
+    showExport: true,
+  },
 };

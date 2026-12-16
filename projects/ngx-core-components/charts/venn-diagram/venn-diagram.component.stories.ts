@@ -14,10 +14,10 @@ export const TwoSetsOverlap = {
     sizes: {
       A: 85,
       B: 60,
-      'A&B': 25
+      'A&B': 25,
     },
     height: 350,
-    showExport: true
+    showExport: true,
   },
 };
 
@@ -31,10 +31,10 @@ export const ThreeSetsOverlap = {
       'A&B': 35,
       'B&C': 20,
       'A&C': 15,
-      'A&B&C': 10
+      'A&B&C': 10,
     },
     height: 380,
-    showExport: true
+    showExport: true,
   },
 };
 

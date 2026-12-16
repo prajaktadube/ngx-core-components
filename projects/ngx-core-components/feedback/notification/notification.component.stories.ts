@@ -7,12 +7,32 @@ import { NotificationContainerComponent, NotificationService } from './notificat
   standalone: true,
   template: `
     <div style="display: flex; gap: 12px; padding: 20px; font-family: sans-serif;">
-      <button (click)="success()" style="padding: 10px 16px; border: none; background: #27ae60; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Success Notification</button>
-      <button (click)="error()" style="padding: 10px 16px; border: none; background: #e74c3c; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Error Notification</button>
-      <button (click)="warning()" style="padding: 10px 16px; border: none; background: #f39c12; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Warning Notification</button>
-      <button (click)="info()" style="padding: 10px 16px; border: none; background: #1a73e8; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Info Notification</button>
+      <button
+        (click)="success()"
+        style="padding: 10px 16px; border: none; background: #27ae60; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;"
+      >
+        Success Notification
+      </button>
+      <button
+        (click)="error()"
+        style="padding: 10px 16px; border: none; background: #e74c3c; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;"
+      >
+        Error Notification
+      </button>
+      <button
+        (click)="warning()"
+        style="padding: 10px 16px; border: none; background: #f39c12; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;"
+      >
+        Warning Notification
+      </button>
+      <button
+        (click)="info()"
+        style="padding: 10px 16px; border: none; background: #1a73e8; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;"
+      >
+        Info Notification
+      </button>
     </div>
-  `
+  `,
 })
 class NotificationStoryWrapperComponent {
   private notifService = inject(NotificationService);

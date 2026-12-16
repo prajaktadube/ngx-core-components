@@ -20,3 +20,7 @@ export { BackToTopComponent } from './back-to-top/back-to-top.component';
 // Standalone Paginator
 export { PaginatorComponent } from './paginator/paginator.component';
 export type { PaginatorChangeEvent } from './paginator/paginator.component';
+
+// Enterprise Application Shell
+export { AppShellComponent } from './app-shell/app-shell.component';
+export type { AppShellNavItem } from './app-shell/app-shell.component';

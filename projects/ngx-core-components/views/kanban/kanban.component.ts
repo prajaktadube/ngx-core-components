@@ -579,6 +579,7 @@ interface SwimlaneSection {
   ],
 })
 export class KanbanComponent {
+  private static nextCardId = 0;
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   columns = input<KanbanColumn[]>([]);
   cards = input<KanbanCard[]>([]);
@@ -755,7 +756,7 @@ export class KanbanComponent {
     }
 
     const newCard: KanbanCard = {
-      id: 'card-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      id: `card-${Date.now()}-${KanbanComponent.nextCardId++}`,
       title,
       columnId,
       swimlaneId: laneId === DEFAULT_LANE_ID ? undefined : laneId,

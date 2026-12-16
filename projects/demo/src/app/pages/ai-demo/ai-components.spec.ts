@@ -7,17 +7,12 @@ import {
   AIAudioWaveComponent,
   AIRagInspectorComponent,
   RAGSource,
-  AIMessage
+  AIMessage,
 } from 'ngx-core-components/ai';
 
 @Component({
   standalone: true,
-  imports: [
-    AIChatComponent,
-    AICodeEditorComponent,
-    AIAudioWaveComponent,
-    AIRagInspectorComponent
-  ],
+  imports: [AIChatComponent, AICodeEditorComponent, AIAudioWaveComponent, AIRagInspectorComponent],
   template: `
     <!-- RAG Inspector -->
     <ngx-ai-rag-inspector
@@ -37,20 +32,11 @@ import {
     />
 
     <!-- AI Code Editor -->
-    <ngx-ai-code-editor
-      #codeEditor
-      [code]="code()"
-      (codeChange)="code.set($event)"
-      [suggestions]="suggestions()"
-    />
+    <ngx-ai-code-editor #codeEditor [code]="code()" (codeChange)="code.set($event)" [suggestions]="suggestions()" />
 
     <!-- AI Audio Wave -->
-    <ngx-ai-audio-wave
-      #audioWave
-      [state]="audioState()"
-      [autoCapture]="autoCapture()"
-    />
-  `
+    <ngx-ai-audio-wave #audioWave [state]="audioState()" [autoCapture]="autoCapture()" />
+  `,
 })
 class TestAIWrapperComponent {
   theme = signal<'light' | 'dark'>('light');
@@ -62,20 +48,24 @@ class TestAIWrapperComponent {
       title: 'Angular Signals.pdf',
       sourceType: 'pdf',
       score: 0.9,
-      snippet: 'Signals are reactive primitives tracking values and execution contexts.'
+      snippet: 'Signals are reactive primitives tracking values and execution contexts.',
     },
     {
       id: 'rag-2',
       title: 'RAG Architecture.docx',
       sourceType: 'docx',
       score: 0.75,
-      snippet: 'RAG feeds context chunks to large language models.'
-    }
+      snippet: 'RAG feeds context chunks to large language models.',
+    },
   ]);
   lastSourceFeedback: any = null;
-  onSourceFeedback(event: any) { this.lastSourceFeedback = event; }
+  onSourceFeedback(event: any) {
+    this.lastSourceFeedback = event;
+  }
   lastSourceClicked: any = null;
-  onSourceClick(src: any) { this.lastSourceClicked = src; }
+  onSourceClick(src: any) {
+    this.lastSourceClicked = src;
+  }
 
   // Chat
   messages = signal<AIMessage[]>([
@@ -83,13 +73,17 @@ class TestAIWrapperComponent {
       id: 'msg-1',
       role: 'assistant',
       content: 'Hello World code: ```typescript\nconst x = 5;\n```',
-      timestamp: new Date()
-    }
+      timestamp: new Date(),
+    },
   ]);
   lastMessageFeedback: any = null;
-  onMessageFeedback(event: any) { this.lastMessageFeedback = event; }
+  onMessageFeedback(event: any) {
+    this.lastMessageFeedback = event;
+  }
   lastMessageSent: any = null;
-  onMessageSent(event: any) { this.lastMessageSent = event; }
+  onMessageSent(event: any) {
+    this.lastMessageSent = event;
+  }
 
   // Code Editor
   code = signal('function test() {');
@@ -106,7 +100,7 @@ describe('AI Components Tests', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestAIWrapperComponent]
+      imports: [TestAIWrapperComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestAIWrapperComponent);
@@ -158,7 +152,8 @@ describe('AI Components Tests', () => {
 
   describe('AICodeEditorComponent Upgrades', () => {
     it('should handle cycle/navigate through suggestions and support diff view toggle', () => {
-      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent)).componentInstance as AICodeEditorComponent;
+      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent))
+        .componentInstance as AICodeEditorComponent;
       expect(editor.currentSuggestion()).toBe('\n  console.log("hello");\n}');
 
       const arrows = fixture.debugElement.queryAll(By.css('.nav-arrow'));
@@ -173,40 +168,42 @@ describe('AI Components Tests', () => {
       diffToggle.nativeElement.click();
       fixture.detectChanges();
       expect(editor.diffMode()).toBeTrue();
-      
+
       const diffCanvas = fixture.debugElement.query(By.css('.diff-canvas'));
       expect(diffCanvas).toBeTruthy();
     });
 
     it('should generate highlighted code for supported languages', () => {
-      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent)).componentInstance as AICodeEditorComponent;
-      
+      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent))
+        .componentInstance as AICodeEditorComponent;
+
       wrapper.code.set('const a = 5;');
       fixture.detectChanges();
-      
+
       expect(editor.highlightedCode()).toContain('<span class="hl-keyword">const</span>');
     });
 
     it('should insert two spaces when Tab is pressed and suggestion is inactive', fakeAsync(() => {
-      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent)).componentInstance as AICodeEditorComponent;
+      const editor = fixture.debugElement.query(By.directive(AICodeEditorComponent))
+        .componentInstance as AICodeEditorComponent;
       const textareaDe = fixture.debugElement.query(By.css('.hidden-textarea'));
       const textarea = textareaDe.nativeElement as HTMLTextAreaElement;
-      
+
       let emittedCode = '';
-      editor.codeChange.subscribe(val => emittedCode = val);
+      editor.codeChange.subscribe(val => (emittedCode = val));
 
       wrapper.suggestions.set([]);
       fixture.detectChanges();
       expect(editor.hasSuggestion()).toBeFalse();
-      
+
       textarea.value = 'function() {';
       textarea.selectionStart = textarea.selectionEnd = 12;
-      
+
       const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
       textarea.dispatchEvent(tabEvent);
       fixture.detectChanges();
       tick();
-      
+
       expect(emittedCode).toBe('function() {  ');
       expect(textarea.selectionStart).toBe(14);
     }));
@@ -214,7 +211,8 @@ describe('AI Components Tests', () => {
 
   describe('AIAudioWaveComponent Upgrades', () => {
     it('should initialize and support microphone capture toggling', () => {
-      const wave = fixture.debugElement.query(By.directive(AIAudioWaveComponent)).componentInstance as AIAudioWaveComponent;
+      const wave = fixture.debugElement.query(By.directive(AIAudioWaveComponent))
+        .componentInstance as AIAudioWaveComponent;
       expect(wave.autoCapture()).toBeFalse();
       wrapper.autoCapture.set(true);
       fixture.detectChanges();

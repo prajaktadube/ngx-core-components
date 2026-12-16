@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     selectedId: {
       control: 'select',
-      options: ["string","null"],
+      options: ['string', 'null'],
     },
   },
 };

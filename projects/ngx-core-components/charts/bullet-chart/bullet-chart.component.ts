@@ -7,7 +7,6 @@ import {
   ElementRef,
   inject,
   DestroyRef,
-  HostListener,
   viewChild,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
@@ -212,7 +211,7 @@ export class BulletChartComponent {
   rangeRects = computed(() => {
     const limits = this.ranges();
     const colors = this.rangeColors();
-    const rects: Array<{ x: number; width: number; color: string }> = [];
+    const rects: { x: number; width: number; color: string }[] = [];
 
     let prev = 0;
     limits.forEach((limit, idx) => {

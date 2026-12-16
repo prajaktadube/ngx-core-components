@@ -9,10 +9,46 @@ const meta = {
 export default meta;
 
 const defaultItems = [
-  { id: '1', title: 'Sales Performance', col: 0, row: 0, colSpan: 4, rowSpan: 2, category: 'chart', description: 'Visualized revenue trends' },
-  { id: '2', title: 'API Gateway Metrics', col: 4, row: 0, colSpan: 8, rowSpan: 2, category: 'metric', description: 'Response latency & load logs' },
-  { id: '3', title: 'Active Deployments', col: 0, row: 2, colSpan: 6, rowSpan: 2, category: 'feed', description: 'Continuous integration status updates' },
-  { id: '4', title: 'System Database Health', col: 6, row: 2, colSpan: 6, rowSpan: 2, category: 'alert', description: 'Cluster replica set status checks' }
+  {
+    id: '1',
+    title: 'Sales Performance',
+    col: 0,
+    row: 0,
+    colSpan: 4,
+    rowSpan: 2,
+    category: 'chart',
+    description: 'Visualized revenue trends',
+  },
+  {
+    id: '2',
+    title: 'API Gateway Metrics',
+    col: 4,
+    row: 0,
+    colSpan: 8,
+    rowSpan: 2,
+    category: 'metric',
+    description: 'Response latency & load logs',
+  },
+  {
+    id: '3',
+    title: 'Active Deployments',
+    col: 0,
+    row: 2,
+    colSpan: 6,
+    rowSpan: 2,
+    category: 'feed',
+    description: 'Continuous integration status updates',
+  },
+  {
+    id: '4',
+    title: 'System Database Health',
+    col: 6,
+    row: 2,
+    colSpan: 6,
+    rowSpan: 2,
+    category: 'alert',
+    description: 'Cluster replica set status checks',
+  },
 ];
 
 export const Default = {
@@ -42,7 +78,7 @@ export const Default = {
           </div>
         </ngx-dashboard-layout>
       </div>
-    `
+    `,
   }),
   args: {
     items: defaultItems,

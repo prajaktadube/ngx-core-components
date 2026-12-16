@@ -19,16 +19,16 @@ export const Default = {
           { category: 'Marketing', low: 55, high: 110 },
           { category: 'Sales', low: 50, high: 145 },
           { category: 'Product', low: 80, high: 155 },
-          { category: 'HR', low: 50, high: 95 }
-        ]
-      }
+          { category: 'HR', low: 50, high: 95 },
+        ],
+      },
     ],
     height: 300,
     showGrid: true,
     showLegend: true,
     showExport: true,
-    colors: ['#0ea5e9']
-  }
+    colors: ['#0ea5e9'],
+  },
 };
 
 export const MultiSeries = {
@@ -40,8 +40,8 @@ export const MultiSeries = {
           { category: 'Engineering', low: 80, high: 120 },
           { category: 'Design', low: 60, high: 90 },
           { category: 'Marketing', low: 40, high: 80 },
-          { category: 'Sales', low: 70, high: 130 }
-        ]
+          { category: 'Sales', low: 70, high: 130 },
+        ],
       },
       {
         name: 'Q2 Budget (k USD)',
@@ -49,14 +49,14 @@ export const MultiSeries = {
           { category: 'Engineering', low: 90, high: 140 },
           { category: 'Design', low: 70, high: 110 },
           { category: 'Marketing', low: 50, high: 95 },
-          { category: 'Sales', low: 80, high: 150 }
-        ]
-      }
+          { category: 'Sales', low: 80, high: 150 },
+        ],
+      },
     ],
     height: 300,
     showGrid: true,
     showLegend: true,
     showExport: true,
-    colors: ['#3b82f6', '#10b981']
-  }
+    colors: ['#3b82f6', '#10b981'],
+  },
 };

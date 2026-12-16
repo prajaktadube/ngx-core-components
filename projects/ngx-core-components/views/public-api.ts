@@ -25,7 +25,11 @@ export type {
 } from './kanban/models';
 
 // Timeline Component — chronological events list vertical/horizontal
-export { TimelineComponent, NgxTimelineMarkerTemplateDirective, NgxTimelineCardTemplateDirective } from './timeline/timeline.component';
+export {
+  TimelineComponent,
+  NgxTimelineMarkerTemplateDirective,
+  NgxTimelineCardTemplateDirective,
+} from './timeline/timeline.component';
 export type { TimelineItem } from './timeline/timeline.component';
 
 // Scheduler Component — Day/Week/Month appointment planner

@@ -5,7 +5,6 @@ import { ParetoChartComponent, ParetoItem } from 'ngx-core-components/charts';
 import { MarimekkoChartComponent, MarimekkoItem } from 'ngx-core-components/charts';
 
 describe('Stage 1 Chart Components', () => {
-
   // 1. Violin Plot tests
   describe('ViolinPlotComponent', () => {
     let component: ViolinPlotComponent;
@@ -13,7 +12,7 @@ describe('Stage 1 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ViolinPlotComponent]
+        imports: [ViolinPlotComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(ViolinPlotComponent);
@@ -27,7 +26,7 @@ describe('Stage 1 Chart Components', () => {
     it('should render correct number of violin elements', () => {
       const mockData: ViolinItem[] = [
         { label: 'Control', values: [10, 12, 11, 14, 15, 12, 13] },
-        { label: 'Test', values: [15, 17, 16, 19, 20, 18, 17] }
+        { label: 'Test', values: [15, 17, 16, 19, 20, 18, 17] },
       ];
       fixture.componentRef.setInput('data', mockData);
       fixture.detectChanges();
@@ -58,7 +57,7 @@ describe('Stage 1 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [RidgelineChartComponent]
+        imports: [RidgelineChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(RidgelineChartComponent);
@@ -72,7 +71,7 @@ describe('Stage 1 Chart Components', () => {
     it('should render stacked baseline rows and density shapes', () => {
       const mockData: RidgelineItem[] = [
         { label: 'Month 1', values: [5, 8, 7, 10, 12] },
-        { label: 'Month 2', values: [7, 9, 11, 13, 15] }
+        { label: 'Month 2', values: [7, 9, 11, 13, 15] },
       ];
       fixture.componentRef.setInput('data', mockData);
       fixture.detectChanges();
@@ -95,7 +94,7 @@ describe('Stage 1 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ParetoChartComponent]
+        imports: [ParetoChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(ParetoChartComponent);
@@ -110,7 +109,7 @@ describe('Stage 1 Chart Components', () => {
       const mockData: ParetoItem[] = [
         { label: 'Category B', value: 40 },
         { label: 'Category A', value: 100 },
-        { label: 'Category C', value: 10 }
+        { label: 'Category C', value: 10 },
       ];
       fixture.componentRef.setInput('data', mockData);
       fixture.detectChanges();
@@ -137,7 +136,7 @@ describe('Stage 1 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [MarimekkoChartComponent]
+        imports: [MarimekkoChartComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(MarimekkoChartComponent);
@@ -154,16 +153,16 @@ describe('Stage 1 Chart Components', () => {
           label: 'Market A',
           segments: [
             { name: 'Product 1', value: 50 },
-            { name: 'Product 2', value: 50 }
-          ]
+            { name: 'Product 2', value: 50 },
+          ],
         },
         {
           label: 'Market B',
           segments: [
             { name: 'Product 1', value: 200 },
-            { name: 'Product 2', value: 100 }
-          ]
-        }
+            { name: 'Product 2', value: 100 },
+          ],
+        },
       ];
       fixture.componentRef.setInput('data', mockData);
       fixture.detectChanges();

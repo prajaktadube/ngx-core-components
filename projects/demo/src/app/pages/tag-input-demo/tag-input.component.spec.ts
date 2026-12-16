@@ -13,7 +13,7 @@ import { Component, signal } from '@angular/core';
       [allowDuplicates]="allowDuplicates"
       (tagsChange)="onTagsChange($event)"
     ></ngx-tag-input>
-  `
+  `,
 })
 class TestHostComponent {
   tags = signal<string[]>(['angular', 'signals']);
@@ -33,7 +33,7 @@ describe('TagInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestHostComponent, TagInputComponent]
+      imports: [TestHostComponent, TagInputComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHostComponent);
@@ -98,7 +98,7 @@ describe('TagInputComponent', () => {
     hostComponent.tags.set(['a', 'b', 'c', 'd', 'e']);
     fixture.detectChanges();
 
-    let input = componentEl.querySelector('.ngx-tag-input__field');
+    const input = componentEl.querySelector('.ngx-tag-input__field');
     expect(input).toBeFalsy(); // Hidden because isAtMax is true
 
     const hint = componentEl.querySelector('.ngx-tag-input__max-hint');

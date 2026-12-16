@@ -54,9 +54,12 @@ export function computeDependencyPath(
 }
 
 function computeStraightPath(
-  startX: number, startY: number,
-  endX: number, endY: number,
-  type: DependencyType, offset: number
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  type: DependencyType,
+  offset: number
 ): string {
   const midX = startX + offset;
 
@@ -69,9 +72,12 @@ function computeStraightPath(
 }
 
 function computeCurvePath(
-  startX: number, startY: number,
-  endX: number, endY: number,
-  type: DependencyType, offset: number
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  type: DependencyType,
+  offset: number
 ): string {
   const dx = endX - startX;
   const dy = endY - startY;
@@ -96,10 +102,12 @@ function computeCurvePath(
     return `M ${startX} ${startY} C ${midX} ${startY}, ${endX - offset} ${endY}, ${endX} ${endY}`;
   }
 
-  return `M ${startX} ${startY} ` +
+  return (
+    `M ${startX} ${startY} ` +
     `H ${midX - r} ` +
     `Q ${midX} ${startY}, ${midX} ${startY + signY * r} ` +
     `V ${endY - signY * r} ` +
     `Q ${midX} ${endY}, ${midX + r} ${endY} ` +
-    `H ${endX}`;
+    `H ${endX}`
+  );
 }

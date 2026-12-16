@@ -7,11 +7,11 @@ const meta = {
   argTypes: {
     illustration: {
       control: 'select',
-      options: ["search","data","chat","error","none"],
+      options: ['search', 'data', 'chat', 'error', 'none'],
     },
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
   },
 };
@@ -26,6 +26,6 @@ export const Default = {
     primaryActionText: '',
     secondaryActionText: '',
     theme: 'light',
-    id: 'ngx-empty-state-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-empty-state-demo',
   },
 };

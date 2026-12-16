@@ -37,7 +37,14 @@ export class ChartTooltipService {
   }
 
   /** Compute flip position if tooltip hits viewport right/bottom bounds */
-  getAdjustedPosition(x: number, y: number, containerW: number, containerH: number, tooltipW = 160, tooltipH = 100): { left: number; top: number } {
+  getAdjustedPosition(
+    x: number,
+    y: number,
+    containerW: number,
+    containerH: number,
+    tooltipW = 160,
+    tooltipH = 100
+  ): { left: number; top: number } {
     let left = x;
     let top = y - 10;
     if (left + tooltipW / 2 > containerW) left = containerW - tooltipW / 2 - 8;

@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/DependencyWheel',
   component: DependencyWheelComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

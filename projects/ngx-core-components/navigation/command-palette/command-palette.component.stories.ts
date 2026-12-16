@@ -9,12 +9,54 @@ const meta = {
 export default meta;
 
 const mockCommands = [
-  { id: '1', label: 'Create New File', desc: 'Adds a blank code file to workspace', shortcut: 'Ctrl + N', icon: '📄', category: 'General' },
-  { id: '2', label: 'Toggle Sidebar Explorer', desc: 'Collapses or expands project folder tree', shortcut: 'Ctrl + B', icon: '📁', category: 'View' },
-  { id: '3', label: 'Run Local Build', desc: 'Initiates angular Ivy library compile', shortcut: 'Ctrl + Shift + B', icon: '🚀', category: 'Build' },
-  { id: '4', label: 'Format Source Code', desc: 'Runs Prettier layout code formatting', shortcut: 'Ctrl + Alt + L', icon: '📋', category: 'Edit' },
-  { id: '5', label: 'Clear Console Logs', desc: 'Wipes diagnostic messages from buffer', shortcut: 'Ctrl + L', icon: '🧹', category: 'Edit' },
-  { id: '6', label: 'Exit Application', desc: 'Saves states and shuts dev console', shortcut: 'Alt + F4', icon: '✕', category: 'System' }
+  {
+    id: '1',
+    label: 'Create New File',
+    desc: 'Adds a blank code file to workspace',
+    shortcut: 'Ctrl + N',
+    icon: '📄',
+    category: 'General',
+  },
+  {
+    id: '2',
+    label: 'Toggle Sidebar Explorer',
+    desc: 'Collapses or expands project folder tree',
+    shortcut: 'Ctrl + B',
+    icon: '📁',
+    category: 'View',
+  },
+  {
+    id: '3',
+    label: 'Run Local Build',
+    desc: 'Initiates angular Ivy library compile',
+    shortcut: 'Ctrl + Shift + B',
+    icon: '🚀',
+    category: 'Build',
+  },
+  {
+    id: '4',
+    label: 'Format Source Code',
+    desc: 'Runs Prettier layout code formatting',
+    shortcut: 'Ctrl + Alt + L',
+    icon: '📋',
+    category: 'Edit',
+  },
+  {
+    id: '5',
+    label: 'Clear Console Logs',
+    desc: 'Wipes diagnostic messages from buffer',
+    shortcut: 'Ctrl + L',
+    icon: '🧹',
+    category: 'Edit',
+  },
+  {
+    id: '6',
+    label: 'Exit Application',
+    desc: 'Saves states and shuts dev console',
+    shortcut: 'Alt + F4',
+    icon: '✕',
+    category: 'System',
+  },
 ];
 
 export const Default = {
@@ -28,10 +70,10 @@ export const Default = {
         </button>
         <ngx-command-palette #palette [commands]="commands" [placeholder]="placeholder" />
       </div>
-    `
+    `,
   }),
   args: {
     commands: mockCommands,
-    placeholder: 'Type a command or search...'
-  }
+    placeholder: 'Type a command or search...',
+  },
 };

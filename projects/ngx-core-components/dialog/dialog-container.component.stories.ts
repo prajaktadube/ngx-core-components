@@ -24,11 +24,11 @@ export const Default = {
           </div>
         </ngx-dialog-container>
       </div>
-    `
+    `,
   }),
   args: {
     ariaLabel: 'Confirmation Modal',
     maxWidth: '460px',
-    panelClass: ''
-  }
+    panelClass: '',
+  },
 };

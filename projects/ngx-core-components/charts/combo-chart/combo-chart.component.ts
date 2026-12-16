@@ -6,7 +6,6 @@ import {
   signal,
   ElementRef,
   viewChild,
-  HostListener,
   inject,
   DestroyRef,
 } from '@angular/core';
@@ -492,7 +491,7 @@ export class ComboChartComponent {
     x: number;
     y: number;
     category: string;
-    items: Array<{ name: string; value: number; color: string; type: 'bar' | 'line'; suffix?: string }>;
+    items: { name: string; value: number; color: string; type: 'bar' | 'line'; suffix?: string }[];
   } | null>(null);
 
   animateState = signal(false);
@@ -566,7 +565,6 @@ export class ComboChartComponent {
   }
 
   barX(ci: number, si: number): number {
-    const numSeries = this.barSeries().length;
     const groupStartX = ci * this.groupW() + 6;
     return groupStartX + si * this.singleBarWidth();
   }

@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/Biplot',
   component: BiplotComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

@@ -1,8 +1,18 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, input, output, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  ViewChild,
+  input,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 @Component({
   selector: 'ngx-signature-pad',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-signature-pad">
       <canvas
@@ -19,14 +29,47 @@ import { AfterViewInit, Component, ElementRef, ViewChild, input, output, signal 
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: block; }
-    .ngx-signature-pad { display: grid; gap: 8px; font-family: var(--ngx-font-family, inherit); }
-    canvas { display: block; max-width: 100%; border: 1px solid var(--ngx-input-border, #cbd5e1); border-radius: var(--ngx-input-radius, 8px); background: var(--ngx-signature-bg, #ffffff); touch-action: none; cursor: crosshair; }
-    .signature-actions { display: flex; justify-content: flex-end; }
-    .signature-actions button { border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; background: var(--bg-secondary, #ffffff); color: var(--text-primary, #0f172a); cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 11px; }
-    .signature-actions button:hover, .signature-actions button:focus-visible { border-color: var(--primary-color, #4f46e5); outline: none; }
-  `]
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ngx-signature-pad {
+        display: grid;
+        gap: 8px;
+        font-family: var(--ngx-font-family, inherit);
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+        border: 1px solid var(--ngx-input-border, #cbd5e1);
+        border-radius: var(--ngx-input-radius, 8px);
+        background: var(--ngx-signature-bg, #ffffff);
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .signature-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .signature-actions button {
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 6px;
+        background: var(--bg-secondary, #ffffff);
+        color: var(--text-primary, #0f172a);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 11px;
+      }
+      .signature-actions button:hover,
+      .signature-actions button:focus-visible {
+        border-color: var(--primary-color, #4f46e5);
+        outline: none;
+      }
+    `,
+  ],
 })
 export class SignaturePadComponent implements AfterViewInit {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;

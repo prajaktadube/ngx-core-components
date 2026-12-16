@@ -28,7 +28,7 @@ import { DEFAULT_EN_I18N, NGX_CORE_I18N } from 'ngx-core-components/i18n';
       [attr.aria-hidden]="!isOpen()"
     >
       <!-- Backdrop Blur Overlay -->
-      <div class="ngx-drawer-backdrop" (click)="onBackdropClick()"></div>
+      <div class="ngx-drawer-backdrop" role="presentation" (click)="onBackdropClick()"></div>
 
       <!-- Main Slider Panel -->
       <div

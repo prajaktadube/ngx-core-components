@@ -419,7 +419,6 @@ export class RangeBarChartComponent {
   }
 
   onMouseEnter(event: MouseEvent, item: RangeBarItem): void {
-    const rect = (event.target as HTMLElement).getBoundingClientRect();
     this.tooltip.set({
       x: event.clientX,
       y: event.clientY,

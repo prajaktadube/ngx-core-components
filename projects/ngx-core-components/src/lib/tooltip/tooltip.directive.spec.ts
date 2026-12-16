@@ -5,14 +5,14 @@ import { TooltipDirective } from './tooltip.directive';
 @Component({
   template: '<div [ngxTooltip]></div>',
   standalone: true,
-  imports: [TooltipDirective]
+  imports: [TooltipDirective],
 })
 class TestComponent {}
 
 describe('TooltipDirective', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestComponent, TooltipDirective]
+      imports: [TestComponent, TooltipDirective],
     }).compileComponents();
   });
 

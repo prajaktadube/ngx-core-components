@@ -4,24 +4,40 @@ import { DateRangePickerComponent, type DateRangePreset } from './date-range-pic
 const customPresets: DateRangePreset[] = [
   {
     label: 'Yesterday',
-    start: (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })(),
-    end: (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d; })(),
+    start: (() => {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return d;
+    })(),
+    end: (() => {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return d;
+    })(),
   },
   {
     label: 'Last 14 Days',
-    start: (() => { const d = new Date(); d.setDate(d.getDate() - 13); return d; })(),
+    start: (() => {
+      const d = new Date();
+      d.setDate(d.getDate() - 13);
+      return d;
+    })(),
     end: new Date(),
   },
   {
     label: 'Last 30 Days',
-    start: (() => { const d = new Date(); d.setDate(d.getDate() - 29); return d; })(),
+    start: (() => {
+      const d = new Date();
+      d.setDate(d.getDate() - 29);
+      return d;
+    })(),
     end: new Date(),
   },
   {
     label: 'Year to Date',
     start: new Date(new Date().getFullYear(), 0, 1),
     end: new Date(),
-  }
+  },
 ];
 
 const meta: Meta<DateRangePickerComponent> = {
@@ -36,7 +52,11 @@ const meta: Meta<DateRangePickerComponent> = {
     max: { control: 'text', description: 'Latest selectable date in YYYY-MM-DD format' },
     disabledDates: { control: 'object', description: 'Array of date strings that cannot be selected' },
     presets: { control: 'object', description: 'Custom predefined ranges' },
-    weekStartsOn: { control: 'select', options: [0, 1, 2, 3, 4, 5, 6], description: 'Day of week starting column (0 = Sunday)' },
+    weekStartsOn: {
+      control: 'select',
+      options: [0, 1, 2, 3, 4, 5, 6],
+      description: 'Day of week starting column (0 = Sunday)',
+    },
     disabled: { control: 'boolean', description: 'Disables the input click and edit actions' },
   },
 };

@@ -6,8 +6,8 @@ describe('TreeViewComponent', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
@@ -19,7 +19,10 @@ describe('TreeViewComponent', () => {
   it('should create and render with mock data', () => {
     const fixture = TestBed.createComponent(TreeViewComponent);
     const component = fixture.componentInstance;
-    fixture.componentRef.setInput('nodes', [{ id: 'A', label: 'A' }, { id: 'B', label: 'B' }]);
+    fixture.componentRef.setInput('nodes', [
+      { id: 'A', label: 'A' },
+      { id: 'B', label: 'B' },
+    ]);
 
     fixture.detectChanges();
     expect(component).toBeTruthy();
@@ -34,9 +37,9 @@ describe('TreeViewComponent', () => {
         label: 'Root Node',
         children: [
           { id: '1-1', label: 'Child Node 1' },
-          { id: '1-2', label: 'Child Node 2' }
-        ]
-      }
+          { id: '1-2', label: 'Child Node 2' },
+        ],
+      },
     ];
     fixture.componentRef.setInput('nodes', mockNodes);
     fixture.detectChanges();
@@ -55,7 +58,7 @@ describe('TreeViewComponent', () => {
 
     // Test actions click
     let actionEmitted: any = null;
-    component.actionClick.subscribe(val => actionEmitted = val);
+    component.actionClick.subscribe(val => (actionEmitted = val));
     component.onAction(mockNodes[0], 'add');
     expect(actionEmitted).toEqual({ node: mockNodes[0], action: 'add' });
   });
@@ -69,9 +72,9 @@ describe('TreeViewComponent', () => {
         label: 'Parent Node',
         children: [
           { id: '1-1', label: 'Child A' },
-          { id: '1-2', label: 'Child B' }
-        ]
-      }
+          { id: '1-2', label: 'Child B' },
+        ],
+      },
     ];
     fixture.componentRef.setInput('nodes', mockNodes);
     fixture.componentRef.setInput('checkable', true);
@@ -101,13 +104,13 @@ describe('TreeViewComponent', () => {
         label: 'Engineering',
         children: [
           { id: '1-1', label: 'Angular component design' },
-          { id: '1-2', label: 'React component designs' }
-        ]
+          { id: '1-2', label: 'React component designs' },
+        ],
       },
       {
         id: '2',
-        label: 'Marketing'
-      }
+        label: 'Marketing',
+      },
     ];
     fixture.componentRef.setInput('nodes', mockNodes);
     fixture.componentRef.setInput('showSearch', true);
@@ -132,8 +135,8 @@ describe('TreeViewComponent', () => {
       {
         id: '1',
         label: 'Engineering',
-        children: [{ id: '1-1', label: 'design' }]
-      }
+        children: [{ id: '1-1', label: 'design' }],
+      },
     ];
     fixture.componentRef.setInput('nodes', mockNodes);
     fixture.detectChanges();

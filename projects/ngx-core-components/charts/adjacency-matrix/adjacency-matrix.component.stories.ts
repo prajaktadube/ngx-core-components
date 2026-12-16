@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/AdjacencyMatrix',
   component: AdjacencyMatrixComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

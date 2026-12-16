@@ -6,8 +6,8 @@ const meta = {
   component: StepperComponent,
   decorators: [
     moduleMetadata({
-      imports: [StepperComponent, NgxStepContentDirective]
-    })
+      imports: [StepperComponent, NgxStepContentDirective],
+    }),
   ],
   tags: ['autodocs'],
 };
@@ -18,7 +18,7 @@ const defaultSteps = [
   { label: 'Choose Plan', description: 'Select subscription tier', optional: false },
   { label: 'Developer Details', description: 'Configure profile data', optional: false },
   { label: 'Payment Settings', description: 'Add a credit card', optional: true },
-  { label: 'Confirm Sign-up', description: 'Review summary details', optional: false }
+  { label: 'Confirm Sign-up', description: 'Review summary details', optional: false },
 ];
 
 export const Default = {
@@ -60,21 +60,21 @@ export const Default = {
           </ng-template>
         </ngx-stepper>
       </div>
-    `
+    `,
   }),
   args: {
     steps: defaultSteps,
     orientation: 'horizontal',
     showContent: true,
     showActions: true,
-    linear: true
-  }
+    linear: true,
+  },
 };
 
 export const VerticalStepper = {
   ...Default,
   args: {
     ...Default.args,
-    orientation: 'vertical'
-  }
+    orientation: 'vertical',
+  },
 };

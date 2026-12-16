@@ -1,4 +1,4 @@
-import { Component, input, signal, output, HostListener, ViewChild, ElementRef, inject } from '@angular/core';
+import { Component, input, signal, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 
@@ -18,6 +18,7 @@ export interface UploadFileItem {
   selector: 'ngx-file-upload',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="file-upload-wrapper"
@@ -51,9 +52,9 @@ export interface UploadFileItem {
         <div class="dropzone-content">
           <div class="upload-icon-circle">
             <svg class="upload-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="17 8 12 3 7 8"/>
-              <line x1="12" y1="3" x2="12" y2="15"/>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
           <div class="upload-headline">
@@ -70,7 +71,9 @@ export interface UploadFileItem {
         <div class="file-queue-list">
           <div class="queue-header">
             <h4>Files Queue ({{ fileQueue().length }})</h4>
-            <button class="clear-all-btn" (click)="clearAll()" [disabled]="disabled()">{{ i18n.datePicker.clear }} All</button>
+            <button class="clear-all-btn" (click)="clearAll()" [disabled]="disabled()">
+              {{ i18n.datePicker.clear }} All
+            </button>
           </div>
 
           <div class="queue-items">
@@ -78,8 +81,8 @@ export interface UploadFileItem {
               <div class="queue-item-card" [class]="item.status">
                 <div class="item-icon">
                   <svg class="file-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
                   </svg>
                 </div>
 
@@ -101,9 +104,7 @@ export interface UploadFileItem {
 
                   <!-- Error message alert -->
                   @if (item.status === 'error' && item.errorMessage) {
-                    <div class="item-error-msg">
-                      ⚠️ {{ item.errorMessage }}
-                    </div>
+                    <div class="item-error-msg">⚠️ {{ item.errorMessage }}</div>
                   }
 
                   <!-- Status badges -->
@@ -115,11 +116,14 @@ export interface UploadFileItem {
                 <!-- Actions -->
                 <div class="item-actions">
                   @if (item.status === 'error') {
-                    <button class="action-btn retry-btn" (click)="retryUpload(item)" title="Retry upload">
-                      🔄
-                    </button>
+                    <button class="action-btn retry-btn" (click)="retryUpload(item)" title="Retry upload">🔄</button>
                   }
-                  <button class="action-btn remove-btn" (click)="removeFile(item)" [title]="i18n.fileUpload.removeFile" [disabled]="disabled()">
+                  <button
+                    class="action-btn remove-btn"
+                    (click)="removeFile(item)"
+                    [title]="i18n.fileUpload.removeFile"
+                    [disabled]="disabled()"
+                  >
                     ✕
                   </button>
                 </div>
@@ -130,386 +134,397 @@ export interface UploadFileItem {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+      }
 
-    .file-upload-wrapper {
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: var(--radius-md, 10px);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      transition: all 0.25s;
-    }
+      .file-upload-wrapper {
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: var(--radius-md, 10px);
+        padding: 16px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        transition: all 0.25s;
+      }
 
-    .file-upload-wrapper.drag-over {
-      border-color: var(--primary-color, #4f46e5);
-      background: rgba(79, 70, 229, 0.01);
-    }
+      .file-upload-wrapper.drag-over {
+        border-color: var(--primary-color, #4f46e5);
+        background: rgba(79, 70, 229, 0.01);
+      }
 
-    .file-upload-wrapper.disabled {
-      opacity: 0.65;
-      pointer-events: none;
-    }
+      .file-upload-wrapper.disabled {
+        opacity: 0.65;
+        pointer-events: none;
+      }
 
-    /* Dropzone area */
-    .dropzone-area {
-      border: 2px dashed var(--border-color, #cbd5e1);
-      border-radius: var(--radius-md, 10px);
-      padding: 32px 20px;
-      text-align: center;
-      cursor: pointer;
-      background: rgba(0, 0, 0, 0.005);
-      transition: all 0.2s ease-in-out;
-      position: relative;
-    }
+      /* Dropzone area */
+      .dropzone-area {
+        border: 2px dashed var(--border-color, #cbd5e1);
+        border-radius: var(--radius-md, 10px);
+        padding: 32px 20px;
+        text-align: center;
+        cursor: pointer;
+        background: rgba(0, 0, 0, 0.005);
+        transition: all 0.2s ease-in-out;
+        position: relative;
+      }
 
-    .dropzone-area:hover {
-      border-color: var(--primary-color, #4f46e5);
-      background: rgba(79, 70, 229, 0.02);
-    }
+      .dropzone-area:hover {
+        border-color: var(--primary-color, #4f46e5);
+        background: rgba(79, 70, 229, 0.02);
+      }
 
-    .dropzone-area:focus-visible {
-      outline: 2px dashed var(--primary-color, #4f46e5);
-      outline-offset: 2px;
-      border-color: var(--primary-color, #4f46e5);
-      background: rgba(79, 70, 229, 0.02);
-    }
+      .dropzone-area:focus-visible {
+        outline: 2px dashed var(--primary-color, #4f46e5);
+        outline-offset: 2px;
+        border-color: var(--primary-color, #4f46e5);
+        background: rgba(79, 70, 229, 0.02);
+      }
 
-    .drag-over .dropzone-area {
-      border-color: var(--primary-color, #4f46e5);
-      background: rgba(79, 70, 229, 0.05);
-    }
+      .drag-over .dropzone-area {
+        border-color: var(--primary-color, #4f46e5);
+        background: rgba(79, 70, 229, 0.05);
+      }
 
-    .hidden-file-input {
-      display: none;
-    }
+      .hidden-file-input {
+        display: none;
+      }
 
-    .dropzone-content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      user-select: none;
-    }
+      .dropzone-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        user-select: none;
+      }
 
-    .upload-icon-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--border-light, #f1f5f9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary, #475569);
-      transition: all 0.2s;
-    }
+      .upload-icon-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--border-light, #f1f5f9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary, #475569);
+        transition: all 0.2s;
+      }
 
-    .dropzone-area:hover .upload-icon-circle {
-      background: var(--primary-color, #4f46e5);
-      color: #ffffff;
-      transform: scale(1.05);
-    }
+      .dropzone-area:hover .upload-icon-circle {
+        background: var(--primary-color, #4f46e5);
+        color: #ffffff;
+        transform: scale(1.05);
+      }
 
-    .upload-arrow-svg {
-      width: 20px;
-      height: 20px;
-    }
+      .upload-arrow-svg {
+        width: 20px;
+        height: 20px;
+      }
 
-    .upload-headline {
-      font-family: var(--ngx-font-family, sans-serif);
-      font-size: 14px;
-      font-weight: 550;
-      color: var(--text-primary, #0f172a);
-    }
+      .upload-headline {
+        font-family: var(--ngx-font-family, sans-serif);
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--text-primary, #0f172a);
+      }
 
-    .upload-headline .highlight {
-      color: var(--primary-color, #4f46e5);
-      font-weight: 700;
-    }
+      .upload-headline .highlight {
+        color: var(--primary-color, #4f46e5);
+        font-weight: 700;
+      }
 
-    .upload-subtext {
-      font-family: var(--ngx-font-family, sans-serif);
-      font-size: 11px;
-      color: var(--text-secondary, #64748b);
-    }
+      .upload-subtext {
+        font-family: var(--ngx-font-family, sans-serif);
+        font-size: 11px;
+        color: var(--text-secondary, #64748b);
+      }
 
-    /* Queue list */
-    .file-queue-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      border-top: 1px solid var(--border-color, #e2e8f0);
-      padding-top: 16px;
-    }
+      /* Queue list */
+      .file-queue-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        padding-top: 16px;
+      }
 
-    .queue-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--ngx-font-family, sans-serif);
-    }
+      .queue-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--ngx-font-family, sans-serif);
+      }
 
-    .queue-header h4 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 750;
-      color: var(--text-primary, #0f172a);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+      .queue-header h4 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 750;
+        color: var(--text-primary, #0f172a);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
 
-    .clear-all-btn {
-      background: transparent;
-      border: none;
-      color: #ef4444;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-    .clear-all-btn:hover {
-      background: rgba(239, 68, 68, 0.05);
-    }
+      .clear-all-btn {
+        background: transparent;
+        border: none;
+        color: #ef4444;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+      .clear-all-btn:hover {
+        background: rgba(239, 68, 68, 0.05);
+      }
 
-    .queue-items {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+      .queue-items {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 280px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
 
-    .queue-item-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 8px;
-      background: var(--bg-secondary, #ffffff);
-      transition: all 0.2s;
-    }
+      .queue-item-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        background: var(--bg-secondary, #ffffff);
+        transition: all 0.2s;
+      }
 
-    .queue-item-card:hover {
-      border-color: var(--text-secondary, #94a3b8);
-      box-shadow: var(--shadow-sm);
-    }
+      .queue-item-card:hover {
+        border-color: var(--text-secondary, #94a3b8);
+        box-shadow: var(--shadow-sm);
+      }
 
-    .queue-item-card.success { border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.005); }
-    .queue-item-card.error { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.005); }
+      .queue-item-card.success {
+        border-color: rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, 0.005);
+      }
+      .queue-item-card.error {
+        border-color: rgba(239, 68, 68, 0.3);
+        background: rgba(239, 68, 68, 0.005);
+      }
 
-    .item-icon {
-      color: var(--text-secondary, #64748b);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+      .item-icon {
+        color: var(--text-secondary, #64748b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-    .file-icon-svg {
-      width: 20px;
-      height: 20px;
-    }
+      .file-icon-svg {
+        width: 20px;
+        height: 20px;
+      }
 
-    .item-details {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow: hidden;
-      font-family: var(--ngx-font-family, sans-serif);
-    }
+      .item-details {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        overflow: hidden;
+        font-family: var(--ngx-font-family, sans-serif);
+      }
 
-    .item-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
+      .item-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
 
-    .item-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary, #0f172a);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+      .item-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary, #0f172a);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
-    .item-size {
-      font-size: 11px;
-      color: var(--text-secondary, #64748b);
-      white-space: nowrap;
-    }
+      .item-size {
+        font-size: 11px;
+        color: var(--text-secondary, #64748b);
+        white-space: nowrap;
+      }
 
-    /* Progress and error layouts */
-    .item-progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+      /* Progress and error layouts */
+      .item-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-    .progress-track {
-      flex: 1;
-      height: 4px;
-      background: var(--border-light, #f1f5f9);
-      border-radius: 2px;
-      overflow: hidden;
-    }
+      .progress-track {
+        flex: 1;
+        height: 4px;
+        background: var(--border-light, #f1f5f9);
+        border-radius: 2px;
+        overflow: hidden;
+      }
 
-    .progress-bar-fill {
-      height: 100%;
-      background: var(--primary-color, #4f46e5);
-      border-radius: 2px;
-      transition: width 0.15s;
-    }
+      .progress-bar-fill {
+        height: 100%;
+        background: var(--primary-color, #4f46e5);
+        border-radius: 2px;
+        transition: width 0.15s;
+      }
 
-    .progress-text {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-secondary, #475569);
-      min-width: 28px;
-      text-align: right;
-    }
+      .progress-text {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-secondary, #475569);
+        min-width: 28px;
+        text-align: right;
+      }
 
-    .item-error-msg {
-      font-size: 11px;
-      color: #ef4444;
-      font-weight: 600;
-    }
+      .item-error-msg {
+        font-size: 11px;
+        color: #ef4444;
+        font-weight: 600;
+      }
 
-    .item-status-badge {
-      font-size: 10px;
-      font-weight: 700;
-      border-radius: 4px;
-      padding: 1px 6px;
-      width: fit-content;
-    }
+      .item-status-badge {
+        font-size: 10px;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 1px 6px;
+        width: fit-content;
+      }
 
-    .item-status-badge.success {
-      background: rgba(16, 185, 129, 0.1);
-      color: #10b981;
-    }
+      .item-status-badge.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+      }
 
-    /* Actions buttons */
-    .item-actions {
-      display: flex;
-      gap: 6px;
-    }
+      /* Actions buttons */
+      .item-actions {
+        display: flex;
+        gap: 6px;
+      }
 
-    .action-btn {
-      background: transparent;
-      border: none;
-      font-size: 12px;
-      cursor: pointer;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary, #64748b);
-      transition: background 0.2s, color 0.2s;
-    }
+      .action-btn {
+        background: transparent;
+        border: none;
+        font-size: 12px;
+        cursor: pointer;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary, #64748b);
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
 
-    .action-btn:hover {
-      background: var(--border-light, #f1f5f9);
-      color: var(--text-primary, #0f172a);
-    }
+      .action-btn:hover {
+        background: var(--border-light, #f1f5f9);
+        color: var(--text-primary, #0f172a);
+      }
 
-    .action-btn.remove-btn:hover {
-      color: #ef4444;
-      background: rgba(239, 68, 68, 0.05);
-    }
+      .action-btn.remove-btn:hover {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.05);
+      }
 
-    /* Dark Mode */
-    .file-upload-wrapper.dark {
-      background: #0f172a;
-      border-color: #1f2937;
-    }
-    .file-upload-wrapper.dark .dropzone-area {
-      border-color: #374151;
-    }
-    .file-upload-wrapper.dark .dropzone-area:hover {
-      border-color: var(--primary-color, #6366f1);
-      background: rgba(99, 102, 241, 0.02);
-    }
-    .file-upload-wrapper.dark .upload-icon-circle {
-      background: #1e293b;
-      color: #94a3b8;
-    }
-    .file-upload-wrapper.dark .dropzone-area:hover .upload-icon-circle {
-      background: var(--primary-color, #6366f1);
-      color: #ffffff;
-    }
-    .file-upload-wrapper.dark .upload-headline {
-      color: #e2e8f0;
-    }
-    .file-upload-wrapper.dark .upload-headline .highlight {
-      color: var(--primary-color, #6366f1);
-    }
-    .file-upload-wrapper.dark .upload-subtext {
-      color: #94a3b8;
-    }
-    .file-upload-wrapper.dark .file-queue-list {
-      border-top-color: #1f2937;
-    }
-    .file-upload-wrapper.dark .queue-header h4 {
-      color: #e2e8f0;
-    }
-    .file-upload-wrapper.dark .queue-item-card {
-      border-color: #1f2937;
-      background: #111827;
-    }
-    .file-upload-wrapper.dark .queue-item-card:hover {
-      border-color: #4b5563;
-    }
-    .file-upload-wrapper.dark .queue-item-card.success {
-      border-color: rgba(16, 185, 129, 0.2);
-    }
-    .file-upload-wrapper.dark .queue-item-card.error {
-      border-color: rgba(239, 68, 68, 0.2);
-    }
-    .file-upload-wrapper.dark .item-name {
-      color: #e2e8f0;
-    }
-    .file-upload-wrapper.dark .item-size {
-      color: #94a3b8;
-    }
-    .file-upload-wrapper.dark .progress-track {
-      background: #1e293b;
-    }
-    .file-upload-wrapper.dark .progress-bar-fill {
-      background: var(--primary-color, #6366f1);
-    }
-    .file-upload-wrapper.dark .progress-text {
-      color: #94a3b8;
-    }
-    .file-upload-wrapper.dark .action-btn:hover {
-      background: #1e293b;
-      color: #f8fafc;
-    }
-    .file-upload-wrapper.dark .action-btn.remove-btn:hover {
-      background: rgba(239, 68, 68, 0.1);
-    }
-  `]
+      /* Dark Mode */
+      .file-upload-wrapper.dark {
+        background: #0f172a;
+        border-color: #1f2937;
+      }
+      .file-upload-wrapper.dark .dropzone-area {
+        border-color: #374151;
+      }
+      .file-upload-wrapper.dark .dropzone-area:hover {
+        border-color: var(--primary-color, #6366f1);
+        background: rgba(99, 102, 241, 0.02);
+      }
+      .file-upload-wrapper.dark .upload-icon-circle {
+        background: #1e293b;
+        color: #94a3b8;
+      }
+      .file-upload-wrapper.dark .dropzone-area:hover .upload-icon-circle {
+        background: var(--primary-color, #6366f1);
+        color: #ffffff;
+      }
+      .file-upload-wrapper.dark .upload-headline {
+        color: #e2e8f0;
+      }
+      .file-upload-wrapper.dark .upload-headline .highlight {
+        color: var(--primary-color, #6366f1);
+      }
+      .file-upload-wrapper.dark .upload-subtext {
+        color: #94a3b8;
+      }
+      .file-upload-wrapper.dark .file-queue-list {
+        border-top-color: #1f2937;
+      }
+      .file-upload-wrapper.dark .queue-header h4 {
+        color: #e2e8f0;
+      }
+      .file-upload-wrapper.dark .queue-item-card {
+        border-color: #1f2937;
+        background: #111827;
+      }
+      .file-upload-wrapper.dark .queue-item-card:hover {
+        border-color: #4b5563;
+      }
+      .file-upload-wrapper.dark .queue-item-card.success {
+        border-color: rgba(16, 185, 129, 0.2);
+      }
+      .file-upload-wrapper.dark .queue-item-card.error {
+        border-color: rgba(239, 68, 68, 0.2);
+      }
+      .file-upload-wrapper.dark .item-name {
+        color: #e2e8f0;
+      }
+      .file-upload-wrapper.dark .item-size {
+        color: #94a3b8;
+      }
+      .file-upload-wrapper.dark .progress-track {
+        background: #1e293b;
+      }
+      .file-upload-wrapper.dark .progress-bar-fill {
+        background: var(--primary-color, #6366f1);
+      }
+      .file-upload-wrapper.dark .progress-text {
+        color: #94a3b8;
+      }
+      .file-upload-wrapper.dark .action-btn:hover {
+        background: #1e293b;
+        color: #f8fafc;
+      }
+      .file-upload-wrapper.dark .action-btn.remove-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+      }
+    `,
+  ],
 })
 export class FileUploadComponent {
+  private static nextFileId = 0;
   i18n = inject(NGX_CORE_I18N);
 
   // Inputs
   multiple = input<boolean>(false);
   accept = input<string>(''); // comma separated file rules
-  maxSize = input<number>(0);  // max bytes limit (e.g. 5242880 for 5MB). 0 means unlimited
+  maxSize = input<number>(0); // max bytes limit (e.g. 5242880 for 5MB). 0 means unlimited
   disabled = input<boolean>(false);
   theme = input<'light' | 'dark'>('light');
   uploadUrl = input<string>('');
@@ -517,9 +532,9 @@ export class FileUploadComponent {
   // Outputs
   filesSelected = output<File[]>();
   fileRemoved = output<File>();
-  uploadProgress = output<{ file: File, progress: number }>();
-  uploadComplete = output<{ file: File, response: any }>();
-  uploadError = output<{ file: File, error: any }>();
+  uploadProgress = output<{ file: File; progress: number }>();
+  uploadComplete = output<{ file: File; response: any }>();
+  uploadError = output<{ file: File; error: any }>();
 
   // State
   isDragOver = signal<boolean>(false);
@@ -579,8 +594,8 @@ export class FileUploadComponent {
 
     for (const file of filesToProcess) {
       const formattedSize = this.formatBytes(file.size);
-      const id = Date.now().toString() + '-' + Math.random().toString(36).substr(2, 9);
-      
+      const id = `${Date.now()}-${FileUploadComponent.nextFileId++}`;
+
       const item: UploadFileItem = {
         id,
         name: file.name,
@@ -589,7 +604,7 @@ export class FileUploadComponent {
         progress: 0,
         status: 'pending',
         formattedSize,
-        fileObject: file
+        fileObject: file,
       };
 
       // Validation
@@ -612,7 +627,7 @@ export class FileUploadComponent {
 
     if (validFiles.length > 0) {
       this.filesSelected.emit(validFiles);
-      
+
       // Trigger simulation or actual file upload
       for (const item of newQueueItems) {
         if (item.status === 'pending') {
@@ -635,7 +650,7 @@ export class FileUploadComponent {
       const allowedRules = acceptRule.split(',').map(r => r.trim().toLowerCase());
       const ext = ('.' + file.name.split('.').pop()).toLowerCase();
       const mime = file.type.toLowerCase();
-      
+
       const isAllowed = allowedRules.some(rule => {
         if (rule.startsWith('.')) {
           return rule === ext;
@@ -666,7 +681,7 @@ export class FileUploadComponent {
       if (currentProgress >= 100) {
         currentProgress = 100;
         clearInterval(interval);
-        
+
         // Randomly simulate 5% errors to showcase error recovery states
         const simulatedSuccess = Math.random() > 0.05;
         if (simulatedSuccess) {
@@ -704,7 +719,7 @@ export class FileUploadComponent {
             ...x,
             status,
             progress,
-            errorMessage: errorMsg
+            errorMessage: errorMsg,
           };
         }
         return x;

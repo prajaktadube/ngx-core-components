@@ -113,9 +113,13 @@ interface ProcessedNode extends TopologyNode {
         <svg
           #svgEl
           class="ngx-topology-svg"
+          role="application"
+          tabindex="0"
+          aria-label="Cognitive topology graph"
           [attr.viewBox]="viewBoxString()"
           [attr.height]="height()"
           (click)="onCanvasClick()"
+          (keydown.escape)="onCanvasClick()"
           (mousedown)="onMouseDown($event)"
           (mousemove)="onMouseMove($event)"
           (mouseup)="onMouseUp()"
@@ -329,7 +333,7 @@ interface ProcessedNode extends TopologyNode {
         </svg>
 
         <!-- Floating Zoom Controls -->
-        <div class="zoom-controls" (click)="$event.stopPropagation()">
+        <div class="zoom-controls" role="presentation" (click)="$event.stopPropagation()">
           <button (click)="zoomIn()" title="Zoom In">➕</button>
           <button (click)="zoomOut()" title="Zoom Out">➖</button>
           <button (click)="resetZoom()" title="Reset Zoom">🔄</button>
@@ -340,9 +344,12 @@ interface ProcessedNode extends TopologyNode {
         @if (tooltipData(); as td) {
           <div
             class="topology-tooltip"
+            role="dialog"
+            tabindex="-1"
             [style.left.px]="td.screenX"
             [style.top.px]="td.screenY"
             (click)="$event.stopPropagation()"
+            (keydown.escape)="tooltipData.set(null)"
           >
             <div class="tt-cat">{{ td.node.label }} ({{ td.node.status | uppercase }})</div>
             @if (td.node.prompt) {
@@ -368,21 +375,28 @@ interface ProcessedNode extends TopologyNode {
 
         <!-- Glassmorphic Property Editor Modal -->
         @if (activeEditingNode(); as node) {
-          <div class="modal-backdrop" (click)="activeEditingNode.set(null)">
-            <div class="modal-card" (click)="$event.stopPropagation()">
+          <div class="modal-backdrop" role="presentation" (click)="activeEditingNode.set(null)">
+            <div
+              class="modal-card"
+              role="dialog"
+              aria-modal="true"
+              tabindex="-1"
+              (click)="$event.stopPropagation()"
+              (keydown.escape)="activeEditingNode.set(null)"
+            >
               <div class="modal-header">
                 <h3>Edit Agent Node</h3>
                 <button class="modal-close" (click)="activeEditingNode.set(null)">×</button>
               </div>
               <div class="modal-body">
                 <div class="form-group">
-                  <label>Agent Label</label>
-                  <input type="text" [(ngModel)]="node.label" placeholder="Enter label..." />
+                  <label [attr.for]="uid + '-label'">Agent Label</label>
+                  <input [id]="uid + '-label'" type="text" [(ngModel)]="node.label" placeholder="Enter label..." />
                 </div>
                 <div class="form-row">
                   <div class="form-group half">
-                    <label>Type</label>
-                    <select [(ngModel)]="node.type">
+                    <label [attr.for]="uid + '-type'">Type</label>
+                    <select [id]="uid + '-type'" [(ngModel)]="node.type">
                       <option value="orchestrator">Orchestrator</option>
                       <option value="agent">Agent</option>
                       <option value="tool">Tool</option>
@@ -390,8 +404,8 @@ interface ProcessedNode extends TopologyNode {
                     </select>
                   </div>
                   <div class="form-group half">
-                    <label>Status</label>
-                    <select [(ngModel)]="node.status">
+                    <label [attr.for]="uid + '-status'">Status</label>
+                    <select [id]="uid + '-status'" [(ngModel)]="node.status">
                       <option value="idle">Idle</option>
                       <option value="thinking">Thinking</option>
                       <option value="success">Success</option>
@@ -400,12 +414,22 @@ interface ProcessedNode extends TopologyNode {
                   </div>
                 </div>
                 <div class="form-group">
-                  <label>Prompt Template</label>
-                  <textarea [(ngModel)]="node.prompt" rows="3" placeholder="Define agent prompt rules..."></textarea>
+                  <label [attr.for]="uid + '-prompt'">Prompt Template</label>
+                  <textarea
+                    [id]="uid + '-prompt'"
+                    [(ngModel)]="node.prompt"
+                    rows="3"
+                    placeholder="Define agent prompt rules..."
+                  ></textarea>
                 </div>
                 <div class="form-group">
-                  <label>Latest Response</label>
-                  <textarea [(ngModel)]="node.response" rows="3" placeholder="Mock agent response..."></textarea>
+                  <label [attr.for]="uid + '-response'">Latest Response</label>
+                  <textarea
+                    [id]="uid + '-response'"
+                    [(ngModel)]="node.response"
+                    rows="3"
+                    placeholder="Mock agent response..."
+                  ></textarea>
                 </div>
               </div>
               <div class="modal-footer">
@@ -1157,6 +1181,8 @@ export class AgenticCognitiveTopologyComponent {
   nodeWidth = 135;
   nodeHeight = 55;
 
+  private static nextTopologyId = 0;
+  readonly uid = `ngx-topo-${AgenticCognitiveTopologyComponent.nextTopologyId++}`;
   // Interactive Editor State Signals
   activeEditingNode = signal<TopologyNode | null>(null);
   activePortDrag = signal<{ nodeId: string; portX: number; portY: number; dir: [number, number] } | null>(null);
@@ -1772,7 +1798,7 @@ export class AgenticCognitiveTopologyComponent {
     // Clear manual x,y on any added nodes so they layout topological
     this.addedNodes.update(nodes =>
       nodes.map(n => {
-        const { x, y, ...rest } = n;
+        const { x: _x, y: _y, ...rest } = n;
         return rest;
       })
     );
@@ -1780,9 +1806,11 @@ export class AgenticCognitiveTopologyComponent {
     this.nodesChange.emit(this.effectiveNodes());
   }
 
+  private static nextNodeId = 0;
+
   addNode(): void {
     this.saveHistory();
-    const nextId = 'node_' + Math.random().toString(36).substring(2, 8);
+    const nextId = `node_${++AgenticCognitiveTopologyComponent.nextNodeId}`;
     const newNode: TopologyNode = {
       id: nextId,
       label: 'New Agent',

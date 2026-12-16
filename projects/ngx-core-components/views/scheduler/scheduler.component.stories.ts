@@ -7,19 +7,19 @@ const meta = {
   argTypes: {
     viewMode: {
       control: 'select',
-      options: ["day","week","month"],
+      options: ['day', 'week', 'month'],
     },
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
     weekStartsOn: {
       control: 'select',
-      options: ["0","1","2","3","4","5","6"],
+      options: ['0', '1', '2', '3', '4', '5', '6'],
     },
     timeZone: {
       control: 'select',
-      options: ["string","undefined"],
+      options: ['string', 'undefined'],
     },
   },
 };

@@ -9,13 +9,13 @@ describe('ChartExportService', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     TestBed.configureTestingModule({
-      providers: [ChartExportService]
+      providers: [ChartExportService],
     });
     service = TestBed.inject(ChartExportService);
   });

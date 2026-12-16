@@ -7,15 +7,15 @@ const meta = {
   argTypes: {
     selectionMode: {
       control: 'select',
-      options: ["single","range"],
+      options: ['single', 'range'],
     },
     min: {
       control: 'select',
-      options: ["Date","string","null"],
+      options: ['Date', 'string', 'null'],
     },
     max: {
       control: 'select',
-      options: ["Date","string","null"],
+      options: ['Date', 'string', 'null'],
     },
   },
 };

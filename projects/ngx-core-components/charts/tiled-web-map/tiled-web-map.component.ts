@@ -1,6 +1,14 @@
 import {
-  Component, ChangeDetectionStrategy, input, computed, signal,
-  ElementRef, inject, DestroyRef, HostListener, viewChild
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  computed,
+  signal,
+  ElementRef,
+  inject,
+  DestroyRef,
+  HostListener,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -16,16 +24,12 @@ export interface MapMarker {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div 
-      class="ngx-tiled-web-map" 
-      [class.dark]="theme() === 'dark'"
-      (mouseleave)="onMouseLeave()"
-    >
+    <div class="ngx-tiled-web-map" [class.dark]="theme() === 'dark'" (mouseleave)="onMouseLeave()">
       <div class="chart-header" (mousemove)="$event.stopPropagation()">
         <div class="chart-title">
           <h4>{{ title() }}</h4>
         </div>
-        
+
         <!-- Controls & Zoom -->
         <div class="map-controls">
           <button class="ctrl-btn" (click)="zoomIn()" aria-label="Zoom In">➕</button>
@@ -35,7 +39,9 @@ export interface MapMarker {
 
         @if (showExport()) {
           <div class="chart-export-menu">
-            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">📤 Export</button>
+            <button class="export-trigger" (click)="toggleExportMenu($event)" aria-label="Export Menu">
+              📤 Export
+            </button>
             @if (exportMenuOpen()) {
               <div class="export-dropdown">
                 <button (click)="onExport('json')">📊 Export JSON</button>
@@ -49,8 +55,8 @@ export interface MapMarker {
       </div>
 
       <!-- Map viewport -->
-      <div 
-        class="map-viewport" 
+      <div
+        class="map-viewport"
         #container
         [style.height.px]="height()"
         (mousedown)="onMouseDown($event)"
@@ -63,10 +69,10 @@ export interface MapMarker {
         <!-- Tile Container Grid -->
         <div class="tiles-container">
           @for (tile of computedTiles(); track tile.key) {
-            <img 
-              [src]="tile.url" 
-              [style.left.px]="tile.x" 
-              [style.top.px]="tile.y" 
+            <img
+              [src]="tile.url"
+              [style.left.px]="tile.x"
+              [style.top.px]="tile.y"
               class="map-tile"
               draggable="false"
               alt="Map Tile"
@@ -75,17 +81,12 @@ export interface MapMarker {
         </div>
 
         <!-- Overlays (SVG for markers and info) -->
-        <svg 
-          #svgEl
-          class="overlay-svg"
-          [attr.width]="containerWidth()"
-          [attr.height]="height()"
-        >
+        <svg #svgEl class="overlay-svg" [attr.width]="containerWidth()" [attr.height]="height()">
           <!-- Markers -->
           <g>
             @for (marker of computedMarkers(); track $index; let i = $index) {
               <!-- Marker Pin -->
-              <g 
+              <g
                 [attr.transform]="'translate(' + marker.x + ',' + marker.y + ')'"
                 class="marker-group"
                 (mouseenter)="onMarkerHover(marker.raw, i, $event)"
@@ -93,9 +94,9 @@ export interface MapMarker {
                 style="cursor: pointer;"
               >
                 <!-- Pin Path -->
-                <path 
-                  d="M0 -24 C-6 -24 -11 -19 -11 -13 C-11 -4 0 0 0 0 C0 0 11 -4 11 -13 C11 -19 6 -24 0 -24 Z" 
-                  fill="#ef4444" 
+                <path
+                  d="M0 -24 C-6 -24 -11 -19 -11 -13 C-11 -4 0 0 0 0 C0 0 11 -4 11 -13 C11 -19 6 -24 0 -24 Z"
+                  fill="#ef4444"
                   stroke="#ffffff"
                   stroke-width="1.5"
                 />
@@ -123,224 +124,232 @@ export interface MapMarker {
       </div>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-    }
-    .ngx-tiled-web-map {
-      background: var(--ngx-chart-bg, #ffffff);
-      border-radius: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      font-family: var(--ngx-font-family, system-ui, sans-serif);
-      position: relative;
-      width: 100%;
-      user-select: none;
-      transition: background-color 0.3s;
-    }
-    .ngx-tiled-web-map.dark {
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      --ngx-chart-bg: #0f172a;
-      --ngx-chart-tooltip-bg: rgba(15, 23, 42, 0.95);
-      --ngx-chart-tooltip-color: #f8fafc;
-    }
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      position: relative;
-    }
-    .chart-title h4 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ngx-chart-title-color, #1e293b);
-    }
-    .dark .chart-title h4 {
-      color: #f8fafc;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+      }
+      .ngx-tiled-web-map {
+        background: var(--ngx-chart-bg, #ffffff);
+        border-radius: 16px;
+        padding: 16px;
+        box-sizing: border-box;
+        font-family: var(--ngx-font-family, system-ui, sans-serif);
+        position: relative;
+        width: 100%;
+        user-select: none;
+        transition: background-color 0.3s;
+      }
+      .ngx-tiled-web-map.dark {
+        background: #0f172a;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        --ngx-chart-bg: #0f172a;
+        --ngx-chart-tooltip-bg: rgba(15, 23, 42, 0.95);
+        --ngx-chart-tooltip-color: #f8fafc;
+      }
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        position: relative;
+      }
+      .chart-title h4 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ngx-chart-title-color, #1e293b);
+      }
+      .dark .chart-title h4 {
+        color: #f8fafc;
+      }
 
-    /* Controls */
-    .map-controls {
-      display: flex;
-      gap: 6px;
-      margin-right: 80px;
-    }
-    .ctrl-btn {
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(6px);
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .ctrl-btn:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .dark .ctrl-btn {
-      background: rgba(30, 41, 59, 0.8);
-      border-color: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-    }
-    .dark .ctrl-btn:hover {
-      background: #1e293b;
-      color: #38bdf8;
-      border-color: #38bdf8;
-    }
+      /* Controls */
+      .map-controls {
+        display: flex;
+        gap: 6px;
+        margin-right: 80px;
+      }
+      .ctrl-btn {
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(6px);
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .ctrl-btn:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .dark .ctrl-btn {
+        background: rgba(30, 41, 59, 0.8);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+      }
+      .dark .ctrl-btn:hover {
+        background: #1e293b;
+        color: #38bdf8;
+        border-color: #38bdf8;
+      }
 
-    /* Viewport */
-    .map-viewport {
-      position: relative;
-      width: 100%;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #e5e9f0;
-      border: 1px solid #e2e8f0;
-    }
-    .dark .map-viewport {
-      background: #1e293b;
-      border-color: rgba(255, 255, 255, 0.08);
-    }
+      /* Viewport */
+      .map-viewport {
+        position: relative;
+        width: 100%;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #e5e9f0;
+        border: 1px solid #e2e8f0;
+      }
+      .dark .map-viewport {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.08);
+      }
 
-    /* Tiles container */
-    .tiles-container {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .map-tile {
-      position: absolute;
-      width: 256px;
-      height: 256px;
-      display: block;
-    }
+      /* Tiles container */
+      .tiles-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .map-tile {
+        position: absolute;
+        width: 256px;
+        height: 256px;
+        display: block;
+      }
 
-    /* SVG Overlay */
-    .overlay-svg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: visible;
-    }
-    .marker-group {
-      pointer-events: auto;
-    }
-    .marker-group path {
-      transition: fill 0.15s, transform 0.15s;
-    }
-    .marker-group:hover path {
-      fill: #dc2626;
-      transform: scale(1.1);
-    }
+      /* SVG Overlay */
+      .overlay-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .marker-group {
+        pointer-events: auto;
+      }
+      .marker-group path {
+        transition:
+          fill 0.15s,
+          transform 0.15s;
+      }
+      .marker-group:hover path {
+        fill: #dc2626;
+        transform: scale(1.1);
+      }
 
-    /* Glassmorphic Tooltip */
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      transform: translate(-50%, -100%) translateY(-30px);
-      background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--ngx-chart-tooltip-color, #f8fafc);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      min-width: 140px;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3), 0 8px 10px -6px rgba(0,0,0,0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      z-index: 100;
-      transition: left 0.1s cubic-bezier(0.16, 1, 0.3, 1), top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .tt-cat {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      padding-bottom: 4px;
-      color: #38bdf8;
-    }
-    .tt-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .tt-name {
-      color: rgba(248, 250, 252, 0.8);
-      flex: 1;
-    }
-    .tt-val {
-      font-weight: 700;
-      font-family: monospace;
-    }
+      /* Glassmorphic Tooltip */
+      .chart-tooltip {
+        position: absolute;
+        pointer-events: none;
+        transform: translate(-50%, -100%) translateY(-30px);
+        background: var(--ngx-chart-tooltip-bg, rgba(15, 23, 42, 0.92));
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--ngx-chart-tooltip-color, #f8fafc);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        min-width: 140px;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.3),
+          0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 100;
+        transition:
+          left 0.1s cubic-bezier(0.16, 1, 0.3, 1),
+          top 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .tt-cat {
+        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        padding-bottom: 4px;
+        color: #38bdf8;
+      }
+      .tt-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .tt-name {
+        color: rgba(248, 250, 252, 0.8);
+        flex: 1;
+      }
+      .tt-val {
+        font-weight: 700;
+        font-family: monospace;
+      }
 
-    /* Header and Export dropdown styles */
-    .chart-export-menu {
-      position: relative;
-      z-index: 50;
-    }
-    .export-trigger {
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ngx-chart-axis-text, #64748b);
-      background: rgba(241, 245, 249, 0.8);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .export-trigger:hover {
-      background: #ffffff;
-      color: #4f46e5;
-      border-color: #4f46e5;
-    }
-    .export-dropdown {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #ffffff;
-      border: 1px solid var(--ngx-chart-grid, #e2e8f0);
-      border-radius: 8px;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-      padding: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 120px;
-    }
-    .export-dropdown button {
-      background: none;
-      border: none;
-      padding: 6px 10px;
-      font-size: 11px;
-      text-align: left;
-      cursor: pointer;
-      color: #1e293b;
-      border-radius: 4px;
-      width: 100%;
-      transition: all 0.12s;
-    }
-    .export-dropdown button:hover {
-      background: rgba(79, 70, 229, 0.06);
-      color: #4f46e5;
-    }
-  `]
+      /* Header and Export dropdown styles */
+      .chart-export-menu {
+        position: relative;
+        z-index: 50;
+      }
+      .export-trigger {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-chart-axis-text, #64748b);
+        background: rgba(241, 245, 249, 0.8);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .export-trigger:hover {
+        background: #ffffff;
+        color: #4f46e5;
+        border-color: #4f46e5;
+      }
+      .export-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: #ffffff;
+        border: 1px solid var(--ngx-chart-grid, #e2e8f0);
+        border-radius: 8px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 120px;
+      }
+      .export-dropdown button {
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+        color: #1e293b;
+        border-radius: 4px;
+        width: 100%;
+        transition: all 0.12s;
+      }
+      .export-dropdown button:hover {
+        background: rgba(79, 70, 229, 0.06);
+        color: #4f46e5;
+      }
+    `,
+  ],
 })
 export class TiledWebMapComponent {
   title = input<string>('Interactive World Map');
@@ -373,7 +382,7 @@ export class TiledWebMapComponent {
 
   constructor() {
     const hostEl = inject(ElementRef).nativeElement;
-    
+
     // Watch dimensions
     if (typeof ResizeObserver !== 'undefined') {
       const resizeObserver = new ResizeObserver(entries => {
@@ -430,15 +439,15 @@ export class TiledWebMapComponent {
         // Pixel offsets relative to container
         const xOffset = tx * 256 - viewLeft;
         const yOffset = ty * 256 - viewTop;
-        
+
         // Clean URL to OSM tiles (SSL secure, subdomain-less)
         const url = `https://tile.openstreetmap.org/${zoom}/${tx}/${ty}.png`;
-        
+
         tiles.push({
           key: `${zoom}-${tx}-${ty}`,
           url,
           x: xOffset,
-          y: yOffset
+          y: yOffset,
         });
       }
     }
@@ -470,7 +479,7 @@ export class TiledWebMapComponent {
       return {
         x: px,
         y: py,
-        raw: marker
+        raw: marker,
       };
     });
   });
@@ -492,7 +501,10 @@ export class TiledWebMapComponent {
   // Interactive Drag Panning
   onMouseDown(event: MouseEvent) {
     // Avoid dragging conflict with header/buttons
-    if ((event.target as HTMLElement).closest('.chart-header') || (event.target as HTMLElement).closest('.map-controls')) {
+    if (
+      (event.target as HTMLElement).closest('.chart-header') ||
+      (event.target as HTMLElement).closest('.map-controls')
+    ) {
       return;
     }
     event.preventDefault();
@@ -521,8 +533,8 @@ export class TiledWebMapComponent {
     const ycStart = ((1 - Math.log(Math.tan(latRadStart) + 1 / Math.cos(latRadStart)) / Math.PI) / 2) * n;
 
     // Shift center by negative pixel offsets
-    const xcNew = xcStart - (dx / 256);
-    const ycNew = ycStart - (dy / 256);
+    const xcNew = xcStart - dx / 256;
+    const ycNew = ycStart - dy / 256;
 
     // Convert back to lng
     const newLng = (xcNew / n) * 360 - 180;
@@ -538,7 +550,7 @@ export class TiledWebMapComponent {
 
     this.mapCenter.set({
       lat: Math.max(-85, Math.min(85, newLat)),
-      lng: finalLng
+      lng: finalLng,
     });
   }
 
@@ -547,12 +559,12 @@ export class TiledWebMapComponent {
   }
 
   // Hover markers
-  onMarkerHover(marker: MapMarker, index: number, event: MouseEvent) {
+  onMarkerHover(marker: MapMarker, index: number, _event: MouseEvent) {
     this.hoveredMarkerIndex.set(index);
     this.tooltip.set({
       label: marker.label,
       lat: marker.lat,
-      lng: marker.lng
+      lng: marker.lng,
     });
   }
 
@@ -592,7 +604,7 @@ export class TiledWebMapComponent {
     const data = {
       center: this.mapCenter(),
       zoom: this.mapZoom(),
-      markers: this.markers()
+      markers: this.markers(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
@@ -625,10 +637,10 @@ export class TiledWebMapComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
-    if (!source.match(/^<svg[^>]+xmlns\:xlink="http\:\/\/www\.w3\.org\/1999\/xlink"/)) {
+    if (!source.match(/^<svg[^>]+xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink"/)) {
       source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;
@@ -647,7 +659,7 @@ export class TiledWebMapComponent {
     if (!containerEl) return;
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
-    
+
     // Copy HTML contents containing both tile images and SVGs
     const htmlString = containerEl.innerHTML;
     const width = this.containerWidth();

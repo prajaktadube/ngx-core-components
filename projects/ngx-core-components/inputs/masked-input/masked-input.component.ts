@@ -256,8 +256,8 @@ export class MaskedInputComponent implements ControlValueAccessor {
     return null;
   });
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   onInput(event: Event): void {
     const inputEl = event.target as HTMLInputElement;

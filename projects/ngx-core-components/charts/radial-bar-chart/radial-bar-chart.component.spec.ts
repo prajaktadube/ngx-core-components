@@ -37,11 +37,15 @@ describe('RadialBarChartComponent', () => {
         { label: 'Jan', value: 100, y: 100 },
         { label: 'Feb', value: 120, y: 120 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -53,47 +57,75 @@ describe('RadialBarChartComponent', () => {
         { label: 'Jan', value: 100, y: 100 },
         { label: 'Feb', value: 120, y: 120 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToJson();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToCsv();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToSvg();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToPdf();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('json');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('csv');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('svg');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('pdf');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(new MouseEvent('mousemove'));
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

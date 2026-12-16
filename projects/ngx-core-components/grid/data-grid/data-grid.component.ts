@@ -29,9 +29,29 @@ import { GridClipboardService } from './services/grid-clipboard.service';
 import { GridVirtualizationService } from './services/grid-virtualization.service';
 import { GridStatusBarComponent } from './components/grid-status-bar/grid-status-bar.component';
 import { GridFilterBuilderComponent } from './components/grid-filter-builder/grid-filter-builder.component';
+import { GridPaginationComponent } from './components/grid-pagination/grid-pagination.component';
+import { GridContextMenuComponent } from './components/grid-context-menu/grid-context-menu.component';
+import { GridColumnChooserComponent } from './components/grid-column-chooser/grid-column-chooser.component';
+import { GridGroupingPanelComponent } from './components/grid-grouping-panel/grid-grouping-panel.component';
+import { GridFilterPopoverComponent } from './components/grid-filter-popover/grid-filter-popover.component';
+import { computeColumnRowSpan, computeRowDragTransform } from './utils/grid-layout.util';
 import type { TreeDataConfig, FilterExpression, GridStatusBarAggregates, GridInfiniteScrollEvent } from './models';
 import { compareValues as compareGridValues } from './utils/grid-sort.util';
-import { applyFilterExpression } from './utils/grid-filter.util';
+import {
+  buildGridHeaderRows,
+  computeFitColumnWidths,
+  computeLeftColumnOffsets,
+  computeRightColumnOffsets,
+  moveColumnInList,
+  orderGridColumns,
+} from './utils/grid-columns.util';
+import {
+  filterClientGridRows,
+  flattenTreeGridRows,
+  groupClientGridRows,
+  sortClientGridRows,
+} from './utils/grid-data-pipeline.util';
+import { handleContextMenuKeyNavigation, handleGridCellKeyDown } from './utils/grid-keyboard.util';
 import {
   PastedCellChange,
   applyTsvPasteToRows,
@@ -85,70 +105,7 @@ import type {
   GridFooterTemplateContext,
 } from './models';
 
-interface SavedGridState {
-  columnWidths?: Record<string, number>;
-  sortState?: GridSortState | null;
-  sortStates?: GridSortState[];
-  columnOrder?: string[];
-  currentPage?: number;
-  filters?: GridFilterState[];
-  searchText?: string;
-  hiddenColumns?: string[];
-  columnPinnedOverrides?: Record<string, 'left' | 'right' | null>;
-}
-
-function isSavedGridState(value: unknown): value is SavedGridState {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  const state = value as Record<string, unknown>;
-  const isSort = (sort: unknown): sort is GridSortState =>
-    typeof sort === 'object' &&
-    sort !== null &&
-    typeof (sort as Record<string, unknown>)['field'] === 'string' &&
-    ((sort as Record<string, unknown>)['dir'] === 'asc' || (sort as Record<string, unknown>)['dir'] === 'desc');
-  const widths = state['columnWidths'];
-  const filters = state['filters'];
-  const pinned = state['columnPinnedOverrides'];
-  return (
-    (widths === undefined ||
-      (typeof widths === 'object' &&
-        widths !== null &&
-        !Array.isArray(widths) &&
-        Object.values(widths).every(width => typeof width === 'number' && Number.isFinite(width) && width > 0))) &&
-    (state['sortState'] === undefined || state['sortState'] === null || isSort(state['sortState'])) &&
-    (state['sortStates'] === undefined || (Array.isArray(state['sortStates']) && state['sortStates'].every(isSort))) &&
-    (state['columnOrder'] === undefined ||
-      (Array.isArray(state['columnOrder']) && state['columnOrder'].every(field => typeof field === 'string'))) &&
-    (state['currentPage'] === undefined ||
-      (Number.isInteger(state['currentPage']) && Number(state['currentPage']) >= 1)) &&
-    (filters === undefined ||
-      (Array.isArray(filters) &&
-        filters.every(
-          filter =>
-            typeof filter === 'object' &&
-            filter !== null &&
-            typeof (filter as Record<string, unknown>)['field'] === 'string' &&
-            typeof (filter as Record<string, unknown>)['value'] === 'string' &&
-            ((filter as Record<string, unknown>)['operator'] === undefined ||
-              ['contains', 'startsWith', 'endsWith', 'eq', 'in'].includes(
-                String((filter as Record<string, unknown>)['operator'])
-              )) &&
-            ((filter as Record<string, unknown>)['selectedValues'] === undefined ||
-              (Array.isArray((filter as Record<string, unknown>)['selectedValues']) &&
-                ((filter as Record<string, unknown>)['selectedValues'] as unknown[]).every(
-                  selected => typeof selected === 'string'
-                )))
-        ))) &&
-    (state['searchText'] === undefined || typeof state['searchText'] === 'string') &&
-    (state['hiddenColumns'] === undefined ||
-      (Array.isArray(state['hiddenColumns']) && state['hiddenColumns'].every(field => typeof field === 'string'))) &&
-    (pinned === undefined ||
-      (typeof pinned === 'object' &&
-        pinned !== null &&
-        !Array.isArray(pinned) &&
-        Object.values(pinned).every(pin => pin === 'left' || pin === 'right' || pin === null)))
-  );
-}
-
+import { readSavedGridState, writeSavedGridState } from './utils/grid-saved-state.util';
 @Directive({
   selector: '[ngxGridCellTemplate]',
   standalone: true,
@@ -188,1677 +145,19 @@ export class NgxGridFooterTemplateDirective {
 @Component({
   selector: 'ngx-data-grid',
   standalone: true,
-  imports: [NgTemplateOutlet, GridStatusBarComponent, GridFilterBuilderComponent],
+  imports: [
+    NgTemplateOutlet,
+    GridStatusBarComponent,
+    GridFilterBuilderComponent,
+    GridPaginationComponent,
+    GridContextMenuComponent,
+    GridColumnChooserComponent,
+    GridGroupingPanelComponent,
+    GridFilterPopoverComponent,
+  ],
   providers: [GridExportXlsxService, GridEditService, GridClipboardService, GridVirtualizationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div
-      class="ngx-data-grid"
-      [class.loading]="loading()"
-      [class.compact]="compact()"
-      role="region"
-      [attr.aria-label]="i18n.grid.dataGrid"
-      [attr.tabindex]="keyboardNavigation() || enableContextMenu() ? 0 : null"
-    >
-      <div class="visually-hidden" aria-live="polite" aria-atomic="true">{{ selectionAnnouncement() }}</div>
-
-      @if (showGroupingPanel()) {
-        <div
-          class="grid-grouping-panel"
-          (dragover)="onGroupingPanelDragOver($event)"
-          (dragleave)="onGroupingPanelDragLeave($event)"
-          (drop)="onGroupingPanelDrop($event)"
-          [class.drag-over]="isGroupingPanelDragOver()"
-        >
-          <div class="grouping-panel-label">
-            @if (internalGroupBy(); as gb) {
-              <span>{{ i18n.grid.groupedBy }}</span>
-              <span class="group-chip">
-                {{ getColumnTitle(gb.field) }}
-                <button class="remove-group-btn" (click)="clearGrouping()">×</button>
-              </span>
-            } @else {
-              <span>{{ i18n.grid.groupColumnsHint }}</span>
-            }
-          </div>
-        </div>
-      }
-
-      <div class="grid-toolbar" role="toolbar" [attr.aria-label]="i18n.grid.toolbar">
-        <span class="grid-toolbar-title">{{ i18n.grid.dataGrid }}</span>
-        <div class="grid-toolbar-actions">
-          @if (showGlobalSearch()) {
-            <div class="grid-search-wrap">
-              <input
-                class="grid-search-input"
-                type="text"
-                [placeholder]="globalSearchPlaceholder()"
-                [value]="searchText()"
-                (input)="searchText.set($any($event.target).value)"
-              />
-              @if (searchText()) {
-                <button
-                  class="grid-search-clear"
-                  (click)="searchText.set('')"
-                  [attr.title]="i18n.grid.clearSearch"
-                  [attr.aria-label]="i18n.grid.clearSearch"
-                >
-                  ×
-                </button>
-              }
-            </div>
-          }
-          @if (activeFilters().length > 0) {
-            <button
-              class="grid-action-btn clear-filters-btn"
-              (click)="clearAllFilters()"
-              [attr.title]="i18n.grid.clearFilters"
-              [attr.aria-label]="i18n.grid.clearFilters"
-            >
-              Clear Filters
-            </button>
-          }
-          @if (showColumnChooser()) {
-            <button
-              class="grid-action-btn"
-              (click)="openColumnChooser($event)"
-              [attr.aria-expanded]="activeColumnChooserPopover() !== null"
-              [attr.aria-controls]="instanceId + '-column-chooser'"
-              [attr.aria-label]="i18n.grid.chooseColumns"
-              type="button"
-            >
-              {{ i18n.grid.chooseColumns }}
-            </button>
-          }
-          @if (showFilterBuilder()) {
-            <button
-              class="grid-action-btn"
-              type="button"
-              (click)="openFilterBuilder($event)"
-              [attr.aria-haspopup]="'dialog'"
-              [attr.aria-expanded]="isFilterBuilderOpen()"
-              [attr.aria-controls]="instanceId + '-filter-builder'"
-              [attr.title]="i18n.grid.advancedFilterBuilder"
-              [attr.aria-label]="i18n.grid.advancedFilterBuilder"
-            >
-              🔍 Filter
-            </button>
-          }
-          @if (editable()) {
-            <button
-              class="grid-action-btn"
-              type="button"
-              [disabled]="!canUndo()"
-              (click)="undoEdit()"
-              title="Undo edit (Ctrl+Z)"
-              aria-label="Undo edit"
-            >
-              ↶ Undo
-            </button>
-            <button
-              class="grid-action-btn"
-              type="button"
-              [disabled]="!canRedo()"
-              (click)="redoEdit()"
-              title="Redo edit (Ctrl+Y)"
-              aria-label="Redo edit"
-            >
-              ↷ Redo
-            </button>
-          }
-          <button
-            class="grid-action-btn"
-            (click)="exportToJson()"
-            [attr.title]="i18n.grid.exportJson"
-            [attr.aria-label]="i18n.grid.exportJson"
-          >
-            JSON
-          </button>
-          <button
-            class="grid-action-btn"
-            (click)="exportToCsv()"
-            [attr.title]="i18n.grid.exportCsv"
-            [attr.aria-label]="i18n.grid.exportCsv"
-          >
-            CSV
-          </button>
-          <button
-            class="grid-action-btn"
-            (click)="exportToXlsx()"
-            [attr.title]="i18n.grid.exportXlsx"
-            [attr.aria-label]="i18n.grid.exportXlsx"
-          >
-            XLSX
-          </button>
-          <button
-            class="grid-action-btn"
-            (click)="exportToExcel()"
-            [attr.title]="i18n.grid.exportExcel"
-            [attr.aria-label]="i18n.grid.exportExcel"
-          >
-            Excel
-          </button>
-          <button
-            class="grid-action-btn"
-            (click)="exportToPdf()"
-            [attr.title]="i18n.grid.exportPdf"
-            [attr.aria-label]="i18n.grid.exportPdf"
-          >
-            PDF
-          </button>
-        </div>
-      </div>
-
-      <ng-template #pinnedRowTemplate let-row let-index="index" let-top="top">
-        <tr
-          class="grid-row grid-pinned-row"
-          [class.grid-pinned-top]="top"
-          [class.grid-pinned-bottom]="!top"
-          [style.top.px]="top ? getPinnedTopOffset(index) : null"
-        >
-          @if (rowReorderable()) {
-            <td class="grid-td grid-td-reorder pinned-left" style="left:0px; width:44px"></td>
-          }
-          @if (showDetailToggle()) {
-            <td class="grid-td grid-td-toggle pinned-left" [style.left.px]="rowReorderable() ? 44 : 0"></td>
-          }
-          @if (selectable()) {
-            <td
-              class="grid-td grid-td-check pinned-left"
-              [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-            ></td>
-          }
-          @if (rowTemplate()) {
-            <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
-              <ng-container
-                *ngTemplateOutlet="
-                  rowTemplate();
-                  context: { $implicit: row, row: row, index: index, editing: false, expanded: false }
-                "
-              />
-            </td>
-          } @else {
-            @if (virtualColumnWindow().leftSpacerWidth > 0) {
-              <td
-                class="grid-td grid-virtual-spacer"
-                [style.width.px]="virtualColumnWindow().leftSpacerWidth"
-                aria-hidden="true"
-              ></td>
-            }
-            @for (col of displayedColumns(); track col.field) {
-              <td
-                class="grid-td"
-                [class.pinned-left]="col.pinned === 'left'"
-                [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
-                [class.pinned-right]="col.pinned === 'right'"
-                [class.pinned-right-first]="col.pinned === 'right' && firstPinnedRightColumnField() === col.field"
-                [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
-                [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
-                [style.text-align]="col.align ?? 'left'"
-                [style.width.px]="getColumnWidth(col)"
-              >
-                @if (resolveCellTemplate(col)) {
-                  <ng-container
-                    *ngTemplateOutlet="
-                      resolveCellTemplate(col)!;
-                      context: {
-                        $implicit: getCellValue(row, col.field),
-                        value: getCellValue(row, col.field),
-                        row: row,
-                        column: col,
-                        index: index,
-                        editing: false,
-                      }
-                    "
-                  />
-                } @else {
-                  {{ getCellValue(row, col.field) }}
-                }
-              </td>
-            }
-            @if (virtualColumnWindow().rightSpacerWidth > 0) {
-              <td
-                class="grid-td grid-virtual-spacer"
-                [style.width.px]="virtualColumnWindow().rightSpacerWidth"
-                aria-hidden="true"
-              ></td>
-            }
-            @if (editable()) {
-              <td
-                class="grid-td grid-actions"
-                [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-              ></td>
-            }
-          }
-        </tr>
-      </ng-template>
-
-      <div
-        class="grid-table-wrap"
-        [class.virtual-scroll]="virtualScroll()"
-        #viewportEl
-        (scroll)="onViewportScroll($event)"
-        [attr.aria-busy]="loading()"
-      >
-        <table class="grid-table" [class.striped]="striped()" [class.virtual-columns]="virtualColumnScroll()">
-          <colgroup>
-            @if (rowReorderable()) {
-              <col style="width: 44px" />
-            }
-            @if (showDetailToggle()) {
-              <col style="width: 44px" />
-            }
-            @if (selectable()) {
-              <col style="width: 44px" />
-            }
-            @if (virtualColumnWindow().leftSpacerWidth > 0) {
-              <col [style.width.px]="virtualColumnWindow().leftSpacerWidth" />
-            }
-            @for (col of displayedColumns(); track col.field) {
-              <col [style.width.px]="getColumnWidth(col)" />
-            }
-            @if (virtualColumnWindow().rightSpacerWidth > 0) {
-              <col [style.width.px]="virtualColumnWindow().rightSpacerWidth" />
-            }
-            @if (editable()) {
-              <col style="width: 120px" />
-            }
-          </colgroup>
-          <thead>
-            <ng-template #headerCellContent let-col="col">
-              <div class="th-content-wrapper">
-                @if (resolveHeaderTemplate(col); as activeHeaderTemplate) {
-                  <ng-container
-                    *ngTemplateOutlet="
-                      activeHeaderTemplate;
-                      context: {
-                        $implicit: col,
-                        column: col,
-                        sort: sortState(),
-                        filters: activeFilters(),
-                        isServerMode: isAnyServerMode(),
-                      }
-                    "
-                  />
-                } @else {
-                  <span class="th-text">{{ col.title }}</span>
-                  @if (col.sortable) {
-                    @if (getSortDirection(col); as dir) {
-                      <span class="sort-icon active">
-                        {{ dir === 'asc' ? '↑' : '↓' }}
-                        @if (multiSort() && sortStates().length > 1) {
-                          <sub class="sort-order-badge">{{ getSortIndex(col) }}</sub>
-                        }
-                      </span>
-                    } @else {
-                      <span class="sort-icon">↕</span>
-                    }
-                  }
-                }
-                @if (col.filterable) {
-                  <button
-                    class="grid-filter-btn"
-                    [class.active]="filterStates().has(col.field)"
-                    (click)="openFilterPopover($event, col.field); $event.stopPropagation()"
-                    [attr.title]="i18n.grid.filterColumn"
-                    [attr.aria-label]="i18n.grid.filterColumn"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="12"
-                      height="12"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                    </svg>
-                  </button>
-                }
-              </div>
-              <div
-                class="grid-resize-handle"
-                (mousedown)="onResizeStart($event, col)"
-                (dblclick)="onResizeDoubleClick($event, col)"
-                (click)="$event.stopPropagation()"
-              ></div>
-            </ng-template>
-
-            <tr class="grid-header-row">
-              @if (rowReorderable()) {
-                <th
-                  class="grid-th grid-th-reorder pinned-left"
-                  [class.pinned-left-last]="isRowReorderableLastPinned()"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  style="width:44px; left:0px"
-                ></th>
-              }
-              @if (showDetailToggle()) {
-                <th
-                  class="grid-th grid-th-toggle pinned-left"
-                  [class.pinned-left-last]="isDetailToggleLastPinned()"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  [style.left.px]="rowReorderable() ? 44 : 0"
-                  style="width:44px"
-                ></th>
-              }
-              @if (selectable()) {
-                <th
-                  class="grid-th grid-th-check pinned-left"
-                  [class.pinned-left-last]="isSelectableLastPinned()"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-                  style="width:44px"
-                >
-                  <input
-                    type="checkbox"
-                    [attr.aria-label]="allSelected() ? i18n.grid.deselectAll : i18n.grid.selectAll"
-                    [checked]="allSelected()"
-                    [indeterminate]="someSelected() && !allSelected()"
-                    (change)="toggleAll()"
-                  />
-                </th>
-              }
-              @if (virtualColumnWindow().leftSpacerWidth > 0) {
-                <th
-                  class="grid-th grid-virtual-spacer"
-                  [style.width.px]="virtualColumnWindow().leftSpacerWidth"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  aria-hidden="true"
-                ></th>
-              }
-              @for (cell of headerRows().row1; track cell.field) {
-                @if (cell.isCategory) {
-                  <th
-                    class="grid-th grid-category-th"
-                    [class.pinned-left]="cell.pinned === 'left'"
-                    [class.pinned-left-last]="cell.isPinnedLast"
-                    [class.pinned-right]="cell.pinned === 'right'"
-                    [class.pinned-right-first]="cell.isPinnedFirst"
-                    [style.left.px]="cell.pinned === 'left' ? cell.leftOffset : null"
-                    [style.right.px]="cell.pinned === 'right' ? cell.rightOffset : null"
-                    [attr.colspan]="cell.colSpan"
-                    [attr.rowspan]="cell.rowSpan"
-                  >
-                    <span class="category-title">{{ cell.title }}</span>
-                  </th>
-                } @else {
-                  <th
-                    class="grid-th"
-                    [class.pinned-left]="cell.column.pinned === 'left'"
-                    [class.pinned-left-last]="cell.isPinnedLast"
-                    [class.pinned-right]="cell.column.pinned === 'right'"
-                    [class.pinned-right-first]="cell.isPinnedFirst"
-                    [style.left.px]="cell.column.pinned === 'left' ? cell.leftOffset : null"
-                    [style.right.px]="cell.column.pinned === 'right' ? cell.rightOffset : null"
-                    [style.width.px]="getColumnWidth(cell.column)"
-                    [class.sortable]="cell.column.sortable"
-                    [class.sort-asc]="getSortDirection(cell.column) === 'asc'"
-                    [class.sort-desc]="getSortDirection(cell.column) === 'desc'"
-                    [class.dragging]="draggingField() === cell.column.field"
-                    [class.drag-over]="dragOverField() === cell.column.field"
-                    [attr.draggable]="reorderable() || cell.column.groupable ? true : null"
-                    (dragstart)="onDragStart($event, cell.column)"
-                    (dragover)="onDragOver($event, cell.column)"
-                    (drop)="onDrop($event, cell.column)"
-                    (dragend)="onDragEnd()"
-                    (click)="cell.column.sortable ? onSort(cell.column, $event) : null"
-                    [attr.colspan]="cell.colSpan"
-                    [attr.rowspan]="cell.rowSpan"
-                  >
-                    <ng-container *ngTemplateOutlet="headerCellContent; context: { col: cell.column }" />
-                  </th>
-                }
-              }
-              @if (virtualColumnWindow().rightSpacerWidth > 0) {
-                <th
-                  class="grid-th grid-virtual-spacer"
-                  [style.width.px]="virtualColumnWindow().rightSpacerWidth"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  aria-hidden="true"
-                ></th>
-              }
-              @if (editable()) {
-                <th
-                  class="grid-th"
-                  [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                  [class.pinned-right-first]="firstPinnedRightColumnField() === null"
-                  [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-                  [attr.rowspan]="hasColumnCategories() ? 2 : 1"
-                  style="width:120px"
-                >
-                  Actions
-                </th>
-              }
-            </tr>
-            @if (hasColumnCategories()) {
-              <tr class="grid-header-row sub-header-row">
-                @for (cell of headerRows().row2; track cell.field) {
-                  <th
-                    class="grid-th"
-                    [class.pinned-left]="cell.column.pinned === 'left'"
-                    [class.pinned-left-last]="cell.isPinnedLast"
-                    [class.pinned-right]="cell.column.pinned === 'right'"
-                    [class.pinned-right-first]="cell.isPinnedFirst"
-                    [style.left.px]="cell.column.pinned === 'left' ? cell.leftOffset : null"
-                    [style.right.px]="cell.column.pinned === 'right' ? cell.rightOffset : null"
-                    [style.width.px]="getColumnWidth(cell.column)"
-                    [class.sortable]="cell.column.sortable"
-                    [class.sort-asc]="getSortDirection(cell.column) === 'asc'"
-                    [class.sort-desc]="getSortDirection(cell.column) === 'desc'"
-                    [class.dragging]="draggingField() === cell.column.field"
-                    [class.drag-over]="dragOverField() === cell.column.field"
-                    [attr.draggable]="reorderable() || cell.column.groupable ? true : null"
-                    (dragstart)="onDragStart($event, cell.column)"
-                    (dragover)="onDragOver($event, cell.column)"
-                    (drop)="onDrop($event, cell.column)"
-                    (dragend)="onDragEnd()"
-                    (click)="cell.column.sortable ? onSort(cell.column, $event) : null"
-                    [attr.colspan]="cell.colSpan"
-                    [attr.rowspan]="cell.rowSpan"
-                  >
-                    <ng-container *ngTemplateOutlet="headerCellContent; context: { col: cell.column }" />
-                  </th>
-                }
-              </tr>
-            }
-          </thead>
-          <tbody>
-            @for (row of pinnedTopRows(); track getKey(row, $index); let i = $index) {
-              <ng-container *ngTemplateOutlet="pinnedRowTemplate; context: { $implicit: row, index: i, top: true }" />
-            }
-            @if (loading()) {
-              <tr>
-                <td [attr.colspan]="renderColumnCount()" class="grid-loading-cell">
-                  <div class="grid-spinner"></div>
-                </td>
-              </tr>
-            } @else if (
-              flatRenderedRows().length === 0 &&
-              groupedRows().length === 0 &&
-              pinnedTopRows().length === 0 &&
-              pinnedBottomRows().length === 0
-            ) {
-              <tr>
-                <td [attr.colspan]="renderColumnCount()" class="grid-empty-cell">{{ i18n.grid.noData }}</td>
-              </tr>
-            } @else if (groupedRows().length > 0) {
-              @for (group of groupedRows(); track group.key) {
-                <tr class="grid-group-row" (click)="toggleGroup(group.key)">
-                  @if (groupAggregations()) {
-                    @if (rowReorderable()) {
-                      <td
-                        class="grid-td grid-td-reorder pinned-left"
-                        [class.pinned-left-last]="isRowReorderableLastPinned()"
-                        style="left:0px; width:44px"
-                      ></td>
-                    }
-                    @if (showDetailToggle()) {
-                      <td
-                        class="grid-td grid-td-toggle pinned-left"
-                        [class.pinned-left-last]="isDetailToggleLastPinned()"
-                        [style.left.px]="rowReorderable() ? 44 : 0"
-                        style="width:44px"
-                      ></td>
-                    }
-                    @if (selectable()) {
-                      <td
-                        class="grid-td grid-td-check pinned-left"
-                        [class.pinned-left-last]="isSelectableLastPinned()"
-                        [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-                        style="width:44px"
-                      >
-                        <input
-                          type="checkbox"
-                          [checked]="isGroupAllSelected(group)"
-                          (change)="toggleGroupSelection(group, $event)"
-                          (click)="$event.stopPropagation()"
-                        />
-                      </td>
-                    }
-                    @if (virtualColumnWindow().leftSpacerWidth > 0) {
-                      <td
-                        class="grid-td grid-virtual-spacer"
-                        [style.width.px]="virtualColumnWindow().leftSpacerWidth"
-                        aria-hidden="true"
-                      ></td>
-                    }
-                    @for (col of displayedColumns(); track col.field; let first = $first) {
-                      <td
-                        class="grid-td"
-                        [class.pinned-left]="col.pinned === 'left'"
-                        [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
-                        [class.pinned-right]="col.pinned === 'right'"
-                        [class.pinned-right-first]="
-                          col.pinned === 'right' && firstPinnedRightColumnField() === col.field
-                        "
-                        [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
-                        [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
-                        [style.text-align]="col.align ?? 'left'"
-                        [style.width.px]="getColumnWidth(col)"
-                      >
-                        @if (first) {
-                          <div style="display: flex; align-items: center; gap: 4px;">
-                            <button
-                              class="group-toggle"
-                              type="button"
-                              (click)="toggleGroup(group.key); $event.stopPropagation()"
-                              style="background: transparent; border: none; cursor: pointer; padding: 0 4px; font-weight: bold; color: inherit; outline: none;"
-                            >
-                              {{ isGroupCollapsed(group.key) ? '▸' : '▾' }}
-                            </button>
-                            <strong>{{ col.category ? '' : group.field + ': ' }}</strong
-                            >{{ group.value }} <span class="group-count">({{ group.count }})</span>
-                          </div>
-                        } @else if (col.aggregation) {
-                          <span class="agg-label">{{ col.aggregation }}: </span>
-                          <strong class="agg-value">{{ getGroupAggregationValue(group, col) }}</strong>
-                        }
-                      </td>
-                    }
-                    @if (virtualColumnWindow().rightSpacerWidth > 0) {
-                      <td
-                        class="grid-td grid-virtual-spacer"
-                        [style.width.px]="virtualColumnWindow().rightSpacerWidth"
-                        aria-hidden="true"
-                      ></td>
-                    }
-                    @if (editable()) {
-                      <td
-                        [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                        [class.pinned-right-first]="firstPinnedRightColumnField() === null"
-                        [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-                      ></td>
-                    }
-                  } @else {
-                    <td [attr.colspan]="renderColumnCount()">
-                      <button
-                        class="group-toggle"
-                        type="button"
-                        (click)="toggleGroup(group.key); $event.stopPropagation()"
-                      >
-                        {{ isGroupCollapsed(group.key) ? '▸' : '▾' }}
-                      </button>
-                      <strong>{{ group.field }}</strong
-                      >: {{ group.value }}
-                      <span class="group-count">({{ group.count }})</span>
-                    </td>
-                  }
-                </tr>
-
-                @if (!isGroupCollapsed(group.key)) {
-                  @for (row of group.items; track getKey(row, $index); let i = $index) {
-                    <tr
-                      [class]="'grid-row ' + getRowCustomClass(row)"
-                      [class.selected]="isRowSelected(row)"
-                      [class.dragging-row]="draggingRowIndex() === getRenderedRowIndex(row)"
-                      [class.drag-over-row]="dragOverRowIndex() === getRenderedRowIndex(row)"
-                      (dragover)="onRowDragOver($event, getRenderedRowIndex(row))"
-                      (drop)="onRowDrop($event, getRenderedRowIndex(row))"
-                      (dragend)="onRowDragEnd()"
-                      (click)="onRowClick(row, i)"
-                      (dblclick)="editable() ? beginEdit(row, i) : null"
-                    >
-                      @if (rowReorderable()) {
-                        <td
-                          class="grid-td grid-td-reorder pinned-left"
-                          [class.pinned-left-last]="isRowReorderableLastPinned()"
-                          style="left:0px; text-align:center; width:44px"
-                        >
-                          <span
-                            class="row-drag-handle"
-                            draggable="true"
-                            (dragstart)="onRowDragStart($event, getRenderedRowIndex(row))"
-                            (dragend)="onRowDragEnd()"
-                            [attr.title]="i18n.grid.dragRowToReorder"
-                            [attr.aria-label]="i18n.grid.dragRowToReorder"
-                          >
-                            <svg
-                              viewBox="0 0 24 24"
-                              width="16"
-                              height="16"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2.5"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              style="display: block;"
-                            >
-                              <circle cx="9" cy="5" r="1.5"></circle>
-                              <circle cx="9" cy="12" r="1.5"></circle>
-                              <circle cx="9" cy="19" r="1.5"></circle>
-                              <circle cx="15" cy="5" r="1.5"></circle>
-                              <circle cx="15" cy="12" r="1.5"></circle>
-                              <circle cx="15" cy="19" r="1.5"></circle>
-                            </svg>
-                          </span>
-                        </td>
-                      }
-
-                      @if (showDetailToggle()) {
-                        <td
-                          class="grid-td grid-td-toggle pinned-left"
-                          [class.pinned-left-last]="isDetailToggleLastPinned()"
-                          [style.left.px]="rowReorderable() ? 44 : 0"
-                        >
-                          <button
-                            class="toggle-btn"
-                            [class.expanded]="isExpanded(row)"
-                            type="button"
-                            (click)="toggleDetail(row); $event.stopPropagation()"
-                            [attr.title]="i18n.grid.toggleDetails"
-                            [attr.aria-label]="i18n.grid.toggleDetails"
-                          >
-                            <svg
-                              viewBox="0 0 24 24"
-                              width="12"
-                              height="12"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="3.5"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              class="chevron-icon"
-                            >
-                              <polyline points="9 18 15 12 9 6"></polyline>
-                            </svg>
-                          </button>
-                        </td>
-                      }
-
-                      @if (selectable()) {
-                        <td
-                          class="grid-td grid-td-check pinned-left"
-                          [class.pinned-left-last]="isSelectableLastPinned()"
-                          [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-                        >
-                          <input
-                            type="checkbox"
-                            [attr.aria-label]="i18n.grid.selectRow(rowSelectionKey(row))"
-                            [checked]="isRowSelected(row)"
-                            (change)="toggleRow(row)"
-                            (click)="$event.stopPropagation()"
-                          />
-                        </td>
-                      }
-
-                      @if (rowTemplate()) {
-                        <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
-                          <ng-container
-                            *ngTemplateOutlet="
-                              rowTemplate();
-                              context: {
-                                $implicit: row,
-                                row: row,
-                                index: i,
-                                editing: isEditing(row),
-                                expanded: isExpanded(row),
-                              }
-                            "
-                          />
-                        </td>
-                      } @else {
-                        @for (col of displayedColumns(); track col.field) {
-                          @if (getCellRowSpan(row, col.field, i, group.items) > 0) {
-                            <td
-                              class="grid-td"
-                              [attr.rowspan]="getCellRowSpan(row, col.field, i, group.items)"
-                              [class.pinned-left]="col.pinned === 'left'"
-                              [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
-                              [class.pinned-right]="col.pinned === 'right'"
-                              [class.pinned-right-first]="
-                                col.pinned === 'right' && firstPinnedRightColumnField() === col.field
-                              "
-                              [class.cell-focused]="focusedCell()?.row === row && focusedCell()?.colField === col.field"
-                              [attr.tabindex]="
-                                keyboardNavigation() || enableContextMenu()
-                                  ? focusedCell()?.row === row && focusedCell()?.colField === col.field
-                                    ? 0
-                                    : -1
-                                  : null
-                              "
-                              [class.cell-focused-editing]="
-                                focusedCell()?.row === row &&
-                                focusedCell()?.colField === col.field &&
-                                focusedCellEditActive()
-                              "
-                              [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
-                              [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
-                              [style.text-align]="col.align ?? 'left'"
-                              [style.width.px]="getColumnWidth(col)"
-                              [class.cell-selected]="isCellSelected(row, col.field)"
-                              (mousedown)="onCellMouseDown($event, row, col.field)"
-                              (mouseenter)="onCellMouseEnter(row, col.field)"
-                              (contextmenu)="onCellContextMenu($event, row, col.field)"
-                              (click)="onCellClick(row, col.field, $event)"
-                            >
-                              @if (
-                                treeData() && displayedColumns().length > 0 && col.field === displayedColumns()[0].field
-                              ) {
-                                <span class="tree-indent" [style.width.px]="getTreeLevel(row) * 16"></span>
-                                @if (hasTreeChildren(row)) {
-                                  <button
-                                    class="tree-toggle"
-                                    type="button"
-                                    [attr.aria-expanded]="isTreeExpanded(row)"
-                                    [attr.aria-label]="
-                                      'Toggle child rows for ' + toStringSafe(getCellValue(row, col.field))
-                                    "
-                                    (click)="toggleTreeRow(row); $event.stopPropagation()"
-                                  >
-                                    {{ isTreeExpanded(row) ? '▾' : '▸' }}
-                                  </button>
-                                } @else {
-                                  <span class="tree-leaf-spacer"></span>
-                                }
-                              }
-                              @if (isEditing(row) && editable() && col.editable) {
-                                @if (resolveEditCellTemplate(col); as activeEditTemplate) {
-                                  <ng-container
-                                    *ngTemplateOutlet="
-                                      activeEditTemplate;
-                                      context: {
-                                        $implicit: getDraftValue(row, col.field),
-                                        value: getCellValue(row, col.field),
-                                        row: row,
-                                        column: col,
-                                        index: i,
-                                        editing: true,
-                                        draftValue: getDraftValue(row, col.field),
-                                        updateDraft: getUpdateDraftCallback(col.field),
-                                      }
-                                    "
-                                  />
-                                } @else {
-                                  <input
-                                    class="grid-edit-input"
-                                    [value]="toStringSafe(getDraftValue(row, col.field))"
-                                    (input)="updateDraft(col.field, $any($event.target).value)"
-                                    (click)="$event.stopPropagation()"
-                                  />
-                                }
-                              } @else if (resolveCellTemplate(col)) {
-                                <ng-container
-                                  *ngTemplateOutlet="
-                                    resolveCellTemplate(col)!;
-                                    context: {
-                                      $implicit: getCellValue(row, col.field),
-                                      value: getCellValue(row, col.field),
-                                      row: row,
-                                      column: col,
-                                      index: i,
-                                      editing: isEditing(row),
-                                    }
-                                  "
-                                />
-                              } @else {
-                                @if (showGlobalSearch() && searchText()) {
-                                  <span [innerHTML]="highlightSearchText(getCellValue(row, col.field))"></span>
-                                } @else {
-                                  {{ getCellValue(row, col.field) }}
-                                }
-                              }
-                            </td>
-                          }
-                        }
-
-                        @if (editable()) {
-                          <td
-                            class="grid-td grid-actions"
-                            [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                            [class.pinned-right-first]="firstPinnedRightColumnField() === null"
-                            [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-                            style="width:120px"
-                          >
-                            @if (!isEditing(row)) {
-                              <button
-                                class="action-btn"
-                                type="button"
-                                (click)="beginEdit(row, i); $event.stopPropagation()"
-                              >
-                                Edit
-                              </button>
-                            } @else {
-                              <button
-                                class="action-btn save"
-                                type="button"
-                                (click)="saveEdit(row, i); $event.stopPropagation()"
-                              >
-                                Save
-                              </button>
-                              <button class="action-btn" type="button" (click)="cancelEdit(); $event.stopPropagation()">
-                                Cancel
-                              </button>
-                            }
-                          </td>
-                        }
-                      }
-                    </tr>
-
-                    @if (showDetailToggle() && detailRowTemplate()) {
-                      <tr class="grid-detail-row" [class.expanded]="isExpanded(row)">
-                        <td [attr.colspan]="renderColumnCount()" class="grid-detail-cell">
-                          <div class="detail-wrapper" [class.expanded]="isExpanded(row)">
-                            <ng-container
-                              *ngTemplateOutlet="
-                                detailRowTemplate();
-                                context: {
-                                  $implicit: row,
-                                  row: row,
-                                  index: i,
-                                }
-                              "
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    }
-                  }
-                }
-              }
-            } @else {
-              @if (virtualScroll()) {
-                <tr [style.height.px]="startIndex() * rowHeight()">
-                  <td [attr.colspan]="renderColumnCount()" style="padding:0; border:none; height: inherit;"></td>
-                </tr>
-              }
-              @for (
-                row of virtualScroll() ? visibleRows() : flatRenderedRows();
-                track getKey(row, $index);
-                let i = $index
-              ) {
-                @let actualIndex = virtualScroll() ? startIndex() + i : i;
-                <tr
-                  [class]="'grid-row ' + getRowCustomClass(row)"
-                  [class.selected]="isRowSelected(row)"
-                  [class.dragging-row]="draggingRowIndex() === actualIndex"
-                  [class.drag-over-row]="dragOverRowIndex() === actualIndex"
-                  [style.transform]="getRowTranslation(actualIndex)"
-                  (dragover)="onRowDragOver($event, actualIndex)"
-                  (drop)="onRowDrop($event, actualIndex)"
-                  (dragend)="onRowDragEnd()"
-                  (click)="onRowClick(row, actualIndex)"
-                  (dblclick)="editable() ? beginEdit(row, actualIndex) : null"
-                >
-                  @if (rowReorderable()) {
-                    <td
-                      class="grid-td grid-td-reorder pinned-left"
-                      [class.pinned-left-last]="isRowReorderableLastPinned()"
-                      style="left:0px; text-align:center; width:44px"
-                    >
-                      <span
-                        class="row-drag-handle"
-                        draggable="true"
-                        (dragstart)="onRowDragStart($event, actualIndex)"
-                        (dragend)="onRowDragEnd()"
-                        [attr.title]="i18n.grid.dragRowToReorder"
-                        [attr.aria-label]="i18n.grid.dragRowToReorder"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="16"
-                          height="16"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          style="display: block;"
-                        >
-                          <circle cx="9" cy="5" r="1.5"></circle>
-                          <circle cx="9" cy="12" r="1.5"></circle>
-                          <circle cx="9" cy="19" r="1.5"></circle>
-                          <circle cx="15" cy="5" r="1.5"></circle>
-                          <circle cx="15" cy="12" r="1.5"></circle>
-                          <circle cx="15" cy="19" r="1.5"></circle>
-                        </svg>
-                      </span>
-                    </td>
-                  }
-
-                  @if (showDetailToggle()) {
-                    <td
-                      class="grid-td grid-td-toggle pinned-left"
-                      [class.pinned-left-last]="isDetailToggleLastPinned()"
-                      [style.left.px]="rowReorderable() ? 44 : 0"
-                    >
-                      <button
-                        class="toggle-btn"
-                        [class.expanded]="isExpanded(row)"
-                        type="button"
-                        (click)="toggleDetail(row); $event.stopPropagation()"
-                        [attr.title]="i18n.grid.toggleDetails"
-                        [attr.aria-label]="i18n.grid.toggleDetails"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="12"
-                          height="12"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="3.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="chevron-icon"
-                        >
-                          <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                      </button>
-                    </td>
-                  }
-
-                  @if (selectable()) {
-                    <td
-                      class="grid-td grid-td-check pinned-left"
-                      [class.pinned-left-last]="isSelectableLastPinned()"
-                      [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-                    >
-                      <input
-                        type="checkbox"
-                        [attr.aria-label]="i18n.grid.selectRow(rowSelectionKey(row))"
-                        [checked]="isRowSelected(row)"
-                        (change)="toggleRow(row)"
-                        (click)="$event.stopPropagation()"
-                      />
-                    </td>
-                  }
-
-                  @if (rowTemplate()) {
-                    <td class="grid-td" [attr.colspan]="renderBodyColumnCount()">
-                      <ng-container
-                        *ngTemplateOutlet="
-                          rowTemplate();
-                          context: {
-                            $implicit: row,
-                            row: row,
-                            index: actualIndex,
-                            editing: isEditing(row),
-                            expanded: isExpanded(row),
-                          }
-                        "
-                      />
-                    </td>
-                  } @else {
-                    @if (virtualColumnWindow().leftSpacerWidth > 0) {
-                      <td
-                        class="grid-td grid-virtual-spacer"
-                        [style.width.px]="virtualColumnWindow().leftSpacerWidth"
-                        aria-hidden="true"
-                      ></td>
-                    }
-                    @for (col of displayedColumns(); track col.field) {
-                      @if (getCellRowSpan(row, col.field, actualIndex) > 0) {
-                        <td
-                          class="grid-td"
-                          [attr.rowspan]="getCellRowSpan(row, col.field, actualIndex)"
-                          [class.pinned-left]="col.pinned === 'left'"
-                          [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
-                          [class.pinned-right]="col.pinned === 'right'"
-                          [class.pinned-right-first]="
-                            col.pinned === 'right' && firstPinnedRightColumnField() === col.field
-                          "
-                          [class.cell-focused]="focusedCell()?.row === row && focusedCell()?.colField === col.field"
-                          [attr.tabindex]="
-                            keyboardNavigation() || enableContextMenu()
-                              ? focusedCell()?.row === row && focusedCell()?.colField === col.field
-                                ? 0
-                                : -1
-                              : null
-                          "
-                          [class.cell-focused-editing]="
-                            focusedCell()?.row === row &&
-                            focusedCell()?.colField === col.field &&
-                            focusedCellEditActive()
-                          "
-                          [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
-                          [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
-                          [style.text-align]="col.align ?? 'left'"
-                          [style.width.px]="getColumnWidth(col)"
-                          [class.cell-selected]="isCellSelected(row, col.field)"
-                          (mousedown)="onCellMouseDown($event, row, col.field)"
-                          (mouseenter)="onCellMouseEnter(row, col.field)"
-                          (contextmenu)="onCellContextMenu($event, row, col.field)"
-                          (click)="onCellClick(row, col.field, $event)"
-                        >
-                          @if (
-                            treeData() && displayedColumns().length > 0 && col.field === displayedColumns()[0].field
-                          ) {
-                            <span class="tree-indent" [style.width.px]="getTreeLevel(row) * 16"></span>
-                            @if (hasTreeChildren(row)) {
-                              <button
-                                class="tree-toggle"
-                                type="button"
-                                [attr.aria-expanded]="isTreeExpanded(row)"
-                                [attr.aria-label]="
-                                  'Toggle child rows for ' + toStringSafe(getCellValue(row, col.field))
-                                "
-                                (click)="toggleTreeRow(row); $event.stopPropagation()"
-                              >
-                                {{ isTreeExpanded(row) ? '▾' : '▸' }}
-                              </button>
-                            } @else {
-                              <span class="tree-leaf-spacer"></span>
-                            }
-                          }
-                          @if (isEditing(row) && editable() && col.editable) {
-                            @if (resolveEditCellTemplate(col); as activeEditTemplate) {
-                              <ng-container
-                                *ngTemplateOutlet="
-                                  activeEditTemplate;
-                                  context: {
-                                    $implicit: getDraftValue(row, col.field),
-                                    value: getCellValue(row, col.field),
-                                    row: row,
-                                    column: col,
-                                    index: actualIndex,
-                                    editing: true,
-                                    draftValue: getDraftValue(row, col.field),
-                                    updateDraft: getUpdateDraftCallback(col.field),
-                                  }
-                                "
-                              />
-                            } @else {
-                              <input
-                                class="grid-edit-input"
-                                [value]="toStringSafe(getDraftValue(row, col.field))"
-                                (input)="updateDraft(col.field, $any($event.target).value)"
-                                (click)="$event.stopPropagation()"
-                              />
-                            }
-                          } @else if (resolveCellTemplate(col)) {
-                            <ng-container
-                              *ngTemplateOutlet="
-                                resolveCellTemplate(col)!;
-                                context: {
-                                  $implicit: getCellValue(row, col.field),
-                                  value: getCellValue(row, col.field),
-                                  row: row,
-                                  column: col,
-                                  index: actualIndex,
-                                  editing: isEditing(row),
-                                }
-                              "
-                            />
-                          } @else {
-                            @if (showGlobalSearch() && searchText()) {
-                              <span [innerHTML]="highlightSearchText(getCellValue(row, col.field))"></span>
-                            } @else {
-                              {{ getCellValue(row, col.field) }}
-                            }
-                          }
-                        </td>
-                      }
-                    }
-                    @if (virtualColumnWindow().rightSpacerWidth > 0) {
-                      <td
-                        class="grid-td grid-virtual-spacer"
-                        [style.width.px]="virtualColumnWindow().rightSpacerWidth"
-                        aria-hidden="true"
-                      ></td>
-                    }
-
-                    @if (editable()) {
-                      <td
-                        class="grid-td grid-actions"
-                        [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                        [class.pinned-right-first]="firstPinnedRightColumnField() === null"
-                        [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-                        style="width:120px"
-                      >
-                        @if (!isEditing(row)) {
-                          <button
-                            class="action-btn"
-                            type="button"
-                            (click)="beginEdit(row, actualIndex); $event.stopPropagation()"
-                          >
-                            Edit
-                          </button>
-                        } @else {
-                          <button
-                            class="action-btn save"
-                            type="button"
-                            (click)="saveEdit(row, actualIndex); $event.stopPropagation()"
-                          >
-                            Save
-                          </button>
-                          <button class="action-btn" type="button" (click)="cancelEdit(); $event.stopPropagation()">
-                            Cancel
-                          </button>
-                        }
-                      </td>
-                    }
-                  }
-                </tr>
-
-                @if (showDetailToggle() && detailRowTemplate()) {
-                  <tr class="grid-detail-row" [class.expanded]="isExpanded(row)">
-                    <td [attr.colspan]="renderColumnCount()" class="grid-detail-cell">
-                      <div class="detail-wrapper" [class.expanded]="isExpanded(row)">
-                        <ng-container
-                          *ngTemplateOutlet="
-                            detailRowTemplate();
-                            context: {
-                              $implicit: row,
-                              row: row,
-                              index: actualIndex,
-                            }
-                          "
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                }
-              }
-              @if (virtualScroll()) {
-                <tr [style.height.px]="(flatRenderedRows().length - endIndex()) * rowHeight()">
-                  <td [attr.colspan]="renderColumnCount()" style="padding:0; border:none; height: inherit;"></td>
-                </tr>
-              }
-            }
-            @for (row of pinnedBottomRows(); track getKey(row, $index); let i = $index) {
-              <ng-container *ngTemplateOutlet="pinnedRowTemplate; context: { $implicit: row, index: i, top: false }" />
-            }
-          </tbody>
-          @if (hasAggregation()) {
-            <tfoot>
-              <tr class="grid-footer-row">
-                @if (rowReorderable()) {
-                  <td
-                    class="grid-td-reorder pinned-left"
-                    [class.pinned-left-last]="isRowReorderableLastPinned()"
-                    style="left:0px; width:44px"
-                  ></td>
-                }
-                @if (showDetailToggle()) {
-                  <td
-                    class="grid-td-toggle pinned-left"
-                    [class.pinned-left-last]="isDetailToggleLastPinned()"
-                    [style.left.px]="rowReorderable() ? 44 : 0"
-                    style="width:44px"
-                  ></td>
-                }
-                @if (selectable()) {
-                  <td
-                    class="grid-td-check pinned-left"
-                    [class.pinned-left-last]="isSelectableLastPinned()"
-                    [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
-                    style="width:44px"
-                  ></td>
-                }
-                @if (virtualColumnWindow().leftSpacerWidth > 0) {
-                  <td
-                    class="grid-td grid-virtual-spacer"
-                    [style.width.px]="virtualColumnWindow().leftSpacerWidth"
-                    aria-hidden="true"
-                  ></td>
-                }
-                @for (col of displayedColumns(); track col.field) {
-                  <td
-                    class="grid-td grid-footer-cell"
-                    [class.pinned-left]="col.pinned === 'left'"
-                    [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
-                    [class.pinned-right]="col.pinned === 'right'"
-                    [class.pinned-right-first]="col.pinned === 'right' && firstPinnedRightColumnField() === col.field"
-                    [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
-                    [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
-                    [style.text-align]="col.align ?? 'left'"
-                    [style.width.px]="getColumnWidth(col)"
-                  >
-                    @if (resolveFooterTemplate(col); as activeFooterTemplate) {
-                      <ng-container
-                        *ngTemplateOutlet="
-                          activeFooterTemplate;
-                          context: {
-                            $implicit: col,
-                            column: col,
-                            aggregationValue: getAggregationValue(col),
-                            data: flatRenderedRows(),
-                          }
-                        "
-                      />
-                    } @else if (col.aggregation) {
-                      <span class="agg-label">{{ col.aggregation }}: </span>
-                      <strong class="agg-value">{{ getAggregationValue(col) }}</strong>
-                    }
-                  </td>
-                }
-                @if (virtualColumnWindow().rightSpacerWidth > 0) {
-                  <td
-                    class="grid-td grid-virtual-spacer"
-                    [style.width.px]="virtualColumnWindow().rightSpacerWidth"
-                    aria-hidden="true"
-                  ></td>
-                }
-                @if (editable()) {
-                  <td
-                    [class.pinned-right]="firstPinnedRightColumnField() !== null"
-                    [class.pinned-right-first]="firstPinnedRightColumnField() === null"
-                    [style.right.px]="firstPinnedRightColumnField() !== null ? 0 : null"
-                  ></td>
-                }
-              </tr>
-            </tfoot>
-          }
-        </table>
-      </div>
-
-      @if (showPager()) {
-        <div class="grid-pagination">
-          <div class="pagination-left">
-            <span class="page-info">
-              {{ i18n.pagination.page }}
-              <strong class="page-info-highlight">{{ pagerRangeStart() }}–{{ pagerRangeEnd() }}</strong>
-              {{ i18n.pagination.of }} <strong class="page-info-highlight">{{ totalItems() }}</strong>
-            </span>
-            <div class="page-size-selector">
-              <span class="page-size-label">{{ i18n.pagination.itemsPerPage }}:</span>
-              <select
-                [value]="internalPageSize()"
-                (change)="changePageSize(+$any($event.target).value)"
-                class="page-size-select"
-              >
-                <option [value]="5">5</option>
-                <option [value]="8">8</option>
-                <option [value]="10">10</option>
-                <option [value]="20">20</option>
-                <option [value]="50">50</option>
-                <option [value]="100">100</option>
-              </select>
-            </div>
-          </div>
-          <div class="page-btns">
-            <button
-              class="page-btn ctrl"
-              [disabled]="currentPage() === 1"
-              (click)="goPage(1)"
-              [title]="i18n.pagination.firstPage"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="11 17 6 12 11 7"></polyline>
-                <polyline points="18 17 13 12 18 7"></polyline>
-              </svg>
-            </button>
-            <button
-              class="page-btn ctrl"
-              [disabled]="currentPage() === 1"
-              (click)="goPage(currentPage() - 1)"
-              [title]="i18n.pagination.previousPage"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-            </button>
-
-            <div class="page-numbers">
-              @for (p of pageNumbers(); track p) {
-                <button class="page-btn number" [class.active]="p === currentPage()" (click)="goPage(p)">
-                  {{ p }}
-                </button>
-              }
-            </div>
-
-            <button
-              class="page-btn ctrl"
-              [disabled]="currentPage() === totalPages()"
-              (click)="goPage(currentPage() + 1)"
-              [title]="i18n.pagination.nextPage"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-            <button
-              class="page-btn ctrl"
-              [disabled]="currentPage() === totalPages()"
-              (click)="goPage(totalPages())"
-              [title]="i18n.pagination.lastPage"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="13 17 18 12 13 7"></polyline>
-                <polyline points="6 17 11 12 6 7"></polyline>
-              </svg>
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- Excel-Style Filter Popover Overlay -->
-      @if (activeFilterPopover(); as pop) {
-        <div
-          class="grid-filter-popover"
-          role="dialog"
-          [attr.aria-label]="i18n.grid.filterColumn + ': ' + getColumnTitle(pop.field)"
-          [style.top.px]="pop.top"
-          [style.left.px]="pop.left"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="popover-section pinning-section">
-            <label class="popover-label">{{ i18n.grid.pinColumn }}</label>
-            <div class="pinning-actions">
-              <button
-                class="pin-btn"
-                [class.active]="getColumnPinnedState(pop.field) === 'left'"
-                [attr.aria-pressed]="getColumnPinnedState(pop.field) === 'left'"
-                (click)="pinColumnPopover(pop.field, 'left')"
-                type="button"
-              >
-                {{ i18n.grid.pinLeft }}
-              </button>
-              <button
-                class="pin-btn"
-                [class.active]="getColumnPinnedState(pop.field) === 'right'"
-                [attr.aria-pressed]="getColumnPinnedState(pop.field) === 'right'"
-                (click)="pinColumnPopover(pop.field, 'right')"
-                type="button"
-              >
-                {{ i18n.grid.pinRight }}
-              </button>
-              <button
-                class="pin-btn"
-                [class.active]="getColumnPinnedState(pop.field) === null"
-                [attr.aria-pressed]="getColumnPinnedState(pop.field) === null"
-                (click)="pinColumnPopover(pop.field, null)"
-                type="button"
-              >
-                {{ i18n.grid.noPin }}
-              </button>
-            </div>
-          </div>
-
-          <div class="popover-section text-filter-section">
-            <label class="popover-label">{{ i18n.grid.textFilter }}</label>
-            <div class="text-filter-row">
-              <select
-                class="popover-select"
-                [value]="tempFilterOperator()"
-                (change)="tempFilterOperator.set($any($event.target).value)"
-              >
-                <option value="contains">{{ i18n.grid.contains }}</option>
-                <option value="eq">{{ i18n.grid.equals }}</option>
-                <option value="startsWith">{{ i18n.grid.startsWith }}</option>
-                <option value="endsWith">{{ i18n.grid.endsWith }}</option>
-              </select>
-              <input
-                class="popover-input"
-                type="text"
-                [value]="tempFilterValue()"
-                (input)="tempFilterValue.set($any($event.target).value)"
-                [placeholder]="i18n.grid.filterPlaceholder"
-              />
-            </div>
-          </div>
-
-          <div class="popover-section checklist-section">
-            <label class="popover-label">{{ i18n.grid.checklistFilter }}</label>
-            <input
-              class="checklist-search"
-              type="text"
-              [value]="filterSearchQuery()"
-              (input)="filterSearchQuery.set($any($event.target).value)"
-              [placeholder]="i18n.common.search"
-            />
-            <div class="checklist-actions">
-              <label class="checklist-item select-all">
-                <input
-                  type="checkbox"
-                  [checked]="areVisibleChecklistItemsSelected(pop.field)"
-                  [indeterminate]="someVisibleChecklistItemsSelected(pop.field)"
-                  (change)="toggleSelectAllChecklist()"
-                />
-                <span>({{ i18n.grid.selectAll }})</span>
-              </label>
-            </div>
-            <div class="checklist-scroll">
-              @for (val of getFilteredDistinctValues(pop.field); track val) {
-                <label class="checklist-item">
-                  <input
-                    type="checkbox"
-                    [checked]="tempSelectedValues().has(val)"
-                    (change)="toggleChecklistItem(val)"
-                  />
-                  <span>{{ val }}</span>
-                </label>
-              }
-            </div>
-          </div>
-
-          <div class="popover-footer">
-            <button class="popover-btn clear" (click)="clearPopoverFilter()">{{ i18n.datePicker.clear }}</button>
-            <div class="footer-actions">
-              <button class="popover-btn cancel" (click)="closeFilterPopover()">
-                {{ i18n.common.cancel }}
-              </button>
-              <button class="popover-btn apply" (click)="applyPopoverFilter()">{{ i18n.grid.apply }}</button>
-            </div>
-          </div>
-        </div>
-      }
-
-      <!-- Column Chooser Popover Overlay -->
-      @if (activeColumnChooserPopover(); as pop) {
-        <div
-          [id]="instanceId + '-column-chooser'"
-          class="grid-column-chooser-popover"
-          role="region"
-          [attr.aria-label]="i18n.grid.chooseColumns"
-          [style.top.px]="pop.top"
-          [style.left.px]="pop.left"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="popover-section checklist-section" style="border-top: none; padding-top: 0;">
-            <span class="popover-label">{{ i18n.grid.visibleColumns }}</span>
-            <div class="checklist-scroll">
-              @for (col of columns(); track col.field) {
-                <div class="column-config-item">
-                  <label class="checklist-item">
-                    <input
-                      #firstColumnToggle
-                      type="checkbox"
-                      [checked]="!hiddenColumns().has(col.field)"
-                      [disabled]="!hiddenColumns().has(col.field) && visibleColumnsCount() === 1"
-                      (change)="toggleColumnVisibility(col.field)"
-                    />
-                    <span>{{ col.title }}</span>
-                  </label>
-                  <div class="column-config-actions">
-                    <button
-                      class="column-config-btn"
-                      type="button"
-                      [attr.aria-label]="i18n.grid.pinLeft + ': ' + col.title"
-                      [attr.aria-pressed]="getColumnPinnedState(col.field) === 'left'"
-                      [title]="i18n.grid.pinLeft"
-                      (click)="pinColumnPopover(col.field, 'left')"
-                    >
-                      ⇤
-                    </button>
-                    <button
-                      class="column-config-btn"
-                      type="button"
-                      [attr.aria-label]="i18n.grid.pinRight + ': ' + col.title"
-                      [attr.aria-pressed]="getColumnPinnedState(col.field) === 'right'"
-                      [title]="i18n.grid.pinRight"
-                      (click)="pinColumnPopover(col.field, 'right')"
-                    >
-                      ⇥
-                    </button>
-                    <button
-                      class="column-config-btn"
-                      type="button"
-                      [attr.aria-label]="i18n.grid.noPin + ': ' + col.title"
-                      [attr.aria-pressed]="getColumnPinnedState(col.field) === null"
-                      [title]="i18n.grid.noPin"
-                      (click)="pinColumnPopover(col.field, null)"
-                    >
-                      ×
-                    </button>
-                    <button
-                      class="column-config-btn"
-                      type="button"
-                      [attr.aria-label]="i18n.grid.moveColumnLeft(col.title)"
-                      [title]="i18n.grid.moveColumnLeft(col.title)"
-                      [disabled]="columnIndex(col.field) === 0"
-                      (click)="moveColumn(col.field, -1)"
-                    >
-                      ←
-                    </button>
-                    <button
-                      class="column-config-btn"
-                      type="button"
-                      [attr.aria-label]="i18n.grid.moveColumnRight(col.title)"
-                      [title]="i18n.grid.moveColumnRight(col.title)"
-                      [disabled]="columnIndex(col.field) === columns().length - 1"
-                      (click)="moveColumn(col.field, 1)"
-                    >
-                      →
-                    </button>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-          <div class="popover-footer">
-            <button class="popover-btn apply" type="button" (click)="closeColumnChooser()">
-              {{ i18n.grid.closeColumnChooser }}
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- Custom Context Menu Overlay -->
-      @if (activeContextMenu(); as menu) {
-        <div
-          class="grid-context-menu"
-          role="menu"
-          aria-orientation="vertical"
-          [attr.aria-label]="i18n.grid.contextMenu"
-          [style.top.px]="menu.y"
-          [style.left.px]="menu.x"
-          (click)="$event.stopPropagation()"
-          (keydown)="onContextMenuKeydown($event)"
-        >
-          <button class="menu-item" role="menuitem" [disabled]="!selectedCellStart()" (click)="contextMenuCopy()">
-            <span class="menu-icon">📋</span> Copy Selection
-          </button>
-          <div class="menu-divider"></div>
-          @if (showDetailToggle() && detailRowTemplate() && menu.row) {
-            <button class="menu-item" role="menuitem" (click)="contextMenuToggleDetail(menu.row)">
-              <span class="menu-icon">🔍</span> {{ isExpanded(menu.row) ? 'Collapse Details' : 'Expand Details' }}
-            </button>
-            <button class="menu-item" role="menuitem" (click)="expandAllDetails()">
-              <span class="menu-icon">📂</span> Expand All Details
-            </button>
-            <button class="menu-item" role="menuitem" (click)="collapseAllDetails()">
-              <span class="menu-icon">📁</span> Collapse All Details
-            </button>
-            <div class="menu-divider"></div>
-          }
-          @if (getColumnDef(menu.colField); as columnDef) {
-            @if (columnDef.groupable) {
-              @if (internalGroupBy()?.field === menu.colField) {
-                <button class="menu-item" role="menuitem" (click)="contextMenuClearGrouping()">
-                  <span class="menu-icon">📁</span> Clear Grouping
-                </button>
-              } @else {
-                <button class="menu-item" role="menuitem" (click)="contextMenuGroupBy(menu.colField)">
-                  <span class="menu-icon">🗂️</span> Group by {{ columnDef.title }}
-                </button>
-              }
-            }
-          }
-          @if (hasGrouping()) {
-            <button class="menu-item" role="menuitem" (click)="expandAllGroups()">
-              <span class="menu-icon">↕️</span> Expand All Groups
-            </button>
-            <button class="menu-item" role="menuitem" (click)="collapseAllGroups()">
-              <span class="menu-icon">⋯</span> Collapse All Groups
-            </button>
-          }
-          <div class="menu-divider"></div>
-          <button class="menu-item" role="menuitem" (click)="contextMenuTogglePin(menu.colField)">
-            <span class="menu-icon">📌</span> {{ isColumnPinned(menu.colField) ? 'Unpin Column' : 'Pin Column Left' }}
-          </button>
-          <button class="menu-item" role="menuitem" (click)="contextMenuHideColumn(menu.colField)">
-            <span class="menu-icon">👁️</span> Hide Column
-          </button>
-          <div class="menu-divider"></div>
-          <button
-            class="menu-item"
-            role="menuitem"
-            [disabled]="filterStates().size === 0"
-            (click)="contextMenuClearFilters()"
-          >
-            <span class="menu-icon">🧹</span> Clear All Filters
-          </button>
-          <div class="menu-divider"></div>
-          <button class="menu-item" role="menuitem" (click)="exportToJson(); closeContextMenu()">
-            <span class="menu-icon">📄</span> Export to JSON
-          </button>
-          <button class="menu-item" role="menuitem" (click)="exportToCsv(); closeContextMenu()">
-            <span class="menu-icon">📊</span> Export to CSV
-          </button>
-          <button class="menu-item" role="menuitem" (click)="exportToExcel(); closeContextMenu()">
-            <span class="menu-icon">📈</span> Export to Excel
-          </button>
-          <button class="menu-item" role="menuitem" (click)="exportToPdf(); closeContextMenu()">
-            <span class="menu-icon">📕</span> Export to PDF
-          </button>
-        </div>
-      }
-
-      <!-- Status Bar -->
-      <ngx-grid-status-bar [aggregates]="selectionAggregates()" [visible]="showStatusBar()" />
-
-      <!-- Advanced Filter Builder Overlay -->
-      @if (isFilterBuilderOpen()) {
-        <ngx-grid-filter-builder
-          [gridInstanceId]="instanceId"
-          [columns]="$any(columns())"
-          [expression]="internalFilterExpression()"
-          (expressionChange)="onFilterExpressionChange($event)"
-          (close)="closeFilterBuilder()"
-        />
-      }
-    </div>
-  `,
+  templateUrl: './data-grid.component.html',
   styleUrl: './data-grid.component.scss',
 })
 export class DataGridComponent<T extends object = Record<string, unknown>> implements OnInit {
@@ -2153,6 +452,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   // Global search state
   searchText = signal<string>('');
 
+  readonly boundPinnedState = (field: string) => this.getColumnPinnedState(field);
+  readonly boundColumnIndex = (field: string) => this.columnIndex(field);
+
   constructor() {
     effect(() => {
       const externalPage = this.page();
@@ -2236,11 +538,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     });
 
     effect(() => {
-      const key = this.stateKey();
-      if (!key || typeof window === 'undefined' || typeof localStorage === 'undefined') {
-        return;
-      }
-      const state = {
+      writeSavedGridState(this.stateKey(), {
         columnWidths: this.columnWidths(),
         sortState: this.sortState(),
         sortStates: this.sortStates(),
@@ -2250,12 +548,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         searchText: this.searchText(),
         hiddenColumns: Array.from(this.hiddenColumns()),
         columnPinnedOverrides: this.columnPinnedOverrides(),
-      };
-      try {
-        localStorage.setItem(`ngx_grid_state_${key}`, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Failed to save grid state to localStorage', e);
-      }
+      });
     });
 
     // Window event listeners for closing popovers and copy behavior
@@ -2353,89 +646,31 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   private loadState(): void {
-    const key = this.stateKey();
-    if (!key || typeof window === 'undefined' || typeof localStorage === 'undefined') {
-      return;
+    const state = readSavedGridState(this.stateKey());
+    if (!state) return;
+    if (state.columnWidths) this.columnWidths.set(state.columnWidths);
+    if (state.columnOrder) this.columnOrder.set(state.columnOrder);
+    if (state.sortStates) {
+      this.sortStates.set(state.sortStates);
+      this.sortState.set(state.sortStates.length > 0 ? state.sortStates[0] : null);
+    } else if (state.sortState !== undefined) {
+      this.sortState.set(state.sortState);
+      this.sortStates.set(state.sortState ? [state.sortState] : []);
     }
-    try {
-      const saved = localStorage.getItem(`ngx_grid_state_${key}`);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (!isSavedGridState(parsed)) {
-          console.warn('Invalid saved grid state; persisted values were ignored');
-          return;
-        }
-        const state = parsed;
-        if (state.columnWidths) {
-          this.columnWidths.set(state.columnWidths);
-        }
-        if (state.columnOrder) {
-          this.columnOrder.set(state.columnOrder);
-        }
-        if (state.sortStates) {
-          this.sortStates.set(state.sortStates);
-          this.sortState.set(state.sortStates.length > 0 ? state.sortStates[0] : null);
-        } else if (state.sortState !== undefined) {
-          this.sortState.set(state.sortState);
-          this.sortStates.set(state.sortState ? [state.sortState] : []);
-        }
-        if (state.currentPage !== undefined) {
-          this.currentPage.set(state.currentPage);
-        }
-        if (state.filters) {
-          const map = new Map<string, GridFilterState>();
-          state.filters.forEach((f: GridFilterState) => {
-            map.set(f.field, f);
-          });
-          this.filterStates.set(map);
-        }
-        if (state.searchText !== undefined) {
-          this.searchText.set(state.searchText);
-        }
-        if (state.hiddenColumns) {
-          this.hiddenColumns.set(new Set(state.hiddenColumns));
-        }
-        if (state.columnPinnedOverrides) {
-          this.columnPinnedOverrides.set(state.columnPinnedOverrides);
-        }
-      }
-    } catch (e) {
-      console.warn('Failed to load grid state from localStorage', e);
+    if (state.currentPage !== undefined) this.currentPage.set(state.currentPage);
+    if (state.filters) {
+      const map = new Map<string, GridFilterState>();
+      state.filters.forEach(f => map.set(f.field, f));
+      this.filterStates.set(map);
     }
+    if (state.searchText !== undefined) this.searchText.set(state.searchText);
+    if (state.hiddenColumns) this.hiddenColumns.set(new Set(state.hiddenColumns));
+    if (state.columnPinnedOverrides) this.columnPinnedOverrides.set(state.columnPinnedOverrides);
   }
 
-  orderedColumns = computed(() => {
-    const cols = this.columns();
-    const order = this.columnOrder();
-    const hidden = this.hiddenColumns();
-    const pinOverrides = this.columnPinnedOverrides();
-
-    let mapped = cols
-      .filter(c => !hidden.has(c.field))
-      .map(c => {
-        const pinOverride = pinOverrides[c.field];
-        if (pinOverride !== undefined) {
-          return { ...c, pinned: pinOverride === null ? undefined : pinOverride };
-        }
-        return c;
-      });
-
-    if (order.length > 0) {
-      mapped.sort((a, b) => {
-        const idxA = order.indexOf(a.field);
-        const idxB = order.indexOf(b.field);
-        if (idxA === -1 && idxB === -1) return 0;
-        if (idxA === -1) return 1;
-        if (idxB === -1) return -1;
-        return idxA - idxB;
-      });
-    }
-
-    const pinnedLeft = mapped.filter(c => c.pinned === 'left');
-    const pinnedRight = mapped.filter(c => c.pinned === 'right');
-    const normal = mapped.filter(c => c.pinned !== 'left' && c.pinned !== 'right');
-    return [...pinnedLeft, ...normal, ...pinnedRight];
-  });
+  orderedColumns = computed(() =>
+    orderGridColumns(this.columns(), this.columnOrder(), this.hiddenColumns(), this.columnPinnedOverrides())
+  );
 
   hasPinnedColumns = computed(() => this.orderedColumns().some(c => c.pinned === 'left' || c.pinned === 'right'));
 
@@ -2464,136 +699,32 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     return pinned.length > 0 ? pinned[0].field : null;
   });
 
-  columnRightOffsets = computed(() => {
-    const offsets: Record<string, number> = {};
-    let currentOffset = 0;
+  columnRightOffsets = computed(() =>
+    computeRightColumnOffsets(this.orderedColumns(), this.columnWidths(), this.editable())
+  );
 
-    if (this.editable()) {
-      offsets['__actions'] = currentOffset;
-      currentOffset += 120;
-    }
-
-    const cols = this.orderedColumns();
-    for (let i = cols.length - 1; i >= 0; i--) {
-      const col = cols[i];
-      if (col.pinned === 'right') {
-        offsets[col.field] = currentOffset;
-        currentOffset += this.getColumnWidth(col) ?? 120;
-      }
-    }
-    return offsets;
-  });
-
-  columnOffsets = computed(() => {
-    const offsets: Record<string, number> = {};
-    let currentOffset = 0;
-
-    if (this.rowReorderable()) {
-      currentOffset += 44;
-    }
-    if (this.showDetailToggle()) {
-      currentOffset += 44;
-    }
-    if (this.selectable()) {
-      currentOffset += 44;
-    }
-
-    const cols = this.orderedColumns();
-    for (const col of cols) {
-      if (col.pinned === 'left') {
-        offsets[col.field] = currentOffset;
-        currentOffset += this.getColumnWidth(col) ?? 120;
-      }
-    }
-    return offsets;
-  });
+  columnOffsets = computed(() =>
+    computeLeftColumnOffsets(this.orderedColumns(), this.columnWidths(), {
+      rowReorderable: this.rowReorderable(),
+      showDetailToggle: this.showDetailToggle(),
+      selectable: this.selectable(),
+    })
+  );
 
   hasColumnCategories = computed(() => {
     return this.orderedColumns().some(c => !!c.category);
   });
 
-  headerRows = computed(() => {
-    const cols = this.displayedColumns();
-    const hasCat = this.hasColumnCategories();
-    if (!hasCat) {
-      return {
-        row1: cols.map(c => ({
-          title: c.title,
-          column: c,
-          colSpan: 1,
-          rowSpan: 1,
-          isCategory: false,
-          field: c.field,
-          pinned: c.pinned,
-          leftOffset: c.pinned === 'left' ? this.columnOffsets()[c.field] : null,
-          rightOffset: c.pinned === 'right' ? this.columnRightOffsets()[c.field] : null,
-          isPinnedLast: c.pinned === 'left' && this.lastPinnedColumnField() === c.field,
-          isPinnedFirst: c.pinned === 'right' && this.firstPinnedRightColumnField() === c.field,
-        })),
-        row2: [] as any[],
-      };
-    }
-
-    const row1: any[] = [];
-    const row2: any[] = [];
-
-    let i = 0;
-    while (i < cols.length) {
-      const col = cols[i];
-      if (!col.category) {
-        row1.push({
-          title: col.title,
-          column: col,
-          colSpan: 1,
-          rowSpan: 2,
-          isCategory: false,
-          field: col.field,
-          pinned: col.pinned,
-          leftOffset: col.pinned === 'left' ? this.columnOffsets()[col.field] : null,
-          rightOffset: col.pinned === 'right' ? this.columnRightOffsets()[col.field] : null,
-          isPinnedLast: col.pinned === 'left' && this.lastPinnedColumnField() === col.field,
-          isPinnedFirst: col.pinned === 'right' && this.firstPinnedRightColumnField() === col.field,
-        });
-        i++;
-      } else {
-        const cat = col.category;
-        const startIdx = i;
-        while (i < cols.length && cols[i].category === cat && cols[i].pinned === col.pinned) {
-          const currentCol = cols[i];
-          row2.push({
-            title: currentCol.title,
-            column: currentCol,
-            colSpan: 1,
-            rowSpan: 1,
-            isCategory: false,
-            field: currentCol.field,
-            pinned: currentCol.pinned,
-            leftOffset: currentCol.pinned === 'left' ? this.columnOffsets()[currentCol.field] : null,
-            rightOffset: currentCol.pinned === 'right' ? this.columnRightOffsets()[currentCol.field] : null,
-            isPinnedLast: currentCol.pinned === 'left' && this.lastPinnedColumnField() === currentCol.field,
-            isPinnedFirst: currentCol.pinned === 'right' && this.firstPinnedRightColumnField() === currentCol.field,
-          });
-          i++;
-        }
-        const groupCount = i - startIdx;
-        const lastColInGroup = cols[i - 1];
-        row1.push({
-          title: cat,
-          colSpan: groupCount,
-          rowSpan: 1,
-          isCategory: true,
-          pinned: col.pinned,
-          leftOffset: col.pinned === 'left' ? this.columnOffsets()[col.field] : null,
-          rightOffset: col.pinned === 'right' ? this.columnRightOffsets()[lastColInGroup.field] : null,
-          isPinnedLast: col.pinned === 'left' && this.lastPinnedColumnField() === lastColInGroup.field,
-          isPinnedFirst: col.pinned === 'right' && this.firstPinnedRightColumnField() === col.field,
-          field: `__cat_${cat}_${startIdx}`,
-        });
-      }
-    }
-
-    return { row1, row2 };
-  });
+  headerRows = computed(() =>
+    buildGridHeaderRows(
+      this.displayedColumns(),
+      this.hasColumnCategories(),
+      this.columnOffsets(),
+      this.columnRightOffsets(),
+      this.lastPinnedColumnField(),
+      this.firstPinnedRightColumnField()
+    )
+  );
 
   hasFilterableColumns = computed(() => this.columns().some(column => column.filterable));
   isAnyServerMode = computed(
@@ -2611,43 +742,14 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (this.filterMode() !== 'client') {
       return this.data();
     }
-
-    let rows = this.data() as T[];
-    for (const filter of this.activeFilters()) {
-      if (filter.operator === 'in') {
-        const selected = filter.selectedValues ?? [];
-        rows = rows.filter(row => {
-          const value = (row as Record<string, unknown>)[filter.field];
-          const displayValue = value === '' || value === null || value === undefined ? '(Blank)' : String(value);
-          return selected.includes(displayValue);
-        });
-      } else {
-        if (!filter.value) {
-          continue;
-        }
-        const query = filter.value.toLowerCase();
-        const operator = filter.operator ?? 'contains';
-        rows = rows.filter(row => {
-          const cellVal = String((row as Record<string, unknown>)[filter.field] ?? '').toLowerCase();
-          if (operator === 'eq') return cellVal === query;
-          if (operator === 'startsWith') return cellVal.startsWith(query);
-          if (operator === 'endsWith') return cellVal.endsWith(query);
-          return cellVal.includes(query); // contains
-        });
-      }
-    }
-    rows = applyFilterExpression(rows as (T & Record<string, unknown>)[], this.internalFilterExpression()) as T[];
-    const searchVal = this.searchText().trim().toLowerCase();
-    if (searchVal) {
-      const cols = this.orderedColumns();
-      rows = rows.filter(row => {
-        return cols.some(col => {
-          const cellVal = String((row as Record<string, unknown>)[col.field] ?? '').toLowerCase();
-          return cellVal.includes(searchVal);
-        });
-      });
-    }
-    return rows;
+    return filterClientGridRows(
+      this.data() as T[],
+      this.activeFilters(),
+      this.internalFilterExpression(),
+      this.searchText(),
+      this.orderedColumns(),
+      (row, field) => this.getCellValue(row, field)
+    );
   });
 
   private clientSortedData = computed(() => {
@@ -2655,53 +757,21 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (this.sortMode() !== 'client') {
       return rows;
     }
-
-    const activeSorts = this.sortStates();
-    if (activeSorts.length === 0) {
-      return rows;
-    }
-
-    return [...rows].sort((left, right) => {
-      for (const state of activeSorts) {
-        const leftValue = (left as Record<string, unknown>)[state.field];
-        const rightValue = (right as Record<string, unknown>)[state.field];
-        const compared = this.compareValues(leftValue, rightValue);
-        if (compared !== 0) {
-          return state.dir === 'asc' ? compared : -compared;
-        }
-      }
-      return 0;
-    });
+    return sortClientGridRows(
+      rows,
+      this.sortStates(),
+      (row, field) => this.getCellValue(row, field),
+      (left, right) => this.compareValues(left, right)
+    );
   });
 
   private baseFlatData = computed(() => {
     return this.clientSortedData();
   });
 
-  private treeView = computed(() => {
-    const config = this.treeData();
-    const roots = this.clientSortedData();
-    const levels = new Map<string, number>();
-    if (!config) return { rows: roots, levels };
-
-    const rows: T[] = [];
-    const overrides = this.treeExpansionOverrides();
-    const visit = (items: T[], level: number): void => {
-      for (const row of items) {
-        const key = this.keyOf(row);
-        const record = row as Record<string, unknown>;
-        const children = record[config.childrenField];
-        levels.set(key, level);
-        rows.push(row);
-        if (Array.isArray(children) && children.length > 0) {
-          const expanded = overrides.get(key) ?? config.expandedByDefault ?? false;
-          if (expanded) visit(children as T[], level + 1);
-        }
-      }
-    };
-    visit(roots, 0);
-    return { rows, levels };
-  });
+  private treeView = computed(() =>
+    flattenTreeGridRows(this.clientSortedData(), this.treeData(), this.treeExpansionOverrides(), row => this.keyOf(row))
+  );
 
   totalItems = computed(() => {
     if (this.pagingMode() === 'server') {
@@ -2748,26 +818,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         ? this.data()
         : this.paginateRows(this.treeData() ? this.treeView().rows : this.baseFlatData());
 
-    const map = new Map<string, GridGroupResult<T>>();
-    for (const row of source) {
-      const value = (row as Record<string, unknown>)[group.field];
-      const key = String(value ?? '(empty)');
-      const existing = map.get(key);
-      if (existing) {
-        existing.items.push(row);
-        existing.count += 1;
-      } else {
-        map.set(key, { key, value, field: group.field, count: 1, items: [row] });
-      }
-    }
-
-    const groups = Array.from(map.values());
-    groups.sort((a, b) => {
-      const compared = this.compareValues(a.value, b.value);
-      return (group.dir ?? 'asc') === 'asc' ? compared : -compared;
-    });
-
-    return groups;
+    return groupClientGridRows(source, group, (left, right) => this.compareValues(left, right));
   });
 
   allSelected = computed(() => {
@@ -2888,29 +939,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   onContextMenuKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closeContextMenu();
-      return;
-    }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-    const menu = event.currentTarget as HTMLElement;
-    const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('.menu-item:not(:disabled)'));
-    if (items.length === 0) return;
-
-    const currentIndex = items.indexOf(menu.ownerDocument.activeElement as HTMLButtonElement);
-    const nextIndex =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? items.length - 1
-          : event.key === 'ArrowDown'
-            ? (currentIndex + 1) % items.length
-            : currentIndex <= 0
-              ? items.length - 1
-              : currentIndex - 1;
-    event.preventDefault();
-    items[nextIndex].focus();
+    handleContextMenuKeyNavigation(event, () => this.closeContextMenu());
   }
 
   isColumnPinned(field: string | null): boolean {
@@ -3067,18 +1096,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   moveColumn(field: string, direction: -1 | 1): void {
-    const order = this.fullColumnOrder();
-    const index = order.indexOf(field);
-    const nextIndex = index + direction;
-    if (index < 0 || nextIndex < 0 || nextIndex >= order.length) return;
-
-    [order[index], order[nextIndex]] = [order[nextIndex], order[index]];
-    this.columnOrder.set(order);
-    const columnsByField = new Map(this.columns().map(column => [column.field, column]));
-    const reorderedColumns = order
-      .map(columnField => columnsByField.get(columnField))
-      .filter((column): column is GridColumnDef<T> => column !== undefined);
-    this.columnReorder.emit({ columns: reorderedColumns });
+    const moved = moveColumnInList(this.columns(), this.columnOrder(), field, direction);
+    if (!moved) return;
+    this.columnOrder.set(moved.order);
+    this.columnReorder.emit({ columns: moved.reorderedColumns });
   }
 
   private fullColumnOrder(): string[] {
@@ -3251,6 +1272,17 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       ...widths,
       [col.field]: computedWidth,
     }));
+  }
+
+  /** Resize all visible columns proportionally to fit within the available grid width. */
+  sizeColumnsToFit(targetWidth?: number): void {
+    const cols = this.orderedColumns();
+    if (cols.length === 0) return;
+
+    const fixedUtilityWidth =
+      (this.rowReorderable() ? 44 : 0) + (this.showDetailToggle() ? 44 : 0) + (this.selectable() ? 44 : 0);
+    const available = (targetWidth ?? this.viewportWidth()) - fixedUtilityWidth;
+    this.columnWidths.set(computeFitColumnWidths(cols, this.columnWidths(), available));
   }
 
   getColumnPinnedState(field: string): 'left' | 'right' | null {
@@ -3464,7 +1496,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     }
   }
 
-  onGroupingPanelDragLeave(event: DragEvent): void {
+  onGroupingPanelDragLeave(_event: DragEvent): void {
     this.isGroupingPanelDragOver.set(false);
   }
 
@@ -3621,37 +1653,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getRowTranslation(index: number): string {
-    const draggingIdx = this.draggingRowIndex();
-    const dragOverIdx = this.dragOverRowIndex();
-
-    if (draggingIdx === null || dragOverIdx === null || draggingIdx === dragOverIdx) {
-      return '';
-    }
-
-    // Disable sliding transforms in grouped mode as group segments render hierarchically.
-    if (this.groupedRows().length > 0) {
-      return '';
-    }
-
-    const rowHeight = 49;
-
-    if (draggingIdx < dragOverIdx) {
-      if (index > draggingIdx && index <= dragOverIdx) {
-        return `translateY(-${rowHeight}px)`;
-      }
-      if (index === draggingIdx) {
-        return `translateY(${(dragOverIdx - draggingIdx) * rowHeight}px)`;
-      }
-    } else if (draggingIdx > dragOverIdx) {
-      if (index >= dragOverIdx && index < draggingIdx) {
-        return `translateY(${rowHeight}px)`;
-      }
-      if (index === draggingIdx) {
-        return `translateY(-${(draggingIdx - dragOverIdx) * rowHeight}px)`;
-      }
-    }
-
-    return '';
+    return computeRowDragTransform(
+      index,
+      this.draggingRowIndex(),
+      this.dragOverRowIndex(),
+      this.groupedRows().length > 0
+    );
   }
 
   getSortIndex(col: GridColumnDef<T>): number {
@@ -3918,6 +1925,10 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getCellValue(row: T, field: string): unknown {
+    const col = this.columns().find(c => c.field === field);
+    if (col?.valueGetter) {
+      return col.valueGetter(row) ?? '';
+    }
     return (row as Record<string, unknown>)[field] ?? '';
   }
 
@@ -4046,150 +2057,21 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   @HostListener('keydown', ['$event'])
   handleKeyDown(event: KeyboardEvent): void {
     if (!this.keyboardNavigation()) return;
-
-    const target = event.target instanceof HTMLElement ? event.target : this.elementRef.nativeElement;
-    const grid = this.elementRef.nativeElement as HTMLElement;
-    const editInput = target.closest('.grid-edit-input');
-    if (target !== grid && !target.closest('.grid-td') && !editInput) return;
-    if (target.closest('button, input, select, textarea, [contenteditable="true"]') && !editInput) return;
-
-    const key = event.key;
-    const focused = this.focusedCell();
-    if (!focused) {
-      if (target === grid && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(key)) {
-        const rows = this.flatRenderedRows();
-        const cols = this.orderedColumns();
-        if (rows.length > 0 && cols.length > 0) {
-          this.focusCell(rows[0], cols[0].field);
-          event.preventDefault();
-        }
-      }
-      return;
-    }
-
-    const rows = this.flatRenderedRows();
-    const cols = this.orderedColumns();
-    const rowIndex = rows.indexOf(focused.row);
-    const colIndex = cols.findIndex(c => c.field === focused.colField);
-
-    if (rowIndex === -1 || colIndex === -1) return;
-    const isRtl = this.elementRef.nativeElement.closest('[dir="rtl"]') !== null;
-
-    if (this.focusedCellEditActive()) {
-      if (key === 'Enter') {
-        this.saveEdit(focused.row, rowIndex);
-        this.focusedCellEditActive.set(false);
-        if (rowIndex < rows.length - 1) {
-          this.focusCell(rows[rowIndex + 1], focused.colField);
-        }
-        event.preventDefault();
-      } else if (key === 'Escape') {
-        this.cancelEdit();
-        this.focusedCellEditActive.set(false);
-        this.focusCell(focused.row, focused.colField);
-        event.preventDefault();
-      }
-      return;
-    }
-
-    switch (key) {
-      case 'ArrowUp':
-        if (rowIndex > 0) {
-          this.focusCell(rows[rowIndex - 1], focused.colField, event.shiftKey);
-          event.preventDefault();
-        }
-        break;
-      case 'ArrowDown':
-        if (rowIndex < rows.length - 1) {
-          this.focusCell(rows[rowIndex + 1], focused.colField, event.shiftKey);
-          event.preventDefault();
-        }
-        break;
-      case 'ArrowLeft': {
-        const nextColIndex = isRtl ? colIndex + 1 : colIndex - 1;
-        if (nextColIndex >= 0 && nextColIndex < cols.length) {
-          this.focusCell(focused.row, cols[nextColIndex].field, event.shiftKey);
-          event.preventDefault();
-        }
-        break;
-      }
-      case 'ArrowRight': {
-        const nextColIndex = isRtl ? colIndex - 1 : colIndex + 1;
-        if (nextColIndex >= 0 && nextColIndex < cols.length) {
-          this.focusCell(focused.row, cols[nextColIndex].field, event.shiftKey);
-          event.preventDefault();
-        }
-        break;
-      }
-      case 'Home':
-      case 'End': {
-        const toEnd = key === 'End';
-        const nextRowIndex = event.ctrlKey || event.metaKey ? (toEnd ? rows.length - 1 : 0) : rowIndex;
-        const nextColIndex = toEnd ? cols.length - 1 : 0;
-        this.focusCell(rows[nextRowIndex], cols[nextColIndex].field);
-        event.preventDefault();
-        break;
-      }
-      case 'Tab': {
-        const nextRowIndex = event.shiftKey
-          ? colIndex === 0
-            ? rowIndex - 1
-            : rowIndex
-          : colIndex === cols.length - 1
-            ? rowIndex + 1
-            : rowIndex;
-        const nextColIndex = event.shiftKey
-          ? colIndex === 0
-            ? cols.length - 1
-            : colIndex - 1
-          : colIndex === cols.length - 1
-            ? 0
-            : colIndex + 1;
-        if (nextRowIndex >= 0 && nextRowIndex < rows.length) {
-          this.focusCell(rows[nextRowIndex], cols[nextColIndex].field);
-          event.preventDefault();
-        } else {
-          this.focusedCell.set(null);
-        }
-        break;
-      }
-      case 'Enter': {
-        const col = cols[colIndex];
-        if (this.editable() && col.editable) {
-          this.beginEdit(focused.row, rowIndex);
-          this.focusedCellEditActive.set(true);
-          setTimeout(() => {
-            const inputEl = grid.querySelector('.grid-edit-input') as HTMLInputElement | null;
-            inputEl?.focus();
-          }, 0);
-          event.preventDefault();
-        }
-        break;
-      }
-      case 'Escape':
-        this.focusedCell.set(null);
-        grid.focus();
-        event.preventDefault();
-        break;
-      default:
-        if (key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
-          const currentCol = cols[colIndex];
-          if (this.editable() && currentCol.editable) {
-            this.beginEdit(focused.row, rowIndex);
-            this.focusedCellEditActive.set(true);
-            this.updateDraft(focused.colField, key);
-            setTimeout(() => {
-              const inputEl = grid.querySelector('.grid-edit-input') as HTMLInputElement | null;
-              if (inputEl) {
-                inputEl.focus();
-                inputEl.value = key;
-              }
-            }, 0);
-            event.preventDefault();
-          }
-        }
-        break;
-    }
+    handleGridCellKeyDown(event, {
+      grid: this.elementRef.nativeElement as HTMLElement,
+      focusedCell: this.focusedCell(),
+      focusedCellEditActive: this.focusedCellEditActive(),
+      editable: this.editable(),
+      rows: this.flatRenderedRows(),
+      cols: this.orderedColumns(),
+      focusCell: (row, colField, extendSelection) => this.focusCell(row, colField, extendSelection),
+      clearFocusedCell: () => this.focusedCell.set(null),
+      setEditActive: active => this.focusedCellEditActive.set(active),
+      beginEdit: (row, rowIndex) => this.beginEdit(row, rowIndex),
+      saveEdit: (row, rowIndex) => this.saveEdit(row, rowIndex),
+      cancelEdit: () => this.cancelEdit(),
+      updateDraft: (field, value) => this.updateDraft(field, value),
+    });
   }
 
   private focusCell(row: T, colField: string, extendSelection = false): void {
@@ -4213,29 +2095,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   getCellRowSpan(row: T, colField: string, rowIndex: number, groupItems?: T[]): number {
     const col = this.columns().find(c => c.field === colField);
-    if (!col || !col.mergeRows) {
-      return 1;
-    }
-
+    if (!col || !col.mergeRows) return 1;
     const items = groupItems ? groupItems : this.flatRenderedRows();
-    const currentValue = this.getCellValue(row, colField);
-
-    if (rowIndex > 0) {
-      const prevValue = this.getCellValue(items[rowIndex - 1], colField);
-      if (prevValue === currentValue) {
-        return 0;
-      }
-    }
-
-    let span = 1;
-    for (let i = rowIndex + 1; i < items.length; i++) {
-      if (this.getCellValue(items[i], colField) === currentValue) {
-        span++;
-      } else {
-        break;
-      }
-    }
-    return span;
+    return computeColumnRowSpan(items, rowIndex, item => this.getCellValue(item, colField));
   }
 
   isGroupAllSelected(group: GridGroupResult<T>): boolean {

@@ -1,8 +1,9 @@
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'ngx-splitter',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-splitter" [class.splitter-vertical]="orientation() === 'vertical'" [style]="hostStyle()">
       <div class="split-pane split-pane-first" style="flex: 0 0 auto" [style.flexBasis]="firstSize()">
@@ -16,21 +17,57 @@ import { Component, effect, input, output, signal } from '@angular/core';
       </div>
     </div>
   `,
-  styles: [`
-    :host { display: flex; flex: 1 1 auto; min-height: 0; }
-    .ngx-splitter { display: flex; flex: 1; overflow: hidden; }
-    .ngx-splitter.splitter-vertical { flex-direction: column; }
-    .split-pane { overflow: auto; min-width: 0; min-height: 0; }
-    .split-divider {
-      flex: 0 0 5px; background: var(--ngx-splitter-divider, #dee2e6);
-      cursor: col-resize; display: flex; align-items: center; justify-content: center;
-      transition: background 0.1s; position: relative;
-    }
-    .splitter-vertical .split-divider { cursor: row-resize; height: 5px; flex: 0 0 5px; }
-    .split-divider:hover, .split-divider.dragging { background: var(--ngx-splitter-divider-hover, #1a73e8); }
-    .split-divider-grip { width: 3px; height: 20px; background: rgba(255,255,255,0.5); border-radius: 2px; }
-    .splitter-vertical .split-divider-grip { width: 20px; height: 3px; }
-  `]
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .ngx-splitter {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+      .ngx-splitter.splitter-vertical {
+        flex-direction: column;
+      }
+      .split-pane {
+        overflow: auto;
+        min-width: 0;
+        min-height: 0;
+      }
+      .split-divider {
+        flex: 0 0 5px;
+        background: var(--ngx-splitter-divider, #dee2e6);
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.1s;
+        position: relative;
+      }
+      .splitter-vertical .split-divider {
+        cursor: row-resize;
+        height: 5px;
+        flex: 0 0 5px;
+      }
+      .split-divider:hover,
+      .split-divider.dragging {
+        background: var(--ngx-splitter-divider-hover, #1a73e8);
+      }
+      .split-divider-grip {
+        width: 3px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 2px;
+      }
+      .splitter-vertical .split-divider-grip {
+        width: 20px;
+        height: 3px;
+      }
+    `,
+  ],
 })
 export class SplitterComponent {
   orientation = input<'horizontal' | 'vertical'>('horizontal');
@@ -55,7 +92,11 @@ export class SplitterComponent {
     });
   }
 
-  hostStyle() { return this.orientation() === 'horizontal' ? 'width:100%;height:100%' : 'width:100%;height:100%;flex-direction:column'; }
+  hostStyle() {
+    return this.orientation() === 'horizontal'
+      ? 'width:100%;height:100%'
+      : 'width:100%;height:100%;flex-direction:column';
+  }
 
   startDrag(e: MouseEvent): void {
     e.preventDefault();
@@ -78,7 +119,11 @@ export class SplitterComponent {
       this.firstSize.set(nextSize);
       this.sizeChange.emit(nextSize);
     };
-    const up = () => { this.dragging.set(false); document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    const up = () => {
+      this.dragging.set(false);
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
     document.addEventListener('mousemove', move);
     document.addEventListener('mouseup', up);
   }
@@ -98,8 +143,6 @@ export class SplitterComponent {
   }
 
   private toPixels(value: string, containerSize: number): number {
-    return value.endsWith('%')
-      ? (parseFloat(value) / 100) * containerSize
-      : parseFloat(value);
+    return value.endsWith('%') ? (parseFloat(value) / 100) * containerSize : parseFloat(value);
   }
 }

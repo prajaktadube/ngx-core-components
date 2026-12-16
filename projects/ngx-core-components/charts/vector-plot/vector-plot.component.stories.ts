@@ -16,34 +16,34 @@ export const VortexField = {
       { x: 0, y: 2, vx: -1, vy: 1 },
       { x: 1, y: 2, vx: 0, vy: 1 },
       { x: 2, y: 2, vx: 1, vy: 1 },
-      
+
       { x: -2, y: 1, vx: -1, vy: -1 },
       { x: -1, y: 1, vx: -0.5, vy: -0.5 },
       { x: 0, y: 1, vx: -0.5, vy: 0.5 },
       { x: 1, y: 1, vx: 0.5, vy: 0.5 },
       { x: 2, y: 1, vx: 1, vy: 1 },
-      
+
       { x: -2, y: 0, vx: 0, vy: -1 },
       { x: -1, y: 0, vx: 0, vy: -0.5 },
       { x: 0, y: 0, vx: 0, vy: 0 },
       { x: 1, y: 0, vx: 0, vy: 0.5 },
       { x: 2, y: 0, vx: 0, vy: 1 },
-      
+
       { x: -2, y: -1, vx: 1, vy: -1 },
       { x: -1, y: -1, vx: 0.5, vy: -0.5 },
       { x: 0, y: -1, vx: 0.5, vy: 0.5 },
       { x: 1, y: -1, vx: 0.5, vy: -0.5 },
       { x: 2, y: -1, vx: 1, vy: -1 },
-      
+
       { x: -2, y: -2, vx: 1, vy: -1 },
       { x: -1, y: -2, vx: 1, vy: 0 },
       { x: 0, y: -2, vx: 1, vy: 1 },
       { x: 1, y: -2, vx: 0, vy: 1 },
-      { x: 2, y: -2, vx: -1, vy: 1 }
+      { x: 2, y: -2, vx: -1, vy: 1 },
     ],
     height: 360,
     showGrid: true,
-    showExport: true
+    showExport: true,
   },
 };
 

@@ -5,13 +5,13 @@ export interface DashboardItem {
   col: number;
   rowSpan: number;
   colSpan: number;
-  
+
   // Controls
   draggable?: boolean;
   resizable?: boolean;
   maximized?: boolean;
   collapsed?: boolean;
-  
+
   // Meta data
   category?: string;
   description?: string;

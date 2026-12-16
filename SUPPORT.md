@@ -31,12 +31,12 @@ The CI compatibility matrix additionally sets `ANGULAR_MAJOR=20` and
 
 ## Platform and accessibility status
 
-| Capability                | Status                                   |
-| ------------------------- | ---------------------------------------- |
-| Server-side rendering     | Not assessed as a library-wide guarantee |
-| Hydration                 | Not assessed                             |
-| Zoneless Angular          | Not assessed                             |
-| Accessibility conformance | Not audited for WCAG conformance         |
+| Capability                | Status                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| Server-side rendering     | Verified module evaluation and server-side DI (`PLATFORM_ID = 'server'`) across all 15 FESM2022 bundles with zero browser globals (`npm run ssr:check`); full HTML rendering (`renderApplication`) depends on host SSR setup |
+| Hydration                 | Not assessed                                                                             |
+| Zoneless Angular          | Smoke-tested with `provideExperimentalZonelessChangeDetection()` (`zoneless-smoke.spec.ts`) across representative interactive components, `DialogService`, and `NgxThemeService` |
+| Accessibility conformance | Not audited for WCAG conformance                                                         |
 
 Individual components include keyboard, labeling, and assistive-technology
 behavior, but support varies by component. Consult each component's demo and

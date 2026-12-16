@@ -6,9 +6,7 @@ import {
   signal,
   ElementRef,
   viewChild,
-  HostListener,
   inject,
-  DestroyRef,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
 import { ChartExportMenuComponent } from '../shared/chart-export-menu.component';
@@ -291,8 +289,6 @@ export class PieChartComponent {
   cy = computed(() => this.svgSize() / 2);
   radius = computed(() => this.svgSize() / 2 - 10);
   holeR = computed(() => this.radius() * this.donutHoleSize());
-
-  constructor() {}
 
   centerValue = computed(() => {
     const override = this.centerValueOverride();

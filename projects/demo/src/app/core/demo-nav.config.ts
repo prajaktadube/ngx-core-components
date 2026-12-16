@@ -60,8 +60,8 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         path: '/inputs',
         label: 'Form Inputs',
         icon: '📝',
-        desc: 'Textbox, dropdown, slider, picker controls',
-        keywords: 'forms input textbox dropdown slider date rating',
+        desc: 'Textbox, dropdown, currency, phone, inline edit, picker controls',
+        keywords: 'forms input textbox dropdown slider date rating currency phone inline edit',
         featured: true,
       },
       {
@@ -114,8 +114,8 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         path: '/navigation',
         label: 'Navigation Menus',
         icon: '🧭',
-        desc: 'Menus and breadcrumb patterns',
-        keywords: 'navigation menu breadcrumb',
+        desc: 'App shell, menus, paginator, command palette, and breadcrumbs',
+        keywords: 'navigation menu breadcrumb app shell paginator command palette context menu',
       },
       {
         path: '/back-to-top',
@@ -777,8 +777,8 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         path: '/feedback',
         label: 'Feedback & Progress',
         icon: '📣',
-        desc: 'Badge, notifications, progress, skeleton',
-        keywords: 'feedback notification progress badge skeleton',
+        desc: 'Badge, notifications, progress, skeleton, copy button, loading overlay',
+        keywords: 'feedback notification progress badge skeleton copy button loading overlay tour alert',
       },
       {
         path: '/avatars',

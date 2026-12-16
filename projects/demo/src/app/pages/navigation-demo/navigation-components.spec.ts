@@ -2,22 +2,20 @@ import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testin
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import {
-  BreadcrumbComponent, BreadcrumbItem,
-  MenuComponent, MenuItem,
-  CommandPaletteComponent, CommandItem,
-  ContextMenuComponent, ContextMenuItem,
-  BackToTopComponent
+  BreadcrumbComponent,
+  BreadcrumbItem,
+  MenuComponent,
+  MenuItem,
+  CommandPaletteComponent,
+  CommandItem,
+  ContextMenuComponent,
+  ContextMenuItem,
+  BackToTopComponent,
 } from 'ngx-core-components/navigation';
 
 @Component({
   standalone: true,
-  imports: [
-    BreadcrumbComponent,
-    MenuComponent,
-    CommandPaletteComponent,
-    ContextMenuComponent,
-    BackToTopComponent
-  ],
+  imports: [BreadcrumbComponent, MenuComponent, CommandPaletteComponent, ContextMenuComponent, BackToTopComponent],
   template: `
     <!-- Breadcrumb -->
     <ngx-breadcrumb
@@ -38,11 +36,7 @@ import {
     />
 
     <!-- Command Palette -->
-    <ngx-command-palette
-      #palette
-      [commands]="commands()"
-      (commandSelected)="onCommandSelected($event)"
-    />
+    <ngx-command-palette #palette [commands]="commands()" (commandSelected)="onCommandSelected($event)" />
 
     <!-- Context Menu -->
     <ngx-context-menu
@@ -58,15 +52,9 @@ import {
     <!-- Back to Top inside a custom scroll target -->
     <div id="scroll-target" style="height: 200px; overflow-y: scroll;">
       <div style="height: 1000px;">Scrolling Content</div>
-      <ngx-back-to-top
-        #btt
-        target="#scroll-target"
-        [threshold]="100"
-        [showProgress]="true"
-        [theme]="bttTheme()"
-      />
+      <ngx-back-to-top #btt target="#scroll-target" [threshold]="100" [showProgress]="true" [theme]="bttTheme()" />
     </div>
-  `
+  `,
 })
 class TestNavWrapperComponent {
   // Breadcrumb
@@ -74,45 +62,53 @@ class TestNavWrapperComponent {
     { label: 'Home', icon: '🏠' },
     { label: 'Components' },
     { label: 'Navigation' },
-    { label: 'Breadcrumb' }
+    { label: 'Breadcrumb' },
   ]);
   maxVisible = signal<number>(0);
   separator = signal<string>('/');
   lastBreadcrumbClicked: BreadcrumbItem | null = null;
-  onItemClick(item: BreadcrumbItem) { this.lastBreadcrumbClicked = item; }
+  onItemClick(item: BreadcrumbItem) {
+    this.lastBreadcrumbClicked = item;
+  }
 
   // Menu
   menuItems = signal<MenuItem[]>([
     { label: 'Dashboard', icon: '📊' },
     { label: 'Users', icon: '👥', children: [{ label: 'All Users' }, { label: 'Roles' }] },
-    { label: 'Settings', icon: '⚙️' }
+    { label: 'Settings', icon: '⚙️' },
   ]);
   menuOrientation = signal<'horizontal' | 'vertical'>('horizontal');
   activeMenuItem = signal<string>('Dashboard');
   lastMenuClicked: MenuItem | null = null;
-  onMenuItemClick(item: MenuItem) { this.lastMenuClicked = item; }
+  onMenuItemClick(item: MenuItem) {
+    this.lastMenuClicked = item;
+  }
 
   // Command Palette
   commands = signal<CommandItem[]>([
     { id: '1', label: 'Command One', category: 'Navigation' },
     { id: '2', label: 'Command Two', category: 'Preferences' },
-    { id: '3', label: 'Reset Dashboard', category: 'Actions' }
+    { id: '3', label: 'Reset Dashboard', category: 'Actions' },
   ]);
   lastCommandSelected: CommandItem | null = null;
-  onCommandSelected(cmd: CommandItem) { this.lastCommandSelected = cmd; }
+  onCommandSelected(cmd: CommandItem) {
+    this.lastCommandSelected = cmd;
+  }
 
   // Context Menu
   ctxItems = signal<ContextMenuItem[]>([
     { id: 'cut', label: 'Cut', icon: '✂️' },
     { id: 'copy', label: 'Copy', icon: '📋' },
     { id: 'sep', label: '', separator: true },
-    { id: 'delete', label: 'Delete', danger: true }
+    { id: 'delete', label: 'Delete', danger: true },
   ]);
   ctxOpen = signal<boolean>(false);
   ctxX = signal<number>(50);
   ctxY = signal<number>(100);
   lastContextSelected: ContextMenuItem | null = null;
-  onContextItemSelected(item: ContextMenuItem) { this.lastContextSelected = item; }
+  onContextItemSelected(item: ContextMenuItem) {
+    this.lastContextSelected = item;
+  }
 
   // Back to Top
   bttTheme = signal<'light' | 'dark'>('light');
@@ -124,7 +120,7 @@ describe('Navigation Components', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestNavWrapperComponent]
+      imports: [TestNavWrapperComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestNavWrapperComponent);
@@ -244,7 +240,8 @@ describe('Navigation Components', () => {
   // ==================== COMMAND PALETTE TESTS ====================
   describe('CommandPaletteComponent', () => {
     it('should open on toggle and support search query filtering', fakeAsync(() => {
-      const palette = fixture.debugElement.query(By.directive(CommandPaletteComponent)).componentInstance as CommandPaletteComponent;
+      const palette = fixture.debugElement.query(By.directive(CommandPaletteComponent))
+        .componentInstance as CommandPaletteComponent;
       expect(palette.isOpen()).toBeFalse();
 
       palette.toggleOpen();

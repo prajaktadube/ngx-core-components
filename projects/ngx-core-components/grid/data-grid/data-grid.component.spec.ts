@@ -458,4 +458,30 @@ describe('DataGridComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
+  it('supports calculated valueGetter columns and sizeColumnsToFit', () => {
+    fixture.componentRef.setInput('columns', [
+      { field: 'qty', title: 'Qty', sortable: true, width: 100 },
+      { field: 'price', title: 'Price', sortable: true, width: 100 },
+      {
+        field: 'total',
+        title: 'Total',
+        sortable: true,
+        width: 200,
+        valueGetter: (row: Record<string, unknown>) => Number(row['qty']) * Number(row['price']),
+      },
+    ]);
+    fixture.componentRef.setInput('data', [
+      { qty: 2, price: 30 },
+      { qty: 5, price: 20 },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.getCellValue(component.flatRenderedRows()[0], 'total')).toBe(60);
+    expect(component.getCellValue(component.flatRenderedRows()[1], 'total')).toBe(100);
+
+    component.sizeColumnsToFit(800);
+    const widths = component.columnWidths();
+    expect(widths['qty'] + widths['price'] + widths['total']).toBeCloseTo(800, -1);
+  });
 });

@@ -37,11 +37,15 @@ describe('ScatterPlotComponent', () => {
         { id: '1', label: 'A', value: 10, group: 'G1', x: 5, y: 10 },
         { id: '2', label: 'B', value: 20, group: 'G2', x: 15, y: 20 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     expect(component).toBeTruthy();
   });
 
@@ -53,59 +57,95 @@ describe('ScatterPlotComponent', () => {
         { id: '1', label: 'A', value: 10, group: 'G1', x: 5, y: 10 },
         { id: '2', label: 'B', value: 20, group: 'G2', x: 15, y: 20 },
       ]);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     try {
       fixture.detectChanges();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToJson();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToCsv();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToSvg();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).exportToPdf();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('json');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('csv');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('svg');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onExport('pdf');
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(0, 0, new MouseEvent('mousemove'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(0, new MouseEvent('click'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave(new MouseEvent('mousemove'));
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onMouseLeave();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onPointHover(0, 0, new MouseEvent('mousemove'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onPointHover(0, new MouseEvent('click'), {} as any);
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onPointHover(new MouseEvent('mousemove'));
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
     try {
       (component as any).onPointHover();
-    } catch (e) {}
+    } catch {
+      /* ignored */
+    }
 
     expect(component).toBeTruthy();
   });

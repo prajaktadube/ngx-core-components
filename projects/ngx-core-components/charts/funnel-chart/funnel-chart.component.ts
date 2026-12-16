@@ -519,10 +519,10 @@ export class FunnelChartComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
-    if (!source.match(/^<svg[^>]+xmlns\:xlink="http\:\/\/www\.w3\.org\/1999\/xlink"/)) {
+    if (!source.match(/^<svg[^>]+xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink"/)) {
       source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;
@@ -599,7 +599,7 @@ export class FunnelChartComponent {
     printWindow.document.close();
   }
 
-  onMouseMove(event: MouseEvent, index: number): void {
+  onMouseMove(event: MouseEvent, _index: number): void {
     const el = event.currentTarget as SVGElement;
     const parentRect = el.parentElement?.parentElement?.getBoundingClientRect();
     if (parentRect) {

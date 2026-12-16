@@ -18,11 +18,11 @@ export const Default = {
       { lat: 51.5007, lng: -0.1246, label: 'London Hub (Big Ben Area)' },
       { lat: 48.8584, lng: 2.2945, label: 'Paris Logistics Terminal (Eiffel Tower)' },
       { lat: 35.6762, lng: 139.6503, label: 'Tokyo HQ' },
-      { lat: -33.8568, lng: 151.2153, label: 'Sydney Support Center' }
+      { lat: -33.8568, lng: 151.2153, label: 'Sydney Support Center' },
     ],
     height: 450,
     theme: 'light',
-    showExport: true
+    showExport: true,
   },
 };
 
@@ -34,17 +34,17 @@ export const LondonZoomedIn = {
     markers: [
       { lat: 51.5007, lng: -0.1246, label: 'Big Ben Office' },
       { lat: 51.5033, lng: -0.1195, label: 'London Eye Hub' },
-      { lat: 51.5115, lng: -0.1160, label: 'Kings College Branch' }
+      { lat: 51.5115, lng: -0.116, label: 'Kings College Branch' },
     ],
     height: 450,
     theme: 'light',
-    showExport: true
-  }
+    showExport: true,
+  },
 };
 
 export const DarkMode = {
   args: {
     ...Default.args,
-    theme: 'dark'
-  }
+    theme: 'dark',
+  },
 };

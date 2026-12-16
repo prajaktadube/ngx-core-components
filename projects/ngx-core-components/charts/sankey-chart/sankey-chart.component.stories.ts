@@ -4,7 +4,6 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/SankeyChart',
   component: SankeyChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

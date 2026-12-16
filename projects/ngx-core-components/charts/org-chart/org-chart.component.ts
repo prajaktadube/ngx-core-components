@@ -52,92 +52,93 @@ interface RenderLink {
   template: `
     <div class="ngx-chart-container" #container>
       <div class="ngx-chart-header">
-        <ngx-chart-export-menu *ngIf="showExport()" (exportClicked)="onExport($event)" />
+        @if (showExport()) {
+          <ngx-chart-export-menu (exportClicked)="onExport($event)" />
+        }
       </div>
 
       <div class="scroll-container">
         <svg class="ngx-chart-svg" [attr.width]="svgWidth()" [attr.height]="svgHeight()">
           <g [attr.transform]="'translate(' + translateX() + ', ' + translateY() + ')'">
             <!-- Links -->
-            <path *ngFor="let link of links()" [attr.d]="link.path" class="org-link" />
+            @for (link of links(); track $index) {
+              <path [attr.d]="link.path" class="org-link" />
+            }
 
             <!-- Nodes -->
-            <g
-              *ngFor="let node of nodes()"
-              class="org-node"
-              [attr.transform]="'translate(' + node.x + ',' + node.y + ')'"
-            >
-              <!-- Card Background -->
-              <rect
-                [attr.x]="-nodeWidth() / 2"
-                [attr.y]="-nodeHeight() / 2"
-                [attr.width]="nodeWidth()"
-                [attr.height]="nodeHeight()"
-                rx="8"
-                class="org-card"
-                [ngxChartAccessibleMark]="accessibleNodeLabel(node)"
-                [ngxChartAccessibleMarkInteractive]="true"
-                (activated)="nodeClick.emit(node.data)"
-                (click)="nodeClick.emit(node.data)"
-              />
+            @for (node of nodes(); track $index) {
+              <g class="org-node" [attr.transform]="'translate(' + node.x + ',' + node.y + ')'">
+                <!-- Card Background -->
+                <rect
+                  [attr.x]="-nodeWidth() / 2"
+                  [attr.y]="-nodeHeight() / 2"
+                  [attr.width]="nodeWidth()"
+                  [attr.height]="nodeHeight()"
+                  rx="8"
+                  class="org-card"
+                  [ngxChartAccessibleMark]="accessibleNodeLabel(node)"
+                  [ngxChartAccessibleMarkInteractive]="true"
+                  (activated)="nodeClick.emit(node.data)"
+                  (click)="nodeClick.emit(node.data)"
+                />
 
-              <!-- Avatar -->
-              <image
-                *ngIf="node.data.avatarUrl"
-                [attr.href]="node.data.avatarUrl"
-                [attr.x]="-nodeWidth() / 2 + 10"
-                [attr.y]="-20"
-                width="40"
-                height="40"
-                clip-path="url(#avatar-clip)"
-              />
+                <!-- Avatar -->
+                @if (node.data.avatarUrl) {
+                  <image
+                    [attr.href]="node.data.avatarUrl"
+                    [attr.x]="-nodeWidth() / 2 + 10"
+                    [attr.y]="-20"
+                    width="40"
+                    height="40"
+                    clip-path="url(#avatar-clip)"
+                  />
+                }
 
-              <clipPath id="avatar-clip">
-                <circle [attr.cx]="-nodeWidth() / 2 + 30" cy="0" r="20" />
-              </clipPath>
+                <clipPath id="avatar-clip">
+                  <circle [attr.cx]="-nodeWidth() / 2 + 30" cy="0" r="20" />
+                </clipPath>
 
-              <!-- Circle fallback if no avatar -->
-              <circle
-                *ngIf="!node.data.avatarUrl"
-                [attr.cx]="-nodeWidth() / 2 + 30"
-                [attr.cy]="0"
-                r="16"
-                [attr.fill]="getColor(node.depth)"
-              />
+                <!-- Circle fallback if no avatar -->
+                @if (!node.data.avatarUrl) {
+                  <circle [attr.cx]="-nodeWidth() / 2 + 30" [attr.cy]="0" r="16" [attr.fill]="getColor(node.depth)" />
 
-              <text
-                *ngIf="!node.data.avatarUrl"
-                [attr.x]="-nodeWidth() / 2 + 30"
-                [attr.y]="4"
-                text-anchor="middle"
-                fill="#fff"
-                font-size="12"
-                font-weight="bold"
-              >
-                {{ node.data.name.charAt(0) }}
-              </text>
+                  <text
+                    [attr.x]="-nodeWidth() / 2 + 30"
+                    [attr.y]="4"
+                    text-anchor="middle"
+                    fill="#fff"
+                    font-size="12"
+                    font-weight="bold"
+                  >
+                    {{ node.data.name.charAt(0) }}
+                  </text>
+                }
 
-              <!-- Text Details -->
-              <text [attr.x]="-nodeWidth() / 2 + 60" [attr.y]="-6" class="org-name">{{ node.data.name }}</text>
-              <text [attr.x]="-nodeWidth() / 2 + 60" [attr.y]="12" class="org-title">{{ node.data.title || '' }}</text>
-
-              <!-- Expand/Collapse Handle -->
-              <g
-                *ngIf="node.hasChildren"
-                class="expand-handle"
-                [attr.transform]="getHandleTransform()"
-                [attr.aria-expanded]="node.expanded"
-                [ngxChartAccessibleMark]="toggleNodeLabel(node)"
-                [ngxChartAccessibleMarkInteractive]="true"
-                (activated)="toggleNodeFromKeyboard(node)"
-                (click)="toggleNode(node, $event)"
-              >
-                <circle cx="0" cy="0" r="10" fill="#fff" stroke="#ccc" />
-                <text x="0" y="4" text-anchor="middle" font-size="14" font-weight="bold" fill="#666">
-                  {{ node.expanded ? '-' : '+' }}
+                <!-- Text Details -->
+                <text [attr.x]="-nodeWidth() / 2 + 60" [attr.y]="-6" class="org-name">{{ node.data.name }}</text>
+                <text [attr.x]="-nodeWidth() / 2 + 60" [attr.y]="12" class="org-title">
+                  {{ node.data.title || '' }}
                 </text>
+
+                <!-- Expand/Collapse Handle -->
+                @if (node.hasChildren) {
+                  <g
+                    class="expand-handle"
+                    [attr.transform]="getHandleTransform()"
+                    [attr.aria-expanded]="node.expanded"
+                    [ngxChartAccessibleMark]="toggleNodeLabel(node)"
+                    [ngxChartAccessibleMarkInteractive]="true"
+                    (activated)="toggleNodeFromKeyboard(node)"
+                    (click)="toggleNode(node, $event)"
+                  >
+                    <circle cx="0" cy="0" r="10" fill="#fff" stroke="#ccc" />
+                    <text x="0" y="4" text-anchor="middle" font-size="14" font-weight="bold" fill="#666">
+                      {{ node.expanded ? '-' : '+' }}
+                    </text>
+                  </g>
+                }
               </g>
-            </g>
+            }
           </g>
         </svg>
       </div>
@@ -261,18 +262,15 @@ export class OrgChartComponent {
       onCleanup(() => ro.disconnect());
     });
 
-    effect(
-      () => {
-        const initExp = new Set<string>();
-        const traverse = (n: OrgNode) => {
-          if (n.expanded !== false) initExp.add(n.id);
-          n.children?.forEach(traverse);
-        };
-        traverse(this.rootNode());
-        this.expandedState.set(initExp);
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      const initExp = new Set<string>();
+      const traverse = (n: OrgNode) => {
+        if (n.expanded !== false) initExp.add(n.id);
+        n.children?.forEach(traverse);
+      };
+      traverse(this.rootNode());
+      this.expandedState.set(initExp);
+    });
   }
 
   getColor(depth: number): string {

@@ -6,7 +6,6 @@ import {
   signal,
   ElementRef,
   viewChild,
-  HostListener,
   inject,
 } from '@angular/core';
 import { ChartExportService } from '../shared/chart-export.service';
@@ -469,7 +468,7 @@ export class ScatterPlotComponent {
   }
 
   scaledPoints = computed(() => {
-    return this.data().map((pt, i) => {
+    return this.data().map(pt => {
       const cx = this.xPos(pt.x);
       const cy = this.yPos(pt.y);
       const r = pt.size ? Math.max(3, Math.min(20, pt.size)) : 6;

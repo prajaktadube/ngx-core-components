@@ -1,0 +1,996 @@
+<div
+  class="ngx-form-designer"
+  [class.dark-mode]="theme() === 'dark'"
+  tabindex="-1"
+  (keydown)="onDesignerKeydown($event)"
+>
+  <!-- Enterprise Toolbar -->
+  <header class="designer-header">
+    <div class="header-left">
+      <h3 class="designer-title">Visual Form Designer</h3>
+      <span class="field-count-badge">{{ designerFields().length }} fields</span>
+      @if (availableSteps().length > 1) {
+        <span class="step-count-badge">{{ availableSteps().length }} steps</span>
+      }
+    </div>
+
+    <div class="designer-header-actions">
+      <div class="toolbar-group">
+        <button type="button" class="header-action-btn" [disabled]="!canUndo()" (click)="undo()" title="Undo (Ctrl+Z)">
+          ↶ Undo
+        </button>
+        <button type="button" class="header-action-btn" [disabled]="!canRedo()" (click)="redo()" title="Redo (Ctrl+Y)">
+          ↷ Redo
+        </button>
+      </div>
+
+      <select
+        class="template-select"
+        aria-label="Load enterprise form template"
+        [ngModel]="selectedTemplateId()"
+        (ngModelChange)="applyTemplate($event)"
+      >
+        <option value="">Templates…</option>
+        @for (tpl of templates; track tpl.id) {
+          <option [value]="tpl.id">{{ tpl.name }}</option>
+        }
+      </select>
+
+      <button type="button" class="header-action-btn" (click)="snapshotsOpen.set(!snapshotsOpen())">
+        🕒 Snapshots ({{ snapshots().length }})
+      </button>
+      <button type="button" class="header-action-btn" (click)="openImportModal()">📥 Import</button>
+      <button
+        type="button"
+        class="header-action-btn"
+        [disabled]="designerFields().length === 0"
+        (click)="downloadSchema()"
+      >
+        ⬇ Export JSON
+      </button>
+
+      @if (confirmingClear()) {
+        <button type="button" class="header-action-btn danger" (click)="clearAll()">Confirm Clear</button>
+        <button type="button" class="header-action-btn" (click)="confirmingClear.set(false)">Cancel</button>
+      } @else {
+        <button
+          type="button"
+          class="header-action-btn"
+          [disabled]="designerFields().length === 0"
+          (click)="confirmingClear.set(true)"
+        >
+          🗑️ Clear
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (pendingDraftAvailable()) {
+    <div class="draft-banner" role="status">
+      <span>Saved local draft found ({{ pendingDraftCount() }} fields).</span>
+      <div class="toolbar-group">
+        <button type="button" class="inline-add-btn" (click)="restoreDraft()">Restore Draft</button>
+        <button type="button" class="row-action-btn" (click)="dismissDraft()">Dismiss</button>
+      </div>
+    </div>
+  }
+
+  @if (snapshotsOpen()) {
+    <div class="snapshots-bar">
+      <div class="toolbar-group">
+        <input
+          type="text"
+          class="snapshot-input"
+          placeholder="Snapshot name (e.g. v1 Review)"
+          aria-label="Snapshot name"
+          [ngModel]="snapshotName()"
+          (ngModelChange)="snapshotName.set($event)"
+        />
+        <button
+          type="button"
+          class="schema-action-btn"
+          [disabled]="designerFields().length === 0"
+          (click)="saveSnapshot()"
+        >
+          Save Snapshot
+        </button>
+      </div>
+      <div class="snapshot-chips">
+        @for (snap of snapshots(); track snap.id) {
+          <div class="snapshot-chip">
+            <button type="button" class="snapshot-load" (click)="restoreSnapshot(snap.id)">
+              {{ snap.name }} ({{ snap.fields.length }})
+            </button>
+            <button
+              type="button"
+              class="row-action-btn delete"
+              (click)="deleteSnapshot(snap.id)"
+              aria-label="Delete snapshot"
+            >
+              ✕
+            </button>
+          </div>
+        }
+        @if (snapshots().length === 0) {
+          <span class="subsection-note">No snapshots saved yet.</span>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="designer-workspace">
+    <!-- 1. Categorized & Searchable Toolbox -->
+    <aside class="designer-panel toolbox-panel" aria-label="Field toolbox">
+      <div class="toolbox-top">
+        <h4 class="panel-title">Toolbox</h4>
+        <p class="panel-subtitle">Click or drag controls onto canvas</p>
+        <input
+          type="search"
+          class="toolbox-search"
+          placeholder="Filter 21 controls..."
+          aria-label="Filter toolbox fields"
+          [ngModel]="toolboxQuery()"
+          (ngModelChange)="toolboxQuery.set($event)"
+        />
+      </div>
+
+      <div class="toolbox-groups">
+        @for (group of filteredToolboxGroups(); track group.title) {
+          <div class="toolbox-group">
+            <div class="toolbox-group-title">{{ group.title }}</div>
+            <div class="toolbox-items">
+              @for (item of group.items; track item.type) {
+                <button
+                  type="button"
+                  class="toolbox-card"
+                  draggable="true"
+                  (click)="addFieldFromToolbox(item)"
+                  (dragstart)="onToolboxDragStart($event, item)"
+                  (dragend)="onDragEnd()"
+                >
+                  <span class="toolbox-icon" aria-hidden="true">{{ getIconForType(item.type) }}</span>
+                  <span class="toolbox-label">{{ item.label }}</span>
+                  <span class="toolbox-plus" aria-hidden="true">+</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @if (filteredToolboxGroups().length === 0) {
+          <div class="toolbox-empty">No matching controls</div>
+        }
+      </div>
+    </aside>
+
+    <!-- 2. 12-Column Interactive Canvas + Step Manager -->
+    <section class="designer-panel canvas-panel" aria-label="Form canvas">
+      <div class="panel-header">
+        <div class="canvas-title-wrap">
+          <h4 class="panel-title">Canvas (12-col grid)</h4>
+          <div class="step-pills" role="tablist" aria-label="Filter canvas by form step">
+            <button
+              type="button"
+              class="step-pill"
+              [class.active]="activeStepFilter() === 'all'"
+              (click)="activeStepFilter.set('all')"
+            >
+              All
+            </button>
+            @for (step of availableSteps(); track step; let idx = $index) {
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="activeStepFilter() === step"
+                (click)="activeStepFilter.set(step)"
+              >
+                {{ stepDisplayName(step, idx) }}
+              </button>
+            }
+            <button type="button" class="step-pill add" (click)="addStep()" title="Add form step">+ Step</button>
+          </div>
+        </div>
+        <button type="button" class="mini-preview-btn" (click)="activeTab.set('preview')">▶ Preview</button>
+      </div>
+
+      @if (activeStepFilter() !== 'all') {
+        <div class="step-editor-bar">
+          <label class="step-rename-label">
+            <span>Step Title:</span>
+            <input
+              type="text"
+              [ngModel]="stepTitles()[$any(activeStepFilter())] || ''"
+              placeholder="Step {{ $any(activeStepFilter()) + 1 }}"
+              (ngModelChange)="renameStep($any(activeStepFilter()), $event)"
+            />
+          </label>
+          @if (availableSteps().length > 1) {
+            <button type="button" class="row-action-btn delete" (click)="removeStep($any(activeStepFilter()))">
+              Remove Step
+            </button>
+          }
+        </div>
+      }
+
+      @if (schemaWarnings().length > 0) {
+        <div class="schema-warning-banner" role="alert"><strong>Schema check:</strong> {{ schemaWarnings()[0] }}</div>
+      }
+
+      <div
+        class="canvas-dropzone"
+        [class.drag-over]="isDraggingOverCanvas && isDraggingFromToolbox"
+        (dragover)="onCanvasDragOver($event)"
+        (dragleave)="onCanvasDragLeave()"
+        (drop)="onCanvasDrop($event)"
+      >
+        @if (designerFields().length === 0) {
+          <div class="canvas-placeholder">
+            <span class="placeholder-icon" aria-hidden="true">🎯</span>
+            <p class="placeholder-text">Click or drag fields from the Toolbox, or start from an enterprise template:</p>
+            <div class="starter-templates">
+              @for (tpl of templates; track tpl.id) {
+                <button type="button" class="starter-chip" (click)="applyTemplate(tpl.id)">+ {{ tpl.name }}</button>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="canvas-grid">
+            @for (entry of visibleCanvasEntries(); track entry.index) {
+              <div
+                class="canvas-field-card"
+                tabindex="0"
+                [style.grid-column]="'span ' + (entry.field.colSpan || 12)"
+                [class.selected]="selectedIndex() === entry.index"
+                [class.section-card]="entry.field.type === 'section'"
+                [class.drag-over]="dragOverIndex() === entry.index"
+                [class.dragging]="draggingIndex() === entry.index"
+                draggable="true"
+                (dragstart)="onCanvasFieldDragStart($event, entry.index)"
+                (dragover)="onCanvasFieldDragOver($event, entry.index)"
+                (dragleave)="onCanvasFieldDragLeave()"
+                (drop)="onCanvasFieldDrop($event, entry.index)"
+                (dragend)="onDragEnd()"
+                (click)="selectFieldAt(entry.index)"
+                (keydown.enter)="selectFieldAt(entry.index)"
+                (keydown.space)="$event.preventDefault(); selectFieldAt(entry.index)"
+              >
+                <div class="field-top-bar">
+                  <span class="field-drag-handle" aria-hidden="true">&#8942;&#8942;</span>
+                  <span class="field-type-badge">{{ entry.field.type || 'text' }}</span>
+                  <span class="field-meta-badge">{{ entry.field.colSpan || 12 }}/12</span>
+                  @if ((entry.field.formStep ?? 0) > 0 || availableSteps().length > 1) {
+                    <span class="field-meta-badge">S{{ (entry.field.formStep ?? 0) + 1 }}</span>
+                  }
+                  @if (entry.field.conditions?.length) {
+                    <span class="field-meta-badge logic" title="Has conditional rules">⚡ Rules</span>
+                  }
+                  @if (
+                    entry.field.pattern || entry.field.matchField || entry.field.minLength || entry.field.maxLength
+                  ) {
+                    <span class="field-meta-badge valid" title="Has validation rules">✓ Valid</span>
+                  }
+                  <div class="field-row-actions">
+                    <button
+                      type="button"
+                      class="row-action-btn"
+                      [disabled]="entry.index === 0"
+                      (click)="moveField(entry.index, -1, $event)"
+                      title="Move up"
+                      aria-label="Move field up"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      class="row-action-btn"
+                      [disabled]="entry.index === designerFields().length - 1"
+                      (click)="moveField(entry.index, 1, $event)"
+                      title="Move down"
+                      aria-label="Move field down"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      class="row-action-btn"
+                      (click)="duplicateField(entry.index, $event)"
+                      title="Duplicate (Ctrl+D)"
+                      aria-label="Duplicate field"
+                    >
+                      ⧉
+                    </button>
+                    <button
+                      type="button"
+                      class="row-action-btn delete"
+                      (click)="deleteFieldAt(entry.index, $event)"
+                      title="Delete (Del)"
+                      aria-label="Delete field"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field-body">
+                  @if (editingLabelIndex() === entry.index) {
+                    <input
+                      type="text"
+                      class="inline-label-input"
+                      [ngModel]="inlineLabelText()"
+                      (ngModelChange)="inlineLabelText.set($event)"
+                      (click)="$event.stopPropagation()"
+                      (keydown.enter)="commitInlineLabel(entry.index)"
+                      (keydown.escape)="editingLabelIndex.set(null)"
+                      (blur)="commitInlineLabel(entry.index)"
+                    />
+                  } @else {
+                    <div
+                      class="field-label-text"
+                      (dblclick)="startInlineLabelEdit(entry.index, entry.field.label, $event)"
+                    >
+                      {{ entry.field.label }}
+                      @if (entry.field.required) {
+                        <strong class="req-star">*</strong>
+                      }
+                      <span class="field-key-badge">{{ entry.field.key }}</span>
+                    </div>
+                  }
+                  @if (entry.field.placeholder || entry.field.hint) {
+                    <div class="field-subtext">{{ entry.field.placeholder || entry.field.hint }}</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- 3. Inspector / Schema & Code / Live Preview + Debugger -->
+    <aside class="designer-panel inspector-panel" aria-label="Field inspector">
+      <div class="inspector-tabs" role="tablist">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'properties'"
+          (click)="activeTab.set('properties')"
+        >
+          Properties
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'schema'"
+          (click)="activeTab.set('schema')"
+        >
+          Schema / Code
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'preview'"
+          (click)="activeTab.set('preview')"
+        >
+          Live Preview
+        </button>
+      </div>
+
+      <!-- Properties Tab -->
+      @if (activeTab() === 'properties') {
+        <div class="tab-content">
+          @if (!selectedField()) {
+            <div class="inspector-placeholder">
+              <span aria-hidden="true">⚙️</span>
+              <p>Select a field on the canvas to configure layout, validation, options, and conditional rules.</p>
+            </div>
+          } @else {
+            @let field = selectedField()!;
+            <div class="properties-form">
+              <div class="properties-row">
+                <label class="inspector-field">
+                  <span class="inspector-label">Unique Key</span>
+                  <input type="text" [ngModel]="field.key" (ngModelChange)="updateSelectedProp('key', $event)" />
+                </label>
+                <label class="inspector-field">
+                  <span class="inspector-label">Form Step</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    [ngModel]="(field.formStep ?? 0) + 1"
+                    (ngModelChange)="updateSelectedStep($event)"
+                  />
+                </label>
+              </div>
+
+              <label class="inspector-field">
+                <span class="inspector-label">Field Label</span>
+                <input type="text" [ngModel]="field.label" (ngModelChange)="updateSelectedProp('label', $event)" />
+              </label>
+
+              @if (
+                field.type !== 'checkbox' &&
+                field.type !== 'switch' &&
+                field.type !== 'color-picker' &&
+                field.type !== 'section' &&
+                field.type !== 'signature-pad'
+              ) {
+                <label class="inspector-field">
+                  <span class="inspector-label">Placeholder</span>
+                  <input
+                    type="text"
+                    [ngModel]="field.placeholder || ''"
+                    (ngModelChange)="updateSelectedProp('placeholder', $event)"
+                  />
+                </label>
+              }
+
+              <label class="inspector-field">
+                <span class="inspector-label">Help / Hint Text</span>
+                <input type="text" [ngModel]="field.hint || ''" (ngModelChange)="updateSelectedProp('hint', $event)" />
+              </label>
+
+              @if (
+                field.type !== 'checkbox' &&
+                field.type !== 'switch' &&
+                field.type !== 'section' &&
+                field.type !== 'file-upload' &&
+                field.type !== 'signature-pad'
+              ) {
+                <label class="inspector-field">
+                  <span class="inspector-label">Default Value</span>
+                  <input
+                    type="text"
+                    [ngModel]="field.value ?? ''"
+                    (ngModelChange)="updateSelectedProp('value', $event)"
+                  />
+                </label>
+              }
+
+              <div class="inspector-field">
+                <span class="inspector-label">Column Width (12-col grid)</span>
+                <div class="colspan-pills">
+                  @for (span of colSpanPresets; track span.value) {
+                    <button
+                      type="button"
+                      class="colspan-btn"
+                      [class.active]="(field.colSpan || 12) === span.value"
+                      (click)="updateSelectedProp('colSpan', span.value)"
+                    >
+                      {{ span.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              @if (isRangeBoundsType(field.type)) {
+                <div class="properties-row three-col">
+                  <label class="inspector-field">
+                    <span class="inspector-label">Min</span>
+                    <input
+                      type="number"
+                      [ngModel]="field.min ?? null"
+                      (ngModelChange)="updateSelectedProp('min', $event)"
+                    />
+                  </label>
+                  <label class="inspector-field">
+                    <span class="inspector-label">Max</span>
+                    <input
+                      type="number"
+                      [ngModel]="field.max ?? null"
+                      (ngModelChange)="updateSelectedProp('max', $event)"
+                    />
+                  </label>
+                  <label class="inspector-field">
+                    <span class="inspector-label">Step</span>
+                    <input
+                      type="number"
+                      [ngModel]="field.step ?? null"
+                      (ngModelChange)="updateSelectedProp('step', $event)"
+                    />
+                  </label>
+                </div>
+              }
+
+              @if (field.type === 'file-upload') {
+                <div class="properties-row">
+                  <label class="inspector-field">
+                    <span class="inspector-label">Accepted Types</span>
+                    <input
+                      type="text"
+                      placeholder=".pdf,.png"
+                      [ngModel]="field.accept || ''"
+                      (ngModelChange)="updateSelectedProp('accept', $event)"
+                    />
+                  </label>
+                  <label class="inspector-checkbox" style="align-self: end; padding-bottom: 6px">
+                    <input
+                      type="checkbox"
+                      [ngModel]="!!field.multiple"
+                      (ngModelChange)="updateSelectedProp('multiple', $event)"
+                    />
+                    <span>Multiple</span>
+                  </label>
+                </div>
+              }
+
+              @if (field.type !== 'section') {
+                <div class="checkbox-row">
+                  <label class="inspector-checkbox">
+                    <input
+                      type="checkbox"
+                      [ngModel]="!!field.required"
+                      (ngModelChange)="updateSelectedProp('required', $event)"
+                    />
+                    <span>Required</span>
+                  </label>
+                  <label class="inspector-checkbox">
+                    <input
+                      type="checkbox"
+                      [ngModel]="!!field.disabled"
+                      (ngModelChange)="updateSelectedProp('disabled', $event)"
+                    />
+                    <span>Disabled</span>
+                  </label>
+                </div>
+
+                <!-- Sync, Pattern & Cross-Field Validation -->
+                <div class="inspector-subsection">
+                  <span class="inspector-label">Validation Rules</span>
+                  @if (field.required) {
+                    <label class="inspector-field">
+                      <span class="inspector-label">Required Message</span>
+                      <input
+                        type="text"
+                        placeholder="This field is required."
+                        [ngModel]="field.requiredMessage || ''"
+                        (ngModelChange)="updateSelectedProp('requiredMessage', $event)"
+                      />
+                    </label>
+                  }
+                  @if (isTextValidationType(field.type)) {
+                    <div class="properties-row two-col">
+                      <label class="inspector-field">
+                        <span class="inspector-label">Min Length</span>
+                        <input
+                          type="number"
+                          min="0"
+                          [ngModel]="field.minLength ?? null"
+                          (ngModelChange)="updateSelectedProp('minLength', $event)"
+                        />
+                      </label>
+                      <label class="inspector-field">
+                        <span class="inspector-label">Max Length</span>
+                        <input
+                          type="number"
+                          min="0"
+                          [ngModel]="field.maxLength ?? null"
+                          (ngModelChange)="updateSelectedProp('maxLength', $event)"
+                        />
+                      </label>
+                    </div>
+                    <label class="inspector-field">
+                      <span class="inspector-label">Pattern Preset</span>
+                      <select [ngModel]="''" (ngModelChange)="applyPatternPreset($event)">
+                        @for (preset of patternPresets; track preset.label) {
+                          <option [value]="preset.pattern">{{ preset.label }}</option>
+                        }
+                      </select>
+                    </label>
+                    <label class="inspector-field">
+                      <span class="inspector-label">Regex Pattern</span>
+                      <input
+                        type="text"
+                        placeholder="^[A-Za-z0-9]+$"
+                        [ngModel]="field.pattern || ''"
+                        (ngModelChange)="updateSelectedProp('pattern', $event)"
+                      />
+                    </label>
+                    @if (field.pattern) {
+                      <label class="inspector-field">
+                        <span class="inspector-label">Pattern Error Message</span>
+                        <input
+                          type="text"
+                          placeholder="Invalid format."
+                          [ngModel]="field.patternMessage || ''"
+                          (ngModelChange)="updateSelectedProp('patternMessage', $event)"
+                        />
+                      </label>
+                    }
+                  }
+                  @if (otherFieldsForSelected().length > 0) {
+                    <label class="inspector-field">
+                      <span class="inspector-label">Must Match Field (Cross-field)</span>
+                      <select
+                        [ngModel]="field.matchField || ''"
+                        (ngModelChange)="updateSelectedProp('matchField', $event)"
+                      >
+                        <option value="">None</option>
+                        @for (target of otherFieldsForSelected(); track target.key) {
+                          <option [value]="target.key">{{ target.label }} ({{ target.key }})</option>
+                        }
+                      </select>
+                    </label>
+                    @if (field.matchField) {
+                      <label class="inspector-field">
+                        <span class="inspector-label">Mismatch Error Message</span>
+                        <input
+                          type="text"
+                          placeholder="Values do not match."
+                          [ngModel]="field.matchFieldMessage || ''"
+                          (ngModelChange)="updateSelectedProp('matchFieldMessage', $event)"
+                        />
+                      </label>
+                    }
+                  }
+                  <label class="inspector-field">
+                    <span class="inspector-label">Computed Formula (Optional)</span>
+                    <input
+                      type="text"
+                      placeholder="e.g. qty * price"
+                      [ngModel]="field.formula || ''"
+                      (ngModelChange)="updateSelectedProp('formula', $event)"
+                    />
+                  </label>
+                </div>
+              }
+
+              @if (field.type === 'currency') {
+                <div class="inspector-subsection">
+                  <label class="inspector-field">
+                    <span class="inspector-label">Currency Code</span>
+                    <input
+                      type="text"
+                      placeholder="USD"
+                      [ngModel]="field.currency || 'USD'"
+                      (ngModelChange)="updateSelectedProp('currency', $event)"
+                    />
+                  </label>
+                </div>
+              }
+
+              @if (field.type === 'repeater') {
+                <div class="inspector-subsection">
+                  <span class="inspector-label">Repeater Bounds</span>
+                  <div class="two-col-grid">
+                    <label class="inspector-field">
+                      <span class="inspector-label">Min Items</span>
+                      <input
+                        type="number"
+                        [ngModel]="field.minItems ?? ''"
+                        (ngModelChange)="updateSelectedProp('minItems', $event === '' ? undefined : +$event)"
+                      />
+                    </label>
+                    <label class="inspector-field">
+                      <span class="inspector-label">Max Items</span>
+                      <input
+                        type="number"
+                        [ngModel]="field.maxItems ?? ''"
+                        (ngModelChange)="updateSelectedProp('maxItems', $event === '' ? undefined : +$event)"
+                      />
+                    </label>
+                  </div>
+                </div>
+              }
+
+              @if (isOptionFieldType(field.type)) {
+                <div class="inspector-subsection">
+                  <div class="subsection-header">
+                    <span class="inspector-label">Options</span>
+                    <button type="button" class="inline-add-btn" (click)="addOption()">+ Add Option</button>
+                  </div>
+                  <div class="options-list">
+                    @for (opt of field.options || []; track $index; let oidx = $index) {
+                      <div class="option-edit-row">
+                        <input
+                          type="text"
+                          placeholder="Label"
+                          [ngModel]="opt.label"
+                          (ngModelChange)="updateOption(oidx, 'label', $event)"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Value"
+                          [ngModel]="opt.value"
+                          (ngModelChange)="updateOption(oidx, 'value', $event)"
+                        />
+                        <button
+                          type="button"
+                          class="delete-opt-btn"
+                          (click)="deleteOption(oidx)"
+                          aria-label="Delete option"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Conditional Logic Rules -->
+              <div class="inspector-subsection">
+                <div class="subsection-header">
+                  <span class="inspector-label">Conditional Logic</span>
+                  <button
+                    type="button"
+                    class="inline-add-btn"
+                    [disabled]="otherFieldsForSelected().length === 0"
+                    (click)="addCondition()"
+                  >
+                    + Add Rule
+                  </button>
+                </div>
+                @if (otherFieldsForSelected().length === 0) {
+                  <p class="subsection-note">Add another field to create visibility or enable rules.</p>
+                } @else if ((field.conditions?.length ?? 0) === 0) {
+                  <p class="subsection-note">No rules. Field is always visible and enabled.</p>
+                } @else {
+                  <div class="conditions-list">
+                    @for (cond of field.conditions || []; track $index; let cidx = $index) {
+                      <div class="condition-card">
+                        <div class="condition-grid">
+                          <select
+                            aria-label="Rule action"
+                            [ngModel]="cond.action"
+                            (ngModelChange)="updateCondition(cidx, 'action', $event)"
+                          >
+                            <option value="show">Show</option>
+                            <option value="hide">Hide</option>
+                            <option value="enable">Enable</option>
+                            <option value="disable">Disable</option>
+                          </select>
+                          <select
+                            aria-label="Condition target field"
+                            [ngModel]="cond.field"
+                            (ngModelChange)="updateCondition(cidx, 'field', $event)"
+                          >
+                            @for (target of otherFieldsForSelected(); track target.key) {
+                              <option [value]="target.key">{{ target.label }}</option>
+                            }
+                          </select>
+                          <select
+                            aria-label="Condition operator"
+                            [ngModel]="cond.operator"
+                            (ngModelChange)="updateCondition(cidx, 'operator', $event)"
+                          >
+                            <option value="eq">equals</option>
+                            <option value="neq">not equal</option>
+                            <option value="contains">contains</option>
+                            <option value="gt">&gt;</option>
+                            <option value="lt">&lt;</option>
+                            <option value="isTrue">is true</option>
+                            <option value="isFalse">is false</option>
+                          </select>
+                          @if (cond.operator !== 'isTrue' && cond.operator !== 'isFalse') {
+                            <input
+                              type="text"
+                              placeholder="Value"
+                              aria-label="Condition value"
+                              [ngModel]="cond.value ?? ''"
+                              (ngModelChange)="updateCondition(cidx, 'value', $event)"
+                            />
+                          }
+                        </div>
+                        <button
+                          type="button"
+                          class="delete-opt-btn"
+                          (click)="deleteCondition(cidx)"
+                          aria-label="Delete rule"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Schema & Code Tab -->
+      @if (activeTab() === 'schema') {
+        <div class="tab-content schema-content">
+          <div class="schema-actions">
+            <div class="code-mode-pills">
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="schemaViewMode() === 'json'"
+                (click)="schemaViewMode.set('json')"
+              >
+                Fields JSON
+              </button>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="schemaViewMode() === 'json-schema'"
+                (click)="schemaViewMode.set('json-schema')"
+              >
+                JSON Schema
+              </button>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="schemaViewMode() === 'ts'"
+                (click)="schemaViewMode.set('ts')"
+              >
+                FormBuilder TS
+              </button>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="schemaViewMode() === 'reactive-ts'"
+                (click)="schemaViewMode.set('reactive-ts')"
+              >
+                Reactive TS
+              </button>
+            </div>
+            <div class="schema-btn-group">
+              <button type="button" class="schema-action-btn" (click)="copySchema()">
+                {{ schemaCopied() ? 'Copied ✓' : '📋 Copy' }}
+              </button>
+              <button type="button" class="schema-action-btn secondary" (click)="downloadSchema()">⬇ .json</button>
+            </div>
+          </div>
+          <pre class="schema-code-block"><code>{{ exportedCodeText() }}</code></pre>
+        </div>
+      }
+
+      <!-- Live Preview & Debugger Tab -->
+      @if (activeTab() === 'preview') {
+        <div class="tab-content preview-content">
+          <div class="preview-toolbar">
+            <div class="code-mode-pills">
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="previewViewport() === 'desktop'"
+                (click)="previewViewport.set('desktop')"
+              >
+                Desktop
+              </button>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="previewViewport() === 'tablet'"
+                (click)="previewViewport.set('tablet')"
+              >
+                Tablet
+              </button>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="previewViewport() === 'mobile'"
+                (click)="previewViewport.set('mobile')"
+              >
+                Mobile
+              </button>
+            </div>
+
+            <div class="code-mode-pills">
+              <select
+                class="mini-select"
+                aria-label="Preview locale"
+                [ngModel]="previewLocale()"
+                (ngModelChange)="previewLocale.set($event)"
+              >
+                <option value="en">EN (LTR)</option>
+                <option value="es">ES</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+                <option value="ja">JA</option>
+                <option value="ar">AR (RTL)</option>
+              </select>
+              <button
+                type="button"
+                class="step-pill"
+                [class.active]="previewReadOnly()"
+                (click)="previewReadOnly.set(!previewReadOnly())"
+              >
+                {{ previewReadOnly() ? 'Read-Only' : 'Editable' }}
+              </button>
+              <button type="button" class="step-pill" (click)="fillSamplePreview()">Fill Sample</button>
+              <button type="button" class="step-pill" (click)="resetPreview()">Reset</button>
+            </div>
+          </div>
+
+          <div class="preview-card" [class]="'viewport-' + previewViewport()">
+            <ngx-form-builder
+              #previewForm
+              [fields]="designerFields()"
+              [stepTitles]="stepTitles()"
+              [readOnly]="previewReadOnly()"
+              [i18nOverride]="previewI18n()"
+              [showSubmit]="true"
+              submitLabel="Test Submit"
+              (formSubmit)="onPreviewSubmit($event)"
+            ></ngx-form-builder>
+          </div>
+
+          <details class="debugger-panel">
+            <summary>Live Debugger (Values, Errors &amp; Rule Evaluation)</summary>
+            <div class="debugger-body">
+              <div>
+                <strong>Validation Errors ({{ previewErrorEntries().length }})</strong>
+                @if (previewErrorEntries().length === 0) {
+                  <p class="subsection-note">No active validation errors.</p>
+                } @else {
+                  <ul class="rule-debug-list">
+                    @for (err of previewErrorEntries(); track err.key) {
+                      <li>
+                        <span
+                          ><code>{{ err.key }}</code
+                          >: {{ err.message }}</span
+                        >
+                        <span class="rule-badge error">ERROR</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <div>
+                <strong>Condition Rules ({{ liveRuleStatuses().length }})</strong>
+                @if (liveRuleStatuses().length === 0) {
+                  <p class="subsection-note">No conditional rules configured.</p>
+                } @else {
+                  <ul class="rule-debug-list">
+                    @for (rule of liveRuleStatuses(); track $index) {
+                      <li>
+                        <span
+                          >{{ rule.targetLabel }}: <code>{{ rule.summary }}</code></span
+                        >
+                        <span class="rule-badge" [class.matched]="rule.matched">
+                          {{ rule.matched ? 'MATCHED' : 'UNMATCHED' }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <div>
+                <strong>Current Form State</strong>
+                <pre class="schema-code-block">{{ previewLiveValue() | json }}</pre>
+              </div>
+            </div>
+          </details>
+
+          <div class="copilot-container">
+            <ng-content select="[copilot]"></ng-content>
+          </div>
+          @if (previewSubmitData()) {
+            <div class="preview-submit-banner">
+              <span class="banner-title">Submitted Payload:</span>
+              <pre><code>{{ previewSubmitData() | json }}</code></pre>
+            </div>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+
+  <!-- Import Schema Modal -->
+  @if (importSchemaPopupOpen()) {
+    <div class="designer-modal-overlay">
+      <div class="designer-modal-card" role="dialog" aria-modal="true" aria-label="Import JSON Schema">
+        <h4 class="modal-title">Import Schema</h4>
+        <p class="modal-subtitle">Paste a FormBuilderField[] JSON array or a JSON Schema (Draft 2020-12) object:</p>
+        <textarea
+          class="modal-textarea"
+          placeholder='{ "type": "object", "properties": { "name": { "type": "string" } } }'
+          [(ngModel)]="importSchemaText"
+        ></textarea>
+        @if (importError()) {
+          <div class="modal-error-banner" role="alert">{{ importError() }}</div>
+        }
+        <div class="modal-actions">
+          <button type="button" class="modal-action-btn cancel" (click)="importSchemaPopupOpen.set(false)">
+            Cancel
+          </button>
+          <button type="button" class="modal-action-btn primary" (click)="importSchema()">Import</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

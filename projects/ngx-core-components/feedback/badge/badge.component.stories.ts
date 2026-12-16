@@ -102,7 +102,7 @@ export const DotDanger: Story = {
 };
 
 export const PositionedTopRight: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-badge [content]="content" [variant]="variant" [dot]="dot" [positioned]="positioned" [position]="position">
@@ -121,7 +121,7 @@ export const PositionedTopRight: Story = {
 };
 
 export const PositionedDotOverlay: Story = {
-  render: (args) => ({
+  render: args => ({
     props: args,
     template: `
       <ngx-badge [content]="content" [variant]="variant" [dot]="dot" [positioned]="positioned" [position]="position">

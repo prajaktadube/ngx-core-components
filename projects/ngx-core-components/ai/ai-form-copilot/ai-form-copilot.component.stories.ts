@@ -9,13 +9,18 @@ const sampleFields: FormBuilderField[] = [
   { key: 'fullName', label: 'Full Name', type: 'text', placeholder: 'John Doe', required: true },
   { key: 'email', label: 'Email Address', type: 'email', placeholder: 'john@example.com', required: true },
   { key: 'yearsOfExperience', label: 'Years of Experience', type: 'number', placeholder: '5', min: 0 },
-  { key: 'role', label: 'Preferred Role', type: 'select', options: [
-    { label: 'Frontend Developer', value: 'frontend' },
-    { label: 'Backend Developer', value: 'backend' },
-    { label: 'Product Manager', value: 'pm' }
-  ]},
+  {
+    key: 'role',
+    label: 'Preferred Role',
+    type: 'select',
+    options: [
+      { label: 'Frontend Developer', value: 'frontend' },
+      { label: 'Backend Developer', value: 'backend' },
+      { label: 'Product Manager', value: 'pm' },
+    ],
+  },
   { key: 'remoteOnly', label: 'Remote Only', type: 'checkbox' },
-  { key: 'coverLetter', label: 'Short Cover Letter', type: 'textarea', placeholder: 'Write a brief intro...' }
+  { key: 'coverLetter', label: 'Short Cover Letter', type: 'textarea', placeholder: 'Write a brief intro...' },
 ];
 
 export default {
@@ -24,10 +29,10 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [CommonModule, FormsModule, FormBuilderComponent],
-      providers: [NgxWebLlmService]
-    })
+      providers: [NgxWebLlmService],
+    }),
   ],
-  tags: ['autodocs']
+  tags: ['autodocs'],
 } as Meta<AIFormCopilotComponent>;
 
 export const Default: StoryObj<AIFormCopilotComponent> = {
@@ -57,9 +62,9 @@ export const Default: StoryObj<AIFormCopilotComponent> = {
           ></ngx-form-builder>
         </div>
       </div>
-    `
+    `,
   }),
   args: {
-    theme: 'light'
-  }
+    theme: 'light',
+  },
 };

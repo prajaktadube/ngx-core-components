@@ -180,4 +180,33 @@ describe('FormDesignerComponent', () => {
     component.onDesignerKeydown(new KeyboardEvent('keydown', { key: 'Delete' }));
     expect(component.designerFields().length).toBe(1);
   });
+
+  it('imports JSON Schema Draft 2020-12 objects into FormBuilderField arrays', () => {
+    const fixture = TestBed.createComponent(FormDesignerComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.importSchemaText = JSON.stringify({
+      type: 'object',
+      required: ['workEmail'],
+      properties: {
+        workEmail: { type: 'string', format: 'email', title: 'Work Email' },
+        seats: { type: 'integer', minimum: 1, maximum: 500 },
+        plan: { type: 'string', enum: ['starter', 'enterprise'] },
+        dependents: {
+          type: 'array',
+          items: { type: 'object', properties: { fullName: { type: 'string', title: 'Full Name' } } },
+        },
+      },
+    });
+    component.importSchema();
+
+    const fields = component.designerFields();
+    expect(fields.length).toBe(4);
+    expect(fields[0].type).toBe('email');
+    expect(fields[0].required).toBeTrue();
+    expect(fields[1].type).toBe('number');
+    expect(fields[2].type).toBe('select');
+    expect(fields[3].type).toBe('repeater');
+  });
 });

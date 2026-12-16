@@ -35,7 +35,8 @@
   --ngx-space-2xl: 2rem;
 
   /* ── 4. Typography ── */
-  --ngx-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ngx-font-family:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --ngx-font-size-xs: 0.75rem;
   --ngx-font-size-sm: 0.875rem;
   --ngx-font-size-md: 1rem;
@@ -90,6 +91,8 @@
   --ngx-btn-font-weight: var(--ngx-font-weight-medium);
 
   --ngx-dialog-overlay-bg: rgba(15, 23, 42, 0.4);
+  --ngx-dialog-bg: var(--ngx-color-surface);
+  --ngx-dialog-text: var(--ngx-color-text);
   --ngx-dialog-radius: var(--ngx-radius-xl);
   --ngx-dialog-shadow: var(--ngx-shadow-xl);
 
@@ -109,20 +112,82 @@
 }
 
 /* ── Dark Mode Presets ── */
-body.dark, [data-theme="dark"] {
+body.dark,
+[data-theme='dark'],
+[data-ngx-theme='dark'] {
+  --ngx-color-primary: #6366f1;
+  --ngx-color-primary-hover: #818cf8;
+  --ngx-color-primary-light: rgba(99, 102, 241, 0.22);
   --ngx-color-surface: #0f172a;
   --ngx-color-surface-alt: #1e293b;
-  --ngx-color-surface-overlay: rgba(255, 255, 255, 0.05);
+  --ngx-color-surface-overlay: rgba(255, 255, 255, 0.06);
   --ngx-color-border: #334155;
   --ngx-color-text: #f8fafc;
   --ngx-color-text-secondary: #94a3b8;
   --ngx-color-text-disabled: #64748b;
   --ngx-color-text-inverse: #0f172a;
 
+  --ngx-grid-stripe: rgba(255, 255, 255, 0.03);
   --ngx-chart-grid: rgba(255, 255, 255, 0.08);
   --ngx-chart-axis: rgba(255, 255, 255, 0.15);
 
-  --ngx-dialog-overlay-bg: rgba(0, 0, 0, 0.6);
+  --ngx-dialog-overlay-bg: rgba(0, 0, 0, 0.65);
+  --ngx-dialog-bg: #0f172a;
+  --ngx-dialog-text: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-ngx-theme='auto'] {
+    --ngx-color-primary: #6366f1;
+    --ngx-color-primary-hover: #818cf8;
+    --ngx-color-primary-light: rgba(99, 102, 241, 0.22);
+    --ngx-color-surface: #0f172a;
+    --ngx-color-surface-alt: #1e293b;
+    --ngx-color-surface-overlay: rgba(255, 255, 255, 0.06);
+    --ngx-color-border: #334155;
+    --ngx-color-text: #f8fafc;
+    --ngx-color-text-secondary: #94a3b8;
+    --ngx-color-text-disabled: #64748b;
+    --ngx-color-text-inverse: #0f172a;
+
+    --ngx-grid-stripe: rgba(255, 255, 255, 0.03);
+    --ngx-chart-grid: rgba(255, 255, 255, 0.08);
+    --ngx-chart-axis: rgba(255, 255, 255, 0.15);
+
+    --ngx-dialog-overlay-bg: rgba(0, 0, 0, 0.65);
+    --ngx-dialog-bg: #0f172a;
+    --ngx-dialog-text: #f8fafc;
+  }
+}
+
+/* ── Density Presets ── */
+[data-ngx-density='compact'] {
+  --ngx-space-xs: 0.125rem;
+  --ngx-space-sm: 0.375rem;
+  --ngx-space-md: 0.5rem;
+  --ngx-space-lg: 0.75rem;
+  --ngx-space-xl: 1rem;
+  --ngx-space-2xl: 1.5rem;
+  --ngx-input-height: 2rem;
+  --ngx-btn-padding: 0.375rem 0.75rem;
+}
+
+[data-ngx-density='spacious'] {
+  --ngx-space-xs: 0.375rem;
+  --ngx-space-sm: 0.625rem;
+  --ngx-space-md: 1rem;
+  --ngx-space-lg: 1.25rem;
+  --ngx-space-xl: 1.75rem;
+  --ngx-space-2xl: 2.5rem;
+  --ngx-input-height: 2.875rem;
+  --ngx-btn-padding: 0.625rem 1.25rem;
+}
+
+/* ── Explicit High-Contrast Preset ── */
+[data-ngx-contrast='high'] {
+  --ngx-color-border: var(--ngx-color-text);
+  --ngx-focus-ring-width: 3px;
+  --ngx-border-width: 2px;
 }
 
 /* ── 11. Accessibility Enhancements ── */
@@ -145,4 +210,3 @@ body.dark, [data-theme="dark"] {
     --ngx-focus-ring-color: Highlight;
   }
 }
-

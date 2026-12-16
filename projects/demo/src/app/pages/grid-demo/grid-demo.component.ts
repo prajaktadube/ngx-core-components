@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed, signal, effect, untracked } from '@angular/core';
+import { Component, ViewChild, computed, signal } from '@angular/core';
 import {
   DataGridComponent,
   NgxGridCellTemplateDirective,
@@ -6,11 +6,9 @@ import {
   NgxGridFooterTemplateDirective,
   GridColumnDef,
   GridDataStateChangeEvent,
-  GridDetailTemplateContext,
   GridGroupResult,
   GridGroupState,
   GridRowClickEvent,
-  GridRowTemplateContext,
   GridRowUpdateEvent,
   GridSortState,
   AvatarComponent,
@@ -1430,7 +1428,7 @@ export class GridDemoComponent {
   private seedEmployees(): Employee[] {
     const departments = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'Analytics'];
     const cities = ['New York', 'Berlin', 'Bangalore', 'London', 'Toronto'];
-    const statuses: Array<Employee['status']> = ['Active', 'On Leave', 'Inactive'];
+    const statuses: Employee['status'][] = ['Active', 'On Leave', 'Inactive'];
     const titles = [
       'Software Engineer',
       'Senior Engineer',

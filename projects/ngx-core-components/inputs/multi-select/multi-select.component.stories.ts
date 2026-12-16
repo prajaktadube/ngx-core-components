@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     placeholder: {
       control: 'select',
-      options: ["string","null"],
+      options: ['string', 'null'],
     },
   },
 };

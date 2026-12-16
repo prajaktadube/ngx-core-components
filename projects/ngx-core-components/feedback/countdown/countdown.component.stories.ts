@@ -7,15 +7,15 @@ const meta = {
   argTypes: {
     targetDate: {
       control: 'select',
-      options: ["string","Date","null"],
+      options: ['string', 'Date', 'null'],
     },
     duration: {
       control: 'select',
-      options: ["number","null"],
+      options: ['number', 'null'],
     },
     theme: {
       control: 'select',
-      options: ["light","dark"],
+      options: ['light', 'dark'],
     },
   },
 };
@@ -34,6 +34,6 @@ export const Default = {
     showControls: true,
     compactOnly: false,
     forceShowDays: false,
-    id: 'ngx-countdown-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-countdown-demo',
   },
 };

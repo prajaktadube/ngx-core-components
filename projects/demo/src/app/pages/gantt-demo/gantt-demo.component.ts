@@ -1,4 +1,4 @@
-import { Component, signal, computed, ViewChild } from '@angular/core';
+import { Component, signal, computed, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -13,13 +13,12 @@ import {
   DependencyType,
   GanttBaselineItem,
   GanttLinkDragEvent,
-  GanttBarClickEvent
 } from 'ngx-core-components';
 import {
   getSampleTasks,
   getSampleDependencies,
   getTransportTasks,
-  getTransportDependencies
+  getTransportDependencies,
 } from '../../data/sample-tasks';
 
 interface ApiRow {
@@ -40,9 +39,8 @@ interface ApiRow {
         <div class="page-header-text">
           <h1>Gantt Chart System</h1>
           <p>
-            An enterprise-grade, high-performance SVG Gantt chart featuring drag-and-drop rescheduling,
-            resize bounds, predecessor dependency linking, area-drag zoom-in, custom baseline tracking,
-            and row virtualization.
+            An enterprise-grade, high-performance SVG Gantt chart featuring drag-and-drop rescheduling, resize bounds,
+            predecessor dependency linking, area-drag zoom-in, custom baseline tracking, and row virtualization.
           </p>
         </div>
         <div class="header-badges">
@@ -56,11 +54,7 @@ interface ApiRow {
       <!-- Tab Navigation -->
       <div class="tab-nav">
         @for (tab of tabs; track tab) {
-          <button
-            class="tab-btn"
-            [class.active]="activeTab() === tab"
-            (click)="onTabChange(tab)"
-          >
+          <button class="tab-btn" [class.active]="activeTab() === tab" (click)="onTabChange(tab)">
             {{ tab }}
           </button>
         }
@@ -73,19 +67,34 @@ interface ApiRow {
             <div class="panel-desc-row">
               <div class="panel-desc-text">
                 <h3>Standard Project Schedule</h3>
-                <p>A basic timeline showing project stages, task groups, and visual connections. Features collapsible task rows and alternate grid line coloring options.</p>
+                <p>
+                  A basic timeline showing project stages, task groups, and visual connections. Features collapsible
+                  task rows and alternate grid line coloring options.
+                </p>
               </div>
               <div class="panel-controls">
                 <label class="toggle-control">
-                  <input type="checkbox" [checked]="basicAlternateRows()" (change)="basicAlternateRows.set($any($event.target).checked)" />
+                  <input
+                    type="checkbox"
+                    [checked]="basicAlternateRows()"
+                    (change)="basicAlternateRows.set($any($event.target).checked)"
+                  />
                   Alternate Rows
                 </label>
                 <label class="toggle-control">
-                  <input type="checkbox" [checked]="basicAlternateColumns()" (change)="basicAlternateColumns.set($any($event.target).checked)" />
+                  <input
+                    type="checkbox"
+                    [checked]="basicAlternateColumns()"
+                    (change)="basicAlternateColumns.set($any($event.target).checked)"
+                  />
                   Alternate Columns
                 </label>
                 <label class="toggle-control">
-                  <input type="checkbox" [checked]="basicGantt?.showCriticalPath()" (change)="basicGantt?.toggleCriticalPath()" />
+                  <input
+                    type="checkbox"
+                    [checked]="basicGantt?.showCriticalPath()"
+                    (change)="basicGantt?.toggleCriticalPath()"
+                  />
                   📌 Critical Path
                 </label>
               </div>
@@ -108,7 +117,8 @@ interface ApiRow {
                 <span class="separator">|</span>
                 <strong>Progress:</strong> {{ selectedBasicTask()?.progress }}%
                 <span class="separator">|</span>
-                <strong>Date Range:</strong> {{ formatDate(selectedBasicTask()?.start) }} - {{ formatDate(selectedBasicTask()?.end) }}
+                <strong>Date Range:</strong> {{ formatDate(selectedBasicTask()?.start) }} -
+                {{ formatDate(selectedBasicTask()?.end) }}
               </div>
             }
           </div>
@@ -120,22 +130,46 @@ interface ApiRow {
             <div class="panel-desc-row">
               <div class="panel-desc-text">
                 <h3>Interactive Playground &amp; Logging</h3>
-                <p>Reschedule tasks by dragging, resize durations from bar edges, double-click to drill-in, or draw dependency links. Use Shift + Drag or enable "Area Zoom" to drag a glassmorphic window to zoom directly into a timeline range.</p>
+                <p>
+                  Reschedule tasks by dragging, resize durations from bar edges, double-click to drill-in, or draw
+                  dependency links. Use Shift + Drag or enable "Area Zoom" to drag a glassmorphic window to zoom
+                  directly into a timeline range.
+                </p>
               </div>
               <div class="playground-toolbar">
                 <div class="btn-group">
-                  <button class="mini-btn" [class.active]="playZoom() === ZoomLevel.Day" (click)="setPlayZoom(ZoomLevel.Day)">Day</button>
-                  <button class="mini-btn" [class.active]="playZoom() === ZoomLevel.Week" (click)="setPlayZoom(ZoomLevel.Week)">Week</button>
-                  <button class="mini-btn" [class.active]="playZoom() === ZoomLevel.Month" (click)="setPlayZoom(ZoomLevel.Month)">Month</button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="playZoom() === ZoomLevel.Day"
+                    (click)="setPlayZoom(ZoomLevel.Day)"
+                  >
+                    Day
+                  </button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="playZoom() === ZoomLevel.Week"
+                    (click)="setPlayZoom(ZoomLevel.Week)"
+                  >
+                    Week
+                  </button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="playZoom() === ZoomLevel.Month"
+                    (click)="setPlayZoom(ZoomLevel.Month)"
+                  >
+                    Month
+                  </button>
                 </div>
 
-                <button class="action-btn" [class.active]="playgroundGantt?.isAreaZoomMode()" (click)="playgroundGantt?.toggleAreaZoomMode()">
+                <button
+                  class="action-btn"
+                  [class.active]="playgroundGantt?.isAreaZoomMode()"
+                  (click)="playgroundGantt?.toggleAreaZoomMode()"
+                >
                   🔍 Area Zoom Mode
                 </button>
                 @if (playgroundGantt?.isZoomed()) {
-                  <button class="action-btn accent-action" (click)="playgroundGantt?.resetZoom()">
-                    Reset Zoom
-                  </button>
+                  <button class="action-btn accent-action" (click)="playgroundGantt?.resetZoom()">Reset Zoom</button>
                 }
 
                 <div class="btn-divider"></div>
@@ -158,27 +192,51 @@ interface ApiRow {
                 </select>
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playShowGrid()" (change)="playShowGrid.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="playShowGrid()"
+                  (change)="playShowGrid.set($any($event.target).checked)"
+                />
                 Grid Lines
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playLinkable()" (change)="playLinkable.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="playLinkable()"
+                  (change)="playLinkable.set($any($event.target).checked)"
+                />
                 Linkable
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playSelectable()" (change)="playSelectable.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="playSelectable()"
+                  (change)="playSelectable.set($any($event.target).checked)"
+                />
                 Selectable
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playShowBaseline()" (change)="playShowBaseline.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="playShowBaseline()"
+                  (change)="playShowBaseline.set($any($event.target).checked)"
+                />
                 Baselines
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playDragToZoom()" (change)="playDragToZoom.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="playDragToZoom()"
+                  (change)="playDragToZoom.set($any($event.target).checked)"
+                />
                 Drag to Zoom
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="playgroundGantt?.showCriticalPath()" (change)="playgroundGantt?.toggleCriticalPath()" />
+                <input
+                  type="checkbox"
+                  [checked]="playgroundGantt?.showCriticalPath()"
+                  (change)="playgroundGantt?.toggleCriticalPath()"
+                />
                 📌 Critical Path
               </label>
             </div>
@@ -222,23 +280,31 @@ interface ApiRow {
             <div class="panel-desc-row">
               <div class="panel-desc-text">
                 <h3>Virtualized Row Rendering</h3>
-                <p>Stress test the scheduler component. Only rows visible within the container viewport are rendered in the DOM, allowing thousands of tasks to render seamlessly at 60fps.</p>
+                <p>
+                  Stress test the scheduler component. Only rows visible within the container viewport are rendered in
+                  the DOM, allowing thousands of tasks to render seamlessly at 60fps.
+                </p>
               </div>
               <div class="panel-controls">
                 <div class="btn-group">
-                  <button class="mini-btn" [class.active]="perfCount() === 100" (click)="generatePerfTasks(100)">100 Rows</button>
-                  <button class="mini-btn" [class.active]="perfCount() === 500" (click)="generatePerfTasks(500)">500 Rows</button>
-                  <button class="mini-btn" [class.active]="perfCount() === 1000" (click)="generatePerfTasks(1000)">1000 Rows</button>
+                  <button class="mini-btn" [class.active]="perfCount() === 100" (click)="generatePerfTasks(100)">
+                    100 Rows
+                  </button>
+                  <button class="mini-btn" [class.active]="perfCount() === 500" (click)="generatePerfTasks(500)">
+                    500 Rows
+                  </button>
+                  <button class="mini-btn" [class.active]="perfCount() === 1000" (click)="generatePerfTasks(1000)">
+                    1000 Rows
+                  </button>
                 </div>
-                <span class="perf-stats">Render Count: <strong>{{ perfCount() }} tasks</strong></span>
+                <span class="perf-stats"
+                  >Render Count: <strong>{{ perfCount() }} tasks</strong></span
+                >
               </div>
             </div>
 
             <div class="demo-chart-container">
-              <ngx-gantt-chart
-                [tasks]="perfTasks()"
-                [config]="perfConfig"
-              />
+              <ngx-gantt-chart [tasks]="perfTasks()" [config]="perfConfig" />
             </div>
           </div>
         }
@@ -249,35 +315,67 @@ interface ApiRow {
             <div class="panel-desc-row">
               <div class="panel-desc-text">
                 <h3>🚚 Transport Gantt</h3>
-                <p>Real-time vehicle logistics tracking. Shows multiple independent task blocks sharing a single row (rowId representation) representing voyages, depart station indicators, transit periods, and hub layovers.</p>
+                <p>
+                  Real-time vehicle logistics tracking. Shows multiple independent task blocks sharing a single row
+                  (rowId representation) representing voyages, depart station indicators, transit periods, and hub
+                  layovers.
+                </p>
               </div>
               <div class="playground-toolbar">
                 <div class="btn-group">
-                  <button class="mini-btn" [class.active]="transportZoom() === ZoomLevel.Hour" (click)="setTransportZoom(ZoomLevel.Hour)">🕒 Hour</button>
-                  <button class="mini-btn" [class.active]="transportZoom() === ZoomLevel.Day" (click)="setTransportZoom(ZoomLevel.Day)">📅 Day</button>
-                  <button class="mini-btn" [class.active]="transportZoom() === ZoomLevel.Week" (click)="setTransportZoom(ZoomLevel.Week)">📆 Week</button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="transportZoom() === ZoomLevel.Hour"
+                    (click)="setTransportZoom(ZoomLevel.Hour)"
+                  >
+                    🕒 Hour
+                  </button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="transportZoom() === ZoomLevel.Day"
+                    (click)="setTransportZoom(ZoomLevel.Day)"
+                  >
+                    📅 Day
+                  </button>
+                  <button
+                    class="mini-btn"
+                    [class.active]="transportZoom() === ZoomLevel.Week"
+                    (click)="setTransportZoom(ZoomLevel.Week)"
+                  >
+                    📆 Week
+                  </button>
                 </div>
 
                 <div class="btn-divider"></div>
 
-                <button class="action-btn" [class.active]="transportGantt?.isAreaZoomMode()" (click)="transportGantt?.toggleAreaZoomMode()">
+                <button
+                  class="action-btn"
+                  [class.active]="transportGantt?.isAreaZoomMode()"
+                  (click)="transportGantt?.toggleAreaZoomMode()"
+                >
                   🔍 Area Zoom Mode
                 </button>
                 @if (transportGantt?.isZoomed()) {
-                  <button class="action-btn accent-action" (click)="transportGantt?.resetZoom()">
-                    Reset Zoom
-                  </button>
+                  <button class="action-btn accent-action" (click)="transportGantt?.resetZoom()">Reset Zoom</button>
                 }
               </div>
             </div>
 
             <div class="playground-config-row">
               <label class="toggle-control">
-                <input type="checkbox" [checked]="transportAlternateRows()" (change)="transportAlternateRows.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="transportAlternateRows()"
+                  (change)="transportAlternateRows.set($any($event.target).checked)"
+                />
                 Alternate Rows
               </label>
               <label class="toggle-control">
-                <input type="checkbox" [checked]="transportAlternateColumns()" (change)="transportAlternateColumns.set($any($event.target).checked)" />
+                <input
+                  type="checkbox"
+                  [checked]="transportAlternateColumns()"
+                  (change)="transportAlternateColumns.set($any($event.target).checked)"
+                />
                 Alternate Columns
               </label>
 
@@ -296,14 +394,26 @@ interface ApiRow {
                 [dependencies]="[]"
                 [config]="transportConfig()"
                 [tooltipTemplate]="transportTooltip"
-                (barClick)="onTransportBarClick($event)"
               />
             </div>
 
             <ng-template #transportTooltip let-ctx>
               @if (ctx.subtask) {
-                <div class="tt-phase" [class.tt-station]="ctx.subtask.cssClass === 'station-pill'" [class.tt-hub]="ctx.subtask.cssClass === 'hub-badge'" [class.tt-transit]="ctx.subtask.cssClass === 'transit-arrow'">
-                  <div class="tt-phase-icon">{{ ctx.subtask.cssClass === 'station-pill' ? '🟢' : ctx.subtask.cssClass === 'hub-badge' ? '🟡' : '➡️' }}</div>
+                <div
+                  class="tt-phase"
+                  [class.tt-station]="ctx.subtask.cssClass === 'station-pill'"
+                  [class.tt-hub]="ctx.subtask.cssClass === 'hub-badge'"
+                  [class.tt-transit]="ctx.subtask.cssClass === 'transit-arrow'"
+                >
+                  <div class="tt-phase-icon">
+                    {{
+                      ctx.subtask.cssClass === 'station-pill'
+                        ? '🟢'
+                        : ctx.subtask.cssClass === 'hub-badge'
+                          ? '🟡'
+                          : '➡️'
+                    }}
+                  </div>
                   <div class="tt-phase-body">
                     <div class="tt-phase-name">{{ ctx.subtask.name }}</div>
                     <div class="tt-phase-desc">{{ ctx.subtask.description }}</div>
@@ -312,25 +422,48 @@ interface ApiRow {
                       <span class="tt-arrow">→</span>
                       <span>{{ formatTime(ctx.subtask.end) }}</span>
                     </div>
-                    @if (ctx.subtask.progress != null) {
-                      <div class="tt-progress-bar" style="margin-bottom: 6px;"><div class="tt-progress-fill" [style.width.%]="ctx.subtask.progress"></div></div>
+                    @if (ctx.subtask.progress !== null && ctx.subtask.progress !== undefined) {
+                      <div class="tt-progress-bar" style="margin-bottom: 6px;">
+                        <div class="tt-progress-fill" [style.width.%]="ctx.subtask.progress"></div>
+                      </div>
                     }
-                    <div class="tt-phase-meta" style="font-size: 10px; opacity: 0.75; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 5px; margin-top: 5px; display: flex; flex-direction: column; gap: 2px;">
-                      <div style="display: flex; justify-content: space-between;"><span>Voyage ID:</span><span>{{ ctx.task.meta?.['voyageId'] }}</span></div>
-                      <div style="display: flex; justify-content: space-between;"><span>Vehicle No:</span><span>{{ ctx.task.meta?.['vehicleNo'] }}</span></div>
+                    <div
+                      class="tt-phase-meta"
+                      style="font-size: 10px; opacity: 0.75; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 5px; margin-top: 5px; display: flex; flex-direction: column; gap: 2px;"
+                    >
+                      <div style="display: flex; justify-content: space-between;">
+                        <span>Voyage ID:</span><span>{{ ctx.task.meta?.['voyageId'] }}</span>
+                      </div>
+                      <div style="display: flex; justify-content: space-between;">
+                        <span>Vehicle No:</span><span>{{ ctx.task.meta?.['vehicleNo'] }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
               } @else {
                 <div class="tt-voyage">
                   <div class="tt-voyage-title">🚚 {{ ctx.task.meta?.['vehicle'] }}</div>
-                  <div class="tt-voyage-route">{{ ctx.task.meta?.['origin'] }} → {{ ctx.task.meta?.['destination'] }}</div>
-                  <div class="tt-voyage-row"><span>Voyage ID</span><span>{{ ctx.task.meta?.['voyageId'] }}</span></div>
-                  <div class="tt-voyage-row"><span>Vehicle No</span><span>{{ ctx.task.meta?.['vehicleNo'] }}</span></div>
-                  <div class="tt-voyage-row"><span>Voyage</span><span>#{{ ctx.task.meta?.['voyageNo'] }}</span></div>
-                  <div class="tt-voyage-row"><span>Departs</span><span>{{ formatTime(ctx.task.start) }}</span></div>
-                  <div class="tt-voyage-row"><span>Arrives</span><span>{{ formatTime(ctx.task.end) }}</span></div>
-                  <div class="tt-voyage-row"><span>Progress</span><span>{{ ctx.task.progress }}%</span></div>
+                  <div class="tt-voyage-route">
+                    {{ ctx.task.meta?.['origin'] }} → {{ ctx.task.meta?.['destination'] }}
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Voyage ID</span><span>{{ ctx.task.meta?.['voyageId'] }}</span>
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Vehicle No</span><span>{{ ctx.task.meta?.['vehicleNo'] }}</span>
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Voyage</span><span>#{{ ctx.task.meta?.['voyageNo'] }}</span>
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Departs</span><span>{{ formatTime(ctx.task.start) }}</span>
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Arrives</span><span>{{ formatTime(ctx.task.end) }}</span>
+                  </div>
+                  <div class="tt-voyage-row">
+                    <span>Progress</span><span>{{ ctx.task.progress }}%</span>
+                  </div>
                 </div>
               }
             </ng-template>
@@ -342,7 +475,10 @@ interface ApiRow {
           <div class="doc-panel">
             <div class="doc-section">
               <h3>1. Import Subpackage Library</h3>
-              <p>Import the Gantt components and interfaces from the core package library. It compiles as a standalone Angular component:</p>
+              <p>
+                Import the Gantt components and interfaces from the core package library. It compiles as a standalone
+                Angular component:
+              </p>
               <div class="code-wrapper">
                 <pre><code>{{ importCode }}</code></pre>
                 <button class="copy-code-btn" (click)="copyCode(importCode, $event)">Copy Snippet</button>
@@ -373,12 +509,17 @@ interface ApiRow {
         @if (activeTab() === 'API Reference') {
           <div class="doc-panel">
             <h3>API Reference Documentation</h3>
-            
+
             <div class="section-label">ngx-gantt-chart Inputs</div>
             <div class="api-table-wrapper">
               <table class="api-table">
                 <thead>
-                  <tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                  <tr>
+                    <th>Property</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (row of ganttInputs; track row.name) {
@@ -397,7 +538,11 @@ interface ApiRow {
             <div class="api-table-wrapper">
               <table class="api-table">
                 <thead>
-                  <tr><th>Output Event</th><th>Payload Type</th><th>Description</th></tr>
+                  <tr>
+                    <th>Output Event</th>
+                    <th>Payload Type</th>
+                    <th>Description</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (row of ganttOutputs; track row.name) {
@@ -415,7 +560,12 @@ interface ApiRow {
             <div class="api-table-wrapper">
               <table class="api-table">
                 <thead>
-                  <tr><th>Field Name</th><th>Type</th><th>Default</th><th>Description</th></tr>
+                  <tr>
+                    <th>Field Name</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (row of configFields; track row.name) {
@@ -434,7 +584,11 @@ interface ApiRow {
             <div class="api-table-wrapper">
               <table class="api-table">
                 <thead>
-                  <tr><th>Variable Name</th><th>Default fallback value</th><th>Description</th></tr>
+                  <tr>
+                    <th>Variable Name</th>
+                    <th>Default fallback value</th>
+                    <th>Description</th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (row of cssVars; track row.name) {
@@ -453,13 +607,20 @@ interface ApiRow {
 
       <!-- Edit/Create Task Modal Overlay -->
       @if (editingTask()) {
-        <div class="modal-overlay" (click)="closeEditModal()">
-          <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-overlay" role="presentation" (click)="closeEditModal()">
+          <div
+            class="modal-card"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            (click)="$event.stopPropagation()"
+            (keydown.escape)="closeEditModal()"
+          >
             <div class="modal-header">
               <h3>{{ isAddingTask() ? 'Add New Task' : 'Edit Task Details' }}</h3>
               <button class="modal-close-btn" (click)="closeEditModal()">&times;</button>
             </div>
-            
+
             <div class="modal-body">
               <div class="form-group">
                 <label>Task Name</label>
@@ -544,782 +705,854 @@ interface ApiRow {
       }
     </div>
   `,
-  styles: [`
-    :host {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      overflow-y: auto;
-    }
+  styles: [
+    `
+      :host {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+      }
 
-    .demo-page {
-      padding: 32px 40px;
-      max-width: 1200px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
+      .demo-page {
+        padding: 32px 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
 
-    /* Page Header */
-    .page-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 24px;
-      border-bottom: 2px solid rgba(226, 232, 240, 0.8);
-      flex-shrink: 0;
-    }
-    .page-header-text h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.5px;
-    }
-    .page-header-text p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.6;
-      max-width: 750px;
-    }
-    .header-badges {
-      display: flex;
-      gap: 10px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
+      /* Page Header */
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid rgba(226, 232, 240, 0.8);
+        flex-shrink: 0;
+      }
+      .page-header-text h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+      }
+      .page-header-text p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        max-width: 750px;
+      }
+      .header-badges {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+      }
 
-    /* Tabs Nav */
-    .tab-nav {
-      display: flex;
-      gap: 0;
-      border-bottom: 2px solid var(--border-color);
-      overflow-x: auto;
-      padding-bottom: 0;
-      flex-shrink: 0;
-    }
-    .tab-btn {
-      padding: 12px 20px;
-      background: none;
-      border: none;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .tab-btn:hover {
-      color: var(--text-primary);
-      background: rgba(79, 70, 229, 0.05);
-    }
-    .tab-btn.active {
-      color: var(--primary-color);
-      border-bottom-color: var(--primary-color);
-      font-weight: 600;
-      background: rgba(79, 70, 229, 0.04);
-    }
+      /* Tabs Nav */
+      .tab-nav {
+        display: flex;
+        gap: 0;
+        border-bottom: 2px solid var(--border-color);
+        overflow-x: auto;
+        padding-bottom: 0;
+        flex-shrink: 0;
+      }
+      .tab-btn {
+        padding: 12px 20px;
+        background: none;
+        border: none;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: var(--text-primary);
+        background: rgba(79, 70, 229, 0.05);
+      }
+      .tab-btn.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+        font-weight: 600;
+        background: rgba(79, 70, 229, 0.04);
+      }
 
-    /* Tab Contents */
-    .tab-content {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .scenario-panel, .doc-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
+      /* Tab Contents */
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .scenario-panel,
+      .doc-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+      }
 
-    .panel-desc-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .panel-desc-text h3 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    .panel-desc-text p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--text-secondary);
-      max-width: 700px;
-      line-height: 1.5;
-    }
+      .panel-desc-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .panel-desc-text h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .panel-desc-text p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+        max-width: 700px;
+        line-height: 1.5;
+      }
 
-    /* Toolbars & Controls */
-    .panel-controls {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .playground-toolbar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .playground-config-row {
-      display: flex;
-      gap: 20px;
-      align-items: center;
-      padding: 14px 16px;
-      background: var(--border-light);
-      border-radius: 8px;
-      flex-wrap: wrap;
-    }
+      /* Toolbars & Controls */
+      .panel-controls {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .playground-toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .playground-config-row {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        padding: 14px 16px;
+        background: var(--border-light);
+        border-radius: 8px;
+        flex-wrap: wrap;
+      }
 
-    .btn-group {
-      display: inline-flex;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid var(--border-color);
-    }
-    .mini-btn {
-      padding: 7px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--bg-secondary);
-      border: none;
-      border-right: 1px solid var(--border-color);
-      cursor: pointer;
-      color: var(--text-secondary);
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-    .mini-btn:last-child {
-      border-right: none;
-    }
-    .mini-btn:hover {
-      background: var(--border-light);
-      color: var(--text-primary);
-    }
-    .mini-btn.active {
-      background: var(--primary-color) !important;
-      color: #ffffff !important;
-    }
+      .btn-group {
+        display: inline-flex;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+      }
+      .mini-btn {
+        padding: 7px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--bg-secondary);
+        border: none;
+        border-right: 1px solid var(--border-color);
+        cursor: pointer;
+        color: var(--text-secondary);
+        transition: all 0.15s ease;
+        font-family: inherit;
+      }
+      .mini-btn:last-child {
+        border-right: none;
+      }
+      .mini-btn:hover {
+        background: var(--border-light);
+        color: var(--text-primary);
+      }
+      .mini-btn.active {
+        background: var(--primary-color) !important;
+        color: #ffffff !important;
+      }
 
-    .btn-divider {
-      width: 1px;
-      height: 24px;
-      background: var(--border-color);
-      margin: 0 4px;
-    }
+      .btn-divider {
+        width: 1px;
+        height: 24px;
+        background: var(--border-color);
+        margin: 0 4px;
+      }
 
-    .action-btn {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    .action-btn:hover, .action-btn.active {
-      border-color: var(--primary-color);
-      color: var(--primary-color);
-      background: var(--primary-glow);
-    }
-    .action-btn.accent-action {
-      background: #ef4444;
-      border-color: #ef4444;
-      color: #ffffff;
-    }
-    .action-btn.accent-action:hover {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #ffffff;
-    }
+      .action-btn {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s ease;
+      }
+      .action-btn:hover,
+      .action-btn.active {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background: var(--primary-glow);
+      }
+      .action-btn.accent-action {
+        background: #ef4444;
+        border-color: #ef4444;
+        color: #ffffff;
+      }
+      .action-btn.accent-action:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+      }
 
-    .toggle-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-primary);
-      cursor: pointer;
-    }
-    .toggle-control input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary-color);
-      cursor: pointer;
-    }
+      .toggle-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+      .toggle-control input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary-color);
+        cursor: pointer;
+      }
 
-    .select-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-    .select-control select {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-secondary);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 12px;
-      outline: none;
-      cursor: pointer;
-    }
-    .select-control select:focus {
-      border-color: var(--primary-color);
-    }
+      .select-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .select-control select {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        cursor: pointer;
+      }
+      .select-control select:focus {
+        border-color: var(--primary-color);
+      }
 
-    /* Logistics Legend */
-    .logistics-legend {
-      display: flex;
-      gap: 16px;
-      margin-left: auto;
-    }
-    .leg-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    .leg-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-    .color-station { background: #10b981; }
-    .color-transit { background: #3b82f6; }
-    .color-hub { background: #f59e0b; }
+      /* Logistics Legend */
+      .logistics-legend {
+        display: flex;
+        gap: 16px;
+        margin-left: auto;
+      }
+      .leg-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+      .leg-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .color-station {
+        background: #10b981;
+      }
+      .color-transit {
+        background: #3b82f6;
+      }
+      .color-hub {
+        background: #f59e0b;
+      }
 
-    /* Performance Stats */
-    .perf-stats {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
+      /* Performance Stats */
+      .perf-stats {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
 
-    /* Gantt Chart Container Box */
-    .demo-chart-container {
-      height: 480px;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--bg-secondary);
-    }
-    .demo-chart-container ngx-gantt-chart {
-      width: 100%;
-      height: 100%;
-    }
-    .transport-container {
-      height: 400px;
-    }
+      /* Gantt Chart Container Box */
+      .demo-chart-container {
+        height: 480px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--bg-secondary);
+      }
+      .demo-chart-container ngx-gantt-chart {
+        width: 100%;
+        height: 100%;
+      }
+      .transport-container {
+        height: 400px;
+      }
 
-    /* Selected Details Panel */
-    .status-indicator {
-      padding: 12px 18px;
-      background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);
-      border: 1px solid rgba(79, 70, 229, 0.15);
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: max-content;
-    }
-    .separator {
-      color: var(--border-color);
-      margin: 0 4px;
-    }
+      /* Selected Details Panel */
+      .status-indicator {
+        padding: 12px 18px;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);
+        border: 1px solid rgba(79, 70, 229, 0.15);
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+      }
+      .separator {
+        color: var(--border-color);
+        margin: 0 4px;
+      }
 
-    /* Event Logs */
-    .log-panel {
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--bg-secondary);
-      display: flex;
-      flex-direction: column;
-      height: 150px;
-    }
-    .log-header {
-      background: var(--border-light);
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-color);
-      flex-shrink: 0;
-    }
-    .log-count {
-      color: var(--primary-color);
-    }
-    .log-entries {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 16px;
-      font-family: 'SF Mono', Consolas, Monaco, monospace;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .log-line {
-      padding: 3px 0;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-light);
-    }
-    .log-line:last-child {
-      border-bottom: none;
-    }
-    .log-empty {
-      font-style: italic;
-      color: var(--text-secondary);
-      text-align: center;
-      margin-top: 16px;
-    }
+      /* Event Logs */
+      .log-panel {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--bg-secondary);
+        display: flex;
+        flex-direction: column;
+        height: 150px;
+      }
+      .log-header {
+        background: var(--border-light);
+        padding: 10px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-secondary);
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
+      }
+      .log-count {
+        color: var(--primary-color);
+      }
+      .log-entries {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 16px;
+        font-family: 'SF Mono', Consolas, Monaco, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .log-line {
+        padding: 3px 0;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border-light);
+      }
+      .log-line:last-child {
+        border-bottom: none;
+      }
+      .log-empty {
+        font-style: italic;
+        color: var(--text-secondary);
+        text-align: center;
+        margin-top: 16px;
+      }
 
-    /* How to Use Section */
-    .doc-section {
-      margin-bottom: 32px;
-    }
-    .doc-section:last-child {
-      margin-bottom: 0;
-    }
-    .doc-section h3 {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 8px;
-      color: var(--text-primary);
-    }
-    .doc-section p {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin: 0 0 12px;
-    }
-    
-    .code-wrapper {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid #2d3748;
-    }
-    .code-wrapper pre {
-      margin: 0;
-      background: #1e293b;
-      color: #f8fafc;
-      padding: 18px 24px;
-      font-family: 'Fira Code', Consolas, Monaco, monospace;
-      font-size: 13px;
-      line-height: 1.6;
-      overflow-x: auto;
-    }
-    .copy-code-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-      color: #f8fafc;
-      padding: 4px 8px;
-      font-size: 11px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s;
-    }
-    .copy-code-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
+      /* How to Use Section */
+      .doc-section {
+        margin-bottom: 32px;
+      }
+      .doc-section:last-child {
+        margin-bottom: 0;
+      }
+      .doc-section h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 8px;
+        color: var(--text-primary);
+      }
+      .doc-section p {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin: 0 0 12px;
+      }
 
-    /* API Documentation Tables */
-    .section-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--text-secondary);
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 6px;
-      margin: 28px 0 12px;
-    }
-    .section-label:first-of-type {
-      margin-top: 0;
-    }
-    
-    .api-table-wrapper {
-      overflow-x: auto;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
-    }
-    .api-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .api-table thead tr {
-      background: var(--border-light);
-    }
-    .api-table th {
-      padding: 12px 16px;
-      text-align: left;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-color);
-      white-space: nowrap;
-    }
-    .api-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-light);
-      color: var(--text-primary);
-      vertical-align: top;
-      line-height: 1.5;
-    }
-    .api-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-    .api-table tbody tr:hover td {
-      background: rgba(79, 70, 229, 0.02);
-    }
-    .api-name {
-      color: var(--primary-color) !important;
-      font-family: monospace;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .api-type {
-      color: #8e44ad !important;
-      font-family: monospace;
-      white-space: nowrap;
-    }
-    .api-default {
-      color: #ef4444;
-      font-family: monospace;
-      white-space: nowrap;
-      font-weight: 500;
-    }
+      .code-wrapper {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #2d3748;
+      }
+      .code-wrapper pre {
+        margin: 0;
+        background: #1e293b;
+        color: #f8fafc;
+        padding: 18px 24px;
+        font-family: 'Fira Code', Consolas, Monaco, monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        overflow-x: auto;
+      }
+      .copy-code-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        color: #f8fafc;
+        padding: 4px 8px;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .copy-code-btn:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
 
-    /* Transport custom tooltip */
-    .tt-voyage { min-width: 200px; }
-    .tt-voyage-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #ffffff; }
-    .tt-voyage-route { font-size: 11px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
-    .tt-voyage-row { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; margin-top: 3px; color: #ffffff; }
-    .tt-voyage-row span:first-child { color: rgba(255,255,255,0.6); }
-    .tt-voyage-row span:last-child { font-weight: 600; }
-    .tt-phase { display: flex; gap: 10px; align-items: flex-start; min-width: 200px; color: #ffffff; }
-    .tt-phase-icon { font-size: 18px; line-height: 1; padding-top: 2px; }
-    .tt-phase-body { flex: 1; }
-    .tt-phase-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
-    .tt-phase-desc { font-size: 11px; color: rgba(255,255,255,0.65); margin-bottom: 6px; }
-    .tt-phase-times { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
-    .tt-arrow { color: rgba(255,255,255,0.4); }
-    .tt-progress-bar { height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
-    .tt-progress-fill { height: 100%; border-radius: 2px; background: #34d399; }
-    .tt-station .tt-progress-fill { background: #34d399; }
-    .tt-hub .tt-progress-fill { background: #fbbf24; }
-    .tt-transit .tt-progress-fill { background: #60a5fa; }
+      /* API Documentation Tables */
+      .section-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-secondary);
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 6px;
+        margin: 28px 0 12px;
+      }
+      .section-label:first-of-type {
+        margin-top: 0;
+      }
 
-    /* Transit arrow shape */
-    :host ::ng-deep .transport-card .k-task-with-subtasks {
-      overflow: visible;
-      background: transparent !important;
-    }
-    :host ::ng-deep .k-subtask-segment.transit-arrow {
-      clip-path: polygon(
-        0% 20%,
-        4px 0%,
-        calc(100% - 10px) 0%,
-        100% 50%,
-        calc(100% - 10px) 100%,
-        4px 100%,
-        0% 80%
-      );
-      border-radius: 0;
-      box-shadow: none;
-      background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 40%, #2563eb 100%) !important;
-      transition: filter 0.2s ease, clip-path 0.2s ease;
-    }
-    :host ::ng-deep .k-subtask-segment.transit-arrow .k-subtask-text {
-      padding: 0 14px 0 10px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-    :host ::ng-deep .k-subtask-segment.transit-arrow:hover {
-      clip-path: polygon(
-        0% 12%,
-        4px 0%,
-        calc(100% - 12px) 0%,
-        100% 50%,
-        calc(100% - 12px) 100%,
-        4px 100%,
-        0% 88%
-      );
-      filter: brightness(1.18) drop-shadow(0 2px 4px rgba(37,99,235,0.35));
-      transform: none;
-      z-index: 2;
-    }
-    /* Station rounded pills */
-    :host ::ng-deep .k-subtask-segment.station-pill {
-      background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%) !important;
-      box-shadow: 0 2px 6px rgba(16,185,129,0.35);
-      transition: box-shadow 0.2s ease, transform 0.15s ease;
-    }
-    :host ::ng-deep .k-subtask-segment.station-pill .k-subtask-text {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    :host ::ng-deep .k-subtask-segment.station-pill:hover {
-      box-shadow: 0 4px 14px rgba(16,185,129,0.45);
-      transform: scale(1.06);
-      z-index: 2;
-    }
-    /* Hub diamond badges */
-    :host ::ng-deep .k-subtask-segment.hub-badge {
-      border-radius: 0;
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important;
-      box-shadow: none;
-      transition: filter 0.2s ease, transform 0.15s ease;
-    }
-    :host ::ng-deep .k-subtask-segment.hub-badge .k-subtask-text {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      padding: 0 10px;
-    }
-    :host ::ng-deep .k-subtask-segment.hub-badge:hover {
-      filter: brightness(1.12) drop-shadow(0 2px 4px rgba(245,158,11,0.4));
-      transform: scaleY(1.1);
-      z-index: 2;
-    }
+      .api-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 20px;
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: var(--border-light);
+      }
+      .api-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+      }
+      .api-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-primary);
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-table tbody tr:hover td {
+        background: rgba(79, 70, 229, 0.02);
+      }
+      .api-name {
+        color: var(--primary-color) !important;
+        font-family: monospace;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .api-type {
+        color: #8e44ad !important;
+        font-family: monospace;
+        white-space: nowrap;
+      }
+      .api-default {
+        color: #ef4444;
+        font-family: monospace;
+        white-space: nowrap;
+        font-weight: 500;
+      }
 
-    /* Modal overlay and glassmorphism styling */
-    .modal-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(15, 23, 42, 0.4);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      opacity: 0;
-      animation: fadeIn 0.25s forwards cubic-bezier(0.16, 1, 0.3, 1);
-    }
+      /* Transport custom tooltip */
+      .tt-voyage {
+        min-width: 200px;
+      }
+      .tt-voyage-title {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: #ffffff;
+      }
+      .tt-voyage-route {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 8px;
+      }
+      .tt-voyage-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 12px;
+        margin-top: 3px;
+        color: #ffffff;
+      }
+      .tt-voyage-row span:first-child {
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .tt-voyage-row span:last-child {
+        font-weight: 600;
+      }
+      .tt-phase {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        min-width: 200px;
+        color: #ffffff;
+      }
+      .tt-phase-icon {
+        font-size: 18px;
+        line-height: 1;
+        padding-top: 2px;
+      }
+      .tt-phase-body {
+        flex: 1;
+      }
+      .tt-phase-name {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .tt-phase-desc {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.65);
+        margin-bottom: 6px;
+      }
+      .tt-phase-times {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .tt-arrow {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .tt-progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .tt-progress-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: #34d399;
+      }
+      .tt-station .tt-progress-fill {
+        background: #34d399;
+      }
+      .tt-hub .tt-progress-fill {
+        background: #fbbf24;
+      }
+      .tt-transit .tt-progress-fill {
+        background: #60a5fa;
+      }
 
-    .modal-card {
-      background: var(--bg-secondary, #ffffff);
-      border: 1px solid var(--border-color, #e2e8f0);
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.05);
-      border-radius: 16px;
-      width: 480px;
-      max-width: 90%;
-      display: flex;
-      flex-direction: column;
-      transform: translateY(20px);
-      animation: slideUp 0.3s forwards cubic-bezier(0.16, 1, 0.3, 1);
-      overflow: hidden;
-    }
+      /* Transit arrow shape */
+      :host ::ng-deep .transport-card .k-task-with-subtasks {
+        overflow: visible;
+        background: transparent !important;
+      }
+      :host ::ng-deep .k-subtask-segment.transit-arrow {
+        clip-path: polygon(0% 20%, 4px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 4px 100%, 0% 80%);
+        border-radius: 0;
+        box-shadow: none;
+        background: linear-gradient(90deg, #60a5fa 0%, #3b82f6 40%, #2563eb 100%) !important;
+        transition:
+          filter 0.2s ease,
+          clip-path 0.2s ease;
+      }
+      :host ::ng-deep .k-subtask-segment.transit-arrow .k-subtask-text {
+        padding: 0 14px 0 10px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      :host ::ng-deep .k-subtask-segment.transit-arrow:hover {
+        clip-path: polygon(0% 12%, 4px 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 4px 100%, 0% 88%);
+        filter: brightness(1.18) drop-shadow(0 2px 4px rgba(37, 99, 235, 0.35));
+        transform: none;
+        z-index: 2;
+      }
+      /* Station rounded pills */
+      :host ::ng-deep .k-subtask-segment.station-pill {
+        background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%) !important;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+        transition:
+          box-shadow 0.2s ease,
+          transform 0.15s ease;
+      }
+      :host ::ng-deep .k-subtask-segment.station-pill .k-subtask-text {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      :host ::ng-deep .k-subtask-segment.station-pill:hover {
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+        transform: scale(1.06);
+        z-index: 2;
+      }
+      /* Hub diamond badges */
+      :host ::ng-deep .k-subtask-segment.hub-badge {
+        border-radius: 0;
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%) !important;
+        box-shadow: none;
+        transition:
+          filter 0.2s ease,
+          transform 0.15s ease;
+      }
+      :host ::ng-deep .k-subtask-segment.hub-badge .k-subtask-text {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        padding: 0 10px;
+      }
+      :host ::ng-deep .k-subtask-segment.hub-badge:hover {
+        filter: brightness(1.12) drop-shadow(0 2px 4px rgba(245, 158, 11, 0.4));
+        transform: scaleY(1.1);
+        z-index: 2;
+      }
 
-    .modal-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border-color, #e2e8f0);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .modal-header h3 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary, #0f172a);
-    }
-    .modal-close-btn {
-      background: none;
-      border: none;
-      color: var(--text-secondary, #64748b);
-      font-size: 24px;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      transition: all 0.2s;
-    }
-    .modal-close-btn:hover {
-      background: var(--border-light, #f1f5f9);
-      color: var(--text-primary, #0f172a);
-    }
+      /* Modal overlay and glassmorphism styling */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        animation: fadeIn 0.25s forwards cubic-bezier(0.16, 1, 0.3, 1);
+      }
 
-    .modal-body {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      overflow-y: auto;
-      max-height: 60vh;
-    }
+      .modal-card {
+        background: var(--bg-secondary, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.15),
+          0 10px 10px -5px rgba(0, 0, 0, 0.05);
+        border-radius: 16px;
+        width: 480px;
+        max-width: 90%;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(20px);
+        animation: slideUp 0.3s forwards cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+      }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .form-group label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary, #64748b);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .form-control {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color, #e2e8f0);
-      background: var(--bg-secondary, #ffffff);
-      color: var(--text-primary, #0f172a);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-      transition: all 0.2s;
-    }
-    .form-control:focus {
-      border-color: var(--primary-color, #4f46e5);
-      box-shadow: 0 0 0 3px var(--primary-glow, rgba(79, 70, 229, 0.15));
-    }
+      .modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary, #0f172a);
+      }
+      .modal-close-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary, #64748b);
+        font-size: 24px;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        transition: all 0.2s;
+      }
+      .modal-close-btn:hover {
+        background: var(--border-light, #f1f5f9);
+        color: var(--text-primary, #0f172a);
+      }
 
-    .color-picker-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .color-picker-input {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 8px;
-      cursor: pointer;
-      background: none;
-    }
-    
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary-color, #4f46e5);
-    }
-    .slider-value {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary, #0f172a);
-      width: 36px;
-      text-align: right;
-    }
+      .modal-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow-y: auto;
+        max-height: 60vh;
+      }
 
-    .modal-footer {
-      padding: 16px 24px;
-      border-top: 1px solid var(--border-color, #e2e8f0);
-      display: flex;
-      justify-content: flex-end;
-      gap: 12px;
-      background: var(--border-light, #f8fafc);
-    }
-    
-    .modal-btn {
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s;
-      border: 1px solid transparent;
-    }
-    .modal-btn-secondary {
-      background: var(--bg-secondary, #ffffff);
-      border-color: var(--border-color, #e2e8f0);
-      color: var(--text-primary, #0f172a);
-    }
-    .modal-btn-secondary:hover {
-      background: var(--border-light, #f1f5f9);
-    }
-    .modal-btn-primary {
-      background: var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
-    .modal-btn-primary:hover {
-      filter: brightness(1.05);
-    }
-    .modal-btn-danger {
-      background: #ef4444;
-      color: #ffffff;
-      margin-right: auto;
-    }
-    .modal-btn-danger:hover {
-      background: #dc2626;
-    }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .form-group label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-secondary, #64748b);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .form-control {
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        background: var(--bg-secondary, #ffffff);
+        color: var(--text-primary, #0f172a);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.2s;
+      }
+      .form-control:focus {
+        border-color: var(--primary-color, #4f46e5);
+        box-shadow: 0 0 0 3px var(--primary-glow, rgba(79, 70, 229, 0.15));
+      }
 
-    .action-btn.primary-action {
-      background: var(--primary-color, #4f46e5);
-      border-color: var(--primary-color, #4f46e5);
-      color: #ffffff;
-    }
-    .action-btn.primary-action:hover {
-      filter: brightness(1.05);
-      color: #ffffff;
-    }
+      .color-picker-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .color-picker-input {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        cursor: pointer;
+        background: none;
+      }
 
-    @keyframes fadeIn {
-      to { opacity: 1; }
-    }
-    @keyframes slideUp {
-      to { transform: translateY(0); }
-    }
-  `]
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .slider-row input[type='range'] {
+        flex: 1;
+        accent-color: var(--primary-color, #4f46e5);
+      }
+      .slider-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary, #0f172a);
+        width: 36px;
+        text-align: right;
+      }
+
+      .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        background: var(--border-light, #f8fafc);
+      }
+
+      .modal-btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+      }
+      .modal-btn-secondary {
+        background: var(--bg-secondary, #ffffff);
+        border-color: var(--border-color, #e2e8f0);
+        color: var(--text-primary, #0f172a);
+      }
+      .modal-btn-secondary:hover {
+        background: var(--border-light, #f1f5f9);
+      }
+      .modal-btn-primary {
+        background: var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
+      .modal-btn-primary:hover {
+        filter: brightness(1.05);
+      }
+      .modal-btn-danger {
+        background: #ef4444;
+        color: #ffffff;
+        margin-right: auto;
+      }
+      .modal-btn-danger:hover {
+        background: #dc2626;
+      }
+
+      .action-btn.primary-action {
+        background: var(--primary-color, #4f46e5);
+        border-color: var(--primary-color, #4f46e5);
+        color: #ffffff;
+      }
+      .action-btn.primary-action:hover {
+        filter: brightness(1.05);
+        color: #ffffff;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes slideUp {
+        to {
+          transform: translateY(0);
+        }
+      }
+    `,
+  ],
 })
 export class GanttDemoComponent {
   @ViewChild('basicGantt') basicGantt!: GanttChartComponent;
@@ -1332,7 +1565,7 @@ export class GanttDemoComponent {
     'Enterprise Performance',
     'Transport Gantt',
     'How to Use',
-    'API Reference'
+    'API Reference',
   ];
 
   activeTab = signal('Basic View');
@@ -1403,7 +1636,7 @@ export class GanttDemoComponent {
       linkable: this.playLinkable(),
       selectable: this.playSelectable(),
       enableAlternateRowColor: true,
-      enableDragToZoom: this.playDragToZoom()
+      enableDragToZoom: this.playDragToZoom(),
     };
   });
 
@@ -1450,13 +1683,13 @@ export class GanttDemoComponent {
       enableAlternateRowColor: this.transportAlternateRows(),
       enableAlternateColumnColor: this.transportAlternateColumns(),
       enableDragToZoom: true,
-      sidebarColumns: [
-        { field: 'name', header: 'Vehicle', width: 260 },
-      ],
+      sidebarColumns: [{ field: 'name', header: 'Vehicle', width: 260 }],
     };
   });
 
-  constructor(private route: ActivatedRoute) {
+  private route = inject(ActivatedRoute);
+
+  constructor() {
     this.resetBasicTasks();
     this.resetPlayTasks();
     this.generatePerfTasks(100);
@@ -1465,12 +1698,12 @@ export class GanttDemoComponent {
       const tab = params['tab'];
       if (tab) {
         const tabMap: Record<string, string> = {
-          'basic': 'Basic View',
-          'interactive': 'Interactive Playground',
-          'performance': 'Enterprise Performance',
-          'fleet': 'Transport Gantt',
+          basic: 'Basic View',
+          interactive: 'Interactive Playground',
+          performance: 'Enterprise Performance',
+          fleet: 'Transport Gantt',
           'how-to-use': 'How to Use',
-          'api': 'API Reference'
+          api: 'API Reference',
         };
         if (tabMap[tab]) {
           this.activeTab.set(tabMap[tab]);
@@ -1571,7 +1804,7 @@ export class GanttDemoComponent {
       collapsed: false,
       isMilestone: false,
       color: '#4f46e5',
-      meta: { assignee: '', priority: 'Medium' }
+      meta: { assignee: '', priority: 'Medium' },
     };
     this.editingTask.set(newTask);
     this.editName.set(newTask.name);
@@ -1598,17 +1831,15 @@ export class GanttDemoComponent {
       meta: {
         ...(taskToSave.meta || {}),
         assignee: this.editAssignee(),
-        priority: this.editPriority()
-      }
+        priority: this.editPriority(),
+      },
     };
 
     if (this.isAddingTask()) {
       this.playTasks.update(tasks => [...tasks, updatedTask]);
       this.logPlayEvent(`Task Added: "${updatedTask.name}"`);
     } else {
-      this.playTasks.update(tasks =>
-        tasks.map(t => (t.id === updatedTask.id ? updatedTask : t))
-      );
+      this.playTasks.update(tasks => tasks.map(t => (t.id === updatedTask.id ? updatedTask : t)));
       this.logPlayEvent(`Task Updated: "${updatedTask.name}"`);
     }
     this.closeEditModal();
@@ -1619,9 +1850,7 @@ export class GanttDemoComponent {
     if (!taskToDelete) return;
 
     this.playTasks.update(tasks => tasks.filter(t => t.id !== taskToDelete.id));
-    this.playDependencies.update(deps =>
-      deps.filter(d => d.fromId !== taskToDelete.id && d.toId !== taskToDelete.id)
-    );
+    this.playDependencies.update(deps => deps.filter(d => d.fromId !== taskToDelete.id && d.toId !== taskToDelete.id));
 
     this.logPlayEvent(`Task Deleted: "${taskToDelete.name}"`);
     this.closeEditModal();
@@ -1667,7 +1896,7 @@ export class GanttDemoComponent {
         const newDep: GanttDependency = {
           fromId: fromId,
           toId: toId,
-          type: event.type ?? DependencyType.FinishToStart
+          type: event.type ?? DependencyType.FinishToStart,
         };
         this.playDependencies.update(d => [...d, newDep]);
         this.logPlayEvent(`Predecessor Link Created: "${fromId}" ➔ "${toId}"`);
@@ -1730,7 +1959,7 @@ export class GanttDemoComponent {
           parentId: phaseId,
           collapsed: false,
           isMilestone: false,
-          color: colors[(p + c) % colors.length]
+          color: colors[(p + c) % colors.length],
         });
       }
 
@@ -1742,13 +1971,6 @@ export class GanttDemoComponent {
   // Transport handlers
   setTransportZoom(level: ZoomLevel): void {
     this.transportZoom.set(level);
-  }
-
-  onTransportBarClick(event: GanttBarClickEvent): void {
-    const m = event.task.meta;
-    if (m) {
-      console.log(`[Transport] ${m['vehicle']} — Voyage ${m['voyageNo']}: ${m['route']}`);
-    }
   }
 
   formatTime(date: Date): string {
@@ -1839,35 +2061,140 @@ export class MyScheduleComponent {
 
   // API Reference Data
   ganttInputs: ApiRow[] = [
-    { name: 'tasks', type: 'GanttTask[]', default: 'required', description: 'Collection of tasks to render in the grid hierarchy and timeline.' },
-    { name: 'dependencies', type: 'GanttDependency[]', default: '[]', description: 'Connection links depicting task predecessor/successor relationships.' },
-    { name: 'config', type: 'Partial<GanttConfig>', default: '{}', description: 'Configuration object to control row height, snapping, linking permissions, and drag zoom.' },
-    { name: 'baselineItems', type: 'GanttBaselineItem[]', default: '[]', description: 'Reference schedule baselines shown as lower-bar tracks on task rows.' }
+    {
+      name: 'tasks',
+      type: 'GanttTask[]',
+      default: 'required',
+      description: 'Collection of tasks to render in the grid hierarchy and timeline.',
+    },
+    {
+      name: 'dependencies',
+      type: 'GanttDependency[]',
+      default: '[]',
+      description: 'Connection links depicting task predecessor/successor relationships.',
+    },
+    {
+      name: 'config',
+      type: 'Partial<GanttConfig>',
+      default: '{}',
+      description: 'Configuration object to control row height, snapping, linking permissions, and drag zoom.',
+    },
+    {
+      name: 'baselineItems',
+      type: 'GanttBaselineItem[]',
+      default: '[]',
+      description: 'Reference schedule baselines shown as lower-bar tracks on task rows.',
+    },
   ];
 
   ganttOutputs: ApiRow[] = [
-    { name: '(taskChange)', type: 'GanttTaskChangeEvent', default: '', description: 'Fired when a task is moved or resized horizontally in the timeline. Contains previousStart.' },
-    { name: '(taskClick)', type: 'GanttTaskClickEvent', default: '', description: 'Fired when the user clicks a task row or Gantt bar.' },
-    { name: '(taskDblClick)', type: 'GanttTaskClickEvent', default: '', description: 'Fired when a Gantt bar is double-clicked.' },
-    { name: '(dependencyClick)', type: 'GanttDependencyClickEvent', default: '', description: 'Fired when a predecessor dependency connection line is clicked.' },
-    { name: '(linkDragEnded)', type: 'GanttLinkDragEvent', default: '', description: 'Fired when a user drags a link handle and releases it onto another task.' },
-    { name: '(zoomChange)', type: 'ZoomLevel', default: '', description: 'Fired when the active zoom scale granularity level is changed.' },
-    { name: '(zoomRangeChange)', type: '{ start: Date; end: Date }', default: '', description: 'Fired when a custom drag-zoom selection completes.' }
+    {
+      name: '(taskChange)',
+      type: 'GanttTaskChangeEvent',
+      default: '',
+      description: 'Fired when a task is moved or resized horizontally in the timeline. Contains previousStart.',
+    },
+    {
+      name: '(taskClick)',
+      type: 'GanttTaskClickEvent',
+      default: '',
+      description: 'Fired when the user clicks a task row or Gantt bar.',
+    },
+    {
+      name: '(taskDblClick)',
+      type: 'GanttTaskClickEvent',
+      default: '',
+      description: 'Fired when a Gantt bar is double-clicked.',
+    },
+    {
+      name: '(dependencyClick)',
+      type: 'GanttDependencyClickEvent',
+      default: '',
+      description: 'Fired when a predecessor dependency connection line is clicked.',
+    },
+    {
+      name: '(linkDragEnded)',
+      type: 'GanttLinkDragEvent',
+      default: '',
+      description: 'Fired when a user drags a link handle and releases it onto another task.',
+    },
+    {
+      name: '(zoomChange)',
+      type: 'ZoomLevel',
+      default: '',
+      description: 'Fired when the active zoom scale granularity level is changed.',
+    },
+    {
+      name: '(zoomRangeChange)',
+      type: '{ start: Date; end: Date }',
+      default: '',
+      description: 'Fired when a custom drag-zoom selection completes.',
+    },
   ];
 
   configFields: ApiRow[] = [
-    { name: 'zoomLevel', type: 'ZoomLevel', default: "'day'", description: 'Active zoom magnification: "hour" | "day" | "week" | "month" | "quarter" | "year"' },
+    {
+      name: 'zoomLevel',
+      type: 'ZoomLevel',
+      default: "'day'",
+      description: 'Active zoom magnification: "hour" | "day" | "week" | "month" | "quarter" | "year"',
+    },
     { name: 'rowHeight', type: 'number', default: '40', description: 'Height of each row in pixels.' },
-    { name: 'columnWidth', type: 'number', default: '40', description: 'Width of a single unit of time column at the active zoom.' },
+    {
+      name: 'columnWidth',
+      type: 'number',
+      default: '40',
+      description: 'Width of a single unit of time column at the active zoom.',
+    },
     { name: 'sidebarWidth', type: 'number', default: '300', description: 'Width of the left sidebar grid.' },
-    { name: 'showTodayMarker', type: 'boolean', default: 'true', description: 'Draws a red vertical line over the current date.' },
-    { name: 'showGrid', type: 'boolean', default: 'true', description: 'Shows column and row grid lines in the timeline view.' },
-    { name: 'snapTo', type: "'day' | 'hour' | 'none'", default: "'day'", description: 'Grid snaps rescheduling movements to exact days or hours.' },
-    { name: 'linkable', type: 'boolean', default: 'true', description: 'Allows users to draw connections between task bars.' },
-    { name: 'selectable', type: 'boolean', default: 'true', description: 'Allows rows to be highlighted and selected.' },
-    { name: 'enableAlternateRowColor', type: 'boolean', default: 'false', description: 'Alternates row colors for enhanced visual scanning.' },
-    { name: 'enableAlternateColumnColor', type: 'boolean', default: 'false', description: 'Alternates column colors for enhanced visual scanning.' },
-    { name: 'enableDragToZoom', type: 'boolean', default: 'true', description: 'Enables Shift + drag and Area Selection Zoom timeline modes.' }
+    {
+      name: 'showTodayMarker',
+      type: 'boolean',
+      default: 'true',
+      description: 'Draws a red vertical line over the current date.',
+    },
+    {
+      name: 'showGrid',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows column and row grid lines in the timeline view.',
+    },
+    {
+      name: 'snapTo',
+      type: "'day' | 'hour' | 'none'",
+      default: "'day'",
+      description: 'Grid snaps rescheduling movements to exact days or hours.',
+    },
+    {
+      name: 'linkable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Allows users to draw connections between task bars.',
+    },
+    {
+      name: 'selectable',
+      type: 'boolean',
+      default: 'true',
+      description: 'Allows rows to be highlighted and selected.',
+    },
+    {
+      name: 'enableAlternateRowColor',
+      type: 'boolean',
+      default: 'false',
+      description: 'Alternates row colors for enhanced visual scanning.',
+    },
+    {
+      name: 'enableAlternateColumnColor',
+      type: 'boolean',
+      default: 'false',
+      description: 'Alternates column colors for enhanced visual scanning.',
+    },
+    {
+      name: 'enableDragToZoom',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables Shift + drag and Area Selection Zoom timeline modes.',
+    },
   ];
 
   cssVars = [
@@ -1875,8 +2202,16 @@ export class MyScheduleComponent {
     { name: '--ngx-gantt-border', default: '#e2e8f0', description: 'Border of the Gantt components.' },
     { name: '--ngx-gantt-header-bg', default: '#f8fafc', description: 'Background color of the timeline headers.' },
     { name: '--ngx-gantt-bar-bg', default: '#4f46e5', description: 'Background fill color of the task bars.' },
-    { name: '--ngx-gantt-bar-progress-bg', default: '#3730a3', description: 'Background fill color of task progress completion.' },
+    {
+      name: '--ngx-gantt-bar-progress-bg',
+      default: '#3730a3',
+      description: 'Background fill color of task progress completion.',
+    },
     { name: '--ngx-gantt-today-color', default: '#ef4444', description: 'Color of today indicator line.' },
-    { name: '--ngx-gantt-weekend-bg', default: 'transparent', description: 'Overlay background tint for Saturday & Sunday columns.' }
+    {
+      name: '--ngx-gantt-weekend-bg',
+      default: 'transparent',
+      description: 'Overlay background tint for Saturday & Sunday columns.',
+    },
   ];
 }

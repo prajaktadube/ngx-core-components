@@ -1,6 +1,16 @@
 import {
-  Component, input, output, signal, computed, model, ContentChild, TemplateRef,
-  ElementRef, ViewChildren, QueryList, ChangeDetectionStrategy, HostListener
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  model,
+  ContentChild,
+  TemplateRef,
+  ElementRef,
+  ViewChildren,
+  QueryList,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -32,11 +42,7 @@ export interface CalendarCell {
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      class="ngx-calendar-container"
-      role="application"
-      aria-label="Interactive Calendar"
-    >
+    <div class="ngx-calendar-container" role="application" aria-label="Interactive Calendar">
       <!-- HEADER -->
       <div class="ngx-calendar-header">
         <h2 class="ngx-calendar-title" aria-live="polite">
@@ -49,61 +55,24 @@ export interface CalendarCell {
               {{ activeMonthDate().getFullYear() }}
             </button>
           } @else {
-            <span class="ngx-calendar-title-static">
-              Select Year
-            </span>
+            <span class="ngx-calendar-title-static"> Select Year </span>
           }
         </h2>
         <div class="ngx-calendar-actions">
           @if (currentView() === 'month') {
-            <button
-              class="ngx-cal-btn prev-btn"
-              (click)="prevMonth()"
-              type="button"
-              aria-label="Previous Month"
-            >
+            <button class="ngx-cal-btn prev-btn" (click)="prevMonth()" type="button" aria-label="Previous Month">
               ‹
             </button>
-            <button
-              class="ngx-cal-btn today-btn"
-              (click)="goToToday()"
-              type="button"
-              aria-label="Go to Today"
-            >
+            <button class="ngx-cal-btn today-btn" (click)="goToToday()" type="button" aria-label="Go to Today">
               Today
             </button>
-            <button
-              class="ngx-cal-btn next-btn"
-              (click)="nextMonth()"
-              type="button"
-              aria-label="Next Month"
-            >
-              ›
-            </button>
+            <button class="ngx-cal-btn next-btn" (click)="nextMonth()" type="button" aria-label="Next Month">›</button>
           } @else if (currentView() === 'month-picker') {
-            <button
-              class="ngx-cal-btn prev-btn"
-              (click)="changeYear(-1)"
-              type="button"
-              aria-label="Previous Year"
-            >
+            <button class="ngx-cal-btn prev-btn" (click)="changeYear(-1)" type="button" aria-label="Previous Year">
               ‹
             </button>
-            <button
-              class="ngx-cal-btn back-btn"
-              (click)="setView('month')"
-              type="button"
-            >
-              Back
-            </button>
-            <button
-              class="ngx-cal-btn next-btn"
-              (click)="changeYear(1)"
-              type="button"
-              aria-label="Next Year"
-            >
-              ›
-            </button>
+            <button class="ngx-cal-btn back-btn" (click)="setView('month')" type="button">Back</button>
+            <button class="ngx-cal-btn next-btn" (click)="changeYear(1)" type="button" aria-label="Next Year">›</button>
           } @else {
             <button
               class="ngx-cal-btn prev-btn"
@@ -113,19 +82,8 @@ export interface CalendarCell {
             >
               ‹
             </button>
-            <button
-              class="ngx-cal-btn back-btn"
-              (click)="setView('month-picker')"
-              type="button"
-            >
-              Back
-            </button>
-            <button
-              class="ngx-cal-btn next-btn"
-              (click)="changeYearRange(12)"
-              type="button"
-              aria-label="Next Years"
-            >
+            <button class="ngx-cal-btn back-btn" (click)="setView('month-picker')" type="button">Back</button>
+            <button class="ngx-cal-btn next-btn" (click)="changeYearRange(12)" type="button" aria-label="Next Years">
               ›
             </button>
           }
@@ -136,19 +94,11 @@ export interface CalendarCell {
       <div class="ngx-calendar-view-area">
         <!-- MONTH VIEW (GRID) -->
         @if (currentView() === 'month') {
-          <div
-            class="ngx-calendar-grid"
-            role="grid"
-            [attr.aria-label]="monthLabel()"
-          >
+          <div class="ngx-calendar-grid" role="grid" [attr.aria-label]="monthLabel()">
             <!-- WEEKDAYS HEADER -->
             <div class="ngx-calendar-row weekdays-row" role="row">
               @for (day of weekDays(); track day) {
-                <div
-                  class="ngx-calendar-weekday"
-                  role="columnheader"
-                  [attr.aria-label]="day"
-                >
+                <div class="ngx-calendar-weekday" role="columnheader" [attr.aria-label]="day">
                   {{ day.slice(0, 3) }}
                 </div>
               }
@@ -175,7 +125,7 @@ export interface CalendarCell {
                       role="gridcell"
                       [attr.aria-selected]="cell.isSelected"
                       [attr.aria-disabled]="cell.isDisabled"
-                      [attr.aria-label]="cell.date | date:'longDate'"
+                      [attr.aria-label]="cell.date | date: 'longDate'"
                       [attr.tabindex]="cell.isFocused && !readonly() && !cell.isDisabled ? '0' : '-1'"
                       (click)="selectCell(cell)"
                       (keydown)="onCellKeyDown($event, cell)"
@@ -198,17 +148,19 @@ export interface CalendarCell {
                           @for (event of cell.events.slice(0, 3); track event.title) {
                             <div
                               class="calendar-event-pill"
+                              role="button"
+                              tabindex="0"
                               [style.border-left-color]="event.color || '#4f46e5'"
                               [attr.title]="event.title + (event.description ? ': ' + event.description : '')"
                               (click)="onEventClick($event, event)"
+                              (keydown.enter)="onEventClick($event, event)"
+                              (keydown.space)="$event.preventDefault(); onEventClick($event, event)"
                             >
                               {{ event.title }}
                             </div>
                           }
                           @if (cell.events.length > 3) {
-                            <div class="events-overflow-indicator">
-                              +{{ cell.events.length - 3 }} more
-                            </div>
+                            <div class="events-overflow-indicator">+{{ cell.events.length - 3 }} more</div>
                           }
                         }
                       </div>
@@ -254,423 +206,440 @@ export interface CalendarCell {
       </div>
     </div>
   `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-      --ngx-calendar-border: #cbd5e1;
-      --ngx-calendar-bg: #ffffff;
-      --ngx-calendar-header-bg: #f8fafc;
-      --ngx-calendar-text: #0f172a;
-      --ngx-calendar-text-muted: #64748b;
-      --ngx-calendar-cell-other-bg: #f8fafc;
-      --ngx-calendar-hover-bg: #f1f5f9;
-      --ngx-calendar-focus-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
-      --ngx-calendar-active-color: #4f46e5;
-      --ngx-calendar-selected-bg: rgba(79, 70, 229, 0.05);
-      --ngx-calendar-selected-border: #4f46e5;
-      
-      --event-pill-bg: #f1f5f9;
-      --event-pill-text: #334155;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        width: 100%;
+        --ngx-calendar-border: #cbd5e1;
+        --ngx-calendar-bg: #ffffff;
+        --ngx-calendar-header-bg: #f8fafc;
+        --ngx-calendar-text: #0f172a;
+        --ngx-calendar-text-muted: #64748b;
+        --ngx-calendar-cell-other-bg: #f8fafc;
+        --ngx-calendar-hover-bg: #f1f5f9;
+        --ngx-calendar-focus-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        --ngx-calendar-active-color: #4f46e5;
+        --ngx-calendar-selected-bg: rgba(79, 70, 229, 0.05);
+        --ngx-calendar-selected-border: #4f46e5;
 
-    :host-context(body.dark),
-    :host-context(.dark),
-    :host-context(.dark-theme) {
-      --ngx-calendar-border: #334155;
-      --ngx-calendar-bg: #0f172a;
-      --ngx-calendar-header-bg: #1e293b;
-      --ngx-calendar-text: #f8fafc;
-      --ngx-calendar-text-muted: #94a3b8;
-      --ngx-calendar-cell-other-bg: #0b0f19;
-      --ngx-calendar-hover-bg: #1e293b;
-      --ngx-calendar-focus-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
-      --ngx-calendar-active-color: #818cf8;
-      --ngx-calendar-selected-bg: rgba(129, 140, 248, 0.08);
-      --ngx-calendar-selected-border: #818cf8;
-      
-      --event-pill-bg: #1e293b;
-      --event-pill-text: #cbd5e1;
-    }
-
-    .ngx-calendar-container {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--ngx-calendar-border);
-      border-radius: 12px;
-      background: var(--ngx-calendar-bg);
-      color: var(--ngx-calendar-text);
-      font-family: inherit;
-      overflow: hidden;
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* HEADER */
-    .ngx-calendar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 24px;
-      background: var(--ngx-calendar-header-bg);
-      border-bottom: 1px solid var(--ngx-calendar-border);
-    }
-
-    .ngx-calendar-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    .ngx-calendar-title-link {
-      background: none;
-      border: none;
-      font-size: inherit;
-      font-weight: inherit;
-      color: inherit;
-      cursor: pointer;
-      padding: 0;
-      font-family: inherit;
-      transition: color 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .ngx-calendar-title-link:hover {
-      color: var(--ngx-calendar-active-color);
-    }
-
-    .ngx-calendar-title-static {
-      font-size: inherit;
-      font-weight: inherit;
-      color: inherit;
-    }
-
-    .ngx-calendar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ngx-cal-btn {
-      background: var(--ngx-calendar-bg);
-      border: 1px solid var(--ngx-calendar-border);
-      border-radius: 8px;
-      color: var(--ngx-calendar-text);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ngx-cal-btn:hover {
-      background: var(--ngx-calendar-hover-bg);
-      border-color: var(--ngx-calendar-active-color);
-      color: var(--ngx-calendar-active-color);
-    }
-
-    .prev-btn, .next-btn {
-      font-size: 16px;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-    }
-
-    /* VIEW AREA */
-    .ngx-calendar-view-area {
-      position: relative;
-      width: 100%;
-      background: var(--ngx-calendar-bg);
-    }
-
-    /* GRID */
-    .ngx-calendar-grid {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
-
-    .ngx-calendar-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      width: 100%;
-    }
-
-    /* WEEKDAYS */
-    .weekdays-row {
-      border-bottom: 1px solid var(--ngx-calendar-border);
-      background: var(--ngx-calendar-header-bg);
-    }
-
-    .ngx-calendar-weekday {
-      padding: 12px 6px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--ngx-calendar-text-muted);
-    }
-
-    /* CELLS */
-    .ngx-calendar-body {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ngx-calendar-cell {
-      min-height: 100px;
-      border-right: 1px solid var(--ngx-calendar-border);
-      border-bottom: 1px solid var(--ngx-calendar-border);
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      outline: none;
-      background: var(--ngx-calendar-bg);
-    }
-
-    .ngx-calendar-row .ngx-calendar-cell:last-child {
-      border-right: none;
-    }
-
-    .ngx-calendar-body .ngx-calendar-row:last-child .ngx-calendar-cell {
-      border-bottom: none;
-    }
-
-    .ngx-calendar-cell.other-month {
-      background: var(--ngx-calendar-cell-other-bg);
-    }
-
-    .ngx-calendar-cell.other-month .day-number {
-      color: var(--ngx-calendar-text-muted);
-      opacity: 0.6;
-    }
-
-    .ngx-calendar-cell:not(.selected):not(.disabled):hover {
-      background: var(--ngx-calendar-hover-bg);
-      cursor: pointer;
-    }
-
-    /* Selection & Focus States */
-    .ngx-calendar-cell.selected {
-      background: var(--ngx-calendar-selected-bg);
-    }
-
-    .ngx-calendar-cell.selected::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid var(--ngx-calendar-selected-border);
-      border-radius: 4px;
-      pointer-events: none;
-      animation: select-pulse 0.25s ease-out;
-    }
-
-    .ngx-calendar-cell.focused {
-      z-index: 2;
-    }
-    
-    .ngx-calendar-cell.focused:focus-visible {
-      box-shadow: var(--ngx-calendar-focus-shadow);
-      border-color: var(--ngx-calendar-active-color);
-    }
-
-    /* Range Selection CSS */
-    .ngx-calendar-cell.in-range {
-      background: var(--ngx-calendar-selected-bg) !important;
-    }
-
-    .ngx-calendar-cell.range-start {
-      border-top-left-radius: 8px;
-      border-bottom-left-radius: 8px;
-      background: var(--ngx-calendar-selected-bg) !important;
-    }
-
-    .ngx-calendar-cell.range-end {
-      border-top-right-radius: 8px;
-      border-bottom-right-radius: 8px;
-      background: var(--ngx-calendar-selected-bg) !important;
-    }
-
-    .ngx-calendar-cell.range-start::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid var(--ngx-calendar-selected-border);
-      border-radius: 8px 0 0 8px;
-      pointer-events: none;
-    }
-
-    .ngx-calendar-cell.range-end::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border: 2px solid var(--ngx-calendar-selected-border);
-      border-radius: 0 8px 8px 0;
-      pointer-events: none;
-    }
-
-    /* Disabled Cell CSS */
-    .ngx-calendar-cell.disabled {
-      opacity: 0.35;
-      pointer-events: none;
-      background: var(--ngx-calendar-cell-other-bg);
-      cursor: not-allowed;
-    }
-
-    .ngx-calendar-cell.disabled .day-number {
-      text-decoration: line-through;
-      color: var(--ngx-calendar-text-muted);
-    }
-
-    .cell-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
-    .day-number {
-      font-size: 13px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      transition: all 0.2s ease;
-    }
-
-    .today .day-number {
-      background: var(--ngx-calendar-active-color);
-      color: #ffffff !important;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
-    }
-
-    .today-indicator {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--ngx-calendar-active-color);
-      margin-right: 4px;
-    }
-
-    /* Events Content */
-    .cell-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      overflow: hidden;
-    }
-
-    .calendar-event-pill {
-      font-size: 11px;
-      font-weight: 550;
-      padding: 3px 6px;
-      border-radius: 4px;
-      border-left: 3px solid #4f46e5;
-      background: var(--event-pill-bg);
-      color: var(--event-pill-text);
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-      transition: transform 0.15s ease, background-color 0.15s ease;
-    }
-
-    .calendar-event-pill:hover {
-      transform: translateX(2px);
-      background: var(--ngx-calendar-hover-bg);
-    }
-
-    .events-overflow-indicator {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--ngx-calendar-active-color);
-      padding-left: 6px;
-      margin-top: 2px;
-    }
-
-    /* PICKER GRID */
-    .ngx-calendar-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      padding: 24px;
-      background: var(--ngx-calendar-bg);
-      animation: view-fade-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    @keyframes view-fade-in {
-      from { opacity: 0; transform: scale(0.97); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .ngx-picker-item {
-      background: var(--ngx-calendar-bg);
-      border: 1px solid var(--ngx-calendar-border);
-      border-radius: 8px;
-      color: var(--ngx-calendar-text);
-      padding: 16px 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      font-family: inherit;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .ngx-picker-item:hover {
-      background: var(--ngx-calendar-hover-bg);
-      border-color: var(--ngx-calendar-active-color);
-      color: var(--ngx-calendar-active-color);
-      transform: translateY(-1px);
-    }
-
-    .ngx-picker-item.active {
-      background: var(--ngx-calendar-active-color);
-      color: #ffffff;
-      border-color: var(--ngx-calendar-active-color);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-    }
-
-    @keyframes select-pulse {
-      0% { transform: scale(0.98); opacity: 0.7; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @media (max-width: 768px) {
-      .ngx-calendar-cell {
-        min-height: 70px;
-        padding: 4px;
+        --event-pill-bg: #f1f5f9;
+        --event-pill-text: #334155;
       }
-      .calendar-event-pill {
-        display: none;
+
+      :host-context(body.dark),
+      :host-context(.dark),
+      :host-context(.dark-theme) {
+        --ngx-calendar-border: #334155;
+        --ngx-calendar-bg: #0f172a;
+        --ngx-calendar-header-bg: #1e293b;
+        --ngx-calendar-text: #f8fafc;
+        --ngx-calendar-text-muted: #94a3b8;
+        --ngx-calendar-cell-other-bg: #0b0f19;
+        --ngx-calendar-hover-bg: #1e293b;
+        --ngx-calendar-focus-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
+        --ngx-calendar-active-color: #818cf8;
+        --ngx-calendar-selected-bg: rgba(129, 140, 248, 0.08);
+        --ngx-calendar-selected-border: #818cf8;
+
+        --event-pill-bg: #1e293b;
+        --event-pill-text: #cbd5e1;
       }
-      .ngx-calendar-cell.has-events::after {
-        content: '•';
-        position: absolute;
-        bottom: 2px;
-        left: 50%;
-        transform: translateX(-50%);
+
+      .ngx-calendar-container {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--ngx-calendar-border);
+        border-radius: 12px;
+        background: var(--ngx-calendar-bg);
+        color: var(--ngx-calendar-text);
+        font-family: inherit;
+        overflow: hidden;
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* HEADER */
+      .ngx-calendar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        background: var(--ngx-calendar-header-bg);
+        border-bottom: 1px solid var(--ngx-calendar-border);
+      }
+
+      .ngx-calendar-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+
+      .ngx-calendar-title-link {
+        background: none;
+        border: none;
+        font-size: inherit;
+        font-weight: inherit;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+        font-family: inherit;
+        transition: color 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .ngx-calendar-title-link:hover {
         color: var(--ngx-calendar-active-color);
+      }
+
+      .ngx-calendar-title-static {
+        font-size: inherit;
+        font-weight: inherit;
+        color: inherit;
+      }
+
+      .ngx-calendar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ngx-cal-btn {
+        background: var(--ngx-calendar-bg);
+        border: 1px solid var(--ngx-calendar-border);
+        border-radius: 8px;
+        color: var(--ngx-calendar-text);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ngx-cal-btn:hover {
+        background: var(--ngx-calendar-hover-bg);
+        border-color: var(--ngx-calendar-active-color);
+        color: var(--ngx-calendar-active-color);
+      }
+
+      .prev-btn,
+      .next-btn {
         font-size: 16px;
+        width: 32px;
+        height: 32px;
+        padding: 0;
       }
+
+      /* VIEW AREA */
+      .ngx-calendar-view-area {
+        position: relative;
+        width: 100%;
+        background: var(--ngx-calendar-bg);
+      }
+
+      /* GRID */
+      .ngx-calendar-grid {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .ngx-calendar-row {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        width: 100%;
+      }
+
+      /* WEEKDAYS */
+      .weekdays-row {
+        border-bottom: 1px solid var(--ngx-calendar-border);
+        background: var(--ngx-calendar-header-bg);
+      }
+
+      .ngx-calendar-weekday {
+        padding: 12px 6px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--ngx-calendar-text-muted);
+      }
+
+      /* CELLS */
+      .ngx-calendar-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .ngx-calendar-cell {
+        min-height: 100px;
+        border-right: 1px solid var(--ngx-calendar-border);
+        border-bottom: 1px solid var(--ngx-calendar-border);
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        outline: none;
+        background: var(--ngx-calendar-bg);
+      }
+
+      .ngx-calendar-row .ngx-calendar-cell:last-child {
+        border-right: none;
+      }
+
+      .ngx-calendar-body .ngx-calendar-row:last-child .ngx-calendar-cell {
+        border-bottom: none;
+      }
+
+      .ngx-calendar-cell.other-month {
+        background: var(--ngx-calendar-cell-other-bg);
+      }
+
+      .ngx-calendar-cell.other-month .day-number {
+        color: var(--ngx-calendar-text-muted);
+        opacity: 0.6;
+      }
+
+      .ngx-calendar-cell:not(.selected):not(.disabled):hover {
+        background: var(--ngx-calendar-hover-bg);
+        cursor: pointer;
+      }
+
+      /* Selection & Focus States */
+      .ngx-calendar-cell.selected {
+        background: var(--ngx-calendar-selected-bg);
+      }
+
+      .ngx-calendar-cell.selected::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--ngx-calendar-selected-border);
+        border-radius: 4px;
+        pointer-events: none;
+        animation: select-pulse 0.25s ease-out;
+      }
+
+      .ngx-calendar-cell.focused {
+        z-index: 2;
+      }
+
+      .ngx-calendar-cell.focused:focus-visible {
+        box-shadow: var(--ngx-calendar-focus-shadow);
+        border-color: var(--ngx-calendar-active-color);
+      }
+
+      /* Range Selection CSS */
+      .ngx-calendar-cell.in-range {
+        background: var(--ngx-calendar-selected-bg) !important;
+      }
+
+      .ngx-calendar-cell.range-start {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+        background: var(--ngx-calendar-selected-bg) !important;
+      }
+
+      .ngx-calendar-cell.range-end {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+        background: var(--ngx-calendar-selected-bg) !important;
+      }
+
+      .ngx-calendar-cell.range-start::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--ngx-calendar-selected-border);
+        border-radius: 8px 0 0 8px;
+        pointer-events: none;
+      }
+
+      .ngx-calendar-cell.range-end::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--ngx-calendar-selected-border);
+        border-radius: 0 8px 8px 0;
+        pointer-events: none;
+      }
+
+      /* Disabled Cell CSS */
+      .ngx-calendar-cell.disabled {
+        opacity: 0.35;
+        pointer-events: none;
+        background: var(--ngx-calendar-cell-other-bg);
+        cursor: not-allowed;
+      }
+
+      .ngx-calendar-cell.disabled .day-number {
+        text-decoration: line-through;
+        color: var(--ngx-calendar-text-muted);
+      }
+
+      .cell-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+
+      .day-number {
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+      }
+
+      .today .day-number {
+        background: var(--ngx-calendar-active-color);
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+      }
+
+      .today-indicator {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--ngx-calendar-active-color);
+        margin-right: 4px;
+      }
+
+      /* Events Content */
+      .cell-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overflow: hidden;
+      }
+
+      .calendar-event-pill {
+        font-size: 11px;
+        font-weight: 550;
+        padding: 3px 6px;
+        border-radius: 4px;
+        border-left: 3px solid #4f46e5;
+        background: var(--event-pill-bg);
+        color: var(--event-pill-text);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        transition:
+          transform 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .calendar-event-pill:hover {
+        transform: translateX(2px);
+        background: var(--ngx-calendar-hover-bg);
+      }
+
+      .events-overflow-indicator {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ngx-calendar-active-color);
+        padding-left: 6px;
+        margin-top: 2px;
+      }
+
+      /* PICKER GRID */
       .ngx-calendar-picker-grid {
-        grid-template-columns: repeat(3, 1fr);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 24px;
+        background: var(--ngx-calendar-bg);
+        animation: view-fade-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
       }
-    }
-  `]
+
+      @keyframes view-fade-in {
+        from {
+          opacity: 0;
+          transform: scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .ngx-picker-item {
+        background: var(--ngx-calendar-bg);
+        border: 1px solid var(--ngx-calendar-border);
+        border-radius: 8px;
+        color: var(--ngx-calendar-text);
+        padding: 16px 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        font-family: inherit;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .ngx-picker-item:hover {
+        background: var(--ngx-calendar-hover-bg);
+        border-color: var(--ngx-calendar-active-color);
+        color: var(--ngx-calendar-active-color);
+        transform: translateY(-1px);
+      }
+
+      .ngx-picker-item.active {
+        background: var(--ngx-calendar-active-color);
+        color: #ffffff;
+        border-color: var(--ngx-calendar-active-color);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      }
+
+      @keyframes select-pulse {
+        0% {
+          transform: scale(0.98);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .ngx-calendar-cell {
+          min-height: 70px;
+          padding: 4px;
+        }
+        .calendar-event-pill {
+          display: none;
+        }
+        .ngx-calendar-cell.has-events::after {
+          content: '•';
+          position: absolute;
+          bottom: 2px;
+          left: 50%;
+          transform: translateX(-50%);
+          color: var(--ngx-calendar-active-color);
+          font-size: 16px;
+        }
+        .ngx-calendar-picker-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    `,
+  ],
 })
 export class CalendarComponent {
   value = model<Date | null>(null);
@@ -683,7 +652,7 @@ export class CalendarComponent {
   max = input<Date | string | null>(null);
 
   // Content Projection for custom cell
-  @ContentChild('dayTemplate') dayTemplateSignal?: TemplateRef<{ $implicit: Date, events: CalendarEvent[] }>;
+  @ContentChild('dayTemplate') dayTemplateSignal?: TemplateRef<{ $implicit: Date; events: CalendarEvent[] }>;
 
   dayTemplate = computed(() => this.dayTemplateSignal);
 
@@ -697,13 +666,21 @@ export class CalendarComponent {
   monthChange = output<{ year: number; month: number }>();
   eventClick = output<CalendarEvent>();
 
-  weekDays = signal<string[]>([
-    'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
-  ]);
+  weekDays = signal<string[]>(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
 
   monthsList = signal<string[]>([
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ]);
 
   @ViewChildren('cellEl') cellElements!: QueryList<ElementRef<HTMLDivElement>>;
@@ -711,7 +688,7 @@ export class CalendarComponent {
   monthLabel = computed(() => {
     return this.activeMonthDate().toLocaleDateString('en-US', {
       month: 'long',
-      year: 'numeric'
+      year: 'numeric',
     });
   });
 
@@ -789,30 +766,29 @@ export class CalendarComponent {
       dayNumber,
       isCurrentMonth,
       isToday: this.isSameDay(date, new Date()),
-      isSelected: this.selectionMode() === 'range'
-        ? (isRangeStart || isRangeEnd)
-        : (selectedVal ? this.isSameDay(date, selectedVal) : false),
+      isSelected:
+        this.selectionMode() === 'range'
+          ? isRangeStart || isRangeEnd
+          : selectedVal
+            ? this.isSameDay(date, selectedVal)
+            : false,
       isFocused: this.isSameDay(date, focusedVal),
       events: this.getEventsForDate(date),
       isRangeStart,
       isRangeEnd,
       isInRange: !!isInRange,
-      isDisabled
+      isDisabled,
     };
   }
 
   private isSameDay(d1: Date, d2: Date): boolean {
-    return (
-      d1.getFullYear() === d2.getFullYear() &&
-      d1.getMonth() === d2.getMonth() &&
-      d1.getDate() === d2.getDate()
-    );
+    return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
   }
 
   private isDateDisabled(date: Date): boolean {
     const minVal = this.min();
     const maxVal = this.max();
-    
+
     // Reset times for exact day comparisons
     const checkDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
@@ -901,7 +877,7 @@ export class CalendarComponent {
     const active = this.activeMonthDate();
     this.monthChange.emit({
       year: active.getFullYear(),
-      month: active.getMonth()
+      month: active.getMonth(),
     });
   }
 
@@ -951,7 +927,7 @@ export class CalendarComponent {
     this.yearPickerStart.update(start => start + delta);
   }
 
-  onEventClick(event: MouseEvent, calEvent: CalendarEvent): void {
+  onEventClick(event: Event, calEvent: CalendarEvent): void {
     event.stopPropagation();
     if (this.readonly()) return;
     this.eventClick.emit(calEvent);
@@ -990,7 +966,7 @@ export class CalendarComponent {
 
     if (handled) {
       event.preventDefault();
-      
+
       // Prevent moving focus to a disabled date
       if (this.isDateDisabled(currentFocus)) {
         return;
@@ -1000,19 +976,14 @@ export class CalendarComponent {
 
       // Check if we navigated to a date outside the current active month, and auto-snap activeMonth
       const active = this.activeMonthDate();
-      if (
-        currentFocus.getFullYear() !== active.getFullYear() ||
-        currentFocus.getMonth() !== active.getMonth()
-      ) {
+      if (currentFocus.getFullYear() !== active.getFullYear() || currentFocus.getMonth() !== active.getMonth()) {
         this.activeMonthDate.set(new Date(currentFocus.getFullYear(), currentFocus.getMonth(), 1));
         this.emitMonthChange();
       }
 
       // Delay focus slightly so angular updates DOM tab-indices
       setTimeout(() => {
-        const activeCellEl = this.cellElements.find(el => 
-          el.nativeElement.getAttribute('tabindex') === '0'
-        );
+        const activeCellEl = this.cellElements.find(el => el.nativeElement.getAttribute('tabindex') === '0');
         if (activeCellEl) {
           activeCellEl.nativeElement.focus();
         }

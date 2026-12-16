@@ -4,7 +4,6 @@ const meta = {
   title: 'Inputs & Actions/Form Inputs/Slider',
   component: SliderComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;

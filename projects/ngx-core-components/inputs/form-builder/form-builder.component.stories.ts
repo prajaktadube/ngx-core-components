@@ -7,14 +7,14 @@ const contactFields: FormBuilderField[] = [
     label: 'Full Name',
     type: 'text',
     placeholder: 'John Doe',
-    required: true
+    required: true,
   },
   {
     key: 'email',
     label: 'Email Address',
     type: 'email',
     placeholder: 'john.doe@example.com',
-    required: true
+    required: true,
   },
   {
     key: 'messageType',
@@ -24,22 +24,22 @@ const contactFields: FormBuilderField[] = [
     options: [
       { label: 'Support Request', value: 'support' },
       { label: 'Sales Inquiry', value: 'sales' },
-      { label: 'General Feedback', value: 'feedback' }
-    ]
+      { label: 'General Feedback', value: 'feedback' },
+    ],
   },
   {
     key: 'message',
     label: 'Your Message',
     type: 'textarea',
     placeholder: 'Type your query here...',
-    required: true
+    required: true,
   },
   {
     key: 'subscribe',
     label: 'Subscribe to our monthly developer newsletter',
     type: 'checkbox',
-    value: true
-  }
+    value: true,
+  },
 ];
 
 const loginFields: FormBuilderField[] = [
@@ -48,15 +48,15 @@ const loginFields: FormBuilderField[] = [
     label: 'Username',
     type: 'text',
     placeholder: 'dev_ninja',
-    required: true
+    required: true,
   },
   {
     key: 'password',
     label: 'Password',
     type: 'password',
     placeholder: '••••••••',
-    required: true
-  }
+    required: true,
+  },
 ];
 
 const meta: Meta<FormBuilderComponent> = {
@@ -66,21 +66,21 @@ const meta: Meta<FormBuilderComponent> = {
   argTypes: {
     fields: {
       control: 'object',
-      description: 'The schema defining form fields and options'
+      description: 'The schema defining form fields and options',
     },
     value: {
       control: 'object',
-      description: 'Initial values of form controls'
+      description: 'Initial values of form controls',
     },
     showSubmit: {
       control: 'boolean',
-      description: 'Controls visibility of the submit action button'
+      description: 'Controls visibility of the submit action button',
     },
     submitLabel: {
       control: 'text',
-      description: 'Custom text label for the primary submit action'
-    }
-  }
+      description: 'Custom text label for the primary submit action',
+    },
+  },
 };
 
 export default meta;
@@ -91,8 +91,8 @@ export const ContactForm: Story = {
     fields: contactFields,
     value: {},
     showSubmit: true,
-    submitLabel: 'Send Message'
-  }
+    submitLabel: 'Send Message',
+  },
 };
 
 export const LoginForm: Story = {
@@ -100,8 +100,8 @@ export const LoginForm: Story = {
     fields: loginFields,
     value: {},
     showSubmit: true,
-    submitLabel: 'Log In'
-  }
+    submitLabel: 'Log In',
+  },
 };
 
 export const PrepopulatedForm: Story = {
@@ -112,11 +112,11 @@ export const PrepopulatedForm: Story = {
       email: 'antigravity@deepmind.google',
       messageType: 'feedback',
       message: 'Pair programming session is going fantastic! The visual hierarchy of Storybook looks stellar.',
-      subscribe: true
+      subscribe: true,
     },
     showSubmit: true,
-    submitLabel: 'Save Changes'
-  }
+    submitLabel: 'Save Changes',
+  },
 };
 
 export const DisabledForm: Story = {
@@ -127,8 +127,8 @@ export const DisabledForm: Story = {
       email: 'jane@acme.com',
       messageType: 'support',
       message: 'Form in readonly state.',
-      subscribe: false
+      subscribe: false,
     },
-    showSubmit: false
-  }
+    showSubmit: false,
+  },
 };

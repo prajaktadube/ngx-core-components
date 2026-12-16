@@ -1,7 +1,12 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { TimelineComponent, NgxTimelineMarkerTemplateDirective, NgxTimelineCardTemplateDirective, TimelineItem } from 'ngx-core-components/views';
+import {
+  TimelineComponent,
+  NgxTimelineMarkerTemplateDirective,
+  NgxTimelineCardTemplateDirective,
+  TimelineItem,
+} from 'ngx-core-components/views';
 
 @Component({
   standalone: true,
@@ -15,13 +20,13 @@ import { TimelineComponent, NgxTimelineMarkerTemplateDirective, NgxTimelineCardT
       [selectedItem]="selectedItem()"
       (itemClick)="onItemClick($event)"
     />
-  `
+  `,
 })
 class TestTimelineWrapperComponent {
   events = signal<TimelineItem[]>([
     { id: 1, title: 'Evt 1', timestamp: '10 mins ago', status: 'info' },
     { id: 2, title: 'Evt 2', timestamp: '5 mins ago', status: 'success', active: true },
-    { id: 3, title: 'Evt 3', timestamp: 'Just now', status: 'error' }
+    { id: 3, title: 'Evt 3', timestamp: 'Just now', status: 'error' },
   ]);
   orientation = signal<'vertical' | 'horizontal'>('vertical');
   alternating = signal<boolean>(false);
@@ -46,12 +51,10 @@ class TestTimelineWrapperComponent {
         <div class="custom-card-node">Node #{{ index }}: {{ item.title }}</div>
       </ng-template>
     </ngx-timeline>
-  `
+  `,
 })
 class TestTimelineTemplateComponent {
-  events: TimelineItem[] = [
-    { title: 'Template Node', timestamp: 'Just now' }
-  ];
+  events: TimelineItem[] = [{ title: 'Template Node', timestamp: 'Just now' }];
 }
 
 describe('TimelineComponent', () => {
@@ -61,7 +64,7 @@ describe('TimelineComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestTimelineWrapperComponent, TestTimelineTemplateComponent]
+      imports: [TestTimelineWrapperComponent, TestTimelineTemplateComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestTimelineWrapperComponent);
@@ -92,7 +95,7 @@ describe('TimelineComponent', () => {
   it('should apply active-item pulsing outer ring styles on events marked active', () => {
     const activeItem = fixture.debugElement.query(By.css('.active-item'));
     expect(activeItem).toBeTruthy();
-    
+
     const activeDot = activeItem.query(By.css('.marker-dot-active'));
     expect(activeDot).toBeTruthy();
   });

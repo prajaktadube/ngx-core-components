@@ -4,14 +4,16 @@ const meta = {
   title: 'Visualizations/Charts & Graphs/SlopeChart',
   component: SlopeChartComponent,
   tags: ['autodocs'],
-
 };
 
 export default meta;
 
 export const Default = {
   args: {
-    data: [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }],
+    data: [
+      { id: '1', label: 'Item 1' },
+      { id: '2', label: 'Item 2' },
+    ],
     startLabel: 'Before',
     endLabel: 'After',
     height: 350,

@@ -9,13 +9,13 @@ describe('NgxWebLlmService', () => {
     spyOn(window, 'open').and.returnValue({
       document: {
         write: () => {},
-        close: () => {}
-      }
+        close: () => {},
+      },
     } as any);
     spyOn(window, 'alert').and.stub();
 
     TestBed.configureTestingModule({
-      providers: [NgxWebLlmService]
+      providers: [NgxWebLlmService],
     });
     service = TestBed.inject(NgxWebLlmService);
   });

@@ -45,4 +45,3 @@ export const WithStatus: Story = {
     hint: 'Date looks good!',
   },
 };
-

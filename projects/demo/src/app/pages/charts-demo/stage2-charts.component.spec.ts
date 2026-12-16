@@ -5,7 +5,6 @@ import { AdjacencyMatrixComponent } from 'ngx-core-components/charts';
 import { BiplotComponent, BiplotPoint, BiplotVector } from 'ngx-core-components/charts';
 
 describe('Stage 2 Chart Components', () => {
-
   // 1. Chord Diagram tests
   describe('ChordDiagramComponent', () => {
     let component: ChordDiagramComponent;
@@ -13,7 +12,7 @@ describe('Stage 2 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [ChordDiagramComponent]
+        imports: [ChordDiagramComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(ChordDiagramComponent);
@@ -29,7 +28,7 @@ describe('Stage 2 Chart Components', () => {
       const mockMatrix = [
         [0, 10, 20],
         [5, 0, 15],
-        [30, 2, 0]
+        [30, 2, 0],
       ];
       fixture.componentRef.setInput('labels', mockLabels);
       fixture.componentRef.setInput('matrix', mockMatrix);
@@ -55,7 +54,7 @@ describe('Stage 2 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [DependencyWheelComponent]
+        imports: [DependencyWheelComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(DependencyWheelComponent);
@@ -71,7 +70,7 @@ describe('Stage 2 Chart Components', () => {
       const mockMatrix = [
         [0, 10, 20],
         [5, 0, 15],
-        [30, 2, 0]
+        [30, 2, 0],
       ];
       fixture.componentRef.setInput('labels', mockLabels);
       fixture.componentRef.setInput('matrix', mockMatrix);
@@ -94,7 +93,7 @@ describe('Stage 2 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [AdjacencyMatrixComponent]
+        imports: [AdjacencyMatrixComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(AdjacencyMatrixComponent);
@@ -110,7 +109,7 @@ describe('Stage 2 Chart Components', () => {
       const mockMatrix = [
         [0, 10, 20],
         [5, 0, 15],
-        [30, 2, 0]
+        [30, 2, 0],
       ];
       fixture.componentRef.setInput('labels', mockLabels);
       fixture.componentRef.setInput('matrix', mockMatrix);
@@ -129,7 +128,7 @@ describe('Stage 2 Chart Components', () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [BiplotComponent]
+        imports: [BiplotComponent],
       }).compileComponents();
 
       fixture = TestBed.createComponent(BiplotComponent);
@@ -143,11 +142,9 @@ describe('Stage 2 Chart Components', () => {
     it('should map points and draw load vectors', () => {
       const mockPoints: BiplotPoint[] = [
         { x: -1, y: 1, label: 'P1', group: 'A' },
-        { x: 1, y: -1, label: 'P2', group: 'B' }
+        { x: 1, y: -1, label: 'P2', group: 'B' },
       ];
-      const mockVectors: BiplotVector[] = [
-        { x: 0.5, y: 0.5, label: 'V1' }
-      ];
+      const mockVectors: BiplotVector[] = [{ x: 0.5, y: 0.5, label: 'V1' }];
       fixture.componentRef.setInput('points', mockPoints);
       fixture.componentRef.setInput('vectors', mockVectors);
       fixture.detectChanges();

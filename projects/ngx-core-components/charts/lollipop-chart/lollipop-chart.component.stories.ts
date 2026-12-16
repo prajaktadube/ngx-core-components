@@ -7,7 +7,7 @@ const meta = {
   argTypes: {
     orientation: {
       control: 'select',
-      options: ["horizontal","vertical"],
+      options: ['horizontal', 'vertical'],
     },
   },
 };
@@ -16,7 +16,10 @@ export default meta;
 
 export const Default = {
   args: {
-    data: [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }],
+    data: [
+      { id: '1', label: 'Item 1' },
+      { id: '2', label: 'Item 2' },
+    ],
     height: 350,
     showGrid: true,
     showLabels: true,

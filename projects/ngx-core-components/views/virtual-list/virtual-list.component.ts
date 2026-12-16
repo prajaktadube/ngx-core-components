@@ -26,20 +26,12 @@ export interface VirtualListItemClickEvent<T> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   template: `
-    <div
-      #scrollContainer
-      class="vl-container"
-      [style.height]="containerHeight() + 'px'"
-      (scroll)="onScroll()"
-    >
+    <div #scrollContainer class="vl-container" [style.height]="containerHeight() + 'px'" (scroll)="onScroll()">
       <!-- Total height spacer -->
       <div class="vl-spacer" [style.height]="totalHeight() + 'px'"></div>
 
       <!-- Visible items absolute-positioned window -->
-      <div
-        class="vl-window"
-        [style.transform]="'translateY(' + offsetY() + 'px)'"
-      >
+      <div class="vl-window" [style.transform]="'translateY(' + offsetY() + 'px)'">
         @for (entry of visibleItems(); track entry.index) {
           <div
             class="vl-row"
@@ -54,7 +46,9 @@ export interface VirtualListItemClickEvent<T> {
             (keydown.space)="handleItemClick(entry.item, entry.index); $event.preventDefault()"
           >
             @if (renderTemplate()) {
-              <ng-container *ngTemplateOutlet="renderTemplate()!; context: { $implicit: entry.item, index: entry.index }"></ng-container>
+              <ng-container
+                *ngTemplateOutlet="renderTemplate()!; context: { $implicit: entry.item, index: entry.index }"
+              ></ng-container>
             } @else {
               <span class="vl-default-label">{{ getLabel(entry.item) }}</span>
             }
@@ -78,111 +72,113 @@ export interface VirtualListItemClickEvent<T> {
       </div>
     }
   `,
-  styles: [`
-    :host {
-      display: block;
-      font-family: inherit;
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        font-family: inherit;
+      }
 
-    .vl-container {
-      position: relative;
-      overflow-y: auto;
-      overflow-x: hidden;
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-radius: 10px;
-      background: var(--bg-primary, #ffffff);
-      scroll-behavior: auto;
-    }
+      .vl-container {
+        position: relative;
+        overflow-y: auto;
+        overflow-x: hidden;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 10px;
+        background: var(--bg-primary, #ffffff);
+        scroll-behavior: auto;
+      }
 
-    .vl-container::-webkit-scrollbar {
-      width: 6px;
-    }
-    .vl-container::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .vl-container::-webkit-scrollbar-thumb {
-      background: var(--border-color, #cbd5e1);
-      border-radius: 3px;
-    }
-    .vl-container::-webkit-scrollbar-thumb:hover {
-      background: var(--text-secondary, #94a3b8);
-    }
+      .vl-container::-webkit-scrollbar {
+        width: 6px;
+      }
+      .vl-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .vl-container::-webkit-scrollbar-thumb {
+        background: var(--border-color, #cbd5e1);
+        border-radius: 3px;
+      }
+      .vl-container::-webkit-scrollbar-thumb:hover {
+        background: var(--text-secondary, #94a3b8);
+      }
 
-    .vl-spacer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 1px;
-      pointer-events: none;
-    }
+      .vl-spacer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        pointer-events: none;
+      }
 
-    .vl-window {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      will-change: transform;
-    }
+      .vl-window {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        will-change: transform;
+      }
 
-    .vl-row {
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      cursor: pointer;
-      border-bottom: 1px solid var(--border-color, #f1f5f9);
-      transition: background-color 0.12s ease;
-      box-sizing: border-box;
-      gap: 12px;
-    }
+      .vl-row {
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border-color, #f1f5f9);
+        transition: background-color 0.12s ease;
+        box-sizing: border-box;
+        gap: 12px;
+      }
 
-    .vl-row:hover {
-      background: var(--bg-hover, rgba(79, 70, 229, 0.04));
-    }
+      .vl-row:hover {
+        background: var(--bg-hover, rgba(79, 70, 229, 0.04));
+      }
 
-    .vl-row--selected {
-      background: var(--primary-glow, rgba(79, 70, 229, 0.08));
-      border-left: 3px solid var(--primary-color, #4f46e5);
-    }
+      .vl-row--selected {
+        background: var(--primary-glow, rgba(79, 70, 229, 0.08));
+        border-left: 3px solid var(--primary-color, #4f46e5);
+      }
 
-    .vl-row--striped:not(.vl-row--selected) {
-      background: var(--bg-secondary, #f8fafc);
-    }
+      .vl-row--striped:not(.vl-row--selected) {
+        background: var(--bg-secondary, #f8fafc);
+      }
 
-    .vl-default-label {
-      font-size: 13px;
-      color: var(--text-primary, #0f172a);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+      .vl-default-label {
+        font-size: 13px;
+        color: var(--text-primary, #0f172a);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
-    .vl-empty {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      color: var(--text-secondary, #64748b);
-      font-size: 14px;
-    }
+      .vl-empty {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: var(--text-secondary, #64748b);
+        font-size: 14px;
+      }
 
-    .vl-empty-icon {
-      font-size: 36px;
-      opacity: 0.6;
-    }
+      .vl-empty-icon {
+        font-size: 36px;
+        opacity: 0.6;
+      }
 
-    .vl-footer {
-      padding: 8px 16px;
-      background: var(--bg-secondary, #f8fafc);
-      border: 1px solid var(--border-color, #e2e8f0);
-      border-top: none;
-      border-radius: 0 0 10px 10px;
-      font-size: 12px;
-      color: var(--text-secondary, #64748b);
-    }
-  `]
+      .vl-footer {
+        padding: 8px 16px;
+        background: var(--bg-secondary, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        font-size: 12px;
+        color: var(--text-secondary, #64748b);
+      }
+    `,
+  ],
 })
 export class VirtualListComponent<T extends VirtualListItem = VirtualListItem> {
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
@@ -250,5 +246,4 @@ export class VirtualListComponent<T extends VirtualListItem = VirtualListItem> {
     const val = (item as Record<string, unknown>)[key];
     return val != null ? String(val) : String(item['id'] ?? '');
   }
-
 }

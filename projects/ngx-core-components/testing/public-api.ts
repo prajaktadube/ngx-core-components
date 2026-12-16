@@ -5,4 +5,12 @@ export {
   NgxDatePickerHarness,
   NgxDialogHarness,
   NgxFormBuilderHarness,
+  NgxButtonHarness,
+  NgxTextBoxHarness,
+  NgxMultiSelectHarness,
+  NgxTabStripHarness,
+  NgxPaginatorHarness,
+  NgxStepperHarness,
+  NgxDrawerHarness,
+  NgxNotificationHarness,
 } from './typed-harnesses';
