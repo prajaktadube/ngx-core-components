@@ -58,10 +58,14 @@ import { RAGSource } from './models';
               @for (src of filteredSources(); track src.id) {
                 <div
                   class="source-card"
+                  role="button"
+                  tabindex="0"
                   [class.expanded]="expandedId() === src.id"
                   [class.active-selected]="activeChunk()?.id === src.id"
                   [class.has-feedback]="feedbackMap[src.id] !== undefined"
                   (click)="selectChunk(src)"
+                  (keydown.enter)="selectChunk(src)"
+                  (keydown.space)="$event.preventDefault(); selectChunk(src)"
                 >
                   <!-- Card Header -->
                   <div class="card-summary">
@@ -125,7 +129,7 @@ import { RAGSource } from './models';
                     </div>
 
                     <!-- Similarity Bar -->
-                    <div class="similarity-score-wrap" (click)="$event.stopPropagation()">
+                    <div class="similarity-score-wrap" role="presentation" (click)="$event.stopPropagation()">
                       <div class="score-label">
                         <span>Match</span>
                         <strong>{{ (src.score * 100).toFixed(0) }}%</strong>
@@ -148,7 +152,7 @@ import { RAGSource } from './models';
                   </div>
 
                   <!-- Expanded Content Area -->
-                  <div class="card-details" (click)="$event.stopPropagation()">
+                  <div class="card-details" role="presentation" (click)="$event.stopPropagation()">
                     <div class="snippet-content">
                       <pre class="snippet-text" [innerHTML]="highlightText(src.snippet)"></pre>
                     </div>

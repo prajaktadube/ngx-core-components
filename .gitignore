@@ -5,6 +5,8 @@
 /tmp
 /out-tsc
 /bazel-out
+/storybook-static
+/documentation.json
 
 # Node
 /node_modules

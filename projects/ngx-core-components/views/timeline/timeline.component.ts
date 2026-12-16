@@ -1,4 +1,13 @@
-import { Component, ChangeDetectionStrategy, input, Directive, TemplateRef, contentChild, output } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  input,
+  Directive,
+  TemplateRef,
+  contentChild,
+  output,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface TimelineItem {
@@ -18,7 +27,7 @@ export interface TimelineItem {
   standalone: true,
 })
 export class NgxTimelineMarkerTemplateDirective {
-  constructor(public templateRef: TemplateRef<any>) {}
+  public templateRef = inject<TemplateRef<any>>(TemplateRef);
 }
 
 @Directive({
@@ -26,7 +35,7 @@ export class NgxTimelineMarkerTemplateDirective {
   standalone: true,
 })
 export class NgxTimelineCardTemplateDirective {
-  constructor(public templateRef: TemplateRef<any>) {}
+  public templateRef = inject<TemplateRef<any>>(TemplateRef);
 }
 
 @Component({

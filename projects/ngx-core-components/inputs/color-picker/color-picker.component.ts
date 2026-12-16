@@ -42,9 +42,19 @@ const COLORS = [
   template: `
     <div class="ngx-color-picker">
       @if (label()) {
-        <label class="cp-label">{{ label() }}</label>
+        <span [id]="labelId" class="cp-label">{{ label() }}</span>
       }
-      <div class="cp-trigger" (click)="toggleOpen()">
+      <div
+        class="cp-trigger"
+        role="button"
+        tabindex="0"
+        [attr.aria-expanded]="open()"
+        [attr.aria-labelledby]="label() ? labelId : null"
+        (click)="toggleOpen()"
+        (keydown.enter)="toggleOpen()"
+        (keydown.space)="toggleOpen(); $event.preventDefault()"
+        (keydown.escape)="open.set(false)"
+      >
         <span class="cp-swatch" [style.background]="value()"></span>
         <span class="cp-hex">{{ value() }}</span>
         <span class="cp-arrow">▾</span>
@@ -181,6 +191,8 @@ const COLORS = [
   ],
 })
 export class ColorPickerComponent {
+  private static nextId = 0;
+  readonly labelId = `ngx-cp-label-${ColorPickerComponent.nextId++}`;
   label = input('');
   value = signal('#1a73e8');
   open = signal(false);

@@ -24,7 +24,7 @@ interface CalendarDay {
   template: `
     <div class="ngx-date-range-picker">
       @if (label()) {
-        <label class="drp-label">{{ label() }}</label>
+        <span [id]="labelId" class="drp-label">{{ label() }}</span>
       }
       <div
         class="drp-inputs"
@@ -32,6 +32,7 @@ interface CalendarDay {
         role="button"
         tabindex="0"
         [attr.aria-expanded]="open()"
+        [attr.aria-labelledby]="label() ? labelId : null"
         (click)="toggleOpen()"
         (keydown.enter)="toggleOpen()"
         (keydown.space)="toggleOpen(); $event.preventDefault()"
@@ -57,7 +58,13 @@ interface CalendarDay {
         <span class="drp-icon">&#128197;</span>
       </div>
       @if (open()) {
-        <div class="drp-calendar-wrap" (click)="$event.stopPropagation()">
+        <div
+          class="drp-calendar-wrap"
+          role="dialog"
+          tabindex="-1"
+          (click)="$event.stopPropagation()"
+          (keydown.escape)="open.set(false); openChange.emit(false)"
+        >
           @if (presets().length > 0) {
             <div class="drp-presets">
               @for (preset of presets(); track preset.label) {
@@ -311,12 +318,14 @@ interface CalendarDay {
   ],
 })
 export class DateRangePickerComponent {
+  private static nextId = 0;
+  readonly labelId = `ngx-drp-label-${DateRangePickerComponent.nextId++}`;
   label = input('');
   start = input<Date | string | null>(null);
   end = input<Date | string | null>(null);
   min = input<Date | string | null>(null);
   max = input<Date | string | null>(null);
-  disabledDates = input<Array<Date | string>>([]);
+  disabledDates = input<(Date | string)[]>([]);
   presets = input<DateRangePreset[]>(DateRangePickerComponent.createDefaultPresets());
   weekStartsOn = input<0 | 1 | 2 | 3 | 4 | 5 | 6>(0);
   disabled = input(false);

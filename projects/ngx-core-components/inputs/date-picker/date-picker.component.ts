@@ -34,12 +34,21 @@ export interface DatePreset {
   template: `
     <div class="ngx-date-picker" [class.has-error]="status() === 'error'" [class.disabled]="disabled()">
       @if (label()) {
-        <label class="ngx-date-label">{{ label() }}</label>
+        <label class="ngx-date-label" [attr.for]="inputId">{{ label() }}</label>
       }
-      <div class="ngx-date-wrap" (click)="toggleCalendar()">
+      <div
+        class="ngx-date-wrap"
+        role="button"
+        tabindex="0"
+        (click)="toggleCalendar()"
+        (keydown.enter)="toggleCalendar()"
+        (keydown.space)="toggleCalendar(); $event.preventDefault()"
+        (keydown.escape)="isOpen.set(false)"
+      >
         <span class="ngx-date-icon" aria-hidden="true">📅</span>
         <input
           class="ngx-date-input"
+          [id]="inputId"
           type="text"
           readonly
           [value]="displayValue()"
@@ -64,8 +73,10 @@ export interface DatePreset {
         <div
           class="ngx-date-popover"
           role="dialog"
+          tabindex="-1"
           [attr.aria-label]="label() || placeholder()"
           (click)="$event.stopPropagation()"
+          (keydown.escape)="isOpen.set(false)"
         >
           @if (showPresets()) {
             <div class="ngx-date-presets">
@@ -287,6 +298,8 @@ export interface DatePreset {
   ],
 })
 export class DatePickerComponent implements ControlValueAccessor {
+  private static nextId = 0;
+  readonly inputId = `ngx-dp-input-${DatePickerComponent.nextId++}`;
   readonly i18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
   private readonly hostEl = inject(ElementRef<HTMLElement>);
 
@@ -385,8 +398,8 @@ export class DatePickerComponent implements ControlValueAccessor {
     return cells;
   });
 
-  private onChange: (val: Date | null) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (val: Date | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   writeValue(val: Date | string | null): void {
     this._cvaActive.set(true);

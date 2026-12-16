@@ -11,7 +11,6 @@ import {
   ElementRef,
   TemplateRef,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import {
   GanttTask,
@@ -49,71 +48,42 @@ import { GanttKeyboardService } from './services/gantt-keyboard.service';
 import { GanttPrintService } from './services/gantt-print.service';
 import { getDateRange, getColumnDates, isWeekend, startOfDay, addDays, addHours } from './utils/date-utils';
 import { Rect, computeDependencyPath } from './utils/svg-utils';
+import { GanttToolbarComponent } from './components/gantt-toolbar.component';
+import { GanttTooltipComponent } from './components/gantt-tooltip.component';
 
 @Component({
   selector: 'ngx-gantt-chart',
   standalone: true,
-  imports: [NgTemplateOutlet],
+  imports: [GanttToolbarComponent, GanttTooltipComponent],
   providers: [GanttScaleService, GanttLayoutService, GanttKeyboardService, GanttPrintService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="k-gantt"
+      tabindex="-1"
       [class.k-gantt-dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
       [class.k-no-grid]="!mergedConfig().showGrid"
       [style]="themeVars()"
       (keydown)="onKeyDown($event)"
     >
       @if (mergedConfig().showToolbar) {
-        <div class="k-gantt-toolbar">
-          <div class="k-toolbar-group k-toolbar-views">
-            @for (vt of mergedConfig().toolbarOptions.viewTypes; track vt) {
-              <button
-                class="k-toolbar-btn"
-                [class.k-active]="mergedConfig().zoomLevel === vt"
-                (click)="onToolbarViewChange(vt)"
-              >
-                {{ getViewLabel(vt) }}
-              </button>
-            }
-          </div>
-          <div class="k-toolbar-group">
-            <button class="k-toolbar-btn" (click)="scrollToToday()" [title]="i18n.gantt.today">
-              {{ i18n.gantt.today }}
-            </button>
-            @if (mergedConfig().collapsible) {
-              <button class="k-toolbar-btn" (click)="expandAll()">Expand</button>
-              <button class="k-toolbar-btn" (click)="collapseAll()">Collapse</button>
-            }
-          </div>
-          <div class="k-toolbar-group">
-            <button
-              class="k-toolbar-btn"
-              [class.k-active]="showCriticalPath()"
-              (click)="toggleCriticalPath()"
-              [title]="i18n.gantt.criticalPath"
-            >
-              📌 {{ i18n.gantt.criticalPath }}
-            </button>
-          </div>
-          @if (isDragToZoomEnabled()) {
-            <div class="k-toolbar-group k-toolbar-zoom" style="margin-left: auto;">
-              <button
-                class="k-toolbar-btn k-zoom-mode-btn"
-                [class.k-active]="isAreaZoomMode()"
-                (click)="toggleAreaZoomMode()"
-                title="Toggle Area Selection Zoom"
-              >
-                🔍 Area Zoom
-              </button>
-              @if (isZoomed()) {
-                <button class="k-toolbar-btn k-zoom-reset-btn" (click)="resetZoom()" title="Reset to full timeline">
-                  Reset Zoom
-                </button>
-              }
-            </div>
-          }
-        </div>
+        <ngx-gantt-toolbar
+          [viewTypes]="mergedConfig().toolbarOptions.viewTypes ?? []"
+          [zoomLevel]="mergedConfig().zoomLevel"
+          [collapsible]="mergedConfig().collapsible"
+          [showCriticalPath]="showCriticalPath()"
+          [isDragToZoomEnabled]="isDragToZoomEnabled()"
+          [isAreaZoomMode]="isAreaZoomMode()"
+          [isZoomed]="isZoomed()"
+          [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+          (viewChange)="onToolbarViewChange($event)"
+          (scrollToToday)="scrollToToday()"
+          (expandAll)="expandAll()"
+          (collapseAll)="collapseAll()"
+          (toggleCriticalPath)="toggleCriticalPath()"
+          (toggleAreaZoom)="toggleAreaZoomMode()"
+          (resetZoom)="resetZoom()"
+        />
       }
 
       <div class="k-gantt-body">
@@ -368,8 +338,10 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                         (mousemove)="updateTooltipPosition($event)"
                         (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
                         (click)="onTaskBarClick(bar.task, $event)"
+                        (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
                         (dblclick)="onTaskBarDblClick(bar.task, $event)"
                         tabindex="0"
+                        role="button"
                         [attr.aria-label]="'Milestone: ' + bar.task.name"
                       >
                         <div class="k-milestone-diamond" [style.background]="bar.task.color || '#e74c3c'"></div>
@@ -386,7 +358,9 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                         (mousemove)="updateTooltipPosition($event)"
                         (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
                         (click)="onTaskBarClick(bar.task, $event)"
+                        (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
                         tabindex="0"
+                        role="button"
                         [attr.aria-label]="bar.task.name"
                       >
                         <span class="k-task-text">{{ bar.task.name }}</span>
@@ -412,6 +386,8 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                         (mousemove)="updateTooltipPosition($event)"
                         (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
                         (click)="onTaskBarClick(bar.task, $event)"
+                        (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
+                        role="button"
                         tabindex="0"
                       >
                         <div class="k-summary-bar">
@@ -432,6 +408,7 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                         (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
                         (pointerdown)="onBarPointerDown($event, bar.task, 'move')"
                         (click)="onTaskBarClick(bar.task, $event)"
+                        (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
                         tabindex="0"
                         role="img"
                         [attr.aria-label]="bar.task.name + ' with ' + bar.task.subtasks.length + ' subtasks'"
@@ -491,6 +468,7 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
                         (mouseleave)="hoveredTaskId.set(null); hideTooltip()"
                         (pointerdown)="onBarPointerDown($event, bar.task, 'move')"
                         (click)="onTaskBarClick(bar.task, $event)"
+                        (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
                         (dblclick)="onTaskBarDblClick(bar.task, $event)"
                         tabindex="0"
                         role="img"
@@ -613,81 +591,21 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
       }
     </div>
 
-    @if (tooltipTask()) {
-      <div class="k-bar-tooltip" [style.left.px]="tooltipX()" [style.top.px]="tooltipY()">
-        @if (tooltipTemplate()) {
-          <ng-container
-            *ngTemplateOutlet="
-              tooltipTemplate()!;
-              context: { $implicit: { task: tooltipTask()!, subtask: tooltipSubtask() ?? undefined } }
-            "
-          />
-        } @else {
-          <div class="k-bar-tooltip-title">{{ tooltipTask()!.name }}</div>
-          @if (tooltipSubtask()) {
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">Subtask</span
-              ><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.name }}</span>
-            </div>
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">Start</span
-              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.start) }}</span>
-            </div>
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">End</span
-              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipSubtask()!.end) }}</span>
-            </div>
-            @if (tooltipSubtask()!.progress !== null && tooltipSubtask()!.progress !== undefined) {
-              <div class="k-bar-tooltip-row">
-                <span class="k-bar-tooltip-label">Progress</span
-                ><span class="k-bar-tooltip-value">{{ tooltipSubtask()!.progress }}%</span>
-              </div>
-            }
-          } @else {
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">Start</span
-              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.start) }}</span>
-            </div>
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">End</span
-              ><span class="k-bar-tooltip-value">{{ formatDateFull(tooltipTask()!.end) }}</span>
-            </div>
-            <div class="k-bar-tooltip-row">
-              <span class="k-bar-tooltip-label">Progress</span
-              ><span class="k-bar-tooltip-value">{{ tooltipTask()!.progress }}%</span>
-            </div>
-            @if (showCriticalPath()) {
-              <div class="k-bar-tooltip-row">
-                <span class="k-bar-tooltip-label">Slack</span>
-                <span
-                  class="k-bar-tooltip-value"
-                  [style.color]="isTaskCritical(tooltipTask()!.id) ? 'var(--k-danger, #ff6358)' : 'inherit'"
-                >
-                  {{
-                    isTaskCritical(tooltipTask()!.id)
-                      ? '0 days (Critical)'
-                      : getTaskSlackDays(tooltipTask()!.id) + ' days'
-                  }}
-                </span>
-              </div>
-            }
-          }
-        }
-      </div>
-    }
-
-    @if (rowTooltipData()) {
-      <div class="k-bar-tooltip k-row-tooltip" [style.left.px]="rowTooltipX()" [style.top.px]="rowTooltipY()">
-        <div class="k-bar-tooltip-title">Tasks in this row</div>
-        @for (t of rowTooltipData()!.allTasks; track t.id) {
-          <div class="k-row-tooltip-task">
-            <span class="k-row-tooltip-dot" [style.background]="t.color || '#4a90d9'"></span>
-            <span class="k-row-tooltip-name">{{ t.name }}</span>
-            <span class="k-bar-tooltip-value">{{ t.progress }}%</span>
-          </div>
-        }
-      </div>
-    }
+    <ngx-gantt-tooltip
+      [task]="tooltipTask()"
+      [subtask]="tooltipSubtask()"
+      [x]="tooltipX()"
+      [y]="tooltipY()"
+      [rowTasks]="rowTooltipData()?.allTasks ?? null"
+      [rowX]="rowTooltipX()"
+      [rowY]="rowTooltipY()"
+      [showCriticalPath]="showCriticalPath()"
+      [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+      [tooltipTemplate]="tooltipTemplate()"
+      [formatDateFn]="formatDateBound"
+      [isCriticalFn]="isTaskCriticalBound"
+      [slackDaysFn]="getTaskSlackDaysBound"
+    />
   `,
   styles: [
     `
@@ -726,38 +644,6 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
         flex: 1;
         min-height: 0;
         overflow: hidden;
-      }
-      .k-gantt-toolbar {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 12px;
-        border-bottom: 1px solid var(--ngx-gantt-border, #dee2e6);
-        background: var(--ngx-gantt-header-bg, #f1f3f5);
-        flex-shrink: 0;
-      }
-      .k-toolbar-group {
-        display: flex;
-        gap: 4px;
-      }
-      .k-toolbar-btn {
-        padding: 4px 12px;
-        border: 1px solid var(--ngx-gantt-border, #dee2e6);
-        border-radius: 4px;
-        background: var(--ngx-gantt-bg, #fff);
-        color: var(--ngx-gantt-text, #212529);
-        font-size: 12px;
-        cursor: pointer;
-        font-family: inherit;
-        transition: all 0.12s;
-      }
-      .k-toolbar-btn:hover {
-        background: var(--ngx-gantt-hover-bg, #e8f0fe);
-      }
-      .k-toolbar-btn.k-active {
-        background: var(--k-primary, #4a90d9);
-        color: #fff;
-        border-color: var(--k-primary, #4a90d9);
       }
       .k-gantt-treelist {
         display: flex;
@@ -1400,83 +1286,6 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
         font-size: 12px;
         color: var(--ngx-gantt-text-secondary, #6c757d);
       }
-      @keyframes k-tooltip-fadein {
-        from {
-          opacity: 0;
-          transform: translateY(4px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      .k-bar-tooltip {
-        position: absolute;
-        z-index: 9999;
-        background: var(--ngx-gantt-tooltip-bg, #2d3748);
-        color: var(--ngx-gantt-tooltip-text, #ffffff);
-        border-radius: 6px;
-        padding: 10px 14px;
-        min-width: 180px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
-        pointer-events: none;
-        font-size: 12px;
-        line-height: 1.5;
-        animation: k-tooltip-fadein 0.15s ease;
-      }
-      .k-bar-tooltip-title {
-        font-weight: 700;
-        font-size: 13px;
-        margin-bottom: 6px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 220px;
-      }
-      .k-bar-tooltip-row {
-        display: flex;
-        gap: 12px;
-        margin-top: 3px;
-      }
-      .k-bar-tooltip-label {
-        color: var(--ngx-gantt-tooltip-label, rgba(255, 255, 255, 0.65));
-        white-space: nowrap;
-        min-width: 60px;
-        flex-shrink: 0;
-      }
-      .k-bar-tooltip-value {
-        font-weight: 500;
-        white-space: nowrap;
-        text-align: right;
-        margin-left: auto;
-      }
-      .k-row-tooltip {
-        min-width: 240px;
-      }
-      .k-row-tooltip-task {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 5px;
-        padding-top: 5px;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-      }
-      .k-row-tooltip-task:first-of-type {
-        border-top: none;
-      }
-      .k-row-tooltip-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        flex-shrink: 0;
-      }
-      .k-row-tooltip-name {
-        flex: 1;
-        font-weight: 500;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
       .k-gantt.k-no-grid .k-header-cell,
       .k-gantt.k-no-grid .k-treelist-cell,
       .k-gantt.k-no-grid .k-treelist-row,
@@ -1547,22 +1356,6 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
       }
 
       /* Additional dark mode adjustments for inner button borders and headers */
-      :host-context(.dark-theme) .k-toolbar-btn,
-      .k-gantt-dark .k-toolbar-btn {
-        background: #1f2937;
-        color: #e5e7eb;
-        border-color: #374151;
-      }
-      :host-context(.dark-theme) .k-toolbar-btn:hover,
-      .k-gantt-dark .k-toolbar-btn:hover {
-        background: #374151;
-      }
-      :host-context(.dark-theme) .k-toolbar-btn.k-active,
-      .k-gantt-dark .k-toolbar-btn.k-active {
-        background: var(--k-primary, #4a90d9);
-        color: #fff;
-        border-color: var(--k-primary, #4a90d9);
-      }
       :host-context(.dark-theme) .k-splitbar,
       .k-gantt-dark .k-splitbar {
         background: #111827;
@@ -1626,6 +1419,9 @@ import { Rect, computeDependencyPath } from './utils/svg-utils';
   ],
 })
 export class GanttChartComponent {
+  readonly formatDateBound = (date: Date) => this.formatDateFull(date);
+  readonly isTaskCriticalBound = (taskId: string) => this.isTaskCritical(taskId);
+  readonly getTaskSlackDaysBound = (taskId: string) => this.getTaskSlackDays(taskId);
   i18n = inject(NGX_CORE_I18N);
 
   tasks = input.required<GanttTask[]>();
@@ -2513,6 +2309,9 @@ export class GanttChartComponent {
     this.keyboardService.focusTask(task.id);
     this.taskClick.emit({ task, originalEvent: event });
     this.barClick.emit({ event, task });
+  }
+  onTaskBarKeydown(task: GanttTask, event: Event): void {
+    this.onTaskBarClick(task, event as unknown as MouseEvent);
   }
   onTaskBarDblClick(task: GanttTask, event: MouseEvent): void {
     event.stopPropagation();

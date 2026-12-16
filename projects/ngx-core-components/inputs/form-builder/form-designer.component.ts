@@ -69,6 +69,7 @@ export type { FormDesignerSnapshot } from './form-designer.presets';
   styleUrl: './form-designer.component.scss',
 })
 export class FormDesignerComponent {
+  private static nextSnapshotId = 0;
   private readonly hostI18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
   private readonly customRegistry = (inject(NGX_FORM_FIELD_REGISTRY, { optional: true }) ?? []).flat();
   theme = input<'light' | 'dark'>('light');
@@ -235,17 +236,14 @@ export class FormDesignerComponent {
       this.pendingDraftAvailable.set(true);
     }
 
-    effect(
-      () => {
-        const seed = this.initialFields();
-        if (!this.seededInitial && seed.length > 0 && this.designerFields().length === 0) {
-          this.seededInitial = true;
-          this.pendingDraftAvailable.set(false);
-          this.designerFields.set(cloneFields(seed));
-        }
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      const seed = this.initialFields();
+      if (!this.seededInitial && seed.length > 0 && this.designerFields().length === 0) {
+        this.seededInitial = true;
+        this.pendingDraftAvailable.set(false);
+        this.designerFields.set(cloneFields(seed));
+      }
+    });
 
     effect(() => {
       const fields = this.designerFields();
@@ -367,7 +365,7 @@ export class FormDesignerComponent {
     const fields = this.designerFields();
     if (fields.length === 0) return;
     const snap: FormDesignerSnapshot = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `${Date.now()}-${FormDesignerComponent.nextSnapshotId++}`,
       name: this.snapshotName().trim() || `Snapshot ${this.snapshots().length + 1}`,
       createdAt: new Date().toISOString(),
       fields: cloneFields(fields),

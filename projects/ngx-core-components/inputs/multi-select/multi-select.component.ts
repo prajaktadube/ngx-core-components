@@ -28,7 +28,7 @@ import { DropdownOption } from '../dropdown/dropdown.component';
   template: `
     <div class="ngx-multi-select" [class.open]="isOpen()" [class.disabled]="disabled()">
       @if (label()) {
-        <label class="ms-label">{{ label() }}</label>
+        <span [id]="labelId" class="ms-label">{{ label() }}</span>
       }
       <!-- Trigger -->
       <div
@@ -39,6 +39,7 @@ import { DropdownOption } from '../dropdown/dropdown.component';
         role="combobox"
         aria-haspopup="listbox"
         [attr.aria-controls]="listboxId"
+        [attr.aria-labelledby]="label() ? labelId : null"
         [attr.aria-expanded]="isOpen()"
       >
         <div class="ms-tags">
@@ -306,7 +307,9 @@ export class MultiSelectComponent implements ControlValueAccessor {
   valuesChange = output<unknown[]>();
 
   private static nextId = 0;
-  readonly listboxId = `ngx-ms-listbox-${MultiSelectComponent.nextId++}`;
+  private readonly instanceId = MultiSelectComponent.nextId++;
+  readonly listboxId = `ngx-ms-listbox-${this.instanceId}`;
+  readonly labelId = `ngx-ms-label-${this.instanceId}`;
 
   i18n = inject(NGX_CORE_I18N);
   effectivePlaceholder = computed(() => this.placeholder() ?? this.i18n.dropdown.selectPlaceholder);
@@ -316,8 +319,8 @@ export class MultiSelectComponent implements ControlValueAccessor {
   focusedIndex = signal(-1);
   _cvaValues = signal<unknown[]>([]);
   private _cvaActive = signal(false);
-  private _onChange: (v: unknown[]) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (v: unknown[]) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
   private el = inject(ElementRef);
 

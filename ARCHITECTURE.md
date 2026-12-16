@@ -97,7 +97,7 @@
 
 ## 7. Co-located Styles with Modular Extraction for Large Components
 
-**Decision:** Standard components define CSS inline in `@Component({ styles: [...] })`, while large, multi-part components (`DataGridComponent`, `FormDesignerComponent`) extract dedicated `.html`/`.scss` files, standalone sub-components, and pure utility modules.
+**Decision:** Standard components define CSS inline in `@Component({ styles: [...] })`, while large, multi-part components (`DataGridComponent`, `FormDesignerComponent`, `GanttChartComponent`, `SchedulerComponent`) extract dedicated templates/stylesheets, standalone sub-components, and pure utility modules.
 
 **Rationale:**
 - Single-file components keep small widgets easy to review and maintain without file-lookup overhead

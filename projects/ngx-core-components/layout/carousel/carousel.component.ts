@@ -392,7 +392,8 @@ export class CarouselComponent implements OnInit, OnDestroy {
   showIndicators = input<boolean>(true);
   showControls = input<boolean>(true);
   itemTemplate = input<TemplateRef<any> | null>(null);
-  id = input<string>('ngx-carousel-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-carousel-${CarouselComponent.nextId++}`);
 
   // Outputs
   slideChange = output<{ index: number; item: any }>();
@@ -403,16 +404,13 @@ export class CarouselComponent implements OnInit, OnDestroy {
   navDirection = signal<'next' | 'prev'>('next');
 
   constructor() {
-    effect(
-      () => {
-        // Clamp index on item changes
-        const total = this.items().length;
-        if (this.activeIndex() >= total) {
-          this.activeIndex.set(total > 0 ? total - 1 : 0);
-        }
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      // Clamp index on item changes
+      const total = this.items().length;
+      if (this.activeIndex() >= total) {
+        this.activeIndex.set(total > 0 ? total - 1 : 0);
+      }
+    });
 
     effect(() => {
       // React to autoplay and interval updates

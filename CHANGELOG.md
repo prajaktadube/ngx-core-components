@@ -5,7 +5,9 @@ All notable changes to `ngx-core-components` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-15
+
+> Release highlights: runtime theme & density system (`NgxThemeService` / `provideNgxTheme`), `NgxOverlayService`, `DialogService.confirm`/`prompt`, `AppShellComponent`, enterprise inputs (`CurrencyInput`, `PhoneInput`, `InlineEdit`, FormBuilder registry/formulas/repeaters/JSON Schema), DataGrid `valueGetter`/`sizeColumnsToFit`/virtualization/undo-redo, `ngx-core-components/unstyled` headless primitives, `ngx-core-components/i18n` locale presets & RTL support, expanded typed harnesses, SSR server-DI & zoneless smoke checks, zero component style budget warnings, and stricter ESLint/coverage gates.
 
 ### Added
 
@@ -24,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **100% `OnPush` Change Detection**: Migrated the remaining 41 library components to `ChangeDetectionStrategy.OnPush`.
 - **`AIChatComponent` Security & Code Copy Hardening**: Replaced regex-chained syntax highlighting with a single-pass tokenizer and HTML-escaped message prose before restoring fenced/inline code blocks, keeping unescaped source code in `data-code` and adding image attachment `alt` text.
-- **`DataGridComponent` & `FormDesignerComponent` Modularization**: Extracted external `.html`/`.scss` files, `DataGrid` sub-components (`grid-pagination`, `grid-context-menu`, `grid-column-chooser`, `grid-grouping-panel`, `grid-filter-popover`) and pure column/pipeline/keyboard/state helpers, plus `FormDesigner` presets/codegen/state utilities, bringing both stylesheets below the `16 kB` component style budget.
-- **Stricter Quality & Coverage Gates**: Cleared `no-unused-vars`, `no-empty`, `prefer-const`, `@angular-eslint/template/eqeqeq`, `prefer-control-flow`, `alt-text`, and `role-has-required-aria` debt, promoted those rules to `error` in `eslint.config.js`, and raised Karma global coverage floors to 31% statements, 14% branches, 19% functions, and 34% lines.
+- **`DataGridComponent`, `FormDesignerComponent`, `GanttChartComponent`, & `SchedulerComponent` Modularization**: Extracted external `.html`/`.scss` files, sub-components (`grid-pagination`, `grid-context-menu`, `grid-column-chooser`, `grid-grouping-panel`, `grid-filter-popover`, `ngx-gantt-toolbar`, `ngx-gantt-tooltip`, `ngx-scheduler-toolbar`, demo `app-home-hero-art`), and pure helpers so every library and demo stylesheet fits cleanly under the `16 kB` component style budget with zero compiler warnings.
+- **Deterministic IDs, Zoneless & SSR Readiness**: Replaced `Math.random()` DOM/internal ID generators across 15 files with deterministic monotonic counters, removed deprecated `{ allowSignalWrites: true }` flags, added `zoneless-smoke.spec.ts` (`provideExperimentalZonelessChangeDetection()`), and extended `npm run ssr:check` to verify server-side DI instantiation (`PLATFORM_ID = 'server'`) across core services with zero browser globals.
+- **Stricter Quality, Accessibility & Coverage Gates**: Cleared all library-side keyboard/focus/label accessibility, `prefer-inject`, `array-type`, `no-inferrable-types`, `prefer-for-of`, `use-lifecycle-interface`, `no-empty-lifecycle-method`, `no-unused-expressions`, `no-useless-escape`, `no-empty-function` (non-spec), and debug `no-console` findings, promoted those rules to `error` in `eslint.config.js`, untracked generated `storybook-static` and `documentation.json`, and raised Karma global coverage floors to 50% statements, 30% branches, 28% functions, and 55% lines.
 
 - **Accessibility, Focus Restoration & RTL**: Completed WCAG 2.2 AA focus restoration across `MenuComponent`, `ContextMenuComponent`, `DialogService`/`DialogContainerComponent`, `PopoverComponent`/`TooltipDirective`, `DrawerComponent`, `DatePickerComponent`, and `CarouselComponent`, extended RTL arrow-key mirroring across components, and ensured mobile/touch-target sizing.
 - **Shared Chart Interactions (`chart-interactions.util.ts`)**: Consolidated chart focus, keyboard navigation, and synchronization helpers across chart widgets and `ChartBrushZoomComponent` / `ChartSyncGroupDirective`.

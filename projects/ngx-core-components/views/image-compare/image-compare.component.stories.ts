@@ -27,6 +27,6 @@ export const Default = {
     startOffset: 50,
     orientation: 'horizontal',
     theme: 'light',
-    id: 'ngx-img-compare-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-img-compare-demo',
   },
 };

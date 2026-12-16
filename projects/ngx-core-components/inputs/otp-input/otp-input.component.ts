@@ -32,7 +32,7 @@ let nextOtpId = 0;
   template: `
     <div class="ngx-otp-wrapper" [class.disabled]="isDisabled()">
       @if (label()) {
-        <label class="ngx-otp-label" [id]="labelId">{{ label() }}</label>
+        <span class="ngx-otp-label" [id]="labelId">{{ label() }}</span>
       }
 
       <div
@@ -191,8 +191,8 @@ export class OtpInputComponent implements ControlValueAccessor {
     return null;
   });
 
-  private onChange: (val: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (val: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   onCellInput(index: number, event: Event): void {
     if (this.isDisabled() || this.readonly()) return;

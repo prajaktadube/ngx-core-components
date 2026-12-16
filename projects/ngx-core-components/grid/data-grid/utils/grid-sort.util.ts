@@ -13,8 +13,8 @@ export interface SortDescriptor {
 /** Natural sort comparator — handles mixed alpha-numeric strings (e.g. 'item2' before 'item10') */
 export function naturalCompare(a: string, b: string): number {
   const re = /(\d+)|(\D+)/g;
-  const ax: Array<[number, string]> = [];
-  const bx: Array<[number, string]> = [];
+  const ax: [number, string][] = [];
+  const bx: [number, string][] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(a))) ax.push([m[1] ? parseInt(m[1], 10) : Infinity, m[2] || '']);
   re.lastIndex = 0;

@@ -86,7 +86,7 @@ npm run size
 npm run build-storybook
 ```
 
-Karma coverage floors in `karma.conf.js` currently enforce at least **31% statements**, **14% branches**, **19% functions**, and **34% lines** globally.
+Karma coverage floors in `karma.conf.js` currently enforce at least **50% statements**, **30% branches**, **28% functions**, and **55% lines** globally.
 
 To verify that the packed npm artifact resolves outside workspace TypeScript
 aliases, install it in a temporary Angular consumer and run a production build:
@@ -106,7 +106,7 @@ validated versions and platform-status notes.
 When adding or modifying components, please adhere to our strict design standards:
 
 1. **Signals-First**: Use the signals API for reactive programming. Use `input()` instead of `@Input()`, `output()` instead of `@Output()`, and `model()` for two-way bindings.
-2. **OnPush Change Detection**: Use `changeDetection: ChangeDetectionStrategy.OnPush` in component decorators. This does not by itself imply zoneless support.
+2. **OnPush Change Detection & Zoneless Compatibility**: Use `changeDetection: ChangeDetectionStrategy.OnPush` in component decorators and update reactive state via signals so components remain compatible with `provideExperimentalZonelessChangeDetection()`.
 3. **No Direct DOM Access**: Do not reference `document` or `window` globally. Wrap browser-specific code in `afterNextRender()` or inject `PLATFORM_ID` to support Server-Side Rendering (SSR).
 4. **Style with CSS Custom Properties**: Scope your component styling with CSS custom properties using the `--ngx-` prefix to allow theme customization. Add fallbacks, e.g. `color: var(--ngx-color-text, #0f172a)`.
 5. **Implement Accessibility (a11y)**: Include keyboard navigation and ARIA attributes (`role`, `aria-expanded`, etc.) on all interactive components.

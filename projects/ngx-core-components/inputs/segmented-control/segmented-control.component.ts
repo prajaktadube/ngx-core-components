@@ -237,7 +237,8 @@ export class SegmentedControlComponent implements OnInit {
   theme = input<'light' | 'dark'>('light');
   variant = input<'default' | 'primary' | 'success' | 'danger' | 'warning' | 'info'>('default');
   equalWidth = input<boolean>(true);
-  id = input<string>('ngx-segmented-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-segmented-${SegmentedControlComponent.nextId++}`);
 
   // Outputs
   valueChange = output<any>();

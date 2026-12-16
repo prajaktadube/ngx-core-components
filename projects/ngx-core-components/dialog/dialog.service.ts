@@ -59,7 +59,7 @@ export class DialogService {
 
   open<C, D = unknown, R = unknown>(component: Type<C>, config?: DialogConfig<D>): DialogRef<R> {
     const closedSignal = signal<R | undefined>(undefined);
-    let remove = () => {};
+    let remove: () => void = () => undefined;
     let isClosed = false;
 
     const previouslyFocused = isPlatformBrowser(this.platformId) ? (document.activeElement as HTMLElement) : null;

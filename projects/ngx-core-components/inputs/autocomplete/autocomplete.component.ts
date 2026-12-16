@@ -35,11 +35,12 @@ import { DropdownOption } from '../dropdown/dropdown.component';
       [class.disabled]="disabled()"
     >
       @if (label()) {
-        <label class="ngx-ac-label">{{ label() }}</label>
+        <label class="ngx-ac-label" [attr.for]="inputId">{{ label() }}</label>
       }
       <div class="ngx-ac-wrap">
         <input
           class="ngx-ac-input"
+          [id]="inputId"
           [placeholder]="effectivePlaceholder()"
           [disabled]="disabled()"
           [value]="_inputText()"
@@ -204,7 +205,9 @@ export class AutocompleteComponent implements ControlValueAccessor {
   effectivePlaceholder = computed(() => this.placeholder() ?? this.i18n.common.search);
 
   private static nextId = 0;
-  readonly listboxId = `ngx-ac-listbox-${AutocompleteComponent.nextId++}`;
+  private readonly instanceId = AutocompleteComponent.nextId++;
+  readonly listboxId = `ngx-ac-listbox-${this.instanceId}`;
+  readonly inputId = `ngx-ac-input-${this.instanceId}`;
 
   _inputText = signal<string>('');
   _selectedValue = signal<unknown>(null);
@@ -212,20 +215,17 @@ export class AutocompleteComponent implements ControlValueAccessor {
   isFocused = signal(false);
   focusedIndex = signal(-1);
 
-  private _onChange: (val: unknown) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (val: unknown) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
   private el = inject(ElementRef);
 
   constructor() {
-    effect(
-      () => {
-        const val = this.value();
-        if (val !== undefined) {
-          this.writeValue(val);
-        }
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      const val = this.value();
+      if (val !== undefined) {
+        this.writeValue(val);
+      }
+    });
   }
 
   filteredOptions = computed(() => {

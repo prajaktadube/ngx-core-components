@@ -56,8 +56,11 @@ export interface SplitButtonItem {
                 [class.disabled]="item.disabled"
                 [class.focused]="focusedIndex() === i"
                 role="menuitem"
+                [attr.tabindex]="item.disabled ? -1 : 0"
                 [attr.aria-disabled]="item.disabled"
                 (click)="onItemClick(item)"
+                (keydown.enter)="onItemClick(item)"
+                (keydown.space)="$event.preventDefault(); onItemClick(item)"
                 (mouseenter)="focusedIndex.set(i)"
               >
                 @if (item.icon) {
@@ -149,8 +152,9 @@ export interface SplitButtonItem {
   ],
 })
 export class SplitButtonComponent {
+  private static nextId = 0;
   private el = inject(ElementRef);
-  uid = 'ngx-sb-' + Math.random().toString(36).substring(2, 9);
+  uid = `ngx-sb-${SplitButtonComponent.nextId++}`;
 
   variant = input<ButtonVariant>('primary');
   size = input<ButtonSize>('md');

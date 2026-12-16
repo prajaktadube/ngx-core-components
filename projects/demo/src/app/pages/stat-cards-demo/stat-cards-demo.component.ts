@@ -545,13 +545,13 @@ export class MyKpisComponent {}`;
     },
   ];
 
-  variants: Array<{
+  variants: {
     label: string;
     value: string;
     trend: 'up' | 'down' | 'neutral';
     trendValue: string;
     variant: StatCardVariant;
-  }> = [
+  }[] = [
     { label: 'Default', value: '4,200', trend: 'neutral', trendValue: '—', variant: 'default' },
     { label: 'Success', value: '+42.1%', trend: 'up', trendValue: '+5%', variant: 'success' },
     { label: 'Danger', value: '−18.3%', trend: 'down', trendValue: '−2%', variant: 'danger' },

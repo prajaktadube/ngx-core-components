@@ -5,7 +5,7 @@ import {
   EnvironmentInjector,
   Component,
   signal,
-  OnInit,
+  inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -141,11 +141,9 @@ let nextId = 0;
     `,
   ],
 })
-export class NotificationContainerComponent implements OnInit {
+export class NotificationContainerComponent {
   items = signal<NotificationItem[]>([]);
   icons: Record<NotificationType, string> = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
-
-  ngOnInit() {}
 
   add(opts: NotificationOptions): number {
     const id = ++nextId;
@@ -185,11 +183,8 @@ const POSITIONS: Record<NotificationPosition, string> = {
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private containers = new Map<NotificationPosition, NotificationContainerComponent>();
-
-  constructor(
-    private appRef: ApplicationRef,
-    private injector: EnvironmentInjector
-  ) {}
+  private appRef = inject(ApplicationRef);
+  private injector = inject(EnvironmentInjector);
 
   private getContainer(pos: NotificationPosition): NotificationContainerComponent {
     if (this.containers.has(pos)) return this.containers.get(pos)!;

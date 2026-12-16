@@ -296,7 +296,7 @@ export function getSampleTasks(): GanttTask[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const d = (offset: number, duration: number = 0): { start: Date; end: Date } => {
+  const d = (offset: number, duration = 0): { start: Date; end: Date } => {
     const start = new Date(today);
     start.setDate(start.getDate() + offset);
     const end = new Date(start);

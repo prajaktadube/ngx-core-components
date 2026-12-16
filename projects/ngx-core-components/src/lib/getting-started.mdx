@@ -1,0 +1,51 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Getting Started/Introduction" />
+
+# ngx-core-components
+
+**ngx-core-components** (`v0.4.0`) is an enterprise Angular component library built on **standalone components**, **Angular Signals** (`input()`, `output()`, `model()`, `signal()`, `computed()`), and **`ChangeDetectionStrategy.OnPush`**.
+
+## Key Capabilities
+
+- **Tree-Shakable Architecture:** Primary entry point plus **14 secondary entry points** (`charts`, `inputs`, `grid`, `views`, `buttons`, `dialog`, `feedback`, `layout`, `navigation`, `ai`, `barcodes`, `i18n`, `testing`, `unstyled`).
+- **Zero Heavy Third-Party Chart Dependencies:** All charts and Gantt views render with native SVG; only Angular peer dependencies (`@angular/core`, `@angular/common`, `@angular/forms` across Angular 19–21) and `tslib` are required at runtime.
+- **Signals & Zoneless Smoke Verified:** Core interactive components, `DialogService`, and `NgxThemeService` are smoke-tested with `provideExperimentalZonelessChangeDetection()`.
+- **SSR Module & Server-DI Checked:** All 15 FESM2022 bundles pass module evaluation and server-side DI (`PLATFORM_ID = 'server'`) via `npm run ssr:check`.
+- **Developer Experience Assets:** Published npm package ships CSS tokens (`themes/theme.css`, `themes/tailwind-v4.css`, `themes/design-tokens.json`), `web-types.json`, `vscode-html-custom-data.json`, `llms.txt`, and `ng-add` / `ng-update` schematics.
+
+## Installation
+
+```bash
+npm install ngx-core-components
+```
+
+Or run the Angular schematic to configure styling automatically:
+
+```bash
+ng add ngx-core-components
+```
+
+## Importing Components
+
+Import standalone components directly from their secondary entry points:
+
+```typescript
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TextBoxComponent } from 'ngx-core-components/inputs';
+import { ButtonComponent } from 'ngx-core-components/buttons';
+import { DataGridComponent } from 'ngx-core-components/grid';
+
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, TextBoxComponent, ButtonComponent, DataGridComponent],
+  template: `
+    <ngx-textbox [formControl]="name" label="Project Name" />
+    <ngx-button variant="primary">Save</ngx-button>
+  `,
+})
+export class WorkspaceComponent {
+  readonly name = new FormControl('', { nonNullable: true });
+}
+```

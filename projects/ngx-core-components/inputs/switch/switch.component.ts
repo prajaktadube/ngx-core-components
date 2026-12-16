@@ -22,12 +22,16 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     >
       <div class="ngx-switch-row">
         @if (offLabel()) {
-          <span
+          <button
+            type="button"
+            tabindex="-1"
             class="switch-off-label"
+            style="background: none; border: none; padding: 0; font: inherit; color: inherit"
             [class.active]="!checked()"
             (click)="disabled() ? null : !checked() ? null : toggle()"
-            >{{ offLabel() }}</span
           >
+            {{ offLabel() }}
+          </button>
         }
         <span
           class="switch-track"
@@ -44,12 +48,16 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           <span class="switch-thumb"></span>
         </span>
         @if (onLabel()) {
-          <span
+          <button
+            type="button"
+            tabindex="-1"
             class="switch-on-label"
+            style="background: none; border: none; padding: 0; font: inherit; color: inherit"
             [class.active]="checked()"
             (click)="disabled() ? null : checked() ? null : toggle()"
-            >{{ onLabel() }}</span
           >
+            {{ onLabel() }}
+          </button>
         }
       </div>
 
@@ -276,8 +284,8 @@ export class SwitchComponent implements ControlValueAccessor {
   error = input<string>('');
   hint = input<string>('');
 
-  private _onChange: (val: boolean) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (val: boolean) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
   _resolvedStatus = computed(() => {
     if (this.error()) return 'error';

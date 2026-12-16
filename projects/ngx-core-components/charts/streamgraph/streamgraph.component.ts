@@ -435,8 +435,8 @@ export class StreamgraphComponent {
     // Compute sums at each index
     for (let i = 0; i < numCats; i++) {
       let sum = 0;
-      for (let j = 0; j < sers.length; j++) {
-        sum += sers[j].data[i] || 0;
+      for (const series of sers) {
+        sum += series.data[i] || 0;
       }
       sumAtIdx[i] = sum;
     }
@@ -632,10 +632,10 @@ export class StreamgraphComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
-    if (!source.match(/^<svg[^>]+xmlns\:xlink="http\:\/\/www\.w3\.org\/1999\/xlink"/)) {
+    if (!source.match(/^<svg[^>]+xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink"/)) {
       source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;

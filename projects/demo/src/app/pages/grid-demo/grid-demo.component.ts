@@ -1428,7 +1428,7 @@ export class GridDemoComponent {
   private seedEmployees(): Employee[] {
     const departments = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'Analytics'];
     const cities = ['New York', 'Berlin', 'Bangalore', 'London', 'Toronto'];
-    const statuses: Array<Employee['status']> = ['Active', 'On Leave', 'Inactive'];
+    const statuses: Employee['status'][] = ['Active', 'On Leave', 'Inactive'];
     const titles = [
       'Software Engineer',
       'Senior Engineer',

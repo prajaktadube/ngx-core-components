@@ -15,7 +15,7 @@ Purpose: quick, actionable instructions so an AI agent can be productive in this
 2. Key locations
 
 - Demo app: `projects/demo` — served by `ng serve` and contains interactive examples.
-- Library source: `projects/ngx-core-components/src` — public exports in `projects/ngx-core-components/public-api.ts`.
+- Library source: `projects/ngx-core-components/src` — public exports in `projects/ngx-core-components/src/public-api.ts`.
 - Workspace config: `angular.json` — build/serve/test targets and architect settings.
 
 3. Conventions & notes for agents

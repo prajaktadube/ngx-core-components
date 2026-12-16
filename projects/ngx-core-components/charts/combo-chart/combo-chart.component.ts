@@ -491,7 +491,7 @@ export class ComboChartComponent {
     x: number;
     y: number;
     category: string;
-    items: Array<{ name: string; value: number; color: string; type: 'bar' | 'line'; suffix?: string }>;
+    items: { name: string; value: number; color: string; type: 'bar' | 'line'; suffix?: string }[];
   } | null>(null);
 
   animateState = signal(false);

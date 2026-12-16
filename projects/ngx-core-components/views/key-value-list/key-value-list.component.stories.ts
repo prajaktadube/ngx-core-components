@@ -28,6 +28,6 @@ export const Default = {
     striped: false,
     searchable: false,
     theme: 'light',
-    id: 'ngx-kv-list-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-kv-list-demo',
   },
 };

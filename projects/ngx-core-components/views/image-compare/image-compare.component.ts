@@ -273,7 +273,8 @@ export class ImageCompareComponent implements OnInit {
   startOffset = input<number>(50);
   orientation = input<'horizontal' | 'vertical'>('horizontal');
   theme = input<'light' | 'dark'>('light');
-  id = input<string>('ngx-img-compare-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-img-compare-${ImageCompareComponent.nextId++}`);
 
   // Internal Signals
   sliderPos = signal<number>(50);

@@ -148,9 +148,13 @@ export interface CalendarCell {
                           @for (event of cell.events.slice(0, 3); track event.title) {
                             <div
                               class="calendar-event-pill"
+                              role="button"
+                              tabindex="0"
                               [style.border-left-color]="event.color || '#4f46e5'"
                               [attr.title]="event.title + (event.description ? ': ' + event.description : '')"
                               (click)="onEventClick($event, event)"
+                              (keydown.enter)="onEventClick($event, event)"
+                              (keydown.space)="$event.preventDefault(); onEventClick($event, event)"
                             >
                               {{ event.title }}
                             </div>
@@ -923,7 +927,7 @@ export class CalendarComponent {
     this.yearPickerStart.update(start => start + delta);
   }
 
-  onEventClick(event: MouseEvent, calEvent: CalendarEvent): void {
+  onEventClick(event: Event, calEvent: CalendarEvent): void {
     event.stopPropagation();
     if (this.readonly()) return;
     this.eventClick.emit(calEvent);

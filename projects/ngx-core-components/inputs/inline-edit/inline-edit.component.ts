@@ -158,8 +158,8 @@ export class InlineEditComponent implements ControlValueAccessor {
   private readonly cvaDisabled = signal(false);
   readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   constructor() {
     effect(() => {

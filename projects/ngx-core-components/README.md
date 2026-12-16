@@ -75,7 +75,7 @@ export class ProfileFormComponent {
 - **Internationalization (`ngx-core-components/i18n`)**: Use `provideNgxI18n(partialOverrides)` or `provideNgxLocale('es' | 'fr' | 'de' | 'ja' | 'ar')` to customize component labels and RTL support.
 - **Overlays & Dialogs (`ngx-core-components/dialog`)**: Use `DialogService` (`open`, `confirm`, `prompt`) and `NgxOverlayService` for focus-managed modal and overlay stacking.
 - **Testing (`ngx-core-components/testing`)**: Use `NgxComponentTestHarness` and typed harnesses (`NgxDataGridHarness`, `NgxDropdownHarness`, `NgxDatePickerHarness`, `NgxDialogHarness`, `NgxFormBuilderHarness`, `NgxButtonHarness`, `NgxTextBoxHarness`, `NgxMultiSelectHarness`, `NgxTabStripHarness`, `NgxPaginatorHarness`, `NgxStepperHarness`, `NgxDrawerHarness`, `NgxNotificationHarness`) in consumer specs.
-- **SSR**: All 15 FESM2022 bundles pass module-level SSR smoke evaluation (`npm run ssr:check`); guard browser-only consumer code (clipboard, storage, direct DOM access) with Angular's `isPlatformBrowser(inject(PLATFORM_ID))`. See [Support Status](https://github.com/prajaktadube/ngx-core-components/blob/main/SUPPORT.md).
+- **SSR & Zoneless**: All 15 FESM2022 bundles pass module evaluation and server-side DI checks (`PLATFORM_ID = 'server'`) via `npm run ssr:check`, and core interactive components are smoke-tested with `provideExperimentalZonelessChangeDetection()`. Guard browser-only consumer code (clipboard, storage, direct DOM access) with Angular's `isPlatformBrowser(inject(PLATFORM_ID))`. See [Support Status](https://github.com/prajaktadube/ngx-core-components/blob/main/SUPPORT.md).
 
 ## Documentation & Playground
 

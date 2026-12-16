@@ -10,11 +10,11 @@
 
 ## Overview
 
-- **Standalone & Signals-first** — Built with Angular `input()`, `output()`, `signal()`, `computed()`, and `OnPush` change detection
+- **Standalone & Signals-first** — Built with Angular `input()`, `output()`, `signal()`, `computed()`, `OnPush` change detection, and zoneless smoke verification
 - **Tree-shakable** — 14 secondary entry points so applications bundle only what they import
 - **Native SVG charts** — Zero D3 or Chart.js runtime dependencies
-- **Themeable** — CSS custom properties with light/dark support; see [THEMING.md](THEMING.md)
-- **Angular compatibility** — Supports the Angular 19–21 peer range, verified with packed-consumer builds; see [SUPPORT.md](SUPPORT.md)
+- **Themeable & localizable** — Runtime CSS custom properties (light/dark, density, high contrast) with Tailwind v4 & JSON tokens ([THEMING.md](THEMING.md)) and built-in i18n/RTL presets
+- **SSR & Angular compatibility** — Supports the Angular 19–21 peer range with server-side DI (`npm run ssr:check`) and packed-consumer build verification; see [SUPPORT.md](SUPPORT.md)
 
 ## Installation
 
@@ -69,7 +69,7 @@ For design tokens and dark mode overrides, see [THEMING.md](THEMING.md).
 - **[Storybook Playground](https://prajaktadube.github.io/ngx-core-components/storybook/)** — Component stories, controls, and a11y checks
 - **[Compodoc API Reference](https://prajaktadube.github.io/ngx-core-components/docs/)** — Classes, inputs, outputs, and type definitions
 - **[Library Package README](projects/ngx-core-components/README.md)** — Detailed integration guides and API tables
-- **[Theming](THEMING.md)** · **[Support Policy](SUPPORT.md)** · **[Roadmap](FEATURE_ROADMAP.md)** · **[Releasing](RELEASING.md)**
+- **[Theming](THEMING.md)** · **[Architecture](ARCHITECTURE.md)** · **[Support Policy](SUPPORT.md)** · **[Changelog](CHANGELOG.md)** · **[Roadmap](FEATURE_ROADMAP.md)** · **[Releasing](RELEASING.md)**
 
 ## Contributing & License
 

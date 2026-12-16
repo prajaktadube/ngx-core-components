@@ -121,7 +121,14 @@ import { AIMessage, AgentStep, AICardAction, QuickReply } from './models';
                       <div class="steps-list">
                         @for (step of msg.steps; track step.id) {
                           <div class="agent-step-item" [class.step-error]="step.status === 'error'">
-                            <div class="step-summary" (click)="toggleStep(step)">
+                            <div
+                              class="step-summary"
+                              role="button"
+                              tabindex="0"
+                              (click)="toggleStep(step)"
+                              (keydown.enter)="toggleStep(step)"
+                              (keydown.space)="$event.preventDefault(); toggleStep(step)"
+                            >
                               <span
                                 class="step-status-icon"
                                 [class.running]="step.status === 'running'"

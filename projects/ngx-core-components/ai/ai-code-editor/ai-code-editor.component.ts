@@ -32,7 +32,7 @@ import { FormsModule } from '@angular/forms';
 
       <!-- Editor Canvas -->
       @if (!diffMode()) {
-        <div class="editor-canvas" (click)="focusTextarea()">
+        <div class="editor-canvas" role="presentation" (click)="focusTextarea()">
           <!-- Line Numbers -->
           <div class="line-numbers">
             @for (line of lines(); track $index) {

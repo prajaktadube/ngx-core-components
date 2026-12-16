@@ -36,8 +36,11 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           (keydown)="onKeyDown($event)"
         >
           @for (star of stars(); track star) {
-            <span
+            <button
+              type="button"
+              tabindex="-1"
               class="rating-star"
+              style="background: none; border: none; padding: 0; font: inherit"
               [class.filled]="(hovered() || current()) >= star"
               [class.hovered]="hovered() >= star"
               (mouseenter)="readonly() ? null : hovered.set(star)"
@@ -49,7 +52,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
               } @else {
                 ☆
               }
-            </span>
+            </button>
           }
         </div>
         @if (showValue()) {
@@ -225,8 +228,8 @@ export class RatingComponent implements ControlValueAccessor {
   hovered = signal(0);
   ratingChange = output<number>();
 
-  private _onChange: (v: number) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (v: number) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
   stars = computed(() => Array.from({ length: this.max() }, (_, i) => i + 1));
 

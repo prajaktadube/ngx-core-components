@@ -48,7 +48,15 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
           }
         </span>
         @if (label()) {
-          <span class="ngx-checkbox-label" (click)="toggle()">{{ label() }}</span>
+          <button
+            type="button"
+            tabindex="-1"
+            class="ngx-checkbox-label"
+            style="background: none; border: none; padding: 0; font: inherit; color: inherit; text-align: inherit"
+            (click)="toggle()"
+          >
+            {{ label() }}
+          </button>
         }
       </div>
 
@@ -271,8 +279,8 @@ export class CheckboxComponent implements ControlValueAccessor {
   _checked = signal<boolean>(false);
   private _cvaActive = false;
 
-  private _onChange: (val: boolean) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (val: boolean) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
   _displayChecked = computed(() => (this._cvaActive ? this._checked() : this.checked()));
 

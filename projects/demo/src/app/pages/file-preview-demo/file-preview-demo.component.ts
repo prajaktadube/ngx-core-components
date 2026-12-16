@@ -708,7 +708,7 @@ export class MyFileQueueComponent {
     this.actionLogs.update(logs => [...logs, `💾 Event: download() triggered for file "${file.name}"`].slice(-10));
   }
 
-  private formatBytes(bytes: number, decimals: number = 2): string {
+  private formatBytes(bytes: number, decimals = 2): string {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;

@@ -7,6 +7,7 @@ import {
   computed,
   forwardRef,
   ElementRef,
+  inject,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -40,11 +41,7 @@ export interface RadioOption {
       }
       <div class="ngx-radio-group-options" [class.inline]="inline()" role="radiogroup" [attr.aria-label]="label()">
         @for (opt of options(); track opt.value; let idx = $index) {
-          <label
-            class="ngx-radio"
-            [class.disabled]="disabled() || !!opt.disabled"
-            [class.checked]="isChecked(opt.value)"
-          >
+          <div class="ngx-radio" [class.disabled]="disabled() || !!opt.disabled" [class.checked]="isChecked(opt.value)">
             <span
               class="ngx-radio-btn"
               [class.checked]="isChecked(opt.value)"
@@ -57,8 +54,16 @@ export interface RadioOption {
             >
               <span class="ngx-radio-dot" [class.visible]="isChecked(opt.value)"></span>
             </span>
-            <span class="ngx-radio-label" (click)="select(opt)">{{ opt.label }}</span>
-          </label>
+            <button
+              type="button"
+              tabindex="-1"
+              class="ngx-radio-label"
+              style="background: none; border: none; padding: 0; font: inherit; color: inherit; text-align: inherit"
+              (click)="select(opt)"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
         }
       </div>
 
@@ -274,8 +279,8 @@ export class RadioGroupComponent implements ControlValueAccessor {
   _value = signal<unknown>(null);
   private _cvaActive = false;
 
-  private _onChange: (val: unknown) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (val: unknown) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
   _activeValue = computed(() => (this._cvaActive ? this._value() : this.value()));
 
@@ -284,7 +289,7 @@ export class RadioGroupComponent implements ControlValueAccessor {
     return this.status();
   });
 
-  constructor(private el: ElementRef) {}
+  private el = inject(ElementRef);
 
   isChecked(val: unknown): boolean {
     return this._activeValue() === val;

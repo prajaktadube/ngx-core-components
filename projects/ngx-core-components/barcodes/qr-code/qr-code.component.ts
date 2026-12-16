@@ -1,4 +1,12 @@
-import { Component, input, OnChanges, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  input,
+  OnChanges,
+  AfterViewInit,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 // Simple QR Code using a tiny pure-JS QR algorithm (version 1, ECC-L, numeric/alphanum/byte)
 // This is a canvas-based implementation with no external deps
@@ -36,7 +44,7 @@ import { Component, input, OnChanges, ElementRef, ViewChild, ChangeDetectionStra
     `,
   ],
 })
-export class QrCodeComponent implements OnChanges {
+export class QrCodeComponent implements OnChanges, AfterViewInit {
   @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
 
   value = input('');

@@ -7,7 +7,7 @@ import { computeSyncNormalizedX } from './chart-interactions.util';
   standalone: true,
 })
 export class ChartSyncGroupDirective implements OnInit, OnDestroy {
-  @Input('ngxChartSyncGroup') groupName: string = '';
+  @Input('ngxChartSyncGroup') groupName = '';
 
   private static groups = new Map<string, Set<ElementRef<HTMLElement>>>();
   private readonly el = inject(ElementRef<HTMLElement>);

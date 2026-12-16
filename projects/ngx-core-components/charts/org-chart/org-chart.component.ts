@@ -262,18 +262,15 @@ export class OrgChartComponent {
       onCleanup(() => ro.disconnect());
     });
 
-    effect(
-      () => {
-        const initExp = new Set<string>();
-        const traverse = (n: OrgNode) => {
-          if (n.expanded !== false) initExp.add(n.id);
-          n.children?.forEach(traverse);
-        };
-        traverse(this.rootNode());
-        this.expandedState.set(initExp);
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      const initExp = new Set<string>();
+      const traverse = (n: OrgNode) => {
+        if (n.expanded !== false) initExp.add(n.id);
+        n.children?.forEach(traverse);
+      };
+      traverse(this.rootNode());
+      this.expandedState.set(initExp);
+    });
   }
 
   getColor(depth: number): string {

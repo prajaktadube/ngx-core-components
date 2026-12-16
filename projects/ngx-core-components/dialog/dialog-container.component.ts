@@ -35,6 +35,7 @@ import { NgxOverlayService } from './overlay.service';
         [attr.aria-label]="ariaLabel"
         aria-modal="true"
         (click)="$event.stopPropagation()"
+        (keydown)="$event.stopPropagation()"
         tabindex="-1"
         style="outline: none;"
       >

@@ -384,7 +384,8 @@ export class CountdownComponent implements OnDestroy {
   showControls = input<boolean>(true);
   compactOnly = input<boolean>(false);
   forceShowDays = input<boolean>(false);
-  id = input<string>('ngx-countdown-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-countdown-${CountdownComponent.nextId++}`);
 
   // Outputs
   finished = output<void>();
@@ -443,21 +444,18 @@ export class CountdownComponent implements OnDestroy {
   });
 
   constructor() {
-    effect(
-      () => {
-        // React to changes in inputs
-        this.targetDate();
-        this.duration();
+    effect(() => {
+      // React to changes in inputs
+      this.targetDate();
+      this.duration();
 
-        untracked(() => {
-          this.reset();
-          if (this.autoStart() && !this.isFinished()) {
-            this.start();
-          }
-        });
-      },
-      { allowSignalWrites: true }
-    );
+      untracked(() => {
+        this.reset();
+        if (this.autoStart() && !this.isFinished()) {
+          this.start();
+        }
+      });
+    });
   }
 
   ngOnDestroy() {

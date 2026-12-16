@@ -290,8 +290,6 @@ export class PieChartComponent {
   radius = computed(() => this.svgSize() / 2 - 10);
   holeR = computed(() => this.radius() * this.donutHoleSize());
 
-  constructor() {}
-
   centerValue = computed(() => {
     const override = this.centerValueOverride();
     if (override !== null) return override;

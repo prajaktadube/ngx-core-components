@@ -38,7 +38,7 @@ import { FilterExpression, FilterCondition, GridColumnDef } from '../../models';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="filter-builder-overlay" (click)="close.emit()">
+    <div class="filter-builder-overlay" role="presentation" (click)="close.emit()">
       <div
         class="filter-builder-panel"
         [id]="gridInstanceId() ? gridInstanceId() + '-filter-builder' : null"
@@ -47,6 +47,7 @@ import { FilterExpression, FilterCondition, GridColumnDef } from '../../models';
         [attr.aria-label]="i18n.grid.advancedFilterBuilder"
         tabindex="-1"
         (click)="$event.stopPropagation()"
+        (keydown.escape)="close.emit()"
       >
         <div class="fb-header">
           <div class="fb-title">

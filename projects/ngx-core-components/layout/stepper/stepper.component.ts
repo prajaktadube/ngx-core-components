@@ -41,7 +41,11 @@ export class NgxStepContentDirective {
           [class.completed]="i < currentStep()"
           [class.active]="i === currentStep()"
           [class.error]="step.state === 'error'"
+          role="button"
+          tabindex="0"
           (click)="selectStep(i)"
+          (keydown.enter)="selectStep(i)"
+          (keydown.space)="$event.preventDefault(); selectStep(i)"
         >
           <div class="step-header">
             <div class="step-indicator">

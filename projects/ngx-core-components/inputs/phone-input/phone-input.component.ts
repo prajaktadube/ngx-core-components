@@ -162,8 +162,8 @@ export class PhoneInputComponent implements ControlValueAccessor {
     return list.find(c => c.code === this.selectedCountryCode()) ?? list[0] ?? DEFAULT_PHONE_COUNTRIES[0];
   });
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   constructor() {
     effect(() => {

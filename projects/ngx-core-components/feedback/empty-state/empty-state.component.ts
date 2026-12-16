@@ -278,7 +278,8 @@ export class EmptyStateComponent {
   primaryActionText = input<string>('');
   secondaryActionText = input<string>('');
   theme = input<'light' | 'dark'>('light');
-  id = input<string>('ngx-empty-state-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-empty-state-${EmptyStateComponent.nextId++}`);
 
   // Outputs
   primaryAction = output<void>();

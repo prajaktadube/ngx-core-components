@@ -871,32 +871,26 @@ export class FormBuilderComponent {
   readonly isLastStep = computed(() => this.steps().length === 0 || this.stepIndex() >= this.steps().length - 1);
 
   constructor() {
-    effect(
-      () => {
-        const initial = this.value() || {};
-        const fields = this.fields();
-        const next: Record<string, unknown> = { ...initial };
+    effect(() => {
+      const initial = this.value() || {};
+      const fields = this.fields();
+      const next: Record<string, unknown> = { ...initial };
 
-        fields.forEach(f => {
-          if (f.type !== 'section' && next[f.key] === undefined && f.value !== undefined) {
-            next[f.key] = f.value;
-          }
-        });
-
-        this.formState.set(this.applyFormulas(next, fields));
-      },
-      { allowSignalWrites: true }
-    );
-
-    effect(
-      () => {
-        const stepCount = this.steps().length;
-        if (stepCount > 0 && untracked(() => this.stepIndex()) >= stepCount) {
-          this.stepIndex.set(0);
+      fields.forEach(f => {
+        if (f.type !== 'section' && next[f.key] === undefined && f.value !== undefined) {
+          next[f.key] = f.value;
         }
-      },
-      { allowSignalWrites: true }
-    );
+      });
+
+      this.formState.set(this.applyFormulas(next, fields));
+    });
+
+    effect(() => {
+      const stepCount = this.steps().length;
+      if (stepCount > 0 && untracked(() => this.stepIndex()) >= stepCount) {
+        this.stepIndex.set(0);
+      }
+    });
   }
 
   stepTitleFor(step: number, index: number): string {

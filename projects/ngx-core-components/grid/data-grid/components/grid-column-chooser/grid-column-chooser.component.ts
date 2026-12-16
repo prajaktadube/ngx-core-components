@@ -15,6 +15,7 @@ import type { GridColumnDef } from '../../models';
       [style.top.px]="top()"
       [style.left.px]="left()"
       (click)="$event.stopPropagation()"
+      (keydown)="onPopoverKeydown($event)"
     >
       <div class="popover-section checklist-section">
         <span class="popover-label">{{ i18n.grid.visibleColumns }}</span>
@@ -205,4 +206,10 @@ export class GridColumnChooserComponent<T = unknown> {
   readonly pinColumn = output<{ field: string; pin: 'left' | 'right' | null }>();
   readonly moveColumn = output<{ field: string; direction: -1 | 1 }>();
   readonly closePopover = output<void>();
+
+  onPopoverKeydown(event: KeyboardEvent): void {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      event.stopPropagation();
+    }
+  }
 }

@@ -33,9 +33,9 @@ The CI compatibility matrix additionally sets `ANGULAR_MAJOR=20` and
 
 | Capability                | Status                                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------------------- |
-| Server-side rendering     | Module-level SSR smoke check (`npm run ssr:check`) passes across all 15 FESM2022 bundles; full runtime SSR not assessed as a library-wide guarantee |
+| Server-side rendering     | Verified module evaluation and server-side DI (`PLATFORM_ID = 'server'`) across all 15 FESM2022 bundles with zero browser globals (`npm run ssr:check`); full HTML rendering (`renderApplication`) depends on host SSR setup |
 | Hydration                 | Not assessed                                                                             |
-| Zoneless Angular          | Not assessed                                                                             |
+| Zoneless Angular          | Smoke-tested with `provideExperimentalZonelessChangeDetection()` (`zoneless-smoke.spec.ts`) across representative interactive components, `DialogService`, and `NgxThemeService` |
 | Accessibility conformance | Not audited for WCAG conformance                                                         |
 
 Individual components include keyboard, labeling, and assistive-technology

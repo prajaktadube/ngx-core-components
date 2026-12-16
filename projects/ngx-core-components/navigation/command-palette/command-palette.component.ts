@@ -29,8 +29,15 @@ export interface CommandItem {
   template: `
     <!-- Global Overlay Backdrop -->
     @if (isOpen()) {
-      <div class="ngx-palette-overlay" (click)="closePalette()">
-        <div class="ngx-palette-modal" (click)="$event.stopPropagation()">
+      <div class="ngx-palette-overlay" role="presentation" (click)="closePalette()">
+        <div
+          class="ngx-palette-modal"
+          role="dialog"
+          aria-modal="true"
+          tabindex="-1"
+          (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()"
+        >
           <!-- Search Header input console -->
           <div class="ngx-palette-header">
             <span class="search-icon">🔍</span>
@@ -60,9 +67,14 @@ export interface CommandItem {
                 @for (cmd of group.items; track cmd.id) {
                   <div
                     class="command-row"
+                    role="option"
+                    tabindex="0"
+                    [attr.aria-selected]="activeItem()?.id === cmd.id"
                     [class.active]="activeItem()?.id === cmd.id"
                     (mouseenter)="activeItem.set(cmd)"
                     (click)="executeCommand(cmd)"
+                    (keydown.enter)="executeCommand(cmd)"
+                    (keydown.space)="$event.preventDefault(); executeCommand(cmd)"
                   >
                     <div class="command-start">
                       @if (cmd.icon) {

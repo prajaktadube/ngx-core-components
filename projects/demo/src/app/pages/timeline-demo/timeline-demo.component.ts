@@ -843,8 +843,8 @@ import { TimelineComponent, TimelineItem, NgxTimelineMarkerTemplateDirective, Ng
       <!-- Optional: Custom Card Template -->
       <ng-template ngxTimelineCardTemplate let-item let-index="index">
         <div class="custom-card">
-          <h4>#\{{ index + 1 \}}: \{{ item.title \}}</h4>
-          <p>\{{ item.description \}}</p>
+          <h4>#{{ index + 1 }}: {{ item.title }}</h4>
+          <p>{{ item.description }}</p>
         </div>
       </ng-template>
     </ngx-timeline>

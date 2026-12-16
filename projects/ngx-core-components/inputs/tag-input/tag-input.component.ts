@@ -20,6 +20,7 @@ import { FormsModule } from '@angular/forms';
   template: `
     <div
       class="ngx-tag-input"
+      role="presentation"
       [class.dark]="theme() === 'dark'"
       [class.disabled]="disabled()"
       [class.focused]="isFocused()"

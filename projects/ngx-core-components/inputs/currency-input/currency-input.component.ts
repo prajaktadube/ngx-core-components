@@ -147,8 +147,8 @@ export class CurrencyInputComponent implements ControlValueAccessor {
     return this.formatCurrency(val);
   });
 
-  private onChange: (value: number | null) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: number | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   constructor() {
     effect(() => {

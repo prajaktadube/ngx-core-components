@@ -518,6 +518,7 @@ export interface UploadFileItem {
   ],
 })
 export class FileUploadComponent {
+  private static nextFileId = 0;
   i18n = inject(NGX_CORE_I18N);
 
   // Inputs
@@ -593,7 +594,7 @@ export class FileUploadComponent {
 
     for (const file of filesToProcess) {
       const formattedSize = this.formatBytes(file.size);
-      const id = Date.now().toString() + '-' + Math.random().toString(36).substr(2, 9);
+      const id = `${Date.now()}-${FileUploadComponent.nextFileId++}`;
 
       const item: UploadFileItem = {
         id,

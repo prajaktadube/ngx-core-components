@@ -62,6 +62,7 @@ export interface TransferListItem<T = unknown> {
         <ul
           class="pane-list"
           role="listbox"
+          tabindex="-1"
           aria-multiselectable="true"
           [attr.aria-label]="sourceTitle()"
           (keydown)="onListKeydown('source', $event)"
@@ -160,6 +161,7 @@ export interface TransferListItem<T = unknown> {
         <ul
           class="pane-list"
           role="listbox"
+          tabindex="-1"
           aria-multiselectable="true"
           [attr.aria-label]="targetTitle()"
           (keydown)="onListKeydown('target', $event)"
@@ -387,8 +389,8 @@ export class TransferListComponent<T = unknown> implements ControlValueAccessor 
   readonly movableSourceCount = computed(() => this.sourceItems().filter(i => !i.disabled).length);
   readonly movableTargetCount = computed(() => this.targetItems().filter(i => !i.disabled).length);
 
-  private onChange: (keys: string[]) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (keys: string[]) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   isRtl(): boolean {
     const el = this.hostEl.nativeElement;

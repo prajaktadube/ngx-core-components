@@ -53,8 +53,11 @@ export interface ListViewPageChangeEvent {
               [class.lv-alt]="(pageStartIndex() + i) % 2 === 1"
               [class.lv-selected]="isSelected(item)"
               role="option"
+              tabindex="0"
               [attr.aria-selected]="isSelected(item)"
               (click)="onItemClick(item, pageStartIndex() + i)"
+              (keydown.enter)="onItemClick(item, pageStartIndex() + i)"
+              (keydown.space)="$event.preventDefault(); onItemClick(item, pageStartIndex() + i)"
             >
               @if (itemTemplate) {
                 <ng-container
@@ -259,7 +262,8 @@ export class ListViewComponent<T = unknown> {
     if (!this.selectable()) return;
     const s = new Set(this.selectedItems());
     if (this.multiselect()) {
-      s.has(item) ? s.delete(item) : s.add(item);
+      if (s.has(item)) s.delete(item);
+      else s.add(item);
     } else {
       if (s.has(item) && s.size === 1) s.clear();
       else {

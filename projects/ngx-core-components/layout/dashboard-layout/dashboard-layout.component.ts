@@ -73,7 +73,7 @@ import { DashboardItem, DashboardLayoutChangeEvent, DashboardPanelActionEvent } 
                 <span class="panel-title" [title]="item.title">{{ item.title }}</span>
               </div>
 
-              <div class="panel-actions" (click)="$event.stopPropagation()">
+              <div class="panel-actions" role="presentation" (click)="$event.stopPropagation()">
                 <!-- Settings Action -->
                 <button class="action-btn" (click)="emitPanelAction(item, 'settings')" title="Panel Settings">
                   ⚙️
@@ -450,12 +450,9 @@ export class DashboardLayoutComponent {
   dragPlaceholder = signal<{ col: number; row: number; colSpan: number; rowSpan: number } | null>(null);
 
   constructor() {
-    effect(
-      () => {
-        this.itemsState.set(this.items());
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      this.itemsState.set(this.items());
+    });
   }
 
   // Detect if any panel is currently maximized

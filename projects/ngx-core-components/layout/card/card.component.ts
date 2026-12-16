@@ -13,7 +13,11 @@ export type CardVariant = 'default' | 'outlined' | 'elevated' | 'filled' | 'glas
       [class.hoverable]="hoverable()"
       [class.selectable]="selectable()"
       [class.selected]="selected()"
-      (click)="selectable() || hoverable() ? cardClick.emit($event) : null"
+      [attr.role]="selectable() || hoverable() ? 'button' : null"
+      [attr.tabindex]="selectable() || hoverable() ? 0 : null"
+      (click)="onCardClick($event)"
+      (keydown.enter)="onCardKeydown($event)"
+      (keydown.space)="onCardKeydown($event)"
     >
       @if (hasHeader()) {
         <div class="card-header">
@@ -152,4 +156,17 @@ export class CardComponent {
   cardClick = output<MouseEvent>();
 
   hasHeader = computed(() => !!(this.title() || this.subtitle() || this.headerIcon()));
+
+  onCardClick(event: MouseEvent): void {
+    if (this.selectable() || this.hoverable()) {
+      this.cardClick.emit(event);
+    }
+  }
+
+  onCardKeydown(event: Event): void {
+    if (this.selectable() || this.hoverable()) {
+      event.preventDefault();
+      this.cardClick.emit(event as unknown as MouseEvent);
+    }
+  }
 }

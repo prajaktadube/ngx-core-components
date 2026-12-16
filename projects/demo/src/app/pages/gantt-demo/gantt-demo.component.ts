@@ -1,4 +1,4 @@
-import { Component, signal, computed, ViewChild } from '@angular/core';
+import { Component, signal, computed, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -13,7 +13,6 @@ import {
   DependencyType,
   GanttBaselineItem,
   GanttLinkDragEvent,
-  GanttBarClickEvent,
 } from 'ngx-core-components';
 import {
   getSampleTasks,
@@ -395,7 +394,6 @@ interface ApiRow {
                 [dependencies]="[]"
                 [config]="transportConfig()"
                 [tooltipTemplate]="transportTooltip"
-                (barClick)="onTransportBarClick($event)"
               />
             </div>
 
@@ -609,8 +607,15 @@ interface ApiRow {
 
       <!-- Edit/Create Task Modal Overlay -->
       @if (editingTask()) {
-        <div class="modal-overlay" (click)="closeEditModal()">
-          <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-overlay" role="presentation" (click)="closeEditModal()">
+          <div
+            class="modal-card"
+            role="dialog"
+            aria-modal="true"
+            tabindex="-1"
+            (click)="$event.stopPropagation()"
+            (keydown.escape)="closeEditModal()"
+          >
             <div class="modal-header">
               <h3>{{ isAddingTask() ? 'Add New Task' : 'Edit Task Details' }}</h3>
               <button class="modal-close-btn" (click)="closeEditModal()">&times;</button>
@@ -1682,7 +1687,9 @@ export class GanttDemoComponent {
     };
   });
 
-  constructor(private route: ActivatedRoute) {
+  private route = inject(ActivatedRoute);
+
+  constructor() {
     this.resetBasicTasks();
     this.resetPlayTasks();
     this.generatePerfTasks(100);
@@ -1964,13 +1971,6 @@ export class GanttDemoComponent {
   // Transport handlers
   setTransportZoom(level: ZoomLevel): void {
     this.transportZoom.set(level);
-  }
-
-  onTransportBarClick(event: GanttBarClickEvent): void {
-    const m = event.task.meta;
-    if (m) {
-      console.log(`[Transport] ${m['vehicle']} — Voyage ${m['voyageNo']}: ${m['route']}`);
-    }
   }
 
   formatTime(date: Date): string {

@@ -19,8 +19,13 @@ import { FormsModule } from '@angular/forms';
                 <p>Design instructions, parse template variables, and estimate token costs.</p>
               </div>
               <div class="model-select-wrap">
-                <label class="model-label">Model Engine</label>
-                <select class="studio-select" [ngModel]="selectedModel()" (ngModelChange)="selectedModel.set($event)">
+                <label class="model-label" [attr.for]="uid + '-model'">Model Engine</label>
+                <select
+                  class="studio-select"
+                  [id]="uid + '-model'"
+                  [ngModel]="selectedModel()"
+                  (ngModelChange)="selectedModel.set($event)"
+                >
                   <option value="gpt-4o">GPT-4o ($0.0025/1k)</option>
                   <option value="gpt-4o-mini">GPT-4o-mini ($0.00015/1k)</option>
                   <option value="claude-3-5-sonnet">Claude 3.5 Sonnet ($0.003/1k)</option>
@@ -53,9 +58,10 @@ import { FormsModule } from '@angular/forms';
           <div class="config-body">
             <!-- System Instructions -->
             <div class="form-group">
-              <label class="group-label">System Instructions</label>
+              <label class="group-label" [attr.for]="uid + '-system'">System Instructions</label>
               <textarea
                 class="studio-textarea"
+                [id]="uid + '-system'"
                 rows="3"
                 [ngModel]="systemPrompt"
                 (ngModelChange)="onSystemPromptChange($event)"
@@ -66,7 +72,7 @@ import { FormsModule } from '@angular/forms';
             <!-- Prompt Template -->
             <div class="form-group">
               <div class="label-with-tools">
-                <label class="group-label">Prompt Template</label>
+                <label class="group-label" [attr.for]="uid + '-template'">Prompt Template</label>
                 <button type="button" class="add-var-btn" (click)="addNewVariable()">
                   + Add {{ '{' }}{{ '{' }}var{{ '}' }}{{ '}' }}
                 </button>
@@ -77,6 +83,7 @@ import { FormsModule } from '@angular/forms';
               </div>
               <textarea
                 class="studio-textarea template-textarea"
+                [id]="uid + '-template'"
                 rows="6"
                 [ngModel]="templateText()"
                 (ngModelChange)="onTemplateChange($event)"
@@ -87,8 +94,9 @@ import { FormsModule } from '@angular/forms';
             <!-- Parameters Grid -->
             <div class="parameters-grid">
               <div class="form-group">
-                <label class="group-label">Temperature: {{ temperature() }}</label>
+                <label class="group-label" [attr.for]="uid + '-temp'">Temperature: {{ temperature() }}</label>
                 <input
+                  [id]="uid + '-temp'"
                   type="range"
                   min="0"
                   max="1"
@@ -100,15 +108,22 @@ import { FormsModule } from '@angular/forms';
               </div>
 
               <div class="form-group">
-                <label class="group-label">Max Output Tokens</label>
-                <input type="number" [(ngModel)]="maxTokens" class="studio-input" min="1" max="4096" />
+                <label class="group-label" [attr.for]="uid + '-max-tokens'">Max Output Tokens</label>
+                <input
+                  [id]="uid + '-max-tokens'"
+                  type="number"
+                  [(ngModel)]="maxTokens"
+                  class="studio-input"
+                  min="1"
+                  max="4096"
+                />
               </div>
             </div>
 
             <!-- Dynamic Variables -->
             @if (parsedVariables().length > 0) {
               <div class="form-group variables-section">
-                <label class="group-label">Parsed Template Variables</label>
+                <span class="group-label">Parsed Template Variables</span>
                 <div class="variables-grid">
                   @for (v of parsedVariables(); track v) {
                     <div class="var-row">
@@ -138,7 +153,7 @@ import { FormsModule } from '@angular/forms';
           <div class="output-body">
             <!-- Compiled Output Box -->
             <div class="preview-group">
-              <label class="group-label">Compiled Prompt Preview</label>
+              <span class="group-label">Compiled Prompt Preview</span>
               <div class="prompt-preview-box">
                 @if (compiledPrompt()) {
                   <p class="compiled-text">{{ compiledPrompt() }}</p>
@@ -157,7 +172,7 @@ import { FormsModule } from '@angular/forms';
 
             <!-- Simulated Output Response -->
             <div class="preview-group flex-fill">
-              <label class="group-label">Simulated AI Response</label>
+              <span class="group-label">Simulated AI Response</span>
               <div class="simulation-response-box" [class.loading]="isRunning()">
                 @if (isRunning()) {
                   <div class="pulse-loader"><span></span><span></span><span></span></div>
@@ -536,6 +551,8 @@ import { FormsModule } from '@angular/forms';
   ],
 })
 export class AIPromptEditorComponent {
+  private static nextId = 0;
+  readonly uid = `ngx-pe-${AIPromptEditorComponent.nextId++}`;
   // Inputs Binds
   initialTemplate = input<string>(
     'Write a greeting letter to {{user_name}} recommending dynamic integrations for {{product_name}}.'
@@ -582,13 +599,10 @@ export class AIPromptEditorComponent {
 
   constructor() {
     // Populate defaults on initialize
-    effect(
-      () => {
-        this.templateText.set(this.initialTemplate());
-        this.systemPromptSignal.set(this.initialSystem());
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      this.templateText.set(this.initialTemplate());
+      this.systemPromptSignal.set(this.initialSystem());
+    });
   }
 
   onSystemPromptChange(text: string): void {

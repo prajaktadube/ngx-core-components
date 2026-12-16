@@ -66,7 +66,6 @@ interface ApiRow {
                 [checkable]="checkable()"
                 [selectedId]="selectedNodeId()"
                 (nodeSelect)="onNodeSelect($event)"
-                (nodeExpand)="onNodeExpand($event)"
                 (checkChange)="onCheckChange($event)"
               />
               @if (selectedNodeId()) {
@@ -612,7 +611,6 @@ export class TreeListDemoComponent {
   onNodeSelect(e: TreeNodeEvent): void {
     this.selectedNodeId.set(e.node.id);
   }
-  onNodeExpand(_e: TreeNodeEvent): void {}
   onCheckChange(e: { node: TreeNode; checked: boolean }): void {
     const ids = this.checkedIds();
     this.checkedIds.set(e.checked ? [...ids, e.node.id] : ids.filter(id => id !== e.node.id));

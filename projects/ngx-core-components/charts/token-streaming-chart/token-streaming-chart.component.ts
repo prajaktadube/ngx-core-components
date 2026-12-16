@@ -495,8 +495,10 @@ export class TokenStreamingChartComponent {
 
   svgEl = viewChild<ElementRef<SVGElement>>('svgEl');
 
+  private static nextId = 0;
+
   // Unique instance ID for gradient references (avoids DOM collisions with multiple instances)
-  readonly instanceId = Math.random().toString(36).substring(2, 8);
+  readonly instanceId = `ts-${TokenStreamingChartComponent.nextId++}`;
 
   // Dimensions
   private readonly leftPad = 38;
@@ -760,7 +762,7 @@ export class TokenStreamingChartComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;

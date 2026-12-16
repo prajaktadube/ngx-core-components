@@ -33,7 +33,12 @@ export type ExportFormat = 'json' | 'csv' | 'svg' | 'pdf';
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="chart-export-menu" (keydown.arrowdown)="onArrowDown($event)" (keydown.arrowup)="onArrowUp($event)">
+    <div
+      class="chart-export-menu"
+      tabindex="-1"
+      (keydown.arrowdown)="onArrowDown($event)"
+      (keydown.arrowup)="onArrowUp($event)"
+    >
       <button
         class="export-trigger"
         (click)="toggle($event)"

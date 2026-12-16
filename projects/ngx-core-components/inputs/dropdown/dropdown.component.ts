@@ -33,12 +33,12 @@ export interface DropdownOption {
   template: `
     <div class="ngx-dropdown" [class.open]="isOpen()" [class.disabled]="disabled()" [class.has-error]="!!error()">
       @if (label()) {
-        <label [id]="uid + '-label'" class="ngx-dropdown-label">
+        <span [id]="uid + '-label'" class="ngx-dropdown-label">
           {{ label() }}
           @if (required()) {
             <span class="ngx-dropdown-required" aria-hidden="true">*</span>
           }
-        </label>
+        </span>
       }
 
       <!-- Trigger -->
@@ -96,9 +96,12 @@ export interface DropdownOption {
                 [class.focused]="focusedIndex() === i"
                 [class.disabled]="opt.disabled"
                 role="option"
+                tabindex="-1"
                 [attr.aria-selected]="isSelected(opt)"
                 [attr.aria-disabled]="opt.disabled"
                 (click)="selectOption(opt)"
+                (keydown.enter)="selectOption(opt)"
+                (keydown.space)="selectOption(opt); $event.preventDefault()"
                 (mouseenter)="focusedIndex.set(i)"
               >
                 {{ opt.label }}
@@ -304,10 +307,11 @@ export class DropdownComponent implements ControlValueAccessor {
   focusedIndex = signal(-1);
   _cvaValue = signal<unknown>(null);
   private _cvaActive = signal(false);
-  private _onChange: (v: unknown) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (v: unknown) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
-  uid = 'ngx-dd-' + Math.random().toString(36).substring(2, 9);
+  private static nextId = 0;
+  uid = `ngx-dd-${DropdownComponent.nextId++}`;
   private el = inject(ElementRef);
 
   _activeValue = computed(() => (this._cvaActive() ? this._cvaValue() : this.value()));

@@ -12,12 +12,13 @@ import { Component, input, output, signal, computed, ChangeDetectionStrategy } f
       [class.disabled]="disabled()"
     >
       @if (label()) {
-        <label class="textarea-label">{{ label() }}</label>
+        <label class="textarea-label" [attr.for]="textareaId">{{ label() }}</label>
       }
       <div class="ngx-textarea-wrap" [class]="'status-' + _resolvedStatus()">
         <ng-content select="[prefix]" />
         <textarea
           class="ngx-textarea"
+          [id]="textareaId"
           [rows]="rows()"
           [placeholder]="placeholder()"
           [disabled]="disabled()"
@@ -306,6 +307,8 @@ import { Component, input, output, signal, computed, ChangeDetectionStrategy } f
   ],
 })
 export class TextareaComponent {
+  private static nextId = 0;
+  readonly textareaId = `ngx-textarea-${TextareaComponent.nextId++}`;
   label = input('');
   placeholder = input('');
   rows = input(4);

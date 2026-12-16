@@ -32,7 +32,12 @@ export interface ContextMenuItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (open()) {
-      <div class="ngx-context-menu-backdrop" (click)="close()" (contextmenu)="$event.preventDefault(); close()"></div>
+      <div
+        class="ngx-context-menu-backdrop"
+        role="presentation"
+        (click)="close()"
+        (contextmenu)="$event.preventDefault(); close()"
+      ></div>
       <div
         #menuPanel
         class="ngx-context-menu"
@@ -44,6 +49,7 @@ export interface ContextMenuItem {
         [style.top.px]="clampedPosition().y"
         [style.min-width.px]="width()"
         (click)="$event.stopPropagation()"
+        (keydown.escape)="close()"
       >
         <ng-container *ngTemplateOutlet="menuList; context: { items: items(), isSubmenu: false }"></ng-container>
       </div>

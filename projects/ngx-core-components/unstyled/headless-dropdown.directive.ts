@@ -55,8 +55,8 @@ export class NgxHeadlessDropdownDirective<T = unknown> implements ControlValueAc
   });
 
   private triggerEl: HTMLElement | null = null;
-  private onChange: (value: T | null) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: T | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   registerTrigger(el: HTMLElement): void {
     this.triggerEl = el;
@@ -126,7 +126,7 @@ export class NgxHeadlessDropdownDirective<T = unknown> implements ControlValueAc
     if (list.length === 0) return;
     const isDisabled = this.isItemDisabled();
     let idx = this.activeIndex();
-    for (let step = 0; step < list.length; step++) {
+    for (let remaining = list.length; remaining > 0; remaining--) {
       idx = idx < 0 ? (delta > 0 ? 0 : list.length - 1) : (idx + delta + list.length) % list.length;
       if (!isDisabled(list[idx])) {
         this.activeIndex.set(idx);

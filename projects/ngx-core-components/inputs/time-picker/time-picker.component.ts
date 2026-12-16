@@ -7,7 +7,7 @@ import { Component, computed, effect, input, output, signal, ChangeDetectionStra
   template: `
     <div class="ngx-time-picker">
       @if (label()) {
-        <label class="tp-label">{{ label() }}</label>
+        <label class="tp-label" [attr.for]="inputId">{{ label() }}</label>
       }
       <div
         class="tp-input-wrap"
@@ -17,6 +17,7 @@ import { Component, computed, effect, input, output, signal, ChangeDetectionStra
       >
         <input
           class="tp-text-input"
+          [id]="inputId"
           type="text"
           [value]="textValue()"
           [placeholder]="inputPlaceholder()"
@@ -112,6 +113,8 @@ import { Component, computed, effect, input, output, signal, ChangeDetectionStra
   ],
 })
 export class TimePickerComponent {
+  private static nextId = 0;
+  readonly inputId = `ngx-tp-input-${TimePickerComponent.nextId++}`;
   label = input('');
   use12h = input(false);
   value = input('09:00');

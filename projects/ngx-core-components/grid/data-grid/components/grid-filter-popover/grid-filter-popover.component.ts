@@ -11,13 +11,15 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
     <div
       class="grid-filter-popover"
       role="dialog"
+      tabindex="-1"
       [attr.aria-label]="i18n.grid.filterColumn + ': ' + columnTitle()"
       [style.top.px]="top()"
       [style.left.px]="left()"
       (click)="$event.stopPropagation()"
+      (keydown)="onPopoverKeydown($event)"
     >
       <div class="popover-section pinning-section">
-        <label class="popover-label">{{ i18n.grid.pinColumn }}</label>
+        <span class="popover-label">{{ i18n.grid.pinColumn }}</span>
         <div class="pinning-actions">
           <button
             class="pin-btn"
@@ -50,9 +52,10 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
       </div>
 
       <div class="popover-section text-filter-section">
-        <label class="popover-label">{{ i18n.grid.textFilter }}</label>
+        <label class="popover-label" [attr.for]="uid + '-op'">{{ i18n.grid.textFilter }}</label>
         <div class="text-filter-row">
           <select
+            [id]="uid + '-op'"
             class="popover-select"
             [value]="filterOperator()"
             (change)="filterOperatorChange.emit($any($event.target).value)"
@@ -73,8 +76,9 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
       </div>
 
       <div class="popover-section checklist-section">
-        <label class="popover-label">{{ i18n.grid.checklistFilter }}</label>
+        <label class="popover-label" [attr.for]="uid + '-search'">{{ i18n.grid.checklistFilter }}</label>
         <input
+          [id]="uid + '-search'"
           class="checklist-search"
           type="text"
           [value]="searchQuery()"
@@ -375,6 +379,8 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
   ],
 })
 export class GridFilterPopoverComponent {
+  private static nextId = 0;
+  readonly uid = `ngx-gfp-${GridFilterPopoverComponent.nextId++}`;
   readonly i18n = inject(NGX_CORE_I18N);
 
   readonly field = input.required<string>();
@@ -399,4 +405,10 @@ export class GridFilterPopoverComponent {
   readonly clearFilter = output<void>();
   readonly cancelFilter = output<void>();
   readonly applyFilter = output<void>();
+
+  onPopoverKeydown(event: KeyboardEvent): void {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      event.stopPropagation();
+    }
+  }
 }

@@ -372,8 +372,8 @@ export class MarkdownEditorComponent implements ControlValueAccessor {
     return this.sanitizer.bypassSecurityTrustHtml(html);
   });
 
-  private onChange: (value: string) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   modeLabel(mode: MarkdownEditorMode): string {
     if (mode === 'write') return 'Write';

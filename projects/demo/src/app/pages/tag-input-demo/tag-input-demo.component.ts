@@ -521,7 +521,7 @@ export class MyTagsComponent {
   initialTags = ['frontend', 'angular', 'ux'];
   readonlyTags = ['design-system', 'accessibility', 'i18n', 'rtl'];
 
-  eventLog = signal<Array<{ type: string; value: string; time: string }>>([]);
+  eventLog = signal<{ type: string; value: string; time: string }[]>([]);
 
   apiRef: ApiRow[] = [
     {

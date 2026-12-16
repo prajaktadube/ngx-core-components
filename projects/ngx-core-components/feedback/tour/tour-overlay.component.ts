@@ -29,7 +29,7 @@ export interface TourSpotlightRect {
   template: `
     @if (step(); as activeStep) {
       <div class="ngx-tour-root" role="presentation">
-        <div class="ngx-tour-backdrop" (click)="onBackdropClick()"></div>
+        <div class="ngx-tour-backdrop" role="presentation" (click)="onBackdropClick()"></div>
 
         @if (highlightRect(); as rect) {
           <div
@@ -214,9 +214,9 @@ export class TourOverlayComponent {
 
   readonly popoverPanel = viewChild<ElementRef<HTMLElement>>('popoverPanel');
 
-  onNextCallback: () => void = () => {};
-  onPrevCallback: () => void = () => {};
-  onCloseCallback: () => void = () => {};
+  onNextCallback: () => void = () => undefined;
+  onPrevCallback: () => void = () => undefined;
+  onCloseCallback: () => void = () => undefined;
 
   readonly isLastStep = computed(() => this.activeIndex() >= this.totalSteps() - 1);
 

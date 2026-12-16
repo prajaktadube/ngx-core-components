@@ -73,6 +73,8 @@ export function fmtNum(n: number): string {
   return n % 1 === 0 ? n.toString() : n.toFixed(1);
 }
 
+let nextChartUniqueId = 0;
+
 export function generateUniqueId(prefix: string): string {
-  return prefix + '-' + Math.random().toString(36).substring(2, 9);
+  return `${prefix}-${nextChartUniqueId++}`;
 }

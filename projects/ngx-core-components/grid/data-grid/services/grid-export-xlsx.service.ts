@@ -488,7 +488,7 @@ export class GridExportXlsxService {
   }
 
   private sanitizeSheetName(name: string): string {
-    return name.replace(/[\\/*?:\[\]]/g, '_').substring(0, 31) || 'Sheet';
+    return name.replace(/[\\/*?:[\]]/g, '_').substring(0, 31) || 'Sheet';
   }
 
   private escapeXml(str: string): string {
@@ -607,8 +607,8 @@ class XlsxZipBuilder {
   /** CRC-32 computation (IEEE 802.3 polynomial) */
   private crc32(data: Uint8Array): number {
     let crc = 0xffffffff;
-    for (let i = 0; i < data.length; i++) {
-      crc ^= data[i];
+    for (const byte of data) {
+      crc ^= byte;
       for (let j = 0; j < 8; j++) {
         crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
       }

@@ -88,7 +88,14 @@ export interface KeyValueItem {
               @if (isGroupExpanded(group)) {
                 <div class="ngx-key-value-list__rows">
                   @for (item of groupedFilteredItems()[group]; track item.key) {
-                    <div class="ngx-key-value-list__row" (click)="onRowClick(item)">
+                    <div
+                      class="ngx-key-value-list__row"
+                      role="button"
+                      tabindex="0"
+                      (click)="onRowClick(item)"
+                      (keydown.enter)="onRowClick(item)"
+                      (keydown.space)="$event.preventDefault(); onRowClick(item)"
+                    >
                       <!-- Key Label -->
                       <div class="ngx-key-value-list__label">{{ item.label }}</div>
 
@@ -517,7 +524,8 @@ export class KeyValueListComponent {
   striped = input<boolean>(false);
   searchable = input<boolean>(false);
   theme = input<'light' | 'dark'>('light');
-  id = input<string>('ngx-kv-list-' + Math.random().toString(36).substring(2, 9));
+  private static nextId = 0;
+  id = input<string>(`ngx-kv-list-${KeyValueListComponent.nextId++}`);
 
   // Outputs
   valueClick = output<{ key: string; value: any }>();

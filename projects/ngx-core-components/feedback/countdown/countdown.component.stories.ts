@@ -34,6 +34,6 @@ export const Default = {
     showControls: true,
     compactOnly: false,
     forceShowDays: false,
-    id: 'ngx-countdown-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-countdown-demo',
   },
 };

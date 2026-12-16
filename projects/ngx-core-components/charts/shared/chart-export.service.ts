@@ -122,7 +122,7 @@ export class ChartExportService {
   <div class="chart-container">${svgHtml}</div>
   <script>
     window.onload = function () { window.print(); setTimeout(function () { window.close(); }, 600); };
-  <\/script>
+  </${'script'}>
 </body>
 </html>`;
 

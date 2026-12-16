@@ -21,7 +21,7 @@ import { applyMask } from '../utils/mask.util';
       [class.disabled]="disabled()"
     >
       @if (label()) {
-        <label class="ngx-textbox-label">{{ label() }}</label>
+        <label class="ngx-textbox-label" [attr.for]="_id">{{ label() }}</label>
       }
       <div class="ngx-textbox-wrap" [class]="'status-' + _resolvedStatus()">
         <ng-content select="[prefix]" />
@@ -30,6 +30,7 @@ import { applyMask } from '../utils/mask.util';
         }
         <input
           class="ngx-textbox-input"
+          [id]="_id"
           [type]="_currentType()"
           [value]="_displayValue()"
           [placeholder]="isFocused() || !label() ? placeholder() : ''"
@@ -408,10 +409,11 @@ export class TextBoxComponent implements ControlValueAccessor {
   showPassword = signal(false);
   _cvaValue = signal<string>('');
   private _cvaActive = false;
-  private _onChange: (v: string) => void = () => {};
-  private _onTouched: () => void = () => {};
+  private _onChange: (v: string) => void = () => undefined;
+  private _onTouched: () => void = () => undefined;
 
-  _id = 'ngx-txt-' + Math.random().toString(36).substring(2, 9);
+  private static nextId = 0;
+  _id = `ngx-txt-${TextBoxComponent.nextId++}`;
 
   _resolvedStatus = computed(() => {
     if (this.error()) return 'error';

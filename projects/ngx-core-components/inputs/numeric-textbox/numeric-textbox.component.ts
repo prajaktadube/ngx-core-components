@@ -20,7 +20,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       [class.disabled]="disabled()"
     >
       @if (label()) {
-        <label class="ngx-numeric-label">{{ label() }}</label>
+        <label class="ngx-numeric-label" [attr.for]="inputId">{{ label() }}</label>
       }
       <div class="ngx-numeric-wrap" [class]="'status-' + status()">
         @if (currency() && currencyPosition() === 'prefix') {
@@ -31,6 +31,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         }
         <input
           class="ngx-numeric-input"
+          [id]="inputId"
           type="text"
           inputmode="decimal"
           [value]="formattedValue()"
@@ -201,8 +202,10 @@ export class NumericTextBoxComponent implements ControlValueAccessor {
     return formatter.format(val);
   });
 
-  private onChange: (val: number | null) => void = () => {};
-  private onTouched: () => void = () => {};
+  private static nextId = 0;
+  readonly inputId = `ngx-num-input-${NumericTextBoxComponent.nextId++}`;
+  private onChange: (val: number | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   writeValue(val: number | null): void {
     this._cvaActive = true;

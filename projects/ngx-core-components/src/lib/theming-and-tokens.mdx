@@ -1,0 +1,62 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Getting Started/Theming & Design Tokens" />
+
+# Theming & Design Tokens
+
+`ngx-core-components` uses runtime CSS custom properties (`--ngx-*`) with sane fallbacks on every component, plus optional runtime providers and Tailwind CSS v4 integration.
+
+## 1. Include Base Styles
+
+Import the compiled theme token stylesheet in your global `styles.css` / `styles.scss` (or `angular.json` `styles` array):
+
+```css
+@import 'ngx-core-components/themes/theme.css';
+```
+
+For Tailwind CSS v4 workspaces, you can also import the Tailwind `@theme` bridge:
+
+```css
+@import 'ngx-core-components/themes/tailwind-v4.css';
+```
+
+## 2. Configure Runtime Theme, Density, and High Contrast
+
+Use `provideNgxTheme` in `app.config.ts` or inject `NgxThemeService` at runtime:
+
+```typescript
+import { ApplicationConfig } from '@angular/core';
+import { provideNgxTheme } from 'ngx-core-components';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideNgxTheme({
+      theme: 'auto',
+      density: 'comfortable',
+      highContrast: false,
+      storageKey: 'app-ngx-theme',
+    }),
+  ],
+};
+```
+
+At runtime, inject `NgxThemeService` to switch modes without recompiling CSS:
+
+```typescript
+const theme = inject(NgxThemeService);
+theme.setTheme('dark');
+theme.setDensity('compact');
+theme.setHighContrast(true);
+```
+
+## 3. Internationalization & RTL
+
+Provide partial overrides or built-in locale presets (`es`, `fr`, `de`, `ja`, `ar` with RTL direction) from `ngx-core-components/i18n`:
+
+```typescript
+import { provideNgxLocale } from 'ngx-core-components/i18n';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideNgxLocale('ar')],
+};
+```

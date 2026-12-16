@@ -27,7 +27,10 @@ export interface DropDownButtonItem {
               class="dd-menu-item"
               [class.disabled]="item.disabled"
               role="menuitem"
+              [attr.tabindex]="item.disabled ? -1 : 0"
               (click)="!item.disabled && itemClicked.emit(item); open.set(false)"
+              (keydown.enter)="!item.disabled && itemClicked.emit(item); open.set(false)"
+              (keydown.space)="$event.preventDefault(); !item.disabled && itemClicked.emit(item); open.set(false)"
             >
               @if (item.icon) {
                 <span class="item-icon">{{ item.icon }}</span>

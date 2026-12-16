@@ -51,10 +51,12 @@ export interface TreeNodeEvent {
             [class.focused]="focusedId() === node.id"
             [class.disabled]="node.disabled"
             role="treeitem"
+            tabindex="-1"
             [attr.aria-expanded]="isExpanded(node.id)"
             [attr.aria-selected]="selectedId() === node.id"
             [attr.aria-disabled]="node.disabled || null"
             (click)="!node.disabled && onNodeClick(node, $event)"
+            (keydown.enter)="!node.disabled && onNodeClick(node, $event)"
           >
             <!-- Expand/collapse -->
             @if (hasNodeChildren(node)) {
@@ -91,7 +93,7 @@ export interface TreeNodeEvent {
 
             <!-- Inline Hover Actions -->
             @if (showActions() && !node.disabled) {
-              <div class="tree-node-actions" (click)="$event.stopPropagation()">
+              <div class="tree-node-actions" role="presentation" (click)="$event.stopPropagation()">
                 <button class="action-btn add" (click)="onAction(node, 'add')" title="Add Subnode">➕</button>
                 <button class="action-btn edit" (click)="onAction(node, 'edit')" title="Edit Node">✏️</button>
                 <button class="action-btn delete" (click)="onAction(node, 'delete')" title="Delete Node">🗑️</button>
@@ -438,7 +440,7 @@ export class TreeViewComponent implements OnInit {
     this.searchQuery.set('');
   }
 
-  onNodeClick(node: TreeNode, e: MouseEvent): void {
+  onNodeClick(node: TreeNode, e: Event): void {
     e.stopPropagation();
     this.focusedId.set(node.id);
     if (this.selectable()) {

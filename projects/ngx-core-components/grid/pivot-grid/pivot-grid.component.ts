@@ -305,14 +305,11 @@ export class PivotGridComponent {
   activeValues = signal<PivotValueDef[]>([]);
 
   constructor() {
-    effect(
-      () => {
-        this.activeRows.set([...this.rows()]);
-        this.activeCols.set([...this.columns()]);
-        this.activeValues.set([...this.values()]);
-      },
-      { allowSignalWrites: true }
-    );
+    effect(() => {
+      this.activeRows.set([...this.rows()]);
+      this.activeCols.set([...this.columns()]);
+      this.activeValues.set([...this.values()]);
+    });
   }
 
   pivotColumns = computed<PivotColumn[]>(() => {

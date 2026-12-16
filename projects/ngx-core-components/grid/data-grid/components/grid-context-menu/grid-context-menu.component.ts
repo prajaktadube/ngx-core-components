@@ -17,6 +17,7 @@ export interface GridContextMenuPayload<T = unknown> {
     <div
       class="grid-context-menu"
       role="menu"
+      tabindex="-1"
       aria-orientation="vertical"
       [attr.aria-label]="i18n.grid.contextMenu"
       [style.top.px]="menu().y"

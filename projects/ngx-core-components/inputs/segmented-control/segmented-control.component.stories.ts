@@ -24,6 +24,6 @@ export const Default = {
     disabled: false,
     theme: 'light',
     variant: 'default',
-    id: 'ngx-segmented-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-segmented-demo',
   },
 };

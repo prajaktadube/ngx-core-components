@@ -7,7 +7,7 @@ import { Component, OnInit, input, output, signal, computed, ChangeDetectionStra
   template: `
     <div class="ngx-slider">
       @if (label()) {
-        <label class="slider-label"
+        <label class="slider-label" [attr.for]="!range() ? sliderId : null"
           >{{ label() }}
           @if (showValue()) {
             <span class="slider-value">{{ range() ? low() + ' – ' + high() : value() }}</span>
@@ -19,6 +19,7 @@ import { Component, OnInit, input, output, signal, computed, ChangeDetectionStra
           <input
             type="range"
             class="slider-input"
+            [id]="sliderId"
             [min]="min()"
             [max]="max()"
             [step]="step()"
@@ -203,6 +204,8 @@ import { Component, OnInit, input, output, signal, computed, ChangeDetectionStra
   ],
 })
 export class SliderComponent implements OnInit {
+  private static nextId = 0;
+  readonly sliderId = `ngx-slider-${SliderComponent.nextId++}`;
   label = input('');
   min = input(0);
   max = input(100);

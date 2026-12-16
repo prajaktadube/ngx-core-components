@@ -54,7 +54,7 @@ export class GanttPrintService {
   /**
    * Download the gantt chart as a PNG file.
    */
-  async print(name: string = 'gantt-chart', ignoreElementClass?: string): Promise<void> {
+  async print(name = 'gantt-chart', ignoreElementClass?: string): Promise<void> {
     const dataUrl = await this.exportAsImage(ignoreElementClass);
     if (dataUrl) {
       const link = document.createElement('a');

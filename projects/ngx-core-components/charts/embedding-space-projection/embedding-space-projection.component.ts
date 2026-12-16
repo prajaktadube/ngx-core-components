@@ -208,7 +208,7 @@ export interface EmbeddingPoint {
         }
 
         <!-- Floating Zoom Controls -->
-        <div class="zoom-controls" (click)="$event.stopPropagation()">
+        <div class="zoom-controls" role="presentation" (click)="$event.stopPropagation()">
           <button (click)="zoomIn()" title="Zoom In">➕</button>
           <button (click)="zoomOut()" title="Zoom Out">➖</button>
           <button (click)="resetZoom()" title="Reset">🔄</button>
@@ -1075,7 +1075,7 @@ export class EmbeddingSpaceProjectionComponent {
     if (!svg) return;
     const serializer = new XMLSerializer();
     let source = serializer.serializeToString(svg);
-    if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
       source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;

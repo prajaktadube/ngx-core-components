@@ -38,8 +38,8 @@ export class NgxHeadlessSwitchDirective implements ControlValueAccessor {
   private readonly cvaDisabled = signal(false);
   readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
 
-  private onChange: (val: boolean) => void = () => {};
-  private onTouched: () => void = () => {};
+  private onChange: (val: boolean) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
 
   onHostClick(event: Event): void {
     if (this.isDisabled()) {

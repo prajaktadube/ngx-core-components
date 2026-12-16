@@ -20,10 +20,7 @@ export class NgxWebLlmService {
     return typeof navigator !== 'undefined' && 'gpu' in navigator && !!(navigator as any).gpu;
   }
 
-  async init(
-    modelId: string = 'Qwen2.5-0.5B-Instruct',
-    onProgress?: (val: number, msg: string) => void
-  ): Promise<void> {
+  async init(modelId = 'Qwen2.5-0.5B-Instruct', onProgress?: (val: number, msg: string) => void): Promise<void> {
     if (this.isReady()) return;
 
     this.status.set('loading_scripts');

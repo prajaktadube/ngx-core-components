@@ -26,6 +26,6 @@ export const Default = {
     primaryActionText: '',
     secondaryActionText: '',
     theme: 'light',
-    id: 'ngx-empty-state-' + Math.random().toString(36).substring(2, 9),
+    id: 'ngx-empty-state-demo',
   },
 };
