@@ -1,6 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { KanbanComponent, KanbanCard, KanbanColumn } from 'ngx-core-components';
+import { FormsModule } from '@angular/forms';
+import {
+  KanbanComponent,
+  KanbanCard,
+  KanbanColumn,
+  KanbanSwimlane,
+  DEFAULT_AGENTIC_SDLC_COLUMNS,
+} from 'ngx-core-components';
 
 interface ApiRow {
   name: string;
@@ -12,7 +19,7 @@ interface ApiRow {
 @Component({
   selector: 'app-kanban-demo',
   standalone: true,
-  imports: [CommonModule, KanbanComponent],
+  imports: [CommonModule, FormsModule, KanbanComponent],
   template: `
     <div class="demo-page">
       <!-- Page Header -->
@@ -53,20 +60,39 @@ interface ApiRow {
                 </p>
               </div>
               <div class="panel-controls">
+                <button class="action-btn" (click)="switchBoardPreset(boardMode() === 'agile' ? 'agentic' : 'agile')">
+                  {{ boardMode() === 'agile' ? '🤖 Switch to Agentic SDLC' : '📋 Switch to Agile Board' }}
+                </button>
+                <label class="demo-toggle">
+                  <input type="checkbox" [ngModel]="showSwimlanes()" (ngModelChange)="showSwimlanes.set($event)" />
+                  <span>Swimlanes</span>
+                </label>
+                <button class="action-btn" (click)="boardTheme.set(boardTheme() === 'light' ? 'dark' : 'light')">
+                  {{ boardTheme() === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode' }}
+                </button>
                 <button class="action-btn" (click)="resetBoard()">Reset Board</button>
                 <button class="action-btn" (click)="clearLogs()">Clear Logs</button>
               </div>
             </div>
 
             <!-- Kanban Component Container -->
-            <div class="demo-kanban-container">
+            <div class="demo-kanban-container" [class.dark]="boardTheme() === 'dark'">
               <ngx-kanban
-                [columns]="columns"
+                [columns]="activeColumns()"
                 [cards]="cards()"
+                [swimlanes]="showSwimlanes() ? swimlanes : []"
+                [theme]="boardTheme()"
+                [asyncAgentDelayMs]="550"
                 (cardMoved)="onCardMoved($event)"
                 (cardClicked)="onCardClicked($event)"
                 (cardAdded)="onCardAdded($event)"
+                (cardUpdated)="onCardUpdated($event)"
                 (cardDeleted)="onCardDeleted($event)"
+                (stageAdded)="onStageAdded($event)"
+                (stageUpdated)="onStageUpdated($event)"
+                (stageDeleted)="onStageDeleted($event)"
+                (agentAction)="onAgentAction($event)"
+                (approvalDecision)="onApprovalDecision($event)"
               />
             </div>
 
@@ -209,8 +235,8 @@ interface ApiRow {
       }
 
       .demo-page {
-        padding: 32px 40px;
-        max-width: 1200px;
+        padding: 24px 28px;
+        max-width: 1480px;
         margin: 0 auto;
         width: 100%;
         display: flex;
@@ -347,11 +373,15 @@ interface ApiRow {
 
       /* Demo Kanban Container height */
       .demo-kanban-container {
-        height: 520px;
+        height: 640px;
         border: 1px solid var(--border-color);
         border-radius: 12px;
         background: var(--border-light);
         padding: 12px;
+      }
+      .demo-kanban-container.dark {
+        background: #090d16;
+        border-color: #1e293b;
       }
 
       /* Event Logs */
@@ -534,20 +564,36 @@ export class KanbanDemoComponent {
   tabs = ['Interactive Board', 'How to Use', 'API Reference'];
   activeTab = signal('Interactive Board');
   logs = signal<string[]>([]);
+  boardTheme = signal<'light' | 'dark'>('light');
+  boardMode = signal<'agile' | 'agentic'>('agentic');
+  showSwimlanes = signal(false);
+
+  swimlanes: KanbanSwimlane[] = [
+    { id: 'lane-core', title: 'Core Platform', description: 'Architecture & runtime reliability tasks' },
+    { id: 'lane-ui', title: 'UI & Experience', description: 'Theming, components & accessibility' },
+  ];
 
   // Columns Configuration
   columns: KanbanColumn[] = [
     { id: 'col-backlog', title: 'Product Backlog', color: '#6c757d' },
     { id: 'col-todo', title: 'To Do', color: '#38bdf8' },
-    { id: 'col-progress', title: 'In Progress', color: '#fbbf24' },
+    { id: 'col-progress', title: 'In Progress', color: '#fbbf24', wipLimit: 3 },
     { id: 'col-review', title: 'In Review', color: '#a78bfa' },
     { id: 'col-done', title: 'Completed', color: '#34d399' },
   ];
+
+  activeColumns = signal<KanbanColumn[]>(DEFAULT_AGENTIC_SDLC_COLUMNS);
 
   // Cards Configuration
   cards = signal<KanbanCard[]>([]);
 
   constructor() {
+    this.resetBoard();
+  }
+
+  switchBoardPreset(mode: 'agile' | 'agentic'): void {
+    this.boardMode.set(mode);
+    this.activeColumns.set(mode === 'agentic' ? DEFAULT_AGENTIC_SDLC_COLUMNS : this.columns);
     this.resetBoard();
   }
 
@@ -558,33 +604,161 @@ export class KanbanDemoComponent {
     const overdueDate = new Date();
     overdueDate.setDate(today.getDate() - 3);
 
+    if (this.boardMode() === 'agentic') {
+      this.cards.set([
+        {
+          id: 'sdlc-101',
+          key: 'SDLC-101',
+          itemType: 'story',
+          title: 'Multi-tenant SSO login & audit webhook',
+          description: 'User story submitted by PM. Ready for Story Refiner Agent to add acceptance criteria.',
+          columnId: 'sdlc-refine',
+          swimlaneId: 'lane-core',
+          epicName: 'Enterprise Identity',
+          epicColor: '#6366f1',
+          priority: 'high',
+          storyPoints: 5,
+          loggedHours: 2.5,
+          tags: ['auth', 'sso'],
+          assignee: { name: 'Story Refiner Agent', initials: 'SR' },
+          acceptanceCriteria: [
+            'Support SAML 2.0 & OIDC IdP discovery per tenant slug',
+            'Emit signed audit webhook on login success/failure',
+          ],
+          agentRun: { agentName: 'Story Refiner Agent', status: 'idle', iteration: 1 },
+          subtasks: [
+            {
+              id: 'sub-1',
+              title: 'Validate SAML & OIDC discovery endpoints',
+              done: false,
+              status: 'in-progress',
+              assignee: 'SR',
+              priority: 'high',
+              kind: 'checklist',
+              estimateHours: 2,
+            },
+          ],
+          links: [{ id: 'lnk-1', label: 'PRD Spec', url: 'https://example.com/prd-sso' }],
+          activityLog: [
+            { id: 'a-1', actor: 'Product Owner', actorType: 'human', action: 'Created user story', timestamp: today },
+          ],
+        },
+        {
+          id: 'sdlc-102',
+          key: 'SDLC-102',
+          itemType: 'story',
+          title: 'Streaming token usage meter in AI Chat',
+          description: 'Acceptance criteria drafted by Story Refiner Agent. Waiting for BA sign-off.',
+          columnId: 'sdlc-ba-approval',
+          swimlaneId: 'lane-ui',
+          priority: 'medium',
+          storyPoints: 3,
+          tags: ['ai-suite', 'telemetry'],
+          assignee: { name: 'Business Analyst', initials: 'BA' },
+          approvalGate: { role: 'Business Analyst', status: 'pending' },
+          activityLog: [
+            {
+              id: 'a-2',
+              actor: 'Story Refiner Agent',
+              actorType: 'agent',
+              action: 'Added 4 AC criteria & moved to BA Approval',
+              timestamp: today,
+            },
+          ],
+        },
+        {
+          id: 'sdlc-103',
+          key: 'SDLC-103',
+          itemType: 'agent-task',
+          title: 'Virtual scroll optimization for 50k grid rows',
+          description: 'PR #412 ready for Testing & QA Agent execution. Click Run QA or Bug to test failure loop!',
+          columnId: 'sdlc-testing',
+          swimlaneId: 'lane-core',
+          priority: 'high',
+          storyPoints: 8,
+          tags: ['grid', 'performance'],
+          assignee: { name: 'QA Testing Agent', initials: 'QA' },
+          agentRun: {
+            agentName: 'QA Testing Agent',
+            status: 'idle',
+            branchName: 'feat/sdlc-103-virtual-grid',
+            prStatus: 'approved',
+            iteration: 1,
+          },
+          subtasks: [
+            {
+              id: 'tc-1',
+              title: 'Render 50,000 rows under 16ms frame budget',
+              done: false,
+              kind: 'test-case',
+              testResult: 'pending',
+              estimateHours: 1.5,
+            },
+            {
+              id: 'tc-2',
+              title: 'Keyboard PageDown focus retention',
+              done: false,
+              kind: 'test-case',
+              testResult: 'pending',
+              estimateHours: 1,
+            },
+          ],
+        },
+      ]);
+      this.logEvent(
+        'Agentic SDLC Pipeline loaded (Story -> Refiner -> BA -> Architect -> Coding -> PR -> QA -> Merge).'
+      );
+      return;
+    }
+
     this.cards.set([
       {
         id: 'c1',
         title: 'Define API signature for User auth',
         description: 'Detail endpoints for signup, signin, token refresh, and signout flows.',
         columnId: 'col-backlog',
+        swimlaneId: 'lane-core',
         priority: 'high',
+        storyPoints: 5,
         tags: ['auth', 'backend'],
         assignee: { name: 'Sarah Connor', initials: 'SC' },
+        subtasks: [
+          { id: 's1', title: 'Draft OpenAPI JWT contract', done: true },
+          { id: 's2', title: 'Review refresh token rotation', done: false },
+        ],
+        links: [{ id: 'l1', label: 'RFC Auth Spec', url: 'https://example.com/rfc-auth' }],
+        comments: [
+          {
+            id: 'cm1',
+            author: 'Sarah Connor',
+            initials: 'SC',
+            text: 'Added PKCE flow notes for public SPA clients.',
+            createdAt: new Date(today.getTime() - 7200000),
+          },
+        ],
       },
       {
         id: 'c2',
         title: 'Write unit tests for Router outlet',
         description: 'Verify dynamic routing activation and nested route child outlets.',
         columnId: 'col-todo',
+        swimlaneId: 'lane-core',
         priority: 'medium',
+        storyPoints: 3,
         tags: ['routing', 'testing'],
         dueDate: tomorrow,
         assignee: { name: 'Alex Murphy', initials: 'AM' },
+        attachments: [{ id: 'at1', name: 'router-coverage.json', size: 18420 }],
       },
       {
         id: 'c3',
         title: 'Implement Dark Mode CSS Variables',
         description: 'Design responsive slate-900 background overrides and typography tokens.',
         columnId: 'col-progress',
+        swimlaneId: 'lane-ui',
         priority: 'high',
         tags: ['styles', 'theming'],
+        dueDate: today,
         assignee: { name: 'Neo Reeves', initials: 'NR' },
       },
       {
@@ -592,6 +766,7 @@ export class KanbanDemoComponent {
         title: 'Review Kanban Board Drag Enter lag',
         description: 'Check requestAnimationFrame triggers and pointer event latency indicators.',
         columnId: 'col-review',
+        swimlaneId: 'lane-ui',
         priority: 'high',
         tags: ['performance', 'drag-drop'],
         dueDate: overdueDate,
@@ -602,6 +777,7 @@ export class KanbanDemoComponent {
         title: 'Draft landing page wireframes',
         description: 'Mockup landing hero section and visual statistical metrics grid.',
         columnId: 'col-done',
+        swimlaneId: 'lane-ui',
         priority: 'low',
         tags: ['design', 'UX'],
         assignee: { name: 'Alex Murphy', initials: 'AM' },
@@ -639,6 +815,36 @@ export class KanbanDemoComponent {
 
   onCardDeleted(cardId: string): void {
     this.logEvent(`Card Deleted: ID "${cardId}" removed from board state.`);
+  }
+
+  onCardUpdated(card: KanbanCard): void {
+    this.logEvent(
+      `Card Updated: "${card.title}" (${(card.comments || []).length} comments, ${(card.tags || []).length} tags)`
+    );
+  }
+
+  onStageAdded(stage: KanbanColumn): void {
+    this.logEvent(`Stage Added: "${stage.title}"`);
+  }
+
+  onStageUpdated(stage: KanbanColumn): void {
+    this.logEvent(`Stage Updated: "${stage.title}"`);
+  }
+
+  onStageDeleted(stageId: string): void {
+    this.logEvent(`Stage Deleted: "${stageId}"`);
+  }
+
+  onAgentAction(evt: { card: KanbanCard; stage: KanbanColumn; action: 'run' | 'fail-bug' }): void {
+    this.logEvent(
+      `🤖 Agent "${evt.stage.agentName || evt.stage.title}" triggered (${evt.action}) on ${evt.card.key || evt.card.title}`
+    );
+  }
+
+  onApprovalDecision(evt: { card: KanbanCard; stage: KanbanColumn; decision: 'approved' | 'rejected' }): void {
+    this.logEvent(
+      `🛡️ ${evt.stage.approverRole || 'Reviewer'} ${evt.decision.toUpperCase()} "${evt.card.key || evt.card.title}"`
+    );
   }
 
   // Code copy helpers
@@ -711,6 +917,36 @@ export class MyBoardComponent {
       type: 'KanbanCard[]',
       default: '[]',
       description: 'List of tasks/cards displayed in their respective columns.',
+    },
+    {
+      name: 'swimlanes',
+      type: 'KanbanSwimlane[]',
+      default: '[]',
+      description: 'Optional collapsible horizontal swimlane groups.',
+    },
+    {
+      name: 'theme',
+      type: "'light' | 'dark'",
+      default: "'light'",
+      description: 'Switches board surface palette between light and dark themes.',
+    },
+    {
+      name: 'showToolbar',
+      type: 'boolean',
+      default: 'true',
+      description: 'Toggles quick toolbar with live search, priority/assignee filters, and lane controls.',
+    },
+    {
+      name: 'collapsibleColumns',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables collapsing columns into compact vertical rails.',
+    },
+    {
+      name: 'cardTemplate',
+      type: 'ContentChild<TemplateRef>',
+      default: 'n/a',
+      description: 'Custom #cardTemplate slot receiving $implicit (card), column, and index.',
     },
   ];
 
