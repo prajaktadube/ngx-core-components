@@ -24,6 +24,10 @@ import {
 } from './models';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { SchedulerToolbarComponent } from './components/scheduler-toolbar.component';
+import {
+  SchedulerResourceTimelineComponent,
+  type TimelineResolvedEvent,
+} from './components/scheduler-resource-timeline.component';
 
 @Directive({
   selector: '[ngxSchedulerEventTemplate]',
@@ -64,7 +68,7 @@ interface ResizeState {
 @Component({
   selector: 'ngx-scheduler',
   standalone: true,
-  imports: [CommonModule, SchedulerToolbarComponent],
+  imports: [CommonModule, SchedulerToolbarComponent, SchedulerResourceTimelineComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ngx-scheduler-wrapper" [class.dark]="theme() === 'dark'">
@@ -94,7 +98,32 @@ interface ResizeState {
         role="presentation"
         (click)="showExportDropdown.set(false); activeMonthPopoverDate.set(null)"
       >
-        @if (activeMode() === 'day' || activeMode() === 'week') {
+        @if (isResourceTimelineView()) {
+          <ngx-scheduler-resource-timeline
+            [activeDate]="activeDate()"
+            [resources]="filteredTimelineResources()"
+            [timedEvents]="timelineTimedEvents()"
+            [allDayEvents]="timelineAllDayEvents()"
+            [hours]="hours()"
+            [timeSlots]="timeSlots()"
+            [startRangeHour]="startRangeHour()"
+            [endRangeHour]="endRangeHour()"
+            [businessHoursStart]="normalizedStartHour()"
+            [businessHoursEnd]="normalizedEndHour()"
+            [slotMinutes]="normalizedSlotMinutes()"
+            [enableDragToCreate]="enableDragToCreate()"
+            [currentTimePct]="currentTimeTop()"
+            [isToday]="isToday(activeDate())"
+            [timeZone]="timeZone()"
+            [allDayLabel]="i18n.scheduler.allDay"
+            [eventTemplate]="eventTemplate()?.templateRef ?? null"
+            (eventClick)="clickEvent($event)"
+            (slotClick)="slotClick.emit($event)"
+            (slotRangeSelect)="slotRangeSelect.emit($event)"
+            (eventTimeChange)="eventTimeChange.emit($event)"
+            (eventDelete)="eventDelete.emit($event)"
+          />
+        } @else if (activeMode() === 'day' || activeMode() === 'week') {
           <div class="time-grid-container">
             <!-- Grid Header -->
             <div class="time-grid-header">
@@ -485,24 +514,32 @@ interface ResizeState {
   `,
   styles: [
     `
+      .ngx-scheduler-wrapper,
+      .ngx-scheduler-wrapper * {
+        box-sizing: border-box;
+      }
       :host {
         display: block;
         width: 100%;
         height: 100%;
+        min-width: 0;
       }
       .ngx-scheduler-wrapper {
         display: flex;
         flex-direction: column;
         height: 100%;
-        min-height: 500px;
-        border: 1px solid var(--border-color, #cbd5e1);
+        min-height: 520px;
+        min-width: 0;
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: var(--radius-md, 12px);
         background: var(--bg-secondary, #ffffff);
         color: var(--text-primary, #0f172a);
-        box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.08));
+        box-shadow: var(--shadow-md, 0 4px 12px -2px rgba(15, 23, 42, 0.08));
         font-family: var(--ngx-font-family, sans-serif);
         overflow: hidden;
-        transition: all 0.25s;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
       }
       .recurrence-icon-svg,
       .month-recurrence-icon-svg,
@@ -515,6 +552,7 @@ interface ResizeState {
       }
       .scheduler-body {
         flex: 1;
+        min-height: 0;
         overflow: auto;
         background: var(--bg-secondary, #ffffff);
         display: flex;
@@ -524,34 +562,47 @@ interface ResizeState {
         display: flex;
         flex-direction: column;
         flex: 1;
-        min-width: 600px;
+        min-width: 100%;
+        width: max-content;
       }
       .time-grid-header {
         display: flex;
         background: var(--border-light, #f8fafc);
-        border-bottom: 1px solid var(--border-color, #cbd5e1);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
         position: sticky;
         top: 0;
         z-index: 10;
       }
-      .time-axis-header {
-        width: 70px;
+      .time-axis-header,
+      .all-day-label-cell,
+      .time-axis-labels {
+        width: 78px;
         flex-shrink: 0;
-        border-right: 1px solid var(--border-color, #cbd5e1);
+        position: sticky;
+        left: 0;
+        background: var(--border-light, #f8fafc);
+        border-right: 1px solid var(--border-color, #e2e8f0);
+      }
+      .time-axis-header {
+        z-index: 12;
       }
       .columns-headers-wrap {
         flex: 1;
         display: flex;
       }
+      .column-header-cell,
+      .all-day-column-cell,
+      .column-body-cell {
+        flex: 1 0 220px;
+        min-width: 220px;
+      }
       .column-header-cell {
-        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 10px 0;
+        padding: 10px 4px;
         border-right: 1px solid var(--border-color, #e2e8f0);
-        min-width: 120px;
       }
       .column-header-cell:last-child {
         border-right: none;
@@ -638,16 +689,14 @@ interface ResizeState {
       .all-day-row-container {
         display: flex;
         background: var(--border-light, #f8fafc);
-        border-bottom: 1px solid var(--border-color, #cbd5e1);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
         z-index: 8;
         position: relative;
       }
       .all-day-label-cell {
-        width: 70px;
-        flex-shrink: 0;
-        border-right: 1px solid var(--border-color, #cbd5e1);
+        z-index: 9;
         font-size: 10px;
-        font-weight: 750;
+        font-weight: 700;
         color: var(--text-secondary, #64748b);
         display: flex;
         align-items: center;
@@ -659,18 +708,15 @@ interface ResizeState {
       .all-day-columns-wrap {
         flex: 1;
         display: flex;
-        min-height: 38px;
+        min-height: 36px;
         padding: 4px 0;
       }
       .all-day-column-cell {
-        flex: 1;
         display: flex;
         flex-direction: column;
         gap: 4px;
         padding: 0 4px;
         border-right: 1px solid var(--border-light, #e2e8f0);
-        min-width: 120px;
-        box-sizing: border-box;
         justify-content: center;
       }
       .all-day-column-cell:last-child {
@@ -731,20 +777,17 @@ interface ResizeState {
         position: relative;
       }
       .time-axis-labels {
-        width: 70px;
-        flex-shrink: 0;
-        border-right: 1px solid var(--border-color, #cbd5e1);
-        background: var(--border-light, #f8fafc);
+        z-index: 6;
         user-select: none;
       }
       .time-label {
         height: 60px;
         font-size: 11px;
-        font-weight: 650;
+        font-weight: 600;
+        line-height: 1;
         color: var(--text-secondary, #64748b);
         text-align: right;
-        padding-right: 10px;
-        margin-top: -6px;
+        padding: 6px 10px 0 0;
       }
       .columns-body-wrap {
         flex: 1;
@@ -766,11 +809,9 @@ interface ResizeState {
       }
 
       .column-body-cell {
-        flex: 1;
         border-right: 1px solid var(--border-light, #e2e8f0);
         position: relative;
         z-index: 2;
-        min-width: 120px;
       }
       .column-body-cell:last-child {
         border-right: none;
@@ -797,8 +838,8 @@ interface ResizeState {
           45deg,
           transparent,
           transparent 10px,
-          rgba(148, 163, 184, 0.04) 10px,
-          rgba(148, 163, 184, 0.04) 20px
+          rgba(148, 163, 184, 0.08) 10px,
+          rgba(148, 163, 184, 0.08) 20px
         );
       }
 
@@ -845,17 +886,14 @@ interface ResizeState {
       }
 
       @keyframes pulse-glow {
-        0% {
+        0%,
+        100% {
           transform: scale(1);
-          box-shadow: 0 0 4px 0px rgba(239, 68, 68, 0.8);
+          box-shadow: 0 0 4px rgba(239, 68, 68, 0.8);
         }
         50% {
           transform: scale(1.35);
-          box-shadow: 0 0 12px 4px rgba(239, 68, 68, 0.45);
-        }
-        100% {
-          transform: scale(1);
-          box-shadow: 0 0 4px 0px rgba(239, 68, 68, 0.8);
+          box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
         }
       }
 
@@ -897,18 +935,16 @@ interface ResizeState {
       .scheduler-event-card {
         position: absolute;
         right: auto;
-        border-radius: 8px;
-        padding: 8px 10px;
+        border-radius: 6px;
+        padding: 6px 8px;
         font-size: 12px;
-        line-height: 1.4;
+        line-height: 1.35;
         cursor: grab;
         display: flex;
-        gap: 8px;
+        gap: 6px;
         z-index: 3;
-        box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
-        transition:
-          transform 0.2s,
-          box-shadow 0.2s;
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.06));
+        transition: transform 0.15s;
         overflow: hidden;
         border: 1px solid transparent;
         min-height: 28px;
@@ -995,7 +1031,6 @@ interface ResizeState {
       .event-delete-btn:hover {
         background: #ffffff;
         color: #dc2626;
-        transform: scale(1.05);
       }
       .scheduler-event-card:hover .event-delete-btn {
         opacity: 1;
@@ -1054,42 +1089,44 @@ interface ResizeState {
         flex-direction: column;
         flex: 1;
         min-height: 500px;
+        min-width: 1050px;
       }
       .month-grid-header {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(150px, 1fr));
         background: var(--border-light, #f8fafc);
-        border-bottom: 1px solid var(--border-color, #cbd5e1);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
         position: sticky;
         top: 0;
         z-index: 10;
       }
       .month-header-cell {
-        flex: 1;
         text-align: center;
-        padding: 10px 0;
+        padding: 10px 4px;
         font-size: 11px;
-        font-weight: 750;
+        font-weight: 700;
         color: var(--text-secondary, #64748b);
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        border-right: 1px solid var(--border-color, #cbd5e1);
+        border-right: 1px solid var(--border-color, #e2e8f0);
       }
       .month-header-cell:last-child {
         border-right: none;
       }
       .month-grid-body {
         display: grid;
-        grid-template-columns: repeat(7, minmax(110px, 1fr));
-        grid-auto-rows: minmax(100px, 1fr);
+        grid-template-columns: repeat(7, minmax(150px, 1fr));
+        grid-auto-rows: minmax(112px, 1fr);
         flex: 1;
       }
       .month-day-cell {
+        min-width: 0;
         border-right: 1px solid var(--border-light, #e2e8f0);
         border-bottom: 1px solid var(--border-light, #e2e8f0);
         padding: 6px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
         cursor: pointer;
         position: relative;
         transition: background 0.15s;
@@ -1097,11 +1134,9 @@ interface ResizeState {
       .month-day-cell:nth-child(7n) {
         border-right: none;
       }
+      .month-day-cell.today,
       .month-day-cell:hover {
-        background: var(--primary-glow, rgba(79, 70, 229, 0.01));
-      }
-      .month-day-cell.today {
-        background: var(--primary-glow, rgba(79, 70, 229, 0.02));
+        background: var(--primary-glow, rgba(79, 70, 229, 0.03));
       }
       .month-day-cell.today .month-day-number {
         background: var(--primary-color, #4f46e5);
@@ -1194,19 +1229,21 @@ interface ResizeState {
         position: absolute;
         top: 4px;
         left: 4px;
-        right: 4px;
         background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
-        box-shadow:
-          0 10px 25px -5px rgba(0, 0, 0, 0.1),
-          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14);
         z-index: 100;
         display: flex;
         flex-direction: column;
         padding: 8px;
-        min-width: 180px;
-        animation: popoverFadeIn 0.15s ease-out;
+        min-width: 185px;
+        max-width: 240px;
+      }
+      .month-day-cell:nth-child(7n) .month-events-popover,
+      .month-day-cell:nth-child(7n-1) .month-events-popover {
+        left: auto;
+        right: 4px;
       }
       .popover-header {
         display: flex;
@@ -1243,17 +1280,6 @@ interface ResizeState {
       }
       .popover-event-item {
         margin-bottom: 2px;
-      }
-
-      @keyframes popoverFadeIn {
-        from {
-          opacity: 0;
-          transform: scale(0.95);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
       }
 
       /* Theme Categories */
@@ -1296,51 +1322,47 @@ interface ResizeState {
 
       /* Dark Theme Support */
       .ngx-scheduler-wrapper.dark {
-        border-color: #1f2937;
+        border-color: #334155;
         background: #0f172a;
         color: #f8fafc;
       }
-      .ngx-scheduler-wrapper.dark .time-grid-header,
-      .ngx-scheduler-wrapper.dark .time-axis-labels,
-      .ngx-scheduler-wrapper.dark .month-grid-header {
-        background: #1e293b;
-        border-color: #1f2937;
+      .ngx-scheduler-wrapper.dark .scheduler-body {
+        background: #0f172a;
       }
-
+      .ngx-scheduler-wrapper.dark .time-grid-header,
+      .ngx-scheduler-wrapper.dark .time-axis-header,
+      .ngx-scheduler-wrapper.dark .time-axis-labels,
+      .ngx-scheduler-wrapper.dark .month-grid-header,
+      .ngx-scheduler-wrapper.dark .all-day-row-container,
+      .ngx-scheduler-wrapper.dark .all-day-label-cell {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .ngx-scheduler-wrapper.dark .time-axis-header,
+      .ngx-scheduler-wrapper.dark .all-day-label-cell,
+      .ngx-scheduler-wrapper.dark .column-header-cell,
+      .ngx-scheduler-wrapper.dark .month-header-cell,
       .ngx-scheduler-wrapper.dark .grid-line,
       .ngx-scheduler-wrapper.dark .column-body-cell,
+      .ngx-scheduler-wrapper.dark .all-day-column-cell,
       .ngx-scheduler-wrapper.dark .month-day-cell {
-        border-color: #1f2937;
+        border-color: #1e293b;
       }
-
+      .ngx-scheduler-wrapper.dark .day-num,
       .ngx-scheduler-wrapper.dark .resource-name {
         color: #f8fafc;
       }
+      .ngx-scheduler-wrapper.dark .day-name,
+      .ngx-scheduler-wrapper.dark .time-label,
+      .ngx-scheduler-wrapper.dark .all-day-label-cell,
+      .ngx-scheduler-wrapper.dark .month-header-cell,
+      .ngx-scheduler-wrapper.dark .month-day-number,
       .ngx-scheduler-wrapper.dark .resource-desc {
         color: #94a3b8;
       }
-
-      .ngx-scheduler-wrapper.dark .all-day-row-container {
-        background: #1e293b;
-        border-color: #1f2937;
-      }
-      .ngx-scheduler-wrapper.dark .all-day-column-cell {
-        border-color: #1f2937;
-      }
-      .ngx-scheduler-wrapper.dark .all-day-event-block {
-        border-color: transparent;
-      }
       .ngx-scheduler-wrapper.dark .slot-trigger.non-business-slot {
-        background: #0f172a;
-        background-image: repeating-linear-gradient(
-          45deg,
-          transparent,
-          transparent 10px,
-          rgba(31, 41, 55, 0.25) 10px,
-          rgba(31, 41, 55, 0.25) 20px
-        );
+        background-color: #0b1120;
       }
-
       .ngx-scheduler-wrapper.dark .preview-inner {
         background: #0f172a;
         border-color: rgba(99, 102, 241, 0.4);
@@ -1350,19 +1372,17 @@ interface ResizeState {
         color: #818cf8;
       }
       .ngx-scheduler-wrapper.dark .event-delete-btn {
-        background: rgba(15, 23, 42, 0.6);
+        background: rgba(15, 23, 42, 0.7);
         color: #f87171;
       }
-      .ngx-scheduler-wrapper.dark .event-delete-btn:hover {
+      .ngx-scheduler-wrapper.dark .event-delete-btn:hover,
+      .ngx-scheduler-wrapper.dark .month-events-popover {
         background: #1e293b;
+        border-color: #374151;
       }
       .ngx-scheduler-wrapper.dark .task-completion-checkbox {
         border-color: #374151;
         background: #1f2937;
-      }
-      .ngx-scheduler-wrapper.dark .month-events-popover {
-        background: #1e293b;
-        border-color: #374151;
       }
       .ngx-scheduler-wrapper.dark .popover-date {
         color: #94a3b8;
@@ -1521,12 +1541,38 @@ export class SchedulerComponent implements OnInit, OnDestroy {
     }
 
     const selectedRes = this.selectedResourceId();
-    const mode = this.activeMode();
-    if (selectedRes && mode !== 'day') {
+    if (selectedRes) {
       list = list.filter(evt => evt.resourceId === selectedRes);
     }
 
     return list;
+  });
+
+  isResourceTimelineView = computed(() => this.activeMode() === 'day' && this.resources().length > 0);
+
+  filteredTimelineResources = computed(() => {
+    const selectedRes = this.selectedResourceId();
+    const resList = this.resources();
+    return selectedRes ? resList.filter(r => r.id === selectedRes) : resList;
+  });
+
+  startRangeHour = computed(() => (this.showWorkHoursOnly() ? this.normalizedStartHour() : 0));
+  endRangeHour = computed(() => (this.showWorkHoursOnly() ? this.normalizedEndHour() : 24));
+
+  timelineTimedEvents = computed<TimelineResolvedEvent[]>(() => {
+    if (!this.isResourceTimelineView()) return [];
+    const date = this.activeDate();
+    return this.filteredEvents()
+      .filter(evt => !evt.isAllDay)
+      .flatMap(event => this.resolveEventForDate(event, date));
+  });
+
+  timelineAllDayEvents = computed<TimelineResolvedEvent[]>(() => {
+    if (!this.isResourceTimelineView()) return [];
+    const date = this.activeDate();
+    return this.filteredEvents()
+      .filter(evt => evt.isAllDay === true)
+      .flatMap(event => this.resolveEventForDate(event, date));
   });
 
   hasAllDayEvents = computed(() => {
@@ -2207,15 +2253,15 @@ export class SchedulerComponent implements OnInit, OnDestroy {
     return start <= rangeEnd && end >= rangeStart;
   }
 
-  private normalizedStartHour(): number {
+  protected normalizedStartHour(): number {
     return Math.max(0, Math.min(23, Math.floor(this.businessHoursStart())));
   }
 
-  private normalizedEndHour(): number {
+  protected normalizedEndHour(): number {
     return Math.max(this.normalizedStartHour() + 1, Math.min(24, Math.ceil(this.businessHoursEnd())));
   }
 
-  private normalizedSlotMinutes(): number {
+  protected normalizedSlotMinutes(): number {
     const minutes = Math.floor(this.slotMinutes());
     return [5, 10, 15, 20, 30, 60].includes(minutes) ? minutes : 60;
   }

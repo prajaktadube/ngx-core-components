@@ -117,7 +117,7 @@ describe('SchedulerComponent', () => {
     }
   });
 
-  it('should render side-by-side columns per resource in Day view when resources are supplied', () => {
+  it('should render vertical resource rows and horizontal hours in Day view when resources are supplied', () => {
     const mockResources: SchedulerResource[] = [
       { id: 'dev-alice', name: 'Alice Vance', description: 'UX Designer' },
       { id: 'dev-bob', name: 'Bob Smith', description: 'Lead Developer' },
@@ -127,15 +127,13 @@ describe('SchedulerComponent', () => {
     wrapper.viewMode.set('day');
     fixture.detectChanges();
 
-    // In day view, we group by resources side-by-side
-    const colHeaders = fixture.debugElement.queryAll(By.css('.time-grid-header .column-header-cell'));
-
-    // Since there are 2 resources, there should be 2 headers
-    // Plus potentially an empty corner/axis spacer (depending on HTML structure)
-    // Let's filter for text matching resource names
-    const textContents = colHeaders.map(h => h.nativeElement.textContent.trim());
+    const resourceRows = fixture.debugElement.queryAll(By.css('.timeline-row .timeline-resource-cell'));
+    const textContents = resourceRows.map(h => h.nativeElement.textContent.trim());
     expect(textContents.some(t => t.includes('Alice Vance'))).toBeTrue();
     expect(textContents.some(t => t.includes('Bob Smith'))).toBeTrue();
+
+    const hourHeaders = fixture.debugElement.queryAll(By.css('.timeline-hour-cell'));
+    expect(hourHeaders.length).toBe(12);
   });
 
   it('should render a single date column header in Day view when resources are empty', () => {

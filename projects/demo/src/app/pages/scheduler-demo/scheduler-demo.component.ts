@@ -30,12 +30,12 @@ interface ApiRow {
           <h1>Scheduler &amp; Planner</h1>
           <p>
             An enterprise-grade, signal-driven appointment scheduler for managing task slots, team members, and
-            milestones. Supports dragging, resizing, drag-to-create selection ranges, and multi-resource Day column
-            views.
+            milestones. Supports dragging, resizing, drag-to-create selection ranges, and a vertical team timeline in
+            Day view.
           </p>
         </div>
         <div class="header-badges">
-          <span class="badge badge-purple">Resource Column Day View</span>
+          <span class="badge badge-purple">Resource Timeline Day View</span>
           <span class="badge badge-blue">Drag-to-Create</span>
           <span class="badge badge-green">Enterprise Export</span>
         </div>
@@ -62,7 +62,7 @@ interface ApiRow {
                 <div class="switch-row">
                   <div class="switch-label-wrap">
                     <span class="switch-title">Team Resources Mode</span>
-                    <span class="switch-desc">Groups Day view by team columns</span>
+                    <span class="switch-desc">Shows teams vertically with horizontal hours in Day view</span>
                   </div>
                   <label class="switch">
                     <input type="checkbox" [checked]="useResources()" (change)="toggleResourcesMode($event)" />
@@ -97,6 +97,26 @@ interface ApiRow {
                       (change)="
                         useCustomTemplate.set($any($event.target).checked);
                         addLog('🛠️ Custom event template toggled: ' + useCustomTemplate())
+                      "
+                    />
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+
+                <div class="section-divider" style="margin: 4px 0;"></div>
+
+                <div class="switch-row">
+                  <div class="switch-label-wrap">
+                    <span class="switch-title">Dark Theme</span>
+                    <span class="switch-desc">Preview dark palette contrast</span>
+                  </div>
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      [checked]="theme() === 'dark'"
+                      (change)="
+                        theme.set($any($event.target).checked ? 'dark' : 'light');
+                        addLog('🎨 Scheduler theme switched to ' + theme())
                       "
                     />
                     <span class="slider round"></span>
@@ -528,9 +548,9 @@ interface ApiRow {
       /* Grid dashboard layout */
       .scheduler-grid-layout {
         display: grid;
-        grid-template-columns: 320px 1fr;
-        gap: 24px;
-        align-items: stretch;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
       }
       @media (max-width: 1024px) {
         .scheduler-grid-layout {
@@ -540,9 +560,9 @@ interface ApiRow {
 
       .control-panel-card {
         background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 12px;
-        padding: 24px;
+        padding: 20px;
         box-shadow: var(--shadow-sm);
         display: flex;
         flex-direction: column;
@@ -835,13 +855,19 @@ interface ApiRow {
       }
 
       .scheduler-view-card {
-        background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        background: transparent;
+        border: none;
         border-radius: 12px;
-        padding: 16px;
-        box-shadow: var(--shadow-sm);
+        padding: 0;
+        min-width: 0;
+        height: 740px;
         display: flex;
         flex-direction: column;
+      }
+      @media (max-width: 1024px) {
+        .scheduler-view-card {
+          height: 620px;
+        }
       }
 
       /* Markdown Code Blocks */

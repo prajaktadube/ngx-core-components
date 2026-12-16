@@ -745,8 +745,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\scheduler-demo\\scheduler-demo.component.ts": {
-    "mtime": 1797310733.9518974,
-    "ast_hash": "59d61502bc88298a7555548d1f27a6c6",
+    "mtime": 1797401693.497977,
+    "ast_hash": "b3f55396625cd25cb41e4ec15d814e18",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\models.ts": {
@@ -755,8 +755,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\scheduler.component.ts": {
-    "mtime": 1797331669.5152128,
-    "ast_hash": "072cd7ecf8c62abbad85444d2eccdbb5",
+    "mtime": 1797402685.4037652,
+    "ast_hash": "9f0d1029c9c457a8d7f2291f478fe9b9",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\demo\\src\\app\\pages\\dashboard-layout-demo\\dashboard-layout-demo.component.ts": {
@@ -3160,8 +3160,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\scheduler.component.spec.ts": {
-    "mtime": 1797311396.9174452,
-    "ast_hash": "a4745f5e7a9f495d17eb3e8b61b40b06",
+    "mtime": 1797401677.727573,
+    "ast_hash": "aac3a710bf5a5674282f3d2f3f286fff",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\timeline\\timeline.component.spec.ts": {
@@ -4165,8 +4165,8 @@
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\components\\scheduler-toolbar.component.ts": {
-    "mtime": 1797318944.6217709,
-    "ast_hash": "448122827407496dc35cf03e6f6c34d6",
+    "mtime": 1797401664.8781896,
+    "ast_hash": "d96c54918c8a58b22f0d70d114068ddb",
     "semantic_hash": ""
   },
   "C:\\Work\\ngx-core-components\\scripts\\generate-devex-artifacts.mjs": {
@@ -4257,6 +4257,11 @@
   "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\src\\lib\\getting-started.mdx": {
     "mtime": 1797347572.799017,
     "ast_hash": "c88533f0f0886569bb4abb8ed74ac771",
+    "semantic_hash": ""
+  },
+  "C:\\Work\\ngx-core-components\\projects\\ngx-core-components\\views\\scheduler\\components\\scheduler-resource-timeline.component.ts": {
+    "mtime": 1797401921.1287038,
+    "ast_hash": "b4a3ce38c2dfefea3e09ce900fbf3220",
     "semantic_hash": ""
   }
 }

@@ -46,7 +46,7 @@ import type { SchedulerResource } from '../models';
           </div>
         }
 
-        @if (resources().length > 0 && activeMode() !== 'day') {
+        @if (resources().length > 0) {
           <div class="resource-filter-container">
             <select
               class="resource-select"
@@ -117,45 +117,57 @@ import type { SchedulerResource } from '../models';
   `,
   styles: [
     `
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
       .scheduler-toolbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 14px 20px;
-        background: var(--border-light, #f1f5f9);
-        border-bottom: 1px solid var(--border-color, #cbd5e1);
-        gap: 16px;
+        padding: 12px 18px;
+        background: var(--border-light, #f8fafc);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        gap: 12px 16px;
         flex-wrap: wrap;
       }
       .nav-controls {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 12px;
+        min-width: 0;
       }
       .nav-buttons-group {
-        display: flex;
-        align-items: center;
-        border: 1px solid var(--border-color, #cbd5e1);
+        display: inline-flex;
+        align-items: stretch;
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
         overflow: hidden;
         background: var(--bg-secondary, #ffffff);
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+        flex-shrink: 0;
       }
       .tool-btn {
         background: var(--bg-secondary, #ffffff);
         border: none;
-        border-right: 1px solid var(--border-color, #cbd5e1);
-        padding: 6px 12px;
+        border-right: 1px solid var(--border-color, #e2e8f0);
+        height: 32px;
+        padding: 0 12px;
         font-size: 12px;
-        font-weight: 650;
+        font-weight: 600;
         cursor: pointer;
         color: var(--text-primary, #0f172a);
-        transition: all 0.2s;
-        display: flex;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        font-family: inherit;
+        white-space: nowrap;
       }
-      .tool-btn:last-child {
+      .nav-buttons-group .tool-btn:last-child {
         border-right: none;
       }
       .tool-btn:hover,
@@ -165,45 +177,59 @@ import type { SchedulerResource } from '../models';
         outline: none;
       }
       .tool-btn.nav-arrow {
-        padding: 8px 10px;
+        width: 32px;
+        padding: 0;
       }
       .today-btn {
-        font-weight: 750;
+        font-weight: 700;
       }
       .icon-svg,
       .dropdown-arrow-svg,
       .export-icon-svg {
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
         display: inline-block;
         vertical-align: middle;
+        flex-shrink: 0;
       }
       .current-period-label {
         margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-        min-width: 180px;
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--text-primary, #0f172a);
+        letter-spacing: -0.01em;
+        min-width: 130px;
+        white-space: nowrap;
       }
       .toolbar-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 8px;
         flex-wrap: wrap;
+        min-width: 0;
       }
       .search-box-container {
         display: flex;
         align-items: center;
+        height: 34px;
         background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
-        padding: 5px 12px;
-        min-width: 200px;
-        gap: 8px;
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        padding: 0 10px;
+        min-width: 150px;
+        flex: 1 1 160px;
+        max-width: 220px;
+        gap: 7px;
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+        transition: border-color 0.15s;
+      }
+      .search-box-container:focus-within {
+        border-color: var(--primary-color, #4f46e5);
       }
       .search-icon {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
         color: var(--text-secondary, #64748b);
       }
       .search-input {
@@ -213,6 +239,7 @@ import type { SchedulerResource } from '../models';
         color: var(--text-primary, #0f172a);
         outline: none;
         width: 100%;
+        min-width: 0;
         font-family: inherit;
       }
       .search-input::placeholder {
@@ -221,17 +248,18 @@ import type { SchedulerResource } from '../models';
       .resource-filter-container {
         display: flex;
         align-items: center;
+        height: 34px;
         background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
-        padding: 5px 10px;
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        padding: 0 10px;
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
       }
       .resource-select {
         border: none;
         background: transparent;
         font-size: 12px;
-        font-weight: 650;
+        font-weight: 600;
         color: var(--text-primary, #0f172a);
         outline: none;
         cursor: pointer;
@@ -240,14 +268,15 @@ import type { SchedulerResource } from '../models';
       .export-dropdown-wrapper {
         position: relative;
       }
-      .export-toggle-btn {
-        display: flex;
+      .tool-btn.export-toggle-btn {
+        display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-weight: 650;
-        border: 1px solid var(--border-color, #cbd5e1);
+        height: 34px;
+        font-weight: 600;
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
       }
       .dropdown-arrow-svg {
         width: 14px;
@@ -259,7 +288,7 @@ import type { SchedulerResource } from '../models';
         top: calc(100% + 4px);
         right: 0;
         background: var(--bg-secondary, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
         box-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1));
         z-index: 100;
@@ -296,26 +325,34 @@ import type { SchedulerResource } from '../models';
         color: var(--text-secondary, #64748b);
       }
       .view-switch-controls {
-        display: flex;
-        border: 1px solid var(--border-color, #cbd5e1);
+        display: inline-flex;
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 8px;
         overflow: hidden;
-        box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+        flex-shrink: 0;
       }
       .view-btn {
         background: var(--bg-secondary, #ffffff);
         border: none;
-        border-right: 1px solid var(--border-color, #cbd5e1);
-        padding: 6px 14px;
+        border-right: 1px solid var(--border-color, #e2e8f0);
+        height: 32px;
+        padding: 0 12px;
         font-size: 12px;
-        font-weight: 650;
+        font-weight: 600;
         color: var(--text-secondary, #475569);
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.15s;
         font-family: inherit;
+        display: inline-flex;
+        align-items: center;
       }
       .view-btn:last-child {
         border-right: none;
+      }
+      .view-btn:hover:not(.active) {
+        background: var(--border-light, #f8fafc);
+        color: var(--text-primary, #0f172a);
       }
       .view-btn.active {
         background: var(--primary-color, #4f46e5);
@@ -332,21 +369,31 @@ import type { SchedulerResource } from '../models';
         }
       }
       :host-context(.ngx-scheduler-wrapper.dark) .scheduler-toolbar {
-        background: #1e293b;
+        background: #111827;
         border-color: #1f2937;
+      }
+      :host-context(.ngx-scheduler-wrapper.dark) .current-period-label {
+        color: #f8fafc;
       }
       :host-context(.ngx-scheduler-wrapper.dark) .nav-buttons-group,
       :host-context(.ngx-scheduler-wrapper.dark) .search-box-container,
       :host-context(.ngx-scheduler-wrapper.dark) .resource-filter-container,
-      :host-context(.ngx-scheduler-wrapper.dark) .export-menu-dropdown {
+      :host-context(.ngx-scheduler-wrapper.dark) .export-menu-dropdown,
+      :host-context(.ngx-scheduler-wrapper.dark) .view-switch-controls,
+      :host-context(.ngx-scheduler-wrapper.dark) .tool-btn.export-toggle-btn {
         background: #0f172a;
-        border-color: #1f2937;
+        border-color: #334155;
       }
       :host-context(.ngx-scheduler-wrapper.dark) .tool-btn,
       :host-context(.ngx-scheduler-wrapper.dark) .view-btn {
         background: #0f172a;
-        border-color: #1f2937;
-        color: #94a3b8;
+        border-color: #334155;
+        color: #cbd5e1;
+      }
+      :host-context(.ngx-scheduler-wrapper.dark) .tool-btn:hover,
+      :host-context(.ngx-scheduler-wrapper.dark) .view-btn:hover:not(.active) {
+        background: #1e293b;
+        color: #ffffff;
       }
       :host-context(.ngx-scheduler-wrapper.dark) .view-btn.active {
         background: var(--primary-color, #6366f1);
@@ -356,12 +403,19 @@ import type { SchedulerResource } from '../models';
       :host-context(.ngx-scheduler-wrapper.dark) .resource-select {
         color: #f8fafc;
       }
+      :host-context(.ngx-scheduler-wrapper.dark) .resource-select option {
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      :host-context(.ngx-scheduler-wrapper.dark) .search-icon {
+        color: #94a3b8;
+      }
       :host-context(.ngx-scheduler-wrapper.dark) .export-item {
         color: #cbd5e1;
       }
       :host-context(.ngx-scheduler-wrapper.dark) .export-item:hover {
         background: #1e293b;
-        color: #6366f1;
+        color: #818cf8;
       }
     `,
   ],
