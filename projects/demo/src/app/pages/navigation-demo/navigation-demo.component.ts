@@ -1,3 +1,4 @@
+import { TitleCasePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import {
   BreadcrumbComponent,
@@ -10,6 +11,8 @@ import {
   ContextMenuItem,
   BackToTopComponent,
   PaginatorComponent,
+  AppShellComponent,
+  AppShellNavItem,
 } from 'ngx-core-components/navigation';
 
 interface ApiRow {
@@ -29,6 +32,8 @@ interface ApiRow {
     ContextMenuComponent,
     BackToTopComponent,
     PaginatorComponent,
+    AppShellComponent,
+    TitleCasePipe,
   ],
   template: `
     <div class="demo-page">
@@ -105,6 +110,65 @@ interface ApiRow {
               Navigated to: <strong>{{ lastNav() }}</strong>
             </div>
           }
+        </div>
+      }
+
+      <!-- ===== APP SHELL ===== -->
+      @if (activeTab() === 'App Shell') {
+        <div class="tab-content">
+          <div class="section-label">Interactive Enterprise App Shell</div>
+          <div class="demo-card" style="padding:0;overflow:hidden;">
+            <div style="height:420px;">
+              <ngx-app-shell
+                appTitle="Enterprise Console"
+                [navItems]="shellNavItems"
+                [(collapsed)]="shellCollapsed"
+                [(activeId)]="shellActiveId"
+                (itemSelect)="log('Shell item: ' + $event.label)"
+              >
+                <span shell-header-left style="font-weight:700;color:#1e293b;">
+                  Active Route: {{ shellActiveId() }}
+                </span>
+                <div shell-header-actions>
+                  <button type="button" class="trigger-btn" (click)="shellCollapsed.set(!shellCollapsed())">
+                    {{ shellCollapsed() ? 'Expand Rail' : 'Collapse Rail' }}
+                  </button>
+                </div>
+                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;">
+                  <h3 style="margin:0 0 8px;">{{ shellActiveId() | titlecase }} Workspace</h3>
+                  <p style="margin:0;color:#64748b;font-size:13px;">
+                    Responsive shell with collapsible rail navigation, nested navigation groups, skip-to-content link,
+                    and projected header/footer slots.
+                  </p>
+                </div>
+              </ngx-app-shell>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ appShellCode }}</pre>
+          <div class="section-label">API Reference</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of appShellApi; track row.name) {
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       }
 
@@ -938,8 +1002,25 @@ interface ApiRow {
 })
 export class NavigationDemoComponent {
   activeTab = signal('Demo');
-  tabs = ['Demo', 'Paginator', 'Context Menu', 'Command Palette', 'Back to Top', 'API Reference'];
+  tabs = ['Demo', 'App Shell', 'Paginator', 'Context Menu', 'Command Palette', 'Back to Top', 'API Reference'];
   lastNav = signal('');
+  shellCollapsed = signal(false);
+  shellActiveId = signal('grids');
+  shellNavItems: AppShellNavItem[] = [
+    { id: 'overview', label: 'Overview', icon: '📊' },
+    {
+      id: 'workspace',
+      label: 'Workspace',
+      icon: '🗂️',
+      badge: '3',
+      children: [
+        { id: 'grids', label: 'Data Grids' },
+        { id: 'gantt', label: 'Gantt Timeline', badge: 'New' },
+        { id: 'forms', label: 'Form Designer' },
+      ],
+    },
+    { id: 'settings', label: 'Settings', icon: '⚙️' },
+  ];
   pagPage = signal(1);
   pagPageSize = signal(10);
   pagCompact = signal(false);
@@ -1314,6 +1395,21 @@ export class ListPageComponent {
       default: '—',
       description: 'Emitted when page or pageSize changes.',
     },
+  ];
+
+  appShellCode = `import { AppShellComponent } from 'ngx-core-components/navigation';
+
+<ngx-app-shell appTitle="Console" [navItems]="navItems" [(collapsed)]="collapsed" [(activeId)]="activeId">
+  <span shell-header-left>Dashboard</span>
+  <router-outlet />
+</ngx-app-shell>`;
+
+  appShellApi: ApiRow[] = [
+    { name: 'appTitle', type: 'string', default: "'Workspace'", description: 'Sidebar header brand title.' },
+    { name: 'navItems', type: 'AppShellNavItem[]', default: '[]', description: 'Top-level and nested sidebar items.' },
+    { name: 'collapsed', type: 'model<boolean>', default: 'false', description: 'Toggles collapsed rail mode.' },
+    { name: 'activeId', type: 'model<string>', default: "''", description: 'Selected navigation item ID.' },
+    { name: '(itemSelect)', type: 'AppShellNavItem', default: '—', description: 'Emitted on navigation selection.' },
   ];
 
   log(label: string): void {

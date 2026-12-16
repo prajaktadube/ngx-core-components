@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
+import { useFloatingPopup } from '../shared/floating-popup.util';
 
 export interface DropdownOption {
   label: string;
@@ -72,6 +73,13 @@ export interface DropdownOption {
           role="listbox"
           aria-live="polite"
           [attr.aria-labelledby]="label() ? uid + '-label' : null"
+          [attr.data-placement]="floatingStyle().placement"
+          [style.top]="floatingStyle().top"
+          [style.bottom]="floatingStyle().bottom"
+          [style.left]="floatingStyle().left"
+          [style.width]="floatingStyle().width"
+          [style.max-height]="floatingStyle().maxHeight"
+          [style.z-index]="floatingStyle().zIndex"
         >
           @if (filterable()) {
             <div class="popup-search">
@@ -185,11 +193,12 @@ export interface DropdownOption {
         transform: rotate(180deg);
       }
       .ngx-dropdown-popup {
-        position: absolute;
-        top: calc(100% + 4px);
+        position: fixed;
+        top: 0;
         left: 0;
-        right: 0;
         z-index: 1000;
+        display: flex;
+        flex-direction: column;
         background: var(--ngx-input-bg, #fff);
         border: 1px solid var(--ngx-input-border, #ced4da);
         border-radius: var(--ngx-input-radius, 8px);
@@ -197,6 +206,9 @@ export interface DropdownOption {
         overflow: hidden;
         transform-origin: top;
         animation: popup-slide 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .ngx-dropdown-popup[data-placement='top'] {
+        transform-origin: bottom;
       }
       @keyframes popup-slide {
         from {
@@ -229,6 +241,8 @@ export interface DropdownOption {
         background: var(--bg-secondary);
       }
       .popup-list {
+        flex: 1;
+        min-height: 0;
         max-height: 240px;
         overflow-y: auto;
       }
@@ -313,6 +327,18 @@ export class DropdownComponent implements ControlValueAccessor {
   private static nextId = 0;
   uid = `ngx-dd-${DropdownComponent.nextId++}`;
   private el = inject(ElementRef);
+  readonly floatingStyle = useFloatingPopup(this.el, this.isOpen, {
+    anchorSelector: '.ngx-dropdown-trigger',
+    estimatedHeight: 280,
+    onClose: () => {
+      if (!this.isOpen()) return;
+      this.isOpen.set(false);
+      this.filterText.set('');
+      this.focusedIndex.set(-1);
+      this._onTouched();
+      (this.el.nativeElement.querySelector('.ngx-dropdown-trigger') as HTMLElement | null)?.focus();
+    },
+  });
 
   _activeValue = computed(() => (this._cvaActive() ? this._cvaValue() : this.value()));
 

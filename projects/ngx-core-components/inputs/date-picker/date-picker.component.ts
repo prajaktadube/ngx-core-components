@@ -13,6 +13,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DEFAULT_EN_I18N, NGX_CORE_I18N, isElementRtl } from 'ngx-core-components/i18n';
+import { useFloatingPopup } from '../shared/floating-popup.util';
 
 export interface DatePreset {
   label: string;
@@ -75,6 +76,12 @@ export interface DatePreset {
           role="dialog"
           tabindex="-1"
           [attr.aria-label]="label() || placeholder()"
+          [attr.data-placement]="floatingStyle().placement"
+          [style.top]="floatingStyle().top"
+          [style.bottom]="floatingStyle().bottom"
+          [style.left]="floatingStyle().left"
+          [style.max-height]="floatingStyle().maxHeight"
+          [style.z-index]="floatingStyle().zIndex"
           (click)="$event.stopPropagation()"
           (keydown.escape)="isOpen.set(false)"
         >
@@ -183,17 +190,17 @@ export interface DatePreset {
         border-radius: 6px;
       }
       .ngx-date-popover {
-        position: absolute;
-        top: 100%;
-        inset-inline-start: 0;
-        margin-top: 4px;
+        position: fixed;
+        top: 0;
+        left: 0;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 12px;
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
         padding: 14px;
         z-index: 1000;
-        width: min(280px, calc(100vw - 24px));
+        width: min(280px, calc(100vw - 16px));
+        overflow-y: auto;
       }
       .ngx-date-presets {
         display: flex;
@@ -316,6 +323,16 @@ export class DatePickerComponent implements ControlValueAccessor {
   valueChange = output<any>();
 
   isOpen = signal<boolean>(false);
+  readonly floatingStyle = useFloatingPopup(this.hostEl, this.isOpen, {
+    anchorSelector: '.ngx-date-wrap',
+    preferredWidth: 280,
+    estimatedHeight: 330,
+    onClose: () => {
+      if (!this.isOpen()) return;
+      this.isOpen.set(false);
+      (this.hostEl.nativeElement.querySelector('.ngx-date-wrap') as HTMLElement | null)?.focus();
+    },
+  });
   currentMonth = signal<number>(new Date().getMonth());
   currentYear = signal<number>(new Date().getFullYear());
 
@@ -417,6 +434,13 @@ export class DatePickerComponent implements ControlValueAccessor {
   toggleCalendar(): void {
     if (this.disabled()) return;
     this.isOpen.update(v => !v);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.isOpen() && !this.hostEl.nativeElement.contains(event.target as Node)) {
+      this.isOpen.set(false);
+    }
   }
 
   selectDate(d: Date): void {

@@ -1,16 +1,16 @@
-# Graph Report - ngx-core-components  (2026-12-15)
+# Graph Report - ngx-core-components  (2026-12-16)
 
 ## Corpus Check
-- 829 files · ~560,173 words
+- 843 files · ~564,427 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8814 nodes · 13127 edges · 511 communities (411 shown, 100 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.82)
+- 8906 nodes · 13256 edges · 516 communities (418 shown, 98 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 77 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `edfd861c`
+- Built from commit: `26c6330a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -488,15 +488,20 @@
 - [[_COMMUNITY_Community 489|Community 489]]
 - [[_COMMUNITY_Community 490|Community 490]]
 - [[_COMMUNITY_Community 491|Community 491]]
+- [[_COMMUNITY_Community 493|Community 493]]
+- [[_COMMUNITY_Community 494|Community 494]]
 - [[_COMMUNITY_Community 495|Community 495]]
 - [[_COMMUNITY_Community 496|Community 496]]
 - [[_COMMUNITY_Community 497|Community 497]]
+- [[_COMMUNITY_Community 498|Community 498]]
+- [[_COMMUNITY_Community 500|Community 500]]
 - [[_COMMUNITY_Community 501|Community 501]]
 - [[_COMMUNITY_Community 502|Community 502]]
+- [[_COMMUNITY_Community 503|Community 503]]
+- [[_COMMUNITY_Community 504|Community 504]]
 - [[_COMMUNITY_Community 505|Community 505]]
 - [[_COMMUNITY_Community 507|Community 507]]
 - [[_COMMUNITY_Community 508|Community 508]]
-- [[_COMMUNITY_Community 513|Community 513]]
 - [[_COMMUNITY_Community 514|Community 514]]
 - [[_COMMUNITY_Community 515|Community 515]]
 - [[_COMMUNITY_Community 516|Community 516]]
@@ -522,10 +527,10 @@
   .github/workflows/deploy-pages.yml → README.md
 - `Publish Package` --conceptually_related_to--> `ngx-core-components`  [INFERRED]
   .github/workflows/publish.yml → README.md
+- `getSvgPath()` --calls--> `projector`  [INFERRED]
+  projects/ngx-core-components/charts/shared/map-data.ts → projects/ngx-core-components/charts/map-choropleth/map-choropleth.component.ts
 - `BarChartComponent` --semantically_similar_to--> `GanttChartComponent`  [INFERRED] [semantically similar]
   projects/ngx-core-components/charts/bar-chart/bar-chart.component.ts → projects/ngx-core-components/charts/gantt-chart/gantt-chart.component.ts
-- `demo app.component.html` --conceptually_related_to--> `BreadcrumbComponent`  [INFERRED]
-  projects/demo/src/app/app.component.html → projects/ngx-core-components/navigation/breadcrumb/breadcrumb.component.ts
 
 ## Hyperedges (group relationships)
 - **Demo Page Showcase Components** — barcodes_demo_BarcodesDemoComponent, basic_demo_BasicDemoComponent, buttons_demo_ButtonsDemoComponent, charts_demo_ChartsDemoComponent, dialog_demo_DialogDemoComponent, feedback_demo_FeedbackDemoComponent, getting_started_GettingStartedComponent [INFERRED 0.85]
@@ -541,7 +546,7 @@
 - **Layout Package Components** — accordion_AccordionComponent, card_CardComponent, splitter_SplitterComponent, stepper_StepperComponent, tab_strip_TabStripComponent [EXTRACTED 1.00]
 - **Core Architectural Principles** — readme_zero_runtime_dependencies, readme_angular_signals, readme_onpush_change_detection, readme_standalone_components [INFERRED 0.95]
 
-## Communities (511 total, 100 thin omitted)
+## Communities (516 total, 98 thin omitted)
 
 ### Community 0 - "Chart Export Menu"
 Cohesion: 0.17
@@ -552,8 +557,8 @@ Cohesion: 0.05
 Nodes (7): flipCoord(), GanttChartComponent, getRowEnd(), getRowStart(), groups, GanttColumnDef, FlatRow
 
 ### Community 2 - "Themes and Chart Utilities"
-Cohesion: 0.11
-Nodes (8): events, fixture, marker, StepLineChartComponent, AfterStep, meta, MiddleWithArea, Story
+Cohesion: 0.03
+Nodes (47): fixture, marker, AreaChartComponent, areaPath, chartArea, fixture, legendItems, linePath (+39 more)
 
 ### Community 3 - "Chart Export Service"
 Cohesion: 0.06
@@ -592,8 +597,8 @@ Cohesion: 0.13
 Nodes (8): cells, cols, DashboardLayoutComponent, rows, fixture, DashboardItem, DashboardLayoutChangeEvent, DashboardPanelActionEvent
 
 ### Community 12 - "Community 12"
-Cohesion: 0.12
-Nodes (19): DependencyType, GanttDependency, GanttBarClickEvent, GanttDependencyClickEvent, GanttDragEvent, GanttExpandChangeEvent, GanttLineClickEvent, GanttLinkDragEvent (+11 more)
+Cohesion: 0.10
+Nodes (23): traverse(), DependencyType, GanttDependency, GanttBarClickEvent, GanttDependencyClickEvent, GanttDragEvent, GanttExpandChangeEvent, GanttLineClickEvent (+15 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.11
@@ -622,10 +627,6 @@ Nodes (16): barDe, bubbleDe, chartArea, circles, csvBtn, exportTrigger, formatte
 ### Community 21 - "Community 21"
 Cohesion: 0.07
 Nodes (23): BarcodeComponent, fixture, svg, Compact, CustomColorTheme, Default, LargeShippingLabel, meta (+15 more)
-
-### Community 23 - "Community 23"
-Cohesion: 0.12
-Nodes (8): GanttToolbarComponent, DEFAULT_GANTT_CONFIG, GanttConfig, GanttLinkOptions, GanttStyleOptions, GanttThemeColors, GanttToolbarOptions, ZoomLevel
 
 ### Community 24 - "Community 24"
 Cohesion: 0.06
@@ -661,11 +662,11 @@ Nodes (11): AccordionComponent, AccordionItem, CardComponent, CardVariant, Layou
 
 ### Community 33 - "Community 33"
 Cohesion: 0.09
-Nodes (23): Advanced Features, code:typescript (interface GanttTask {), code:typescript (import { Component } from '@angular/core';), code:css (ngx-gantt-chart {), code:typescript (import { Component } from '@angular/core';), Demo Application, Documentation & Playground, Draggable Zoom & Area Selection (+15 more)
+Nodes (29): Advanced Features, Barcodes, Buttons and Actions, Charts, code:typescript (import { Component } from '@angular/core';), Component Highlights, Data Views, Demo Application (+21 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.13
-Nodes (11): AppShellComponent, AppShellNavItem, buttons, items, selected, MenuItem, fixture, items (+3 more)
+Cohesion: 0.15
+Nodes (10): AppShellComponent, AppShellNavItem, buttons, items, selected, CollapsedRail, Default, meta (+2 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.18
@@ -676,8 +677,8 @@ Cohesion: 0.12
 Nodes (21): lanes, card, cardEl, cards, columns, downArrowEvent, fixture, leftArrowEvent (+13 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.07
-Nodes (27): ConfirmDialogComponent, ConfirmDialogOptions, PromptDialogComponent, PromptDialogOptions, DialogContainerComponent, fixture, Default, meta (+19 more)
+Cohesion: 0.06
+Nodes (31): ConfirmDialogComponent, ConfirmDialogOptions, PromptDialogComponent, PromptDialogOptions, ConfirmDialog, meta, PromptDialog, Story (+23 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.17
@@ -688,16 +689,16 @@ Cohesion: 0.09
 Nodes (21): Danger, Default, Disabled, FullWidth, Ghost, InlineBadge, Large, LinkVariant (+13 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.08
-Nodes (15): fixture, Clearable, Default, Disabled, ErrorState, meta, Password, ReadOnly (+7 more)
+Cohesion: 0.14
+Nodes (13): Clearable, Default, Disabled, ErrorState, meta, Password, ReadOnly, Story (+5 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.17
 Nodes (16): deploy, extract-i18n, test, architect, prefix, projectType, root, schematics (+8 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.06
-Nodes (25): boldBtn, comp, completedSpy, currencyFixture, currencyInput, fixture, input, inputs (+17 more)
+Cohesion: 0.12
+Nodes (17): boldBtn, comp, completedSpy, currencyFixture, currencyInput, fixture, input, inputs (+9 more)
 
 ### Community 44 - "Community 44"
 Cohesion: 0.22
@@ -712,8 +713,8 @@ Cohesion: 0.12
 Nodes (4): MapBubble, VectorMapComponent, MapRegionPath, WORLD_MAP_REGIONS
 
 ### Community 47 - "Community 47"
-Cohesion: 0.10
-Nodes (24): Accessible Charts, Remote Grids, and Form Flows, Charts (Bar, Line, Pie, Sparkline), code:typescript (import { Component } from '@angular/core';), code:typescript (import { Component, computed, signal } from '@angular/core';), code:typescript (import { Component, signal } from '@angular/core';), code:typescript (import { Component } from '@angular/core';), code:typescript ({), code:typescript (import { NgxComponentTestHarness } from 'ngx-core-components) (+16 more)
+Cohesion: 0.07
+Nodes (38): Accessible Charts, Remote Grids, and Form Flows, Barcodes & QR Codes, Buttons & Actions (Chips, Split/DropDown Buttons), Charts (Bar, Line, Pie, Sparkline), code:typescript (import { Component } from '@angular/core';), code:typescript (import { Component, signal } from '@angular/core';), code:typescript (import { Component, signal } from '@angular/core';), code:typescript (import { Component, signal } from '@angular/core';) (+30 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.33
@@ -740,8 +741,8 @@ Cohesion: 0.15
 Nodes (11): ApiRow, LargeDatasetDemoComponent, current, NGX_THEME_CONFIG, NgxDensityMode, NgxThemeConfig, NgxThemeMode, provideNgxTheme() (+3 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.05
-Nodes (45): GanttTooltipComponent, barMap, bars, base, baseRange, cfg, collapsed, critInfo (+37 more)
+Cohesion: 0.06
+Nodes (37): barMap, bars, base, baseRange, cfg, collapsed, critInfo, current (+29 more)
 
 ### Community 57 - "Community 57"
 Cohesion: 0.50
@@ -764,8 +765,8 @@ Cohesion: 0.50
 Nodes (3): lib, entryFile, $schema
 
 ### Community 63 - "Community 63"
-Cohesion: 0.10
-Nodes (13): EnterpriseShowcaseDemoComponent, fbFixture, fixture, gridFixture, navFixture, ApiRow, FeedbackDemoComponent, ApiRow (+5 more)
+Cohesion: 0.15
+Nodes (7): EnterpriseShowcaseDemoComponent, fbFixture, fixture, gridFixture, navFixture, ApiRow, FeedbackDemoComponent
 
 ### Community 64 - "Community 64"
 Cohesion: 0.50
@@ -813,15 +814,19 @@ Nodes (6): content, files, fs, path, rootDir, sampleFiles
 
 ### Community 122 - "Community 122"
 Cohesion: 0.04
-Nodes (46): active, ArcLink, ArcNode, connected, nodes, ProcessedLink, ProcessedNode, rawLinks (+38 more)
+Nodes (49): allCoords, BiplotPoint, BiplotVector, groupColors, groups, limit, maxVal, palette (+41 more)
 
 ### Community 123 - "Community 123"
 Cohesion: 0.03
 Nodes (68): activeSorts, cellVal, cols, compared, config, current, end, existing (+60 more)
 
 ### Community 124 - "Community 124"
-Cohesion: 0.04
-Nodes (46): c, cellS, m, MatrixItem, ProcessedCell, sizeLimit, expanded, links (+38 more)
+Cohesion: 0.18
+Nodes (10): cats, cols, map, now, range, start, ticks, x1 (+2 more)
+
+### Community 125 - "Community 125"
+Cohesion: 0.05
+Nodes (24): BarChartComponent, bar, bars, chart, chartArea, firstBar, fixture, labels (+16 more)
 
 ### Community 126 - "Community 126"
 Cohesion: 0.50
@@ -844,8 +849,8 @@ Cohesion: 0.11
 Nodes (13): all, arr, end, raw, fixture, start, Default, meta (+5 more)
 
 ### Community 131 - "Community 131"
-Cohesion: 0.11
-Nodes (7): fixture, low, AreaSplineRangeChartComponent, max, min, Default, meta
+Cohesion: 0.09
+Nodes (13): fixture, low, AreaRangeDataPoint, AreaRangeSeries, AreaSplineRangeChartComponent, cats, max, min (+5 more)
 
 ### Community 132 - "Community 132"
 Cohesion: 0.13
@@ -885,7 +890,7 @@ Nodes (4): AIChatComponent, copyBtn, el, fixture
 
 ### Community 142 - "Community 142"
 Cohesion: 0.02
-Nodes (76): fixture, fixture, fixture, link, node, fixture, areaPath, chartArea (+68 more)
+Nodes (63): fixture, fixture, fixture, fixture, fixture, fixture, point, fixture (+55 more)
 
 ### Community 143 - "Community 143"
 Cohesion: 0.18
@@ -900,8 +905,8 @@ Cohesion: 0.14
 Nodes (6): AIAudioState, AIAudioWaveComponent, fixture, Default, meta, Story
 
 ### Community 146 - "Community 146"
-Cohesion: 0.07
-Nodes (10): CurrencyInputComponent, val, countrySelect, editor, EnterpriseInputsHostComponent, fixture, input, phoneInput (+2 more)
+Cohesion: 0.05
+Nodes (20): countrySelect, editor, EnterpriseInputsHostComponent, fixture, input, phoneInput, trigger, InlineEditComponent (+12 more)
 
 ### Community 147 - "Community 147"
 Cohesion: 0.05
@@ -1004,8 +1009,8 @@ Cohesion: 0.15
 Nodes (8): DrawerComponent, pos, fixture, DarkThemeDrawer, Default, meta, PositionLeft, Story
 
 ### Community 183 - "Community 183"
-Cohesion: 0.14
-Nodes (5): DropdownComponent, fixture, trigger, triggerEl, triggerEl
+Cohesion: 0.09
+Nodes (13): DropdownComponent, fixture, trigger, triggerEl, Default, Disabled, ErrorState, Filterable (+5 more)
 
 ### Community 184 - "Community 184"
 Cohesion: 0.06
@@ -1028,8 +1033,8 @@ Cohesion: 0.09
 Nodes (16): cols, colsList, key, keys, PivotColumn, PivotGridComponent, PivotRow, PivotValueDef (+8 more)
 
 ### Community 190 - "Community 190"
-Cohesion: 0.06
-Nodes (22): fixture, Checked, Default, Disabled, Error, meta, Story, Success (+14 more)
+Cohesion: 0.13
+Nodes (13): fixture, AutoResize, Default, Disabled, ErrorState, LargeTextarea, meta, Story (+5 more)
 
 ### Community 191 - "Community 191"
 Cohesion: 0.13
@@ -1049,7 +1054,7 @@ Nodes (12): index, $source, $id, $default, description, type, properties, name (
 
 ### Community 197 - "Community 197"
 Cohesion: 0.04
-Nodes (48): findSchemaErrors(), FormBuilderCondition, FormBuilderField, FormBuilderOption, buildAngularCodeString(), buildJsonSchemaString(), buildReactiveFormCodeString(), buildSamplePreviewPayload() (+40 more)
+Nodes (53): findSchemaErrors(), FormBuilderCondition, FormBuilderField, FormBuilderOption, buildAngularCodeString(), buildJsonSchemaString(), buildReactiveFormCodeString(), buildSamplePreviewPayload() (+45 more)
 
 ### Community 198 - "Community 198"
 Cohesion: 0.12
@@ -1060,32 +1065,32 @@ Cohesion: 0.07
 Nodes (28): SchedulerToolbarComponent, SchedulerEventChangeEvent, SchedulerRecurrence, SchedulerResource, SchedulerSlotClickEvent, SchedulerSlotRangeSelectEvent, base, cols (+20 more)
 
 ### Community 200 - "Community 200"
-Cohesion: 0.14
-Nodes (3): fixture, marker, AreaChartComponent
+Cohesion: 0.10
+Nodes (19): fixture, region, ChoroplethBoundary, ChoroplethDataPoint, ChoroplethLocation, cols, dataPoint, factor (+11 more)
 
 ### Community 201 - "Community 201"
 Cohesion: 0.05
-Nodes (53): AccordionComponent (`ngx-accordion`), CardComponent (`ngx-card`), code:typescript (import { Component } from '@angular/core';), How to Use Layout Components, Inputs, Inputs, Inputs, Inputs (+45 more)
+Nodes (50): AccordionComponent (`ngx-accordion`), CardComponent (`ngx-card`), code:typescript (import { Component } from '@angular/core';), How to Use Layout Components, Inputs, Inputs, Inputs, Inputs (+42 more)
 
 ### Community 202 - "Community 202"
 Cohesion: 0.15
 Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
 
 ### Community 203 - "Community 203"
-Cohesion: 0.06
-Nodes (47): AgenticCognitiveTopologyComponent (`ngx-agentic-cognitive-topology`), BarChartComponent (`ngx-bar-chart`), Charts, Charts, Charts, Charts, EmbeddingSpaceProjectionComponent (`ngx-embedding-space-projection`), How to Use Charts (+39 more)
+Cohesion: 0.05
+Nodes (51): AgenticCognitiveTopologyComponent (`ngx-agentic-cognitive-topology`), BarChartComponent (`ngx-bar-chart`), Charts, Charts, Charts, Charts, EmbeddingSpaceProjectionComponent (`ngx-embedding-space-projection`), GanttChartComponent (`ngx-gantt-chart`) (+43 more)
 
 ### Community 204 - "Community 204"
 Cohesion: 0.07
-Nodes (37): ButtonComponent (`ngx-button` / Attribute selector), ButtonGroupComponent (`ngx-button-group`), Buttons and Actions, Buttons and Actions, Buttons and Actions, Buttons and Actions, ChipComponent (`ngx-chip`), code:typescript (import { Component, signal } from '@angular/core';) (+29 more)
+Nodes (38): ButtonComponent (`ngx-button` / Attribute selector), ButtonGroupComponent (`ngx-button-group`), Buttons and Actions, Buttons and Actions, Buttons and Actions, Buttons and Actions, ChipComponent (`ngx-chip`), code:typescript (import { Component, signal } from '@angular/core';) (+30 more)
 
 ### Community 205 - "Community 205"
-Cohesion: 0.13
-Nodes (22): Dialog and Overlay, Dialog and Overlay, Dialog and Overlay, Dialog and Overlay, DialogConfig Interface, DialogService (Injectable), How to Use Dialog and Overlay, Inputs (+14 more)
+Cohesion: 0.11
+Nodes (25): code:typescript (import { Component } from '@angular/core';), code:css (ngx-gantt-chart {), Dialog and Overlay, Dialog and Overlay, Dialog and Overlay, Dialog and Overlay, DialogConfig Interface, DialogService (Injectable) (+17 more)
 
 ### Community 206 - "Community 206"
-Cohesion: 0.08
-Nodes (25): code:typescript (import { Component } from '@angular/core';), Data Grid & Views, DataGridComponent (`ngx-data-grid`), How to Use Grid & Views, Inputs, Inputs, Inputs, Inputs (+17 more)
+Cohesion: 0.06
+Nodes (36): code:typescript (import { Component } from '@angular/core';), Data Grid & Views, DataGridComponent (`ngx-data-grid`), How to Use Grid & Views, Inputs, Inputs, Inputs, Inputs (+28 more)
 
 ### Community 207 - "Community 207"
 Cohesion: 0.07
@@ -1125,7 +1130,7 @@ Nodes (21): AccordionComponent, AccordionItem, AccordionItemComponent, arrowDown
 
 ### Community 217 - "Community 217"
 Cohesion: 0.03
-Nodes (106): AreaRangeDataPoint, AreaRangeSeries, cats, s, vals, AreaRangeDataPoint, AreaRangeSeries, cats (+98 more)
+Nodes (113): c, cellS, m, MatrixItem, ProcessedCell, sizeLimit, AreaRangeDataPoint, AreaRangeSeries (+105 more)
 
 ### Community 218 - "Community 218"
 Cohesion: 0.15
@@ -1203,9 +1208,13 @@ Nodes (11): bulletChart, firstSlice, gridCircles, polarChart, ranges, slices, ta
 Cohesion: 0.11
 Nodes (5): NetworkGraphComponent, nodes, Default, meta, SimpleSocial
 
+### Community 238 - "Community 238"
+Cohesion: 0.09
+Nodes (8): FlagsComponent, fixture, categories, Default, meta, mockDataset, mockFlags, WithDataset
+
 ### Community 239 - "Community 239"
-Cohesion: 0.06
-Nodes (18): FilePreviewComponent, PreviewFileItem, fixture, Default, meta, Story, FileUploadComponent, dragLeaveEvent (+10 more)
+Cohesion: 0.16
+Nodes (4): FileUploadComponent, Default, meta, Story
 
 ### Community 240 - "Community 240"
 Cohesion: 0.15
@@ -1216,8 +1225,8 @@ Cohesion: 0.08
 Nodes (21): activeDate, CalendarCell, CalendarEvent, cells, date, firstDay, focusedVal, month (+13 more)
 
 ### Community 242 - "Community 242"
-Cohesion: 0.12
-Nodes (12): Default, Disabled, ErrorState, meta, MinLengthTwo, sampleOptions, Story, text (+4 more)
+Cohesion: 0.04
+Nodes (50): AutocompleteComponent, clearBtn, downEvent, emptyMsg, enterEvent, fixture, inputEl, items (+42 more)
 
 ### Community 243 - "Community 243"
 Cohesion: 0.05
@@ -1248,8 +1257,8 @@ Cohesion: 0.12
 Nodes (4): PolarAreaChartComponent, Default, meta, Story
 
 ### Community 254 - "Community 254"
-Cohesion: 0.22
-Nodes (9): DatePickerComponent (`ngx-date-picker`), Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.12
+Nodes (7): CurrencyInputComponent, Default, EuroFormatting, meta, Story, ValidationError, val
 
 ### Community 255 - "Community 255"
 Cohesion: 0.10
@@ -1284,8 +1293,8 @@ Cohesion: 0.10
 Nodes (6): fixture, segment, KagiChartComponent, Default, meta, Story
 
 ### Community 263 - "Community 263"
-Cohesion: 0.14
-Nodes (12): cats, ChartFlag, ChartSeries, ds, flags, flagXStr, hasDS, idx (+4 more)
+Cohesion: 0.11
+Nodes (18): baseR, cells, color, cols, coord, factor, GeoHeatmapPoint, grid (+10 more)
 
 ### Community 264 - "Community 264"
 Cohesion: 0.13
@@ -1300,8 +1309,8 @@ Cohesion: 0.14
 Nodes (4): RadialBarChartComponent, Default, meta, Story
 
 ### Community 268 - "Community 268"
-Cohesion: 0.22
-Nodes (9): DateRangePickerComponent (`ngx-date-range-picker`), Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.14
+Nodes (11): GanttTooltipComponent, GanttBaselineItem, DEFAULT_GANTT_CONFIG, GanttConfig, GanttLinkOptions, GanttStyleOptions, GanttThemeColors, GanttToolbarOptions (+3 more)
 
 ### Community 269 - "Community 269"
 Cohesion: 0.11
@@ -1353,7 +1362,7 @@ Nodes (5): FlowmapComponent, fixture, DarkMode, Default, meta
 
 ### Community 282 - "Community 282"
 Cohesion: 0.13
-Nodes (5): ArcDiagramComponent, links, Default, LinearProcess, meta
+Nodes (6): ArcDiagramComponent, links, nodes, Default, LinearProcess, meta
 
 ### Community 283 - "Community 283"
 Cohesion: 0.22
@@ -1400,8 +1409,8 @@ Cohesion: 0.22
 Nodes (8): ButtonGroupComponent, ButtonGroupSelectionMode, fixture, ColorThemedActions, Default, meta, Story, VerticalIcons
 
 ### Community 294 - "Community 294"
-Cohesion: 0.06
-Nodes (41): [0.3.0] - 2026-06-01, [0.3.14] - 2026-06-01, [0.3.15] - 2026-06-03, [0.3.17] - 2026-06-05, [0.3.18] - 2026-06-05, [0.3.19] - 2026-06-07, [0.3.20] - 2026-06-29, [0.3.20] - 2026-07-15 (+33 more)
+Cohesion: 0.31
+Nodes (8): [0.3.22] - 2026-07-16, [0.4.0] - 2026-12-15, Added, Added, Added, Changed & Improved, Changelog, [Unreleased]
 
 ### Community 295 - "Community 295"
 Cohesion: 0.13
@@ -1432,8 +1441,8 @@ Cohesion: 0.12
 Nodes (12): CommandItem, CommandPaletteComponent, flat, groups, grp, list, query, fixture (+4 more)
 
 ### Community 305 - "Community 305"
-Cohesion: 0.22
-Nodes (9): Inputs, Inputs, Inputs, Inputs, MultiSelectComponent (`ngx-multi-select`), Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.13
+Nodes (9): fixture, Checked, Default, Disabled, Error, meta, Story, Success (+1 more)
 
 ### Community 306 - "Community 306"
 Cohesion: 0.18
@@ -1543,17 +1552,17 @@ Nodes (11): highs, HLCItem, items, lows, maxVal, minVal, width, x (+3 more)
 Cohesion: 0.15
 Nodes (13): Inputs, Inputs, Inputs, Inputs, NumericTextBoxComponent (`ngx-numeric-textbox`), Outputs, Outputs, Outputs (+5 more)
 
-### Community 336 - "Community 336"
-Cohesion: 0.14
-Nodes (17): Barcodes & QR Codes, Buttons & Actions (Chips, Split/DropDown Buttons), code:typescript (import { Component, signal } from '@angular/core';), code:typescript (import { Component, signal } from '@angular/core';), code:typescript (import { Component } from '@angular/core';), code:typescript (interface GanttConfig {), Component Usage Guides, GanttChartComponent (`ngx-gantt-chart`) (+9 more)
+### Community 335 - "Community 335"
+Cohesion: 0.12
+Nodes (14): fixture, link, node, active, ArcLink, ArcNode, connected, ProcessedLink (+6 more)
 
 ### Community 337 - "Community 337"
-Cohesion: 0.13
-Nodes (14): bar, bars, chart, chartArea, firstBar, fixture, labels, legendItems (+6 more)
+Cohesion: 0.15
+Nodes (12): currentWeek, dataMap, date, firstDay, iterDate, labels, rawData, startDate (+4 more)
 
 ### Community 338 - "Community 338"
-Cohesion: 0.18
-Nodes (6): ApiRow, TooltipDemoComponent, fixture, TestComponent, TooltipDirective, TooltipPosition
+Cohesion: 0.14
+Nodes (9): ApiRow, TooltipDemoComponent, fixture, TestComponent, Default, meta, Story, TooltipDirective (+1 more)
 
 ### Community 339 - "Community 339"
 Cohesion: 0.18
@@ -1564,8 +1573,8 @@ Cohesion: 0.13
 Nodes (4): BiplotComponent, Default, meta, Story
 
 ### Community 341 - "Community 341"
-Cohesion: 0.13
-Nodes (23): getNgxLocalePreset(), LOCALE_AR_I18N, LOCALE_DE_I18N, LOCALE_ES_I18N, LOCALE_FR_I18N, LOCALE_JA_I18N, NGX_I18N_LOCALES, NgxSupportedLocale (+15 more)
+Cohesion: 0.17
+Nodes (17): getNgxLocalePreset(), LOCALE_AR_I18N, LOCALE_DE_I18N, LOCALE_ES_I18N, LOCALE_FR_I18N, LOCALE_JA_I18N, NGX_I18N_LOCALES, NgxSupportedLocale (+9 more)
 
 ### Community 342 - "Community 342"
 Cohesion: 0.11
@@ -1592,8 +1601,8 @@ Cohesion: 0.11
 Nodes (6): ColumnPyramidChartComponent, Default, InvertedPyramid, meta, MultiSeriesPyramid, UprightPyramid
 
 ### Community 348 - "Community 348"
-Cohesion: 0.20
-Nodes (9): CustomColors, Default, meta, MultiSeries, StackedWithCategorySelection, Story, WithExport, WithLabels (+1 more)
+Cohesion: 0.17
+Nodes (11): coord, grps, h, MapBubblePoint, max, maxSize, min, minSize (+3 more)
 
 ### Community 349 - "Community 349"
 Cohesion: 0.07
@@ -1644,16 +1653,12 @@ Cohesion: 0.07
 Nodes (18): fixture, mark, colH, max, min, raw, rectY, fixture (+10 more)
 
 ### Community 363 - "Community 363"
-Cohesion: 0.12
-Nodes (19): NgxMaskDirective, DatePattern, meta, PhonePattern, Story, MaskedInputPreset, pattern, DEFAULT_PHONE_COUNTRIES (+11 more)
+Cohesion: 0.06
+Nodes (25): NgxMaskDirective, DatePattern, meta, PhonePattern, Story, FilePreviewComponent, PreviewFileItem, fixture (+17 more)
 
 ### Community 366 - "Community 366"
 Cohesion: 0.07
 Nodes (20): bounds, cats, domain, highPath, highPts, highStack, layout, lowPathReversed (+12 more)
-
-### Community 367 - "Community 367"
-Cohesion: 0.10
-Nodes (12): escapeHtml(), formatInlineMarkdown(), html, MarkdownEditorComponent, MarkdownEditorMode, renderSafeMarkdown(), ErrorAndDisabled, meta (+4 more)
 
 ### Community 368 - "Community 368"
 Cohesion: 0.11
@@ -1691,14 +1696,6 @@ Nodes (12): API, GanttConfig, GanttTask, Inputs, ListView Inputs, ListView Outpu
 Cohesion: 0.12
 Nodes (16): ai, dialog, entry, envInj, feedback, fesmDir, files, fullPath (+8 more)
 
-### Community 377 - "Community 377"
-Cohesion: 0.06
-Nodes (17): height, MapChoroplethComponent, max, min, districtBoundary, europe, fixture, region (+9 more)
-
-### Community 379 - "Community 379"
-Cohesion: 0.11
-Nodes (10): len, OtpInputComponent, raw, AlphanumericToken, DefaultSixDigit, ErrorState, MaskedPin, meta (+2 more)
-
 ### Community 380 - "Community 380"
 Cohesion: 0.11
 Nodes (6): bubble, fixture, MapBubbleComponent, DarkMode, Default, meta
@@ -1728,8 +1725,8 @@ Cohesion: 0.10
 Nodes (7): endIdx, GridVirtualizationService, i, idx, startOffset, visibleCount, widths
 
 ### Community 388 - "Community 388"
-Cohesion: 0.22
-Nodes (9): Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.17
+Nodes (10): boundaryPoint, center, east, fit, locationPoint, north, padding, south (+2 more)
 
 ### Community 390 - "Community 390"
 Cohesion: 0.10
@@ -1740,16 +1737,16 @@ Cohesion: 0.12
 Nodes (17): SavedGridState, GridFilterState, GridSortState, GridPersistedState, GridSavedView, GridStateService, isGridPersistedState(), isRecord() (+9 more)
 
 ### Community 392 - "Community 392"
-Cohesion: 0.03
-Nodes (82): coord, FlowConnection, FlowNode, h, maxVal, minVal, nodesMap, p1 (+74 more)
+Cohesion: 0.12
+Nodes (19): coord, FlowConnection, FlowNode, h, maxVal, minVal, nodesMap, p1 (+11 more)
 
 ### Community 393 - "Community 393"
-Cohesion: 0.15
-Nodes (7): CopyButtonComponent, btn, FeedbackUtilitiesHostComponent, fixture, hostDiv, writeTextSpy, LoadingOverlayDirective
+Cohesion: 0.09
+Nodes (15): CopyButtonComponent, btn, FeedbackUtilitiesHostComponent, fixture, hostDiv, writeTextSpy, CompactIconOnly, Default (+7 more)
 
 ### Community 395 - "Community 395"
-Cohesion: 0.14
-Nodes (12): btn, c1, c2, clearSpy, fixture, hoverSpy, slider, SyncHostComponent (+4 more)
+Cohesion: 0.18
+Nodes (7): ChartTooltipCoords, computeFocusTooltipCoords(), computeSyncNormalizedX(), ChartSyncGroupDirective, meta, Story, SynchronizedCrosshair
 
 ### Community 396 - "Community 396"
 Cohesion: 0.50
@@ -1848,28 +1845,28 @@ Cohesion: 0.50
 Nodes (3): artifactType, summary, updatedAt
 
 ### Community 420 - "Community 420"
-Cohesion: 0.22
-Nodes (9): Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.18
+Nodes (9): len, raw, AlphanumericToken, DefaultSixDigit, ErrorState, MaskedPin, meta, RtlDirection (+1 more)
 
 ### Community 421 - "Community 421"
 Cohesion: 0.09
 Nodes (7): fixture, link, node, SankeyChartComponent, Default, meta, Story
 
 ### Community 422 - "Community 422"
-Cohesion: 0.19
-Nodes (5): NgxHeadlessTabDirective, NgxHeadlessTabListDirective, NgxHeadlessTabPanelDirective, NgxHeadlessTabsDirective, RegisteredTab
+Cohesion: 0.15
+Nodes (8): NgxHeadlessTabDirective, NgxHeadlessTabListDirective, NgxHeadlessTabPanelDirective, NgxHeadlessTabsDirective, RegisteredTab, Default, meta, Story
 
 ### Community 423 - "Community 423"
 Cohesion: 0.15
 Nodes (10): distRoot, elements, grouped, ins, libraryRoot, llmsLines, pkg, vscodeCustomData (+2 more)
 
 ### Community 424 - "Community 424"
-Cohesion: 0.33
-Nodes (11): Barcodes, Buttons and Actions, Charts, Component Highlights, Data Views, Dialog and Overlay, Feedback, Included Components (+3 more)
+Cohesion: 0.20
+Nodes (9): districtBoundary, europe, fixture, region, regions, stateBoundary, svg, unitedStates (+1 more)
 
 ### Community 425 - "Community 425"
 Cohesion: 0.11
-Nodes (19): exactMatch, filteredItems, flatLeafs, haystack, items, matchingChildren, parsedParent, query (+11 more)
+Nodes (18): exactMatch, filteredItems, flatLeafs, haystack, items, matchingChildren, parsedParent, query (+10 more)
 
 ### Community 426 - "Community 426"
 Cohesion: 0.13
@@ -1885,15 +1882,15 @@ Nodes (8): events, fixture, slice, NestedDonutChartComponent, Default, meta, sam
 
 ### Community 429 - "Community 429"
 Cohesion: 0.11
-Nodes (9): clicked, event, fixture, group, Default, meta, sampleEvents, Story (+1 more)
+Nodes (10): clicked, event, fixture, group, Default, meta, sampleEvents, Story (+2 more)
 
 ### Community 431 - "Community 431"
-Cohesion: 0.20
-Nodes (8): colors, limits, rects, fixture, targetMarker, valueBar, width, x
+Cohesion: 0.22
+Nodes (9): Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs, Outputs (+1 more)
 
 ### Community 432 - "Community 432"
-Cohesion: 0.04
-Nodes (64): AutocompleteComponent (`ngx-autocomplete`), code:typescript (import { Component } from '@angular/core';), ColorPickerComponent (`ngx-color-picker`), DropdownComponent (`ngx-dropdown`), How to Use Inputs (with Reactive Forms), Inputs, Inputs, Inputs (+56 more)
+Cohesion: 0.03
+Nodes (104): AutocompleteComponent (`ngx-autocomplete`), CheckboxComponent (`ngx-checkbox`), code:typescript (import { Component, computed, signal } from '@angular/core';), ColorPickerComponent (`ngx-color-picker`), DatePickerComponent (`ngx-date-picker`), DateRangePickerComponent (`ngx-date-range-picker`), DropdownComponent (`ngx-dropdown`), How to Use Inputs (with Reactive Forms) (+96 more)
 
 ### Community 434 - "Community 434"
 Cohesion: 0.14
@@ -1904,8 +1901,12 @@ Cohesion: 0.11
 Nodes (10): fixture, legend, mark, needle, selection, MultiNeedleGaugeComponent, Default, meta (+2 more)
 
 ### Community 436 - "Community 436"
-Cohesion: 0.11
-Nodes (18): angle, bnds, clamped, curVal, GaugeNeedle, GaugeThreshold, inner, left (+10 more)
+Cohesion: 0.08
+Nodes (23): angle, bnds, clamped, curVal, GaugeNeedle, GaugeThreshold, inner, left (+15 more)
+
+### Community 437 - "Community 437"
+Cohesion: 0.25
+Nodes (7): dragLeaveEvent, dragOverEvent, dropzone, enterEvent, fileInput, fixture, headlineEl
 
 ### Community 439 - "Community 439"
 Cohesion: 0.12
@@ -1923,6 +1924,10 @@ Nodes (9): current, idx, matched, NgxHeadlessDropdownListboxDirective, NgxHeadle
 Cohesion: 0.16
 Nodes (5): NgxHeadlessSwitchDirective, Disabled, meta, Story, TailwindStylePill
 
+### Community 445 - "Community 445"
+Cohesion: 0.25
+Nodes (7): code:bash (npm install ngx-core-components), code:bash (ng add ngx-core-components), code:typescript (import { Component } from '@angular/core';), Importing Components, Installation, Key Capabilities, ngx-core-components
+
 ### Community 448 - "Community 448"
 Cohesion: 0.14
 Nodes (13): $id, default, description, type, default, description, type, properties (+5 more)
@@ -1939,21 +1944,25 @@ Nodes (12): clearBtn, dayBtns, dayToClick, enterEvent, escapeEvent, fixture, inp
 Cohesion: 0.15
 Nodes (12): index, $source, $id, default, description, type, x-prompt, properties (+4 more)
 
+### Community 453 - "Community 453"
+Cohesion: 0.25
+Nodes (8): [0.3.18] - 2026-06-05, [0.3.34] - 2026-12-05, Added, Added, Added, Added, Added, Added
+
 ### Community 454 - "Community 454"
-Cohesion: 0.17
-Nodes (11): clearBtn, downEvent, emptyMsg, enterEvent, fixture, inputEl, items, labelEl (+3 more)
+Cohesion: 0.25
+Nodes (8): [0.3.20] - 2026-07-15, [0.3.21] - 2026-07-14, Added, Added, Added, Changed, Fixed, Fixed
 
 ### Community 455 - "Community 455"
 Cohesion: 0.08
 Nodes (7): FormBuilderComponent, callFormulaFn(), evaluateFormFormula(), flattenNumbers(), Token, tokenize(), toNumber()
 
 ### Community 457 - "Community 457"
-Cohesion: 0.17
-Nodes (11): escEvent, fixture, items, labelEl, mockOptions, placeholderEl, removeBtn, searchInput (+3 more)
+Cohesion: 0.25
+Nodes (8): Inputs, Inputs, Inputs, Outputs, Outputs, Outputs, Outputs, TextareaComponent (`ngx-textarea`)
 
 ### Community 459 - "Community 459"
-Cohesion: 0.22
-Nodes (8): h, icons, m, PictorialIcon, row, totalCount, val, w
+Cohesion: 0.25
+Nodes (7): CompactWithoutSearchOrMoveAll, Default, Disabled, meta, RtlDirection, sampleItems, Story
 
 ### Community 460 - "Community 460"
 Cohesion: 0.36
@@ -1969,15 +1978,15 @@ Nodes (10): appConfig, routes, DEMO_NAV_GROUPS, DemoNavGroup, DemoNavItem, getDe
 
 ### Community 463 - "Community 463"
 Cohesion: 0.29
-Nodes (6): categories, Default, meta, mockDataset, mockFlags, WithDataset
+Nodes (6): ApiRow, departments, Employee, EmployeeProject, field, rows
 
 ### Community 465 - "Community 465"
-Cohesion: 0.18
-Nodes (10): Default, Disabled, Filterable, fruitOptions, ManyOptions, MaxTags, meta, PreSelected (+2 more)
+Cohesion: 0.10
+Nodes (11): MultiSelectComponent, Default, Disabled, Filterable, fruitOptions, ManyOptions, MaxTags, meta (+3 more)
 
 ### Community 466 - "Community 466"
-Cohesion: 0.18
-Nodes (11): Inputs, Inputs, Outputs, Outputs, Outputs, Outputs, Public Methods, Public Methods (+3 more)
+Cohesion: 0.29
+Nodes (6): ArabicRtl, EnglishLtr, JapaneseJa, meta, SpanishEs, Story
 
 ### Community 467 - "Community 467"
 Cohesion: 0.29
@@ -1986,6 +1995,10 @@ Nodes (6): description, factory, version, $schema, schematics, migration-0.4.0
 ### Community 468 - "Community 468"
 Cohesion: 0.18
 Nodes (9): d, h, len, maxVal, minVal, Default, meta, Story (+1 more)
+
+### Community 470 - "Community 470"
+Cohesion: 0.16
+Nodes (7): NgxHeadlessDialogBackdropDirective, NgxHeadlessDialogDirective, NgxHeadlessDialogPanelDirective, NgxHeadlessDialogTriggerDirective, Default, meta, Story
 
 ### Community 471 - "Community 471"
 Cohesion: 0.20
@@ -2000,8 +2013,8 @@ Cohesion: 0.13
 Nodes (4): NgxComponentTestHarness, NgxButtonHarness, NgxNotificationHarness, NgxStepperHarness
 
 ### Community 475 - "Community 475"
-Cohesion: 0.10
-Nodes (16): NgxHeadlessDialogBackdropDirective, NgxHeadlessDialogPanelDirective, NgxHeadlessDialogTriggerDirective, AccordionHostComponent, button, DialogHostComponent, DropdownHostComponent, fixture (+8 more)
+Cohesion: 0.14
+Nodes (13): AccordionHostComponent, button, DialogHostComponent, DropdownHostComponent, fixture, listbox, panel, panels (+5 more)
 
 ### Community 477 - "Community 477"
 Cohesion: 0.13
@@ -2012,8 +2025,8 @@ Cohesion: 0.33
 Nodes (5): criticalPathBtn, fixture, mockTasks, taskNames, todayBtn
 
 ### Community 480 - "Community 480"
-Cohesion: 0.22
-Nodes (8): Default, Disabled, ErrorState, Filterable, meta, Required, sampleOptions, Story
+Cohesion: 0.38
+Nodes (3): height, max, min
 
 ### Community 481 - "Community 481"
 Cohesion: 0.22
@@ -2024,12 +2037,12 @@ Cohesion: 0.18
 Nodes (10): field1, field2, fields, fixture, jsonSchema, jsonText, mockDragEvent, mockDropEvent (+2 more)
 
 ### Community 484 - "Community 484"
-Cohesion: 0.22
-Nodes (9): CheckboxComponent (`ngx-checkbox`), Inputs, Inputs, Inputs, Inputs, Outputs, Outputs, Outputs (+1 more)
+Cohesion: 0.29
+Nodes (6): ErrorAndDisabled, meta, PreviewMode, SplitMode, Story, WriteOnly
 
 ### Community 486 - "Community 486"
-Cohesion: 0.50
-Nodes (3): Default, meta, Story
+Cohesion: 0.29
+Nodes (7): [0.3.0] - 2026-06-01, [0.3.17] - 2026-06-05, Added, Added, Added, Added, Added
 
 ### Community 488 - "Community 488"
 Cohesion: 0.25
@@ -2043,6 +2056,14 @@ Nodes (7): Default, FullCircle, LowValue, meta, NoNeedle, Story, WithThresholds
 Cohesion: 0.13
 Nodes (14): btnFixture, btnHarness, dialog, fixture, harness, ref, SampleDialogContentComponent, SampleHostComponent (+6 more)
 
+### Community 493 - "Community 493"
+Cohesion: 0.47
+Nodes (5): escapeHtml(), formatInlineMarkdown(), html, MarkdownEditorMode, renderSafeMarkdown()
+
+### Community 494 - "Community 494"
+Cohesion: 0.40
+Nodes (4): DarkMode, Default, LocationHierarchy, meta
+
 ### Community 495 - "Community 495"
 Cohesion: 0.29
 Nodes (6): code:bash (npm ci), Migration notes, Release and migration policy, Release verification, Supported Angular versions, Versioning and compatibility
@@ -2052,16 +2073,32 @@ Cohesion: 0.29
 Nodes (4): dec, formatter, fixture, val
 
 ### Community 497 - "Community 497"
-Cohesion: 0.33
-Nodes (5): ChartSkeletonComponent, EmptyState, LoadingBar, meta, Story
+Cohesion: 0.14
+Nodes (13): btn, c1, c2, clearSpy, fixture, hoverSpy, slider, SyncHostComponent (+5 more)
+
+### Community 498 - "Community 498"
+Cohesion: 0.40
+Nodes (5): [0.3.14] - 2026-06-01, Added, Added, Added, Added
+
+### Community 500 - "Community 500"
+Cohesion: 0.40
+Nodes (5): [0.3.15] - 2026-06-03, Added, Added, Added, Added
 
 ### Community 501 - "Community 501"
-Cohesion: 0.33
-Nodes (5): Default, menuItems, meta, Story, VerticalMenu
+Cohesion: 0.15
+Nodes (11): MenuItem, fixture, items, mockItems, subitems, submenu, Default, menuItems (+3 more)
 
 ### Community 502 - "Community 502"
 Cohesion: 0.40
 Nodes (4): Agent progress — ngx-core-components handoff, Completed in this pass, Deferred handoff work, Verification results
+
+### Community 503 - "Community 503"
+Cohesion: 0.40
+Nodes (5): [0.3.19] - 2026-06-07, Added, Added, Added, Added
+
+### Community 504 - "Community 504"
+Cohesion: 0.40
+Nodes (5): [0.3.20] - 2026-06-29, Added, Added, Added, Added
 
 ### Community 505 - "Community 505"
 Cohesion: 0.40
@@ -2074,10 +2111,6 @@ Nodes (4): CustomColors, Default, meta, VehiclesDataset
 ### Community 508 - "Community 508"
 Cohesion: 0.50
 Nodes (3): fixture, link, node
-
-### Community 513 - "Community 513"
-Cohesion: 0.50
-Nodes (3): meta, Story, SynchronizedCrosshair
 
 ### Community 514 - "Community 514"
 Cohesion: 0.50
@@ -2092,24 +2125,24 @@ Cohesion: 0.50
 Nodes (3): baseline, [baseRevision, ...files], options
 
 ## Knowledge Gaps
-- **3820 isolated node(s):** `$schema`, `version`, `newProjectRoot`, `projectType`, `root` (+3815 more)
+- **3888 isolated node(s):** `$schema`, `version`, `newProjectRoot`, `projectType`, `root` (+3883 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **100 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **98 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `isElementRtl()` connect `Community 341` to `Community 422`, `Community 456`, `Community 395`, `Community 15`, `Community 338`, `Community 438`, `Community 157`, `Community 319`?**
-  _High betweenness centrality (0.158) - this node is a cross-community bridge._
-- **Why does `computeSyncNormalizedX()` connect `Community 395` to `Community 122`, `Community 341`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **Why does `isElementRtl()` connect `Community 341` to `Community 422`, `Community 456`, `Community 395`, `Community 242`, `Community 338`, `Community 438`, `Community 157`, `Community 319`?**
+  _High betweenness centrality (0.173) - this node is a cross-community bridge._
+- **Why does `computeSyncNormalizedX()` connect `Community 395` to `Community 497`, `Community 122`, `Community 341`?**
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
 - **Why does `OrgChartComponent` connect `Community 427` to `Community 122`, `Community 36`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **What connects `$schema`, `version`, `newProjectRoot` to the rest of the system?**
-  _3827 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _3895 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Brush and Zoom` be split into smaller, more focused modules?**
-  _Cohesion score 0.04632768361581921 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0453551912568306 - nodes in this community are weakly interconnected._
 - **Should `Themes and Chart Utilities` be split into smaller, more focused modules?**
-  _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.028963795255930087 - nodes in this community are weakly interconnected._
 - **Should `Chart Export Service` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

@@ -14,6 +14,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { DropdownOption } from '../dropdown/dropdown.component';
+import { useFloatingPopup } from '../shared/floating-popup.util';
 
 @Component({
   selector: 'ngx-autocomplete',
@@ -61,9 +62,21 @@ import { DropdownOption } from '../dropdown/dropdown.component';
         }
       </div>
 
-      <!-- Suggestion panel — floats above DOM via absolute positioning -->
+      <!-- Suggestion panel — fixed viewport positioning escapes overflow clipping -->
       @if (isOpen()) {
-        <div class="ngx-ac-panel" role="listbox" [id]="listboxId" aria-live="polite">
+        <div
+          class="ngx-ac-panel"
+          role="listbox"
+          [id]="listboxId"
+          aria-live="polite"
+          [attr.data-placement]="floatingStyle().placement"
+          [style.top]="floatingStyle().top"
+          [style.bottom]="floatingStyle().bottom"
+          [style.left]="floatingStyle().left"
+          [style.width]="floatingStyle().width"
+          [style.max-height]="floatingStyle().maxHeight"
+          [style.z-index]="floatingStyle().zIndex"
+        >
           @for (opt of filteredOptions(); track opt.value; let i = $index) {
             <div
               class="ngx-ac-item"
@@ -154,10 +167,9 @@ import { DropdownOption } from '../dropdown/dropdown.component';
         line-height: 1;
       }
       .ngx-ac-panel {
-        position: absolute;
-        top: calc(100% + 4px);
+        position: fixed;
+        top: 0;
         left: 0;
-        right: 0;
         z-index: 1000;
         background: var(--ngx-input-bg, #fff);
         border: 1px solid var(--ngx-input-border, #ced4da);
@@ -218,6 +230,12 @@ export class AutocompleteComponent implements ControlValueAccessor {
   private _onChange: (val: unknown) => void = () => undefined;
   private _onTouched: () => void = () => undefined;
   private el = inject(ElementRef);
+  readonly floatingStyle = useFloatingPopup(this.el, this.isOpen, {
+    anchorSelector: '.ngx-ac-wrap',
+    estimatedHeight: 240,
+    maxHeightCap: 240,
+    onClose: () => this.isOpen.set(false),
+  });
 
   constructor() {
     effect(() => {

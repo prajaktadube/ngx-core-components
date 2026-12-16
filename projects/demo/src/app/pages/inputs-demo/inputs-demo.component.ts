@@ -26,6 +26,9 @@ import {
   MarkdownEditorComponent,
   TransferListComponent,
   TransferListItem,
+  CurrencyInputComponent,
+  PhoneInputComponent,
+  InlineEditComponent,
 } from 'ngx-core-components/inputs';
 import { AIFormCopilotComponent } from 'ngx-core-components/ai';
 
@@ -61,6 +64,9 @@ interface ApiRow {
     OtpInputComponent,
     MarkdownEditorComponent,
     TransferListComponent,
+    CurrencyInputComponent,
+    PhoneInputComponent,
+    InlineEditComponent,
     AIFormCopilotComponent,
   ],
   template: `
@@ -1293,6 +1299,155 @@ interface ApiRow {
           </div>
         </div>
       }
+
+      <!-- ===== CURRENCY INPUT ===== -->
+      @if (activeTab() === 'CurrencyInput') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">US Dollar (en-US)</div>
+              <ngx-currency-input
+                label="Annual Contract Value"
+                currency="USD"
+                locale="en-US"
+                [value]="currencyUsd()"
+                (valueChange)="currencyUsd.set($event)"
+              />
+              <div class="value-display">value: {{ currencyUsd() ?? 'null' }}</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-title">Euro (de-DE) &amp; Negative Allowed</div>
+              <ngx-currency-input
+                label="Net Adjustment"
+                currency="EUR"
+                locale="de-DE"
+                [allowNegative]="true"
+                [value]="currencyEur()"
+                (valueChange)="currencyEur.set($event)"
+              />
+              <div class="value-display">value: {{ currencyEur() ?? 'null' }}</div>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ currencyInputCode }}</pre>
+          <div class="section-label">API Reference</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of currencyInputApi; track row.name) {
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- ===== PHONE INPUT ===== -->
+      @if (activeTab() === 'PhoneInput') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">Country Dial Code + National Number</div>
+              <ngx-phone-input
+                label="Support Contact"
+                defaultCountry="US"
+                [value]="phoneNumber()"
+                (valueChange)="phoneNumber.set($event)"
+                (countryChange)="phoneCountry.set($event.code + ' (' + $event.dialCode + ')')"
+              />
+              <div class="value-display">value: {{ phoneNumber() || '(empty)' }} | country: {{ phoneCountry() }}</div>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ phoneInputCode }}</pre>
+          <div class="section-label">API Reference</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of phoneInputApi; track row.name) {
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- ===== INLINE EDIT ===== -->
+      @if (activeTab() === 'InlineEdit') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">Click-to-Edit Title (Enter to Save, Escape to Cancel)</div>
+              <ngx-inline-edit
+                [value]="inlineTitle()"
+                [required]="true"
+                placeholder="Project name"
+                (saved)="inlineTitle.set($event); inlineStatus.set('Saved: ' + $event)"
+                (cancelled)="inlineStatus.set('Cancelled edit')"
+              />
+              <div class="value-display">
+                current: "{{ inlineTitle() }}" | last event: {{ inlineStatus() || 'none' }}
+              </div>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ inlineEditCode }}</pre>
+          <div class="section-label">API Reference</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of inlineEditApi; track row.name) {
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
   `,
   styles: [
@@ -1696,7 +1851,17 @@ export class InputsDemoComponent {
     'OtpInput',
     'MarkdownEditor',
     'TransferList',
+    'CurrencyInput',
+    'PhoneInput',
+    'InlineEdit',
   ];
+
+  currencyUsd = signal<number | null>(12500.5);
+  currencyEur = signal<number | null>(-420.75);
+  phoneNumber = signal('+1 5550109900');
+  phoneCountry = signal('US (+1)');
+  inlineTitle = signal('Q4 Platform Modernization');
+  inlineStatus = signal('');
 
   maskedPhone = signal('4155550199');
   maskedCard = signal('');
@@ -2762,5 +2927,60 @@ export class MyComponent {
     },
     { name: 'searchable', type: 'boolean', default: 'true', description: 'Enables per-column search inputs.' },
     { name: 'disabled', type: 'boolean', default: 'false', description: 'Disables list selection and move controls.' },
+  ];
+
+  currencyInputCode = `import { CurrencyInputComponent } from 'ngx-core-components/inputs';
+
+<ngx-currency-input label="Contract Value" currency="USD" locale="en-US" [(ngModel)]="amount" />`;
+
+  currencyInputApi: ApiRow[] = [
+    {
+      name: 'currency',
+      type: 'string',
+      default: "'USD'",
+      description: 'ISO 4217 currency code used for Intl formatting.',
+    },
+    {
+      name: 'locale',
+      type: 'string',
+      default: "'en-US'",
+      description: 'BCP 47 locale tag for decimal and grouping format.',
+    },
+    { name: 'decimals', type: 'number', default: '2', description: 'Number of decimal places formatted on blur.' },
+    { name: 'allowNegative', type: 'boolean', default: 'false', description: 'Allows negative currency amounts.' },
+    { name: '(valueChange)', type: 'number | null', default: '—', description: 'Emitted when numeric value updates.' },
+  ];
+
+  phoneInputCode = `import { PhoneInputComponent } from 'ngx-core-components/inputs';
+
+<ngx-phone-input label="Phone" defaultCountry="US" [(ngModel)]="phone" />`;
+
+  phoneInputApi: ApiRow[] = [
+    { name: 'defaultCountry', type: 'string', default: "'US'", description: 'Initial ISO country code.' },
+    {
+      name: 'countries',
+      type: 'PhoneCountryCode[]',
+      default: 'DEFAULT_PHONE_COUNTRIES',
+      description: 'Country dial codes.',
+    },
+    { name: '(valueChange)', type: 'string', default: '—', description: 'Emits dial code + national number.' },
+    { name: '(countryChange)', type: 'PhoneCountryCode', default: '—', description: 'Emits selected country entry.' },
+  ];
+
+  inlineEditCode = `import { InlineEditComponent } from 'ngx-core-components/inputs';
+
+<ngx-inline-edit [value]="title()" (saved)="title.set($event)" />`;
+
+  inlineEditApi: ApiRow[] = [
+    { name: 'value', type: 'string', default: 'undefined', description: 'Bound text value.' },
+    { name: 'required', type: 'boolean', default: 'false', description: 'Requires non-empty input before saving.' },
+    { name: 'showActions', type: 'boolean', default: 'true', description: 'Shows inline save/cancel action buttons.' },
+    { name: '(saved)', type: 'string', default: '—', description: 'Emitted when the draft is committed.' },
+    {
+      name: '(cancelled)',
+      type: 'void',
+      default: '—',
+      description: 'Emitted when editing is cancelled via Escape/button.',
+    },
   ];
 }
