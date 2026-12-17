@@ -166,6 +166,7 @@ try {
     join(consumerRoot, 'src', 'index.html'),
     '<!doctype html><html><head><meta charset="utf-8"><title>Consumer</title></head><body><consumer-root></consumer-root></body></html>\n'
   );
+  await writeFile(join(consumerRoot, 'src', 'styles.css'), "@import 'ngx-core-components/themes/theme.css';\n");
   await writeFile(
     join(consumerRoot, 'angular.json'),
     `${JSON.stringify(
@@ -187,7 +188,7 @@ try {
                   polyfills: ['zone.js'],
                   tsConfig: 'tsconfig.app.json',
                   assets: [],
-                  styles: [],
+                  styles: ['src/styles.css'],
                 },
                 configurations: {
                   production: {
@@ -275,7 +276,9 @@ try {
   console.log(
     `Covered entry points: root, ${entryPoints.map(entryPoint => `${packageName}/${entryPoint}`).join(', ')}.`
   );
-  console.log('Verified package assets: themes/theme.css, themes/design-tokens.json, themes/tailwind-v4.css, web-types.json, vscode-html-custom-data.json, llms.txt.');
+  console.log(
+    'Verified package assets: themes/theme.css, themes/design-tokens.json, themes/tailwind-v4.css, web-types.json, vscode-html-custom-data.json, llms.txt.'
+  );
 } finally {
   await rm(tempRoot, { recursive: true, force: true });
 }
