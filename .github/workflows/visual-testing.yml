@@ -25,14 +25,24 @@ jobs:
         run: npm ci
 
       - name: Build Storybook
-        run: npm run build-storybook --quiet
-        # Note: If Storybook setup is not fully complete, Chromatic will build it automatically
-        # or fall back to dry-run when project token is not set.
+        run: npm run build-storybook
+
+      - name: Check Chromatic configuration
+        id: chromatic_check
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CHROMATIC_PROJECT_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "CHROMATIC_PROJECT_TOKEN secret is not set; skipping Chromatic upload."
+          fi
 
       - name: Run Chromatic
-        if: ${{ secrets.CHROMATIC_PROJECT_TOKEN != '' }}
+        if: steps.chromatic_check.outputs.configured == 'true'
         uses: chromaui/action@latest
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          buildScriptName: build-storybook
+          storybookBuildDir: storybook-static
