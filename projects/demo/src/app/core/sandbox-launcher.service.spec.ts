@@ -14,12 +14,26 @@ describe('SandboxLauncherService', () => {
   it('builds complete Angular standalone sandbox project files for every recipe', () => {
     for (const recipe of DEMO_SANDBOX_RECIPES) {
       const files = service.buildProjectFiles(recipe);
-      expect(files['package.json']).toContain('"ngx-core-components"');
+      expect(files['.stackblitzrc']).toContain('"startCommand": "npm start"');
+      expect(files['package.json']).toContain('"ngx-core-components": "^0.4.0"');
       expect(files['package.json']).toContain('"startCommand": "npm start"');
-      expect(files['package.json']).toContain('"ngx-core-components": "^0.3.38"');
+      expect(files['angular.json']).toContain('"analytics": false');
+      expect(files['tsconfig.json']).toContain('"strictTemplates": true');
       expect(files['src/main.ts']).toContain('bootstrapApplication');
       expect(files['src/app/app.component.ts']).toContain(recipe.templateCode.slice(0, 16));
-      expect(files['src/styles.css']).toContain('ngx-core-components/themes/theme.css');
+      expect(files['src/theme.css']).toContain('--ngx-color-primary');
+      expect(files['src/styles.css']).toContain("@import './theme.css';");
+    }
+  });
+
+  it('merges duplicate module imports and avoids [(ngModel)] on signals', () => {
+    const dialogRecipes = getRecipesForRoute('/dialog');
+    const source = service.buildAppComponentSource(dialogRecipes[0]);
+    const coreImportCount = (source.match(/from '@angular\/core'/g) || []).length;
+    expect(coreImportCount).toBe(1);
+
+    for (const recipe of DEMO_SANDBOX_RECIPES) {
+      expect(recipe.templateCode).not.toMatch(/\[\(ngModel\)\]="(phone|budget|markdown|otp)"/);
     }
   });
 

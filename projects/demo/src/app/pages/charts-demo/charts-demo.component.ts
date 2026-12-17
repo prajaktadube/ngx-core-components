@@ -150,7 +150,7 @@ interface ApiRow {
   description: string;
 }
 
-const SANDBOX_LIBRARY_VERSION = '^0.3.38';
+const SANDBOX_LIBRARY_VERSION = '^0.4.0';
 
 @Component({
   selector: 'app-charts-demo',
@@ -5231,6 +5231,22 @@ export class ChartExampleComponent {
 
   getComponentClass(tab: string): string {
     switch (tab) {
+      case 'Step Line Chart':
+        return 'StepLineChartComponent';
+      case 'Calendar Heatmap':
+        return 'CalendarHeatmapComponent';
+      case 'Nested Donut':
+        return 'NestedDonutChartComponent';
+      case 'Pyramid Chart':
+        return 'PyramidChartComponent';
+      case 'Range Bar':
+        return 'RangeBarChartComponent';
+      case 'Timeline Chart':
+        return 'TimelineChartComponent';
+      case 'Org Chart':
+        return 'OrgChartComponent';
+      case 'Multi-Needle Gauge':
+        return 'MultiNeedleGaugeComponent';
       case 'Bar Chart':
         return 'BarChartComponent';
       case 'Line Chart':
@@ -5303,6 +5319,46 @@ export class ChartExampleComponent {
         return 'PointFigureChartComponent';
       case 'Wind Rose':
         return 'WindRoseChartComponent';
+      case 'Area Range':
+        return 'AreaRangeChartComponent';
+      case 'Network Graph':
+        return 'NetworkGraphComponent';
+      case 'Treegraph':
+        return 'TreeGraphComponent';
+      case 'Map Choropleth':
+        return 'MapChoroplethComponent';
+      case 'Flowmap':
+        return 'FlowmapComponent';
+      case 'Venn Diagram':
+        return 'VennDiagramComponent';
+      case 'Word Cloud':
+        return 'WordCloudComponent';
+      case 'Bell Curve':
+        return 'BellCurveChartComponent';
+      case 'Histogram':
+        return 'HistogramComponent';
+      case 'Flags':
+        return 'FlagsComponent';
+      case 'Area Spline Range':
+        return 'AreaSplineRangeChartComponent';
+      case 'Streamgraph':
+        return 'StreamgraphComponent';
+      case 'Column Range':
+        return 'ColumnRangeChartComponent';
+      case 'Column Pyramid':
+        return 'ColumnPyramidChartComponent';
+      case 'Variwide':
+        return 'VariwideChartComponent';
+      case 'Variable Pie':
+        return 'VariablePieChartComponent';
+      case 'Packed Bubble':
+        return 'PackedBubbleChartComponent';
+      case 'Arc Diagram':
+        return 'ArcDiagramComponent';
+      case 'Error Bar':
+        return 'ErrorBarComponent';
+      case 'Tilemap':
+        return 'TilemapComponent';
       case 'Token Streaming':
         return 'TokenStreamingChartComponent';
       case 'Embedding Projection':
@@ -5311,10 +5367,8 @@ export class ChartExampleComponent {
         return 'AgenticCognitiveTopologyComponent';
       case 'Attention Heatmap':
         return 'TransformerAttentionHeatmapComponent';
-      case 'Map Choropleth':
-        return 'MapChoroplethComponent';
       default:
-        return '';
+        return 'BarChartComponent';
     }
   }
 
@@ -5325,6 +5379,22 @@ export class ChartExampleComponent {
     const h = this.chartHeight();
 
     switch (tab) {
+      case 'Step Line Chart':
+        return `<ngx-step-line-chart [series]="data" [categories]="['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLegend]="${l}" [showLabels]="${valLabels}" [showMarkers]="${this.showMarkers()}" [showArea]="${this.showArea()}"></ngx-step-line-chart>`;
+      case 'Calendar Heatmap':
+        return `<ngx-calendar-heatmap [data]="data" [height]="${h}" [showExport]="true"></ngx-calendar-heatmap>`;
+      case 'Nested Donut':
+        return `<ngx-nested-donut-chart [rings]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLegend]="${l}" [showLabels]="${valLabels}" centerTitle="Total Sales" centerValue="$1.65M"></ngx-nested-donut-chart>`;
+      case 'Pyramid Chart':
+        return `<ngx-pyramid-chart [data]="data" [height]="${h + 40}" [colors]="colors" [showExport]="true" [showLabels]="${valLabels}" [showLegend]="${l}"></ngx-pyramid-chart>`;
+      case 'Range Bar':
+        return `<ngx-range-bar-chart [data]="data" [height]="${h + 40}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLabels]="${valLabels}"></ngx-range-bar-chart>`;
+      case 'Timeline Chart':
+        return `<ngx-timeline-chart [events]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLegend]="${l}"></ngx-timeline-chart>`;
+      case 'Org Chart':
+        return `<ngx-org-chart [rootNode]="data" [height]="${h + 150}" [colors]="colors" [showExport]="true"></ngx-org-chart>`;
+      case 'Multi-Needle Gauge':
+        return `<ngx-multi-needle-gauge [needles]="data" [thresholds]="thresholds" [height]="${h + 40}" units="%" [showExport]="true" [showLegend]="${l}"></ngx-multi-needle-gauge>`;
       case 'Bar Chart':
         return `<ngx-bar-chart [series]="data" [categories]="['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']" [(selectedCategory)]="selectedCategory" [showLegend]="${l}" [showGrid]="${g}" [showLabels]="${valLabels}" [height]="${h}"></ngx-bar-chart>`;
       case 'Line Chart':
@@ -5421,68 +5491,63 @@ export class ChartExampleComponent {
   [colors]="colors"
   [showExport]="true"${this.useCustomFormatter() ? '\n  [labelFormatter]="labelFormatter"' : ''}${this.useCustomTooltip() ? '\n  [tooltipTemplate]="customTooltip"' : ''}>
 </ngx-wind-rose>`;
-      case 'Token Streaming':
-        return `<ngx-token-streaming-chart
-  [title]="'Real-Time LLM Token Latency'"
-  [windowSize]="50"
-  [height]="${h}"
-  [colors]="colors"
-  [threshold]="80"
-  [showMovingAverage]="true"
-  [movingAverageWindow]="5"
-  [showExport]="true"
-  (streamTick)="onTokenStreamTick($event)"
-  (agentPromptRequest)="onAgentPromptRequest($event)">
-</ngx-token-streaming-chart>`;
-      case 'Embedding Projection':
-        return `<ngx-embedding-space-projection
-  [data]="data"
-  [width]="650"
-  [height]="${h + 80}"
-  [colors]="colors"
-  [showExport]="true"
-  (lassoSelected)="onEmbeddingLassoSelected($event)"
-  (agentQueryRequest)="onEmbeddingAgentQuery($event)">
-</ngx-embedding-space-projection>`;
-      case 'Agent Cognitive Topology':
-        return `<ngx-agentic-cognitive-topology
-  [nodes]="nodes"
-  [links]="links"
-  [width]="650"
-  [height]="${h + 80}"
-  [colors]="colors"
-  [showExport]="true"
-  (nodeActionClick)="onTopologyNodeAction($event)">
-</ngx-agentic-cognitive-topology>`;
-      case 'Attention Heatmap':
-        return `<ngx-transformer-attention-heatmap
-  [tokensX]="tokensX"
-  [tokensY]="tokensY"
-  [weights]="weights"
-  [height]="${h + 60}"
-  [colors]="['#f8fafc', '#ec4899']"
-  [showExport]="true"
-  (cellClick)="onAttentionCellClick($event)"
-  (agentQueryRequest)="onAttentionAgentQuery($event)">
-</ngx-transformer-attention-heatmap>`;
+      case 'Area Range':
+        return `<ngx-area-range-chart [series]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showMarkers]="${this.showMarkers()}" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-area-range-chart>`;
+      case 'Network Graph':
+        return `<ngx-network-graph [nodes]="data.nodes" [links]="data.links" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-network-graph>`;
+      case 'Treegraph':
+        return `<ngx-treegraph [data]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLabels]="${valLabels}"></ngx-treegraph>`;
       case 'Map Choropleth':
-        return `<ngx-map-choropleth
-  [data]="data.regions"
-  [locations]="data.locations"
-  [boundaries]="boundaries"
-  [height]="${h + 80}"
-  [showLegend]="${l}"
-  [showExport]="true">
-</ngx-map-choropleth>`;
+        return `<ngx-map-choropleth [data]="data.regions" [locations]="data.locations" [boundaries]="boundaries" [height]="${h + 80}" [showLegend]="${l}" [showExport]="true"></ngx-map-choropleth>`;
+      case 'Flowmap':
+        return `<ngx-flowmap [nodes]="data.nodes" [flows]="data.flows" [height]="${h + 80}" [colors]="colors" [showExport]="true"></ngx-flowmap>`;
+      case 'Venn Diagram':
+        return `<ngx-venn-diagram [sets]="data.sets" [sizes]="data.sizes" [height]="${h + 60}" [colors]="colors" [showExport]="true"></ngx-venn-diagram>`;
+      case 'Word Cloud':
+        return `<ngx-word-cloud [data]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true"></ngx-word-cloud>`;
+      case 'Bell Curve':
+        return `<ngx-bell-curve-chart [data]="data" [height]="${h}" [colors]="colors" [showExport]="true"></ngx-bell-curve-chart>`;
+      case 'Histogram':
+        return `<ngx-histogram [data]="data" [height]="${h}" [colors]="colors" [showExport]="true"></ngx-histogram>`;
+      case 'Flags':
+        return `<ngx-flags [data]="data" [dataset]="dataset" [categories]="categories" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLabels]="${valLabels}"></ngx-flags>`;
+      case 'Area Spline Range':
+        return `<ngx-area-spline-range-chart [series]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showMarkers]="${this.showMarkers()}" [showLegend]="${l}"></ngx-area-spline-range-chart>`;
+      case 'Streamgraph':
+        return `<ngx-streamgraph [series]="data" [categories]="categories" [height]="${h}" [colors]="colors" [showExport]="true" [showLegend]="${l}"></ngx-streamgraph>`;
+      case 'Column Range':
+        return `<ngx-column-range-chart [series]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-column-range-chart>`;
+      case 'Column Pyramid':
+        return `<ngx-column-pyramid-chart [series]="data" [categories]="['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-column-pyramid-chart>`;
+      case 'Variwide':
+        return `<ngx-variwide-chart [data]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-variwide-chart>`;
+      case 'Variable Pie':
+        return `<ngx-variable-pie-chart [data]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-variable-pie-chart>`;
+      case 'Packed Bubble':
+        return `<ngx-packed-bubble-chart [data]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLegend]="${l}" [showLabels]="${valLabels}"></ngx-packed-bubble-chart>`;
+      case 'Arc Diagram':
+        return `<ngx-arc-diagram [nodes]="data.nodes" [links]="data.links" [height]="${h + 60}" [colors]="colors" [showExport]="true" [showLabels]="${valLabels}"></ngx-arc-diagram>`;
+      case 'Error Bar':
+        return `<ngx-error-bar [data]="data" [height]="${h}" [colors]="colors" [showExport]="true" [showGrid]="${g}"></ngx-error-bar>`;
+      case 'Tilemap':
+        return `<ngx-tilemap [data]="data" [height]="${h + 60}" [colors]="colors" [showExport]="true"></ngx-tilemap>`;
+      case 'Token Streaming':
+        return `<ngx-token-streaming-chart [title]="'Real-Time LLM Token Latency'" [windowSize]="50" [height]="${h}" [colors]="colors" [threshold]="80" [showMovingAverage]="true" [movingAverageWindow]="5" [showExport]="true" (streamTick)="logEvent('streamTick', $event)" (agentPromptRequest)="logEvent('agentPrompt', $event)"></ngx-token-streaming-chart>`;
+      case 'Embedding Projection':
+        return `<ngx-embedding-space-projection [data]="data" [width]="650" [height]="${h + 80}" [colors]="colors" [showExport]="true" (lassoSelected)="logEvent('lassoSelected', $event)" (agentQueryRequest)="logEvent('agentQuery', $event)"></ngx-embedding-space-projection>`;
+      case 'Agent Cognitive Topology':
+        return `<ngx-agentic-cognitive-topology [nodes]="data.nodes" [links]="data.links" [width]="650" [height]="${h + 80}" [colors]="colors" [showExport]="true" (nodeActionClick)="logEvent('nodeAction', $event)"></ngx-agentic-cognitive-topology>`;
+      case 'Attention Heatmap':
+        return `<ngx-transformer-attention-heatmap [tokensX]="data.tokensX" [tokensY]="data.tokensY" [weights]="data.weights" [height]="${h + 60}" [colors]="['#f8fafc', '#ec4899']" [showExport]="true" (cellClick)="logEvent('cellClick', $event)" (agentQueryRequest)="logEvent('agentQuery', $event)"></ngx-transformer-attention-heatmap>`;
       default:
         return '';
     }
   }
 
   getExtraStateVariables(tab: string): string {
-    let extra = '';
+    const paletteLine = `colors = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];\n  lastEvent = '';\n  logEvent(name: string, payload: unknown): void {\n    console.log(name, payload);\n    this.lastEvent = name;\n  }`;
     if (tab === 'Bar Chart' || tab === 'Line Chart') {
-      extra += `selectedCategory: string | null = null;\n  `;
+      let extra = `${paletteLine}\n  selectedCategory: string | null = null;\n  `;
       if (this.showRefLinesToggle()) {
         if (tab === 'Bar Chart') {
           extra += `referenceLines = [
@@ -5497,69 +5562,56 @@ export class ChartExampleComponent {
         }
       }
       if (this.useCustomFormatter()) {
-        if (tab === 'Bar Chart') {
-          extra += `labelFormatter = (v: number) => '$' + v + 'M';\n  `;
-        } else {
-          extra += `labelFormatter = (v: number) => v + ' active';\n  `;
-        }
+        extra +=
+          tab === 'Bar Chart'
+            ? `labelFormatter = (v: number) => '$' + v + 'M';\n  `
+            : `labelFormatter = (v: number) => v + ' active';\n  `;
       }
-      if (tab === 'Bar Chart') {
-        extra += `onBarClick(event: any) {
-    console.log('Bar clicked:', event);
-  }\n  `;
-      } else {
-        extra += `onPointClick(event: any) {
-    console.log('Point clicked:', event);
-  }\n  `;
-      }
+      extra +=
+        tab === 'Bar Chart'
+          ? `onBarClick(event: unknown) { console.log('Bar clicked:', event); }`
+          : `onPointClick(event: unknown) { console.log('Point clicked:', event); }`;
       return extra.trim();
     }
-    if (tab === 'Gauge Chart') {
-      return `thresholds = [
+    if (tab === 'Gauge Chart' || tab === 'Multi-Needle Gauge') {
+      return `${paletteLine}\n  thresholds = [
     { value: 40, color: '#10b981' },
     { value: 75, color: '#f59e0b' },
     { value: 100, color: '#ef4444' }
   ];`;
     }
     if (tab === 'Combo Chart') {
-      return `barSeries = [{ name: 'Sales Volume', data: [450, 620, 580, 810, 940, 880] }];
-  lineSeries = [{ name: 'Gross Margin %', data: [28, 32, 30, 35, 38, 36] }];`;
+      return `${paletteLine}\n  barSeries = [{ name: 'Sales Volume', data: [450, 620, 580, 810, 940, 880] }];\n  lineSeries = [{ name: 'Gross Margin %', data: [28, 32, 30, 35, 38, 36] }];`;
     }
     if (tab === 'Sankey Chart') {
-      return `nodes = ${JSON.stringify(this.sankeyNodes, null, 2)};
-  links = ${JSON.stringify(this.sankeyLinks, null, 2)};`;
+      return `${paletteLine}\n  nodes = ${JSON.stringify(this.sankeyNodes, null, 2)};\n  links = ${JSON.stringify(this.sankeyLinks, null, 2)};`;
     }
     if (tab === 'Chord Diagram' || tab === 'Dependency Wheel' || tab === 'Adjacency Matrix') {
-      return `matrix = ${JSON.stringify(this.chordMatrix, null, 2)};
-  labels = ${JSON.stringify(this.chordLabels, null, 2)};`;
+      return `${paletteLine}\n  matrix = ${JSON.stringify(this.chordMatrix, null, 2)};\n  labels = ${JSON.stringify(this.chordLabels, null, 2)};`;
     }
     if (tab === 'Biplot / PCA Plot') {
-      return `points = ${JSON.stringify(this.biplotPoints, null, 2)};
-  vectors = ${JSON.stringify(this.biplotVectors, null, 2)};`;
+      return `${paletteLine}\n  points = ${JSON.stringify(this.biplotPoints, null, 2)};\n  vectors = ${JSON.stringify(this.biplotVectors, null, 2)};`;
+    }
+    if (tab === 'Flags') {
+      return `${paletteLine}\n  dataset = ${JSON.stringify(this.flagsTimelineDataset, null, 2)};\n  categories = ${JSON.stringify(this.flagsTimelineCategories, null, 2)};`;
+    }
+    if (tab === 'Streamgraph') {
+      return `${paletteLine}\n  categories = ${JSON.stringify(this.streamgraphCategories, null, 2)};`;
     }
     if (tab === 'Renko Chart' || tab === 'Kagi Chart' || tab === 'Point & Figure Chart') {
-      let code = '';
-      if (this.useCustomFormatter()) {
-        code = `labelFormatter = (v: number) => '$' + v.toFixed(1);`;
-      }
-      return code;
+      return this.useCustomFormatter()
+        ? `${paletteLine}\n  labelFormatter = (v: number) => '$' + v.toFixed(1);`
+        : paletteLine;
     }
     if (tab === 'Wind Rose') {
-      let code = '';
-      if (this.useCustomFormatter()) {
-        code = `labelFormatter = (v: number) => v.toFixed(1) + '%';`;
-      }
-      return code;
+      return this.useCustomFormatter()
+        ? `${paletteLine}\n  labelFormatter = (v: number) => v.toFixed(1) + '%';`
+        : paletteLine;
     }
     if (tab === 'Map Choropleth') {
-      return `boundaries: import('ngx-core-components/charts').ChoroplethBoundary[] = [];
-  // Populate with authoritative polygons for your state, district, and village boundaries.`;
+      return `${paletteLine}\n  boundaries: import('ngx-core-components/charts').ChoroplethBoundary[] = [];`;
     }
-    if (tab === 'Map Choropleth') {
-      return `boundaries: import('ngx-core-components/charts').ChoroplethBoundary[] = [];
-  // Populate with authoritative polygons for your state, district, and village boundaries.`;
-    }
-    return '';
+    return paletteLine;
   }
 
   getPlaygroundTooltipTemplate(tab: string): string {
@@ -5570,21 +5622,21 @@ export class ChartExampleComponent {
         return `\n      <ng-template #customTooltip let-t>
         <div style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: #ffffff; font-size: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
           <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">Renko Brick Details</div>
-          <div>Type: <span [style.color]="t.type === 'bullish' ? '#10b981' : '#ef4444'">\\{{ t.type }}</span></div>
-          <div>Open: $\\{{ t.open.toFixed(1) }}</div>
-          <div>Close: $\\{{ t.close.toFixed(1) }}</div>
+          <div>Type: <span [style.color]="t.type === 'bullish' ? '#10b981' : '#ef4444'">{{ t.type }}</span></div>
+          <div>Open: &#36;{{ t.open.toFixed(1) }}</div>
+          <div>Close: &#36;{{ t.close.toFixed(1) }}</div>
         </div>
       </ng-template>`;
       case 'Kagi Chart':
         return `\n      <ng-template #customTooltip let-t>
         <div style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: #ffffff; font-size: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
           <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">Kagi Segment Details</div>
-          <div>Trend: <span [style.color]="t.trend === 'bullish' ? '#10b981' : '#ef4444'">\\{{ t.trend }}</span></div>
+          <div>Trend: <span [style.color]="t.trend === 'bullish' ? '#10b981' : '#ef4444'">{{ t.trend }}</span></div>
           @if (t.type === 'vertical') {
-            <div>From: $\\{{ t.val1.toFixed(1) }}</div>
-            <div>To: $\\{{ t.val2.toFixed(1) }}</div>
+            <div>From: &#36;{{ t.val1.toFixed(1) }}</div>
+            <div>To: &#36;{{ t.val2.toFixed(1) }}</div>
           } @else {
-            <div>Reversal: $\\{{ t.val1.toFixed(1) }}</div>
+            <div>Reversal: &#36;{{ t.val1.toFixed(1) }}</div>
           }
         </div>
       </ng-template>`;
@@ -5592,29 +5644,29 @@ export class ChartExampleComponent {
         return `\n      <ng-template #customTooltip let-t>
         <div style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: #ffffff; font-size: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
           <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">P&F Cell Details</div>
-          <div>Type: <span [style.color]="t.type === 'X' ? '#10b981' : '#ef4444'">\\{{ t.type === 'X' ? 'Rise (X)' : 'Fall (O)' }}</span></div>
-          <div>Level: $\\{{ t.value.toFixed(1) }}</div>
-          <div>Column: #\\{{ t.colIdx + 1 }}</div>
+          <div>Type: <span [style.color]="t.type === 'X' ? '#10b981' : '#ef4444'">{{ t.type === 'X' ? 'Rise (X)' : 'Fall (O)' }}</span></div>
+          <div>Level: &#36;{{ t.value.toFixed(1) }}</div>
+          <div>Column: #{{ t.colIdx + 1 }}</div>
         </div>
       </ng-template>`;
       case 'Wind Rose':
         return `\n      <ng-template #customTooltip let-t>
         <div style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: #ffffff; font-size: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
-          <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">\\{{ t.direction }} Sector</div>
-          <div>Bin: \\{{ t.binLabel }}</div>
-          <div>Value: \\{{ t.value.toFixed(1) }}%</div>
-          <div>Cumulative: \\{{ t.cumValue.toFixed(1) }}%</div>
+          <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">{{ t.direction }} Sector</div>
+          <div>Bin: {{ t.binLabel }}</div>
+          <div>Value: {{ t.value.toFixed(1) }}%</div>
+          <div>Cumulative: {{ t.cumValue.toFixed(1) }}%</div>
         </div>
       </ng-template>`;
       default:
         return `\n      <ng-template #customTooltip let-t>
         <div style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; color: #ffffff; font-size: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
-          <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">\\{{ t.cat || 'Details' }}</div>
+          <div style="font-weight: bold; margin-bottom: 4px; color: #38bdf8;">{{ t.cat || 'Details' }}</div>
           @for (row of t.rows; track $index) {
             <div style="display: flex; align-items: center; gap: 6px; margin: 2px 0;">
               <span [style.background]="row.color" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
-              <span>\\{{ row.name }}:</span>
-              <span style="font-weight: bold;">\\{{ row.value }}</span>
+              <span>{{ row.name }}:</span>
+              <span style="font-weight: bold;">{{ row.value }}</span>
             </div>
           }
         </div>
@@ -5624,6 +5676,22 @@ export class ChartExampleComponent {
 
   getMockDataString(tab: string): string {
     switch (tab) {
+      case 'Step Line Chart':
+        return JSON.stringify(this.stepLineSeries, null, 2);
+      case 'Calendar Heatmap':
+        return JSON.stringify(this.calendarHeatmapData, null, 2);
+      case 'Nested Donut':
+        return JSON.stringify(this.nestedDonutRings, null, 2);
+      case 'Pyramid Chart':
+        return JSON.stringify(this.pyramidItems, null, 2);
+      case 'Range Bar':
+        return JSON.stringify(this.rangeBarItems, null, 2);
+      case 'Timeline Chart':
+        return JSON.stringify(this.timelineEvents, null, 2);
+      case 'Org Chart':
+        return JSON.stringify(this.orgNodeRoot, null, 2);
+      case 'Multi-Needle Gauge':
+        return JSON.stringify(this.multiGaugeNeedles, null, 2);
       case 'Bar Chart':
         return JSON.stringify(this.barSeries, null, 2);
       case 'Line Chart':
@@ -5681,17 +5749,12 @@ export class ChartExampleComponent {
       case 'Marimekko Chart':
         return JSON.stringify(this.marimekkoData, null, 2);
       case 'Chord Diagram':
-        return '[]';
       case 'Dependency Wheel':
-        return '[]';
       case 'Adjacency Matrix':
-        return '[]';
       case 'Biplot / PCA Plot':
         return '[]';
       case 'Renko Chart':
-        return JSON.stringify(this.financialPrices, null, 2);
       case 'Kagi Chart':
-        return JSON.stringify(this.financialPrices, null, 2);
       case 'Point & Figure Chart':
         return JSON.stringify(this.financialPrices, null, 2);
       case 'Wind Rose':
@@ -5699,18 +5762,11 @@ export class ChartExampleComponent {
       case 'Area Range':
         return JSON.stringify(this.areaRangeData, null, 2);
       case 'Network Graph':
-        return JSON.stringify(this.networkNodes, null, 2);
+        return JSON.stringify({ nodes: this.networkNodes, links: this.networkLinks }, null, 2);
       case 'Treegraph':
         return JSON.stringify(this.treegraphData, null, 2);
       case 'Map Choropleth':
-        return JSON.stringify(
-          {
-            regions: this.choroplethData,
-            locations: this.choroplethLocations,
-          },
-          null,
-          2
-        );
+        return JSON.stringify({ regions: this.choroplethData, locations: this.choroplethLocations }, null, 2);
       case 'Flowmap':
         return JSON.stringify({ nodes: this.flowmapNodes, flows: this.flowmapLinks }, null, 2);
       case 'Venn Diagram':
@@ -5769,55 +5825,62 @@ export class ChartExampleComponent {
 
   editInStackBlitz() {
     const chartType = this.activeTab();
+    const chartClass = this.getComponentClass(chartType);
 
     // Base files
     const files: Record<string, string> = {
+      '.stackblitzrc': JSON.stringify({ installDependencies: true, startCommand: 'npm start' }, null, 2),
       'src/index.html': `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Angular Chart Demo</title>
+  <title>${chartType} — ngx-core-components Sandbox</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
-<body style="margin: 0; background-color: #f8fafc;">
+<body style="margin: 0; background-color: #f1f5f9;">
   <app-root></app-root>
 </body>
 </html>`,
       'src/main.ts': `import { bootstrapApplication } from '@angular/platform-browser';
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ${this.getComponentClass(chartType)} } from 'ngx-core-components';
+import { ${chartClass} } from 'ngx-core-components/charts';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ${this.getComponentClass(chartType)}],
+  imports: [CommonModule, ${chartClass}],
   template: \`
-    <div style="padding: 32px; font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto;">
+    <div style="padding: 28px; font-family: system-ui, sans-serif; max-width: 920px; margin: 0 auto;">
       <h2 style="color: #0f172a; margin-bottom: 4px; font-weight: 800;">${chartType} Sandbox</h2>
-      <p style="color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 24px;">
-        Bootstrap 5 inspired, zero-dependency SVG component compiled standalone.
+      <p style="color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 20px;">
+        Zero-dependency SVG chart compiled standalone from ngx-core-components/charts.
       </p>
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px -4px rgba(15,23,42,0.08);">
         ${this.getPlaygroundTemplate(chartType)}
       </div>
       ${this.getPlaygroundTooltipTemplate(chartType)}
+      @if (lastEvent) {
+        <p style="margin-top: 12px; font-size: 13px; color: #475569;">Last event emitted: <strong>{{ lastEvent }}</strong></p>
+      }
     </div>
   \`
 })
 export class App {
   chartType = '${chartType}';
-  data = ${this.getMockDataString(chartType)};
+  data: any = ${this.getMockDataString(chartType)};
   ${this.getExtraStateVariables(chartType)}
 }
 
 bootstrapApplication(App).catch(err => console.error(err));`,
-      'src/styles.css': `/* Global styles */`,
+      'src/theme.css': this.sandbox.themeCss,
+      'src/styles.css': `@import './theme.css';\n* { box-sizing: border-box; }\n`,
       'angular.json': JSON.stringify(
         {
           $schema: './node_modules/@angular/cli/lib/config/schema.json',
           version: 1,
+          cli: { analytics: false },
           newProjectRoot: 'projects',
           projects: {
             demo: {
@@ -5874,7 +5937,8 @@ bootstrapApplication(App).catch(err => console.error(err));`,
           version: '1.0.0',
           private: true,
           scripts: {
-            start: 'ng serve',
+            start: 'ng serve --host 0.0.0.0',
+            build: 'ng build',
           },
           dependencies: {
             '@angular/common': '^19.2.0',
@@ -5896,6 +5960,7 @@ bootstrapApplication(App).catch(err => console.error(err));`,
             typescript: '~5.7.2',
           },
           stackblitz: {
+            installDependencies: true,
             startCommand: 'npm start',
           },
         },
@@ -5907,13 +5972,17 @@ bootstrapApplication(App).catch(err => console.error(err));`,
           compileOnSave: false,
           compilerOptions: {
             target: 'ES2022',
-            module: 'ES2022',
+            module: 'preserve',
             moduleResolution: 'bundler',
             esModuleInterop: true,
+            importHelpers: true,
             experimentalDecorators: true,
+            strict: true,
             skipLibCheck: true,
-            allowSyntheticDefaultImports: true,
-            baseUrl: './',
+          },
+          angularCompilerOptions: {
+            strictTemplates: true,
+            strictInjectionParameters: true,
           },
         },
         null,
@@ -5927,7 +5996,6 @@ bootstrapApplication(App).catch(err => console.error(err));`,
             types: [],
           },
           files: ['src/main.ts'],
-          include: ['src/**/*.ts', 'src/**/*.d.ts'],
         },
         null,
         2

@@ -14,7 +14,12 @@ async function walkTs(dir) {
     if (entry.isDirectory()) {
       if (entry.name === 'node_modules' || entry.name === 'schematics') continue;
       results.push(...(await walkTs(full)));
-    } else if (entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.spec.ts') && !entry.name.endsWith('.stories.ts')) {
+    } else if (
+      entry.isFile() &&
+      entry.name.endsWith('.ts') &&
+      !entry.name.endsWith('.spec.ts') &&
+      !entry.name.endsWith('.stories.ts')
+    ) {
       results.push(full);
     }
   }
@@ -32,7 +37,9 @@ function extractTagsFromSource(source, filePath) {
   if (!rawSelector) return entries;
 
   const inputs = new Set();
-  for (const m of source.matchAll(/^\s*(?:readonly\s+)?([a-zA-Z0-9_]+)\s*=\s*(?:input|model)(?:\.required)?(?:<[^>]*>)?\s*\(/gm)) {
+  for (const m of source.matchAll(
+    /^\s*(?:readonly\s+)?([a-zA-Z0-9_]+)\s*=\s*(?:input|model)(?:\.required)?(?:<[^>]*>)?\s*\(/gm
+  )) {
     inputs.add(m[1]);
   }
   for (const m of source.matchAll(/@Input\([^)]*\)\s*(?:set\s+)?([a-zA-Z0-9_]+)/g)) {
@@ -146,6 +153,21 @@ try {
 await writeFile(join(distRoot, 'vscode-html-custom-data.json'), `${JSON.stringify(vscodeCustomData, null, 2)}\n`);
 await writeFile(join(distRoot, 'web-types.json'), `${JSON.stringify(webTypes, null, 2)}\n`);
 await writeFile(join(distRoot, 'llms.txt'), llmsLines.join('\n'));
+
+const distPkgPath = join(distRoot, 'package.json');
+try {
+  const distPkg = JSON.parse(await readFile(distPkgPath, 'utf8'));
+  distPkg.exports = {
+    ...(distPkg.exports ?? {}),
+    './themes/theme.css': { style: './themes/theme.css', default: './themes/theme.css' },
+    './themes/tailwind-v4.css': { style: './themes/tailwind-v4.css', default: './themes/tailwind-v4.css' },
+    './themes/design-tokens.json': { default: './themes/design-tokens.json' },
+    './themes/*': { default: './themes/*' },
+  };
+  await writeFile(distPkgPath, `${JSON.stringify(distPkg, null, 2)}\n`);
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error;
+}
 
 console.log(
   `Generated DevEx artifacts for ${elements.length} selectors in ${relative(workspaceRoot, distRoot).replaceAll('\\', '/')}.`
