@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DEFAULT_AGENTIC_SDLC_COLUMNS } from './models';
+import { DEFAULT_AGENTIC_SDLC_COLUMNS, type KanbanColumn } from './models';
 import { KanbanComponent } from './kanban.component';
 
 describe('KanbanComponent', () => {
@@ -344,5 +344,253 @@ describe('KanbanComponent', () => {
     component.viewMode.set('analytics');
     fixture.detectChanges();
     expect(el.querySelector('ngx-kanban-list-view .analytics-grid')).not.toBeNull();
+  });
+
+  it('enforces backend workflow rules, permissions, and displays custom fields on cards', () => {
+    const fixture = TestBed.createComponent(KanbanComponent);
+    const component = fixture.componentInstance;
+    const rejectedEvents: { reason: string; message?: string }[] = [];
+    component.cardMoveRejected.subscribe(e => rejectedEvents.push(e));
+
+    const cols: KanbanColumn[] = [
+      { id: 'todo', title: 'To Do', allowedToColumnIds: ['review'] },
+      { id: 'review', title: 'Review', stageKind: 'approval', approverRole: 'Lead', requiredFields: ['assignee'] },
+      { id: 'done', title: 'Done', stageKind: 'done' },
+    ];
+    fixture.componentRef.setInput('columns', cols);
+    fixture.componentRef.setInput('cards', [
+      {
+        id: 'k1',
+        title: 'Blocked item',
+        columnId: 'todo',
+        blocked: true,
+        blockedReason: 'Waiting on API',
+        customFields: { env: 'Staging' },
+      },
+      {
+        id: 'k2',
+        title: 'Unapproved item',
+        columnId: 'review',
+        assignee: { name: 'Dev', initials: 'DV' },
+        approvalGate: { role: 'Lead', status: 'pending' },
+      },
+    ]);
+    fixture.componentRef.setInput('config', {
+      workItemTypes: [{ id: 'incident', label: 'Incident', icon: '🚨' }],
+      customFields: [{ key: 'env', label: 'Env', type: 'text', showOnCard: true }],
+      rules: {
+        enforceTransitions: true,
+        preventBlockedAdvance: true,
+        requireApprovalBeforeAdvance: true,
+      },
+    });
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Env: Staging');
+    expect(component.getItemTypeIcon('incident')).toBe('🚨');
+
+    // Blocked item cannot advance
+    component.changeCardStage(component.cardsState()[0], 'review');
+    expect(rejectedEvents.at(-1)?.reason).toBe('blocked');
+
+    // Unapproved item cannot advance past approval gate
+    component.changeCardStage(component.cardsState()[1], 'done');
+    expect(rejectedEvents.at(-1)?.reason).toBe('approval-required');
+
+    // Disallowed transition matrix
+    component.cardsState.update(list => list.map(c => (c.id === 'k1' ? { ...c, blocked: false } : c)));
+    component.changeCardStage(component.cardsState()[0], 'done');
+    expect(rejectedEvents.at(-1)?.reason).toBe('workflow-rule');
+
+    // Required field validation
+    component.changeCardStage(component.cardsState()[0], 'review');
+    expect(rejectedEvents.at(-1)?.reason).toBe('validation');
+
+    // Permission restriction
+    fixture.componentRef.setInput('config', { permissions: { canDragCards: false } });
+    fixture.detectChanges();
+    component.changeCardStage(component.cardsState()[0], 'review');
+    expect(rejectedEvents.at(-1)?.reason).toBe('permission');
+  });
+
+  it('supports syncing indicators, error banner, bulk actions, and board export events', () => {
+    const fixture = TestBed.createComponent(KanbanComponent);
+    const component = fixture.componentInstance;
+    const bulkSpy = jasmine.createSpy('bulkAction');
+    const exportSpy = jasmine.createSpy('boardExport');
+    component.bulkAction.subscribe(bulkSpy);
+    component.boardExport.subscribe(exportSpy);
+
+    fixture.componentRef.setInput('columns', [
+      { id: 'todo', title: 'To Do' },
+      { id: 'done', title: 'Done' },
+    ]);
+    fixture.componentRef.setInput('cards', [
+      { id: 'b1', title: 'Card 1', columnId: 'todo', priority: 'low' },
+      { id: 'b2', title: 'Card 2', columnId: 'todo', priority: 'low' },
+    ]);
+    fixture.componentRef.setInput('syncingCardIds', ['b1']);
+    fixture.componentRef.setInput('errorMessage', 'HTTP 409 Conflict');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Syncing with server');
+    expect(el.textContent).toContain('HTTP 409 Conflict');
+
+    component.toggleSelectAllVisible();
+    expect(component.selectedBulkIds().length).toBe(2);
+    component.executeBulkMove('done');
+    expect(bulkSpy).toHaveBeenCalledWith({ action: 'move', cardIds: ['b1', 'b2'], value: 'done' });
+    expect(component.cardsState().every(c => c.columnId === 'done')).toBeTrue();
+
+    component.toggleSelectAllVisible();
+    component.executeBulkPriority('high');
+    expect(component.cardsState().every(c => c.priority === 'high')).toBeTrue();
+
+    component.exportBoard('json');
+    expect(exportSpy).toHaveBeenCalledWith(jasmine.objectContaining({ format: 'json' }));
+  });
+
+  it('displays Agent Fleet bar metrics, filters by status, and handles pause/cancel/rollback actions', () => {
+    const fixture = TestBed.createComponent(KanbanComponent);
+    const component = fixture.componentInstance;
+    const actions: string[] = [];
+    component.agentAction.subscribe(e => actions.push(e.action));
+
+    fixture.componentRef.setInput('columns', [
+      { id: 'plan', title: 'Plan', stageKind: 'human' },
+      { id: 'code', title: 'Code Agent', stageKind: 'agent', agentName: 'Coder', maxIterations: 3 },
+      { id: 'gate', title: 'Review', stageKind: 'approval', approverRole: 'Lead' },
+    ]);
+    fixture.componentRef.setInput('cards', [
+      {
+        id: 'ag1',
+        title: 'Run task',
+        columnId: 'code',
+        agentRun: {
+          agentName: 'Coder',
+          status: 'running',
+          iteration: 2,
+          maxIterations: 3,
+          tokensUsed: 12000,
+          costUsd: 0.05,
+        },
+      },
+      {
+        id: 'ag2',
+        title: 'Fail task',
+        columnId: 'code',
+        agentRun: {
+          agentName: 'Coder',
+          status: 'failed',
+          errorMessage: 'Tests failed',
+          tokensUsed: 4000,
+          costUsd: 0.02,
+        },
+      },
+      {
+        id: 'ag3',
+        title: 'Gate task',
+        columnId: 'gate',
+        approvalGate: { role: 'Lead', status: 'pending' },
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(component.showAgentFleetBar()).toBeTrue();
+    expect(component.fleetMetrics().running).toBe(1);
+    expect(component.fleetMetrics().failed).toBe(1);
+    expect(component.fleetMetrics().awaitingApproval).toBe(1);
+    expect(component.fleetMetrics().tokens).toBe(16000);
+    expect(component.fleetMetrics().costUsd).toBeCloseTo(0.07, 4);
+
+    // Fleet filter pill narrows visible cards
+    component.toggleAgentFilter('failed');
+    expect(component.filteredAllCards().map(c => c.id)).toEqual(['ag2']);
+    component.toggleAgentFilter('failed');
+
+    // Pause / cancel / rollback lifecycle
+    component.runStageAgent(component.cardsState()[0], 'pause');
+    expect(component.cardsState().find(c => c.id === 'ag1')?.agentRun?.status).toBe('paused');
+
+    component.runStageAgent(component.cardsState()[0], 'cancel');
+    expect(component.cardsState().find(c => c.id === 'ag1')?.agentRun?.status).toBe('cancelled');
+
+    component.runStageAgent(component.cardsState()[1], 'rollback');
+    expect(component.cardsState().find(c => c.id === 'ag2')?.columnId).toBe('plan');
+
+    // Kill-switch blocks new runs
+    component.toggleAutomationPaused();
+    expect(component.automationPaused()).toBeTrue();
+    actions.length = 0;
+    component.runStageAgent(component.cardsState()[0], 'resume');
+    expect(actions.length).toBe(0);
+    expect(component.activeBannerMessage()).toContain('paused');
+  });
+
+  it('appends logs and run history on optimistic agent transitions and warns past maxIterations', () => {
+    const fixture = TestBed.createComponent(KanbanComponent);
+    const component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('columns', [
+      { id: 'coding', title: 'Coding Agent', stageKind: 'agent', agentName: 'Coder', nextColumnId: 'qa' },
+      {
+        id: 'qa',
+        title: 'QA Agent',
+        stageKind: 'agent',
+        agentName: 'QA Bot',
+        rejectColumnId: 'coding',
+        maxIterations: 2,
+      },
+    ]);
+    fixture.componentRef.setInput('cards', [
+      {
+        id: 'it1',
+        title: 'Loop test',
+        columnId: 'qa',
+        agentRun: { agentName: 'QA Bot', status: 'idle', iteration: 2, maxIterations: 2 },
+      },
+    ]);
+    fixture.detectChanges();
+
+    component.runStageAgent(component.cardsState()[0], 'fail-bug');
+    const updated = component.cardsState()[0];
+    expect(updated.columnId).toBe('coding');
+    expect(updated.agentRun?.iteration).toBe(3);
+    expect(updated.agentRun?.logs?.length).toBe(1);
+    expect(updated.agentRun?.runHistory?.length).toBe(1);
+    expect(component.activeBannerMessage()).toContain('max iterations');
+  });
+
+  it('renders Agentic SDLC telemetry in Analytics view mode', () => {
+    const fixture = TestBed.createComponent(KanbanComponent);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('columns', [
+      { id: 'code', title: 'Code', stageKind: 'agent', agentName: 'Coder' },
+      { id: 'done', title: 'Done', stageKind: 'done' },
+    ]);
+    fixture.componentRef.setInput('cards', [
+      {
+        id: 'm1',
+        title: 'Metric card',
+        columnId: 'code',
+        agentRun: {
+          agentName: 'Coder',
+          status: 'passed',
+          tokensUsed: 5000,
+          costUsd: 0.025,
+          confidencePct: 90,
+          iteration: 2,
+          report: { total: 4, passed: 3, failed: 1, generatedAt: new Date() },
+        },
+      },
+    ]);
+    component.viewMode.set('analytics');
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent || '';
+    expect(text).toContain('Agentic SDLC Telemetry');
+    expect(text).toContain('75%');
+    expect(text).toContain('5.0k');
   });
 });

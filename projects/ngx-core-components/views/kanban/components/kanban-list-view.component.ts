@@ -1,7 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
+import {
+  DEFAULT_WORK_ITEM_TYPES,
+  type KanbanAgentActionType,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanWorkItemType,
+  type KanbanWorkItemTypeConfig,
+} from '../models';
 
 @Component({
   selector: 'ngx-kanban-list-view',
@@ -15,6 +22,16 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
           <table class="backlog-table">
             <thead>
               <tr>
+                @if (allowBulkActions()) {
+                  <th class="check-col">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all visible cards"
+                      [checked]="allVisibleSelected()"
+                      (change)="toggleSelectAll.emit()"
+                    />
+                  </th>
+                }
                 <th>Key</th>
                 <th>Work Item</th>
                 <th>Epic</th>
@@ -23,17 +40,33 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
                 <th>Assignee</th>
                 <th>Subtasks</th>
                 <th>Pts</th>
-                <th>Pipeline / QA</th>
+                <th>Agent Telemetry</th>
+                <th>Actions / QA</th>
               </tr>
             </thead>
             <tbody>
               @if (cards().length === 0) {
                 <tr>
-                  <td colspan="9" class="empty-row">No matching work items found.</td>
+                  <td [attr.colspan]="allowBulkActions() ? 11 : 10" class="empty-row">No matching work items found.</td>
                 </tr>
               }
               @for (card of cards(); track card.id) {
-                <tr class="backlog-row" [class.is-blocked]="card.blocked" (click)="cardSelect.emit(card)">
+                <tr
+                  class="backlog-row"
+                  [class.is-blocked]="card.blocked"
+                  [class.is-selected]="isSelected(card.id)"
+                  (click)="cardSelect.emit(card)"
+                >
+                  @if (allowBulkActions()) {
+                    <td class="check-col" (click)="$event.stopPropagation()">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'Select ' + card.title"
+                        [checked]="isSelected(card.id)"
+                        (change)="selectionToggle.emit(card.id)"
+                      />
+                    </td>
+                  }
                   <td class="key-cell">
                     <span>{{ getTypeIcon(card.itemType) }}</span>
                     <code>{{ card.key || card.id.slice(0, 8) }}</code>
@@ -42,10 +75,10 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
                     <div class="title-main">
                       <span>{{ card.title }}</span>
                       @if (card.blocked) {
-                        <span class="mini-flag blocked">Blocked</span>
+                        <span class="mini-flag blocked" [title]="card.blockedReason || 'Blocked'">Blocked</span>
                       }
                       @if (card.flagged) {
-                        <span class="mini-flag">🚩</span>
+                        <span class="mini-flag" title="Flagged">🚩</span>
                       }
                     </div>
                   </td>
@@ -62,6 +95,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
                     <select
                       class="stage-select"
                       aria-label="Change stage"
+                      [disabled]="!canDragCards()"
                       [ngModel]="card.columnId"
                       (ngModelChange)="stageChange.emit({ card, columnId: $event })"
                     >
@@ -95,22 +129,93 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
                   <td>
                     <span class="pts-pill">{{ card.storyPoints ?? '—' }}</span>
                   </td>
+                  <td>
+                    @if (card.agentRun; as run) {
+                      <div class="tele-inline">
+                        <span class="agent-st-pill" [class]="'as-' + (isRunning(card.id) ? 'running' : run.status)">
+                          {{ isRunning(card.id) ? 'running' : run.status }}
+                        </span>
+                        @if (run.iteration) {
+                          <span class="tele-meta">#{{ run.iteration }}</span>
+                        }
+                        @if (run.tokensUsed !== undefined) {
+                          <span class="tele-meta mono">{{ formatTokens(run.tokensUsed) }}</span>
+                        }
+                        @if (run.costUsd !== undefined) {
+                          <span class="tele-meta mono">\${{ run.costUsd.toFixed(2) }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
                   <td (click)="$event.stopPropagation()">
                     <div class="pipeline-cell">
                       @if (card.agentRun?.report; as rep) {
                         <span class="qa-pill" [class.fail]="rep.failed > 0"> 🧪 {{ rep.passed }}/{{ rep.total }} </span>
                       }
                       @if (getStageKind(card.columnId) === 'agent') {
-                        <button type="button" class="tbl-btn run" (click)="agentTrigger.emit({ card, action: 'run' })">
-                          ▶ Run
-                        </button>
+                        @if (isRunning(card.id) || card.agentRun?.status === 'running') {
+                          <button
+                            type="button"
+                            class="tbl-btn pause"
+                            [disabled]="!canRunAgents()"
+                            (click)="agentTrigger.emit({ card, action: 'pause' })"
+                          >
+                            ⏸ Pause
+                          </button>
+                          <button
+                            type="button"
+                            class="tbl-btn danger"
+                            [disabled]="!canRunAgents()"
+                            (click)="agentTrigger.emit({ card, action: 'cancel' })"
+                          >
+                            ■
+                          </button>
+                        } @else if (card.agentRun?.status === 'failed' || card.agentRun?.status === 'cancelled') {
+                          <button
+                            type="button"
+                            class="tbl-btn run"
+                            [disabled]="!canRunAgents()"
+                            (click)="agentTrigger.emit({ card, action: 'retry' })"
+                          >
+                            ↻ Retry
+                          </button>
+                        } @else if (card.agentRun?.status === 'paused') {
+                          <button
+                            type="button"
+                            class="tbl-btn run"
+                            [disabled]="!canRunAgents()"
+                            (click)="agentTrigger.emit({ card, action: 'resume' })"
+                          >
+                            ▶ Resume
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="tbl-btn run"
+                            [disabled]="!canRunAgents()"
+                            (click)="agentTrigger.emit({ card, action: 'run' })"
+                          >
+                            ▶ Run
+                          </button>
+                        }
                       } @else if (getStageKind(card.columnId) === 'approval') {
                         <button
                           type="button"
                           class="tbl-btn approve"
+                          [disabled]="!canApprove()"
                           (click)="approvalTrigger.emit({ card, decision: 'approved' })"
                         >
                           ✓ Approve
+                        </button>
+                        <button
+                          type="button"
+                          class="tbl-btn danger"
+                          [disabled]="!canApprove()"
+                          (click)="approvalTrigger.emit({ card, decision: 'rejected' })"
+                        >
+                          ✕
                         </button>
                       } @else if (card.agentRun?.prStatus) {
                         <span class="pr-pill">{{ card.agentRun?.prStatus | uppercase }}</span>
@@ -123,7 +228,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
           </table>
         </div>
       } @else {
-        <!-- Analytics & SDLC Funnel Dashboard -->
+        <!-- Analytics & Agentic SDLC Telemetry Dashboard -->
         <div class="analytics-grid">
           <div class="analytics-card">
             <h4>Stage Distribution &amp; WIP Health</h4>
@@ -134,11 +239,16 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
                     <span class="dot" [style.background-color]="stat.color"></span>
                     <span>{{ stat.title }}</span>
                     @if (stat.wipLimit) {
-                      <small>(WIP {{ stat.count }}/{{ stat.wipLimit }})</small>
+                      <small [class.wip-warn]="stat.wipFull">({{ stat.count }}/{{ stat.wipLimit }})</small>
                     }
                   </div>
                   <div class="bar-track">
-                    <div class="bar-fill" [style.width.%]="stat.pct" [style.background-color]="stat.color"></div>
+                    <div
+                      class="bar-fill"
+                      [class.wip-full]="stat.wipFull"
+                      [style.width.%]="stat.pct"
+                      [style.background-color]="stat.color"
+                    ></div>
                   </div>
                   <strong class="bar-count">{{ stat.count }}</strong>
                 </div>
@@ -169,12 +279,52 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
 
             <div class="type-chips">
               @for (t of typeBreakdown(); track t.label) {
-                <span class="type-stat-chip"
-                  >{{ t.icon }} {{ t.label }}: <strong>{{ t.count }}</strong></span
-                >
+                <span class="type-stat-chip">
+                  {{ t.icon }} {{ t.label }}: <strong>{{ t.count }}</strong>
+                </span>
               }
             </div>
           </div>
+
+          @if (hasAgentMetrics()) {
+            <div class="analytics-card full-span">
+              <h4>🤖 Agentic SDLC Telemetry &amp; Quality</h4>
+              <div class="kpi-tiles kpi-4">
+                <div class="kpi-tile purple">
+                  <span class="kpi-num">{{ agentMetrics().running }}</span>
+                  <span class="kpi-lbl">Active Agent Runs</span>
+                </div>
+                <div class="kpi-tile amber">
+                  <span class="kpi-num">{{ agentMetrics().awaitingApproval }}</span>
+                  <span class="kpi-lbl">Awaiting Approval</span>
+                </div>
+                <div class="kpi-tile red">
+                  <span class="kpi-num">{{ agentMetrics().failed }}</span>
+                  <span class="kpi-lbl">Failed / Needs Fix</span>
+                </div>
+                <div class="kpi-tile green">
+                  <span class="kpi-num">{{ agentMetrics().qaPassRate }}%</span>
+                  <span class="kpi-lbl">QA Test Pass Rate</span>
+                </div>
+                <div class="kpi-tile">
+                  <span class="kpi-num">{{ formatTokens(agentMetrics().totalTokens) }}</span>
+                  <span class="kpi-lbl">Total Tokens</span>
+                </div>
+                <div class="kpi-tile">
+                  <span class="kpi-num">\${{ agentMetrics().totalCost.toFixed(3) }}</span>
+                  <span class="kpi-lbl">Estimated Cost</span>
+                </div>
+                <div class="kpi-tile">
+                  <span class="kpi-num">{{ agentMetrics().totalIterations }}</span>
+                  <span class="kpi-lbl">Total Iterations</span>
+                </div>
+                <div class="kpi-tile green">
+                  <span class="kpi-num">{{ agentMetrics().avgConfidence }}%</span>
+                  <span class="kpi-lbl">Avg Confidence</span>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       }
     </div>
@@ -204,8 +354,8 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       }
       .backlog-table th {
         text-align: left;
-        padding: 10px 12px;
-        font-size: 10.5px;
+        padding: 10px 11px;
+        font-size: 10px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.4px;
@@ -233,7 +383,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         background: rgba(239, 68, 68, 0.04);
       }
       .backlog-table td {
-        padding: 9px 12px;
+        padding: 8px 11px;
         vertical-align: middle;
       }
       .key-cell {
@@ -242,7 +392,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         font-weight: 700;
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
       }
       .title-main {
         display: flex;
@@ -277,6 +427,10 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         padding: 3px 6px;
         font-size: 11.5px;
       }
+      .stage-select:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
       .kanban-alt-view.dark .stage-select {
         background: #1e293b;
         border-color: #334155;
@@ -284,24 +438,55 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       .prio-pill,
       .qa-pill,
       .pr-pill,
-      .sub-badge {
-        font-size: 10.5px;
+      .sub-badge,
+      .agent-st-pill {
+        font-size: 10px;
         font-weight: 700;
         padding: 2px 7px;
         border-radius: 999px;
         text-transform: uppercase;
+        white-space: nowrap;
       }
-      .p-high {
+      .p-high,
+      .as-failed,
+      .as-cancelled {
         background: rgba(239, 68, 68, 0.14);
         color: #dc2626;
       }
-      .p-medium {
+      .p-medium,
+      .as-paused,
+      .as-awaiting-approval {
         background: rgba(245, 158, 11, 0.16);
         color: #b45309;
       }
-      .p-low {
+      .p-low,
+      .as-passed {
         background: rgba(16, 185, 129, 0.14);
         color: #059669;
+      }
+      .as-running,
+      .as-queued {
+        background: rgba(99, 102, 241, 0.18);
+        color: #4f46e5;
+      }
+      .as-idle {
+        background: rgba(100, 116, 139, 0.14);
+        color: #64748b;
+      }
+      .tele-inline {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+        white-space: nowrap;
+      }
+      .tele-meta {
+        font-size: 10.5px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .tele-meta.mono {
+        font-family: 'SF Mono', Consolas, monospace;
       }
       .assignee-inline {
         display: flex;
@@ -324,7 +509,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       .pipeline-cell {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         white-space: nowrap;
       }
       .tbl-btn {
@@ -343,6 +528,18 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         background: #10b981;
         color: #fff;
       }
+      .tbl-btn.pause {
+        background: rgba(245, 158, 11, 0.2);
+        color: #b45309;
+      }
+      .tbl-btn.danger {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+      }
+      .tbl-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
       .qa-pill {
         background: rgba(16, 185, 129, 0.14);
         color: #059669;
@@ -354,6 +551,27 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       .pr-pill {
         background: rgba(99, 102, 241, 0.12);
         color: #4f46e5;
+      }
+      .kanban-alt-view.dark .pr-pill,
+      .kanban-alt-view.dark .as-running {
+        color: #a5b4fc;
+      }
+      .kanban-alt-view.dark .p-high,
+      .kanban-alt-view.dark .as-failed,
+      .kanban-alt-view.dark .qa-pill.fail,
+      .kanban-alt-view.dark .tbl-btn.danger {
+        color: #fca5a5;
+      }
+      .kanban-alt-view.dark .p-medium,
+      .kanban-alt-view.dark .as-paused,
+      .kanban-alt-view.dark .as-awaiting-approval,
+      .kanban-alt-view.dark .tbl-btn.pause {
+        color: #fcd34d;
+      }
+      .kanban-alt-view.dark .p-low,
+      .kanban-alt-view.dark .as-passed,
+      .kanban-alt-view.dark .qa-pill {
+        color: #6ee7b7;
       }
       .empty-row {
         text-align: center;
@@ -377,6 +595,9 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         flex-direction: column;
         gap: 14px;
       }
+      .analytics-card.full-span {
+        grid-column: 1 / -1;
+      }
       .analytics-card h4 {
         margin: 0;
         font-size: 14px;
@@ -389,7 +610,7 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       }
       .bar-row {
         display: grid;
-        grid-template-columns: 150px 1fr 28px;
+        grid-template-columns: 160px 1fr 28px;
         align-items: center;
         gap: 10px;
         font-size: 12px;
@@ -409,6 +630,10 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         border-radius: 50%;
         flex-shrink: 0;
       }
+      .wip-warn {
+        color: #dc2626;
+        font-weight: 700;
+      }
       .bar-track {
         height: 8px;
         border-radius: 999px;
@@ -420,10 +645,16 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
         border-radius: 999px;
         min-width: 4%;
       }
+      .bar-fill.wip-full {
+        background: #ef4444 !important;
+      }
       .kpi-tiles {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
+      }
+      .kpi-tiles.kpi-4 {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       }
       .kpi-tile {
         padding: 10px 12px;
@@ -450,10 +681,20 @@ import type { KanbanCard, KanbanColumn, KanbanWorkItemType } from '../models';
       .kpi-tile.red .kpi-num {
         color: #ef4444;
       }
+      .kpi-tile.amber .kpi-num {
+        color: #f59e0b;
+      }
       .type-chips {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
+      }
+      .check-col {
+        width: 34px;
+        text-align: center;
+      }
+      .backlog-row.is-selected {
+        background: rgba(79, 70, 229, 0.08);
       }
       .type-stat-chip {
         font-size: 11.5px;
@@ -469,11 +710,41 @@ export class KanbanListViewComponent {
   cards = input<KanbanCard[]>([]);
   columns = input<KanbanColumn[]>([]);
   dark = input(false);
+  allowBulkActions = input(false);
+  selectedCardIds = input<string[]>([]);
+  runningCardIds = input<string[]>([]);
+  workItemTypes = input<KanbanWorkItemTypeConfig[]>(DEFAULT_WORK_ITEM_TYPES);
+  canDragCards = input(true);
+  canRunAgents = input(true);
+  canApprove = input(true);
 
   cardSelect = output<KanbanCard>();
   stageChange = output<{ card: KanbanCard; columnId: string }>();
-  agentTrigger = output<{ card: KanbanCard; action: 'run' | 'fail-bug' }>();
+  agentTrigger = output<{ card: KanbanCard; action: KanbanAgentActionType }>();
   approvalTrigger = output<{ card: KanbanCard; decision: 'approved' | 'rejected' }>();
+  selectionToggle = output<string>();
+  toggleSelectAll = output<void>();
+
+  allVisibleSelected = computed(() => {
+    const visible = this.cards();
+    if (visible.length === 0) return false;
+    const selected = new Set(this.selectedCardIds());
+    return visible.every(c => selected.has(c.id));
+  });
+
+  hasAgentMetrics = computed(
+    () =>
+      this.columns().some(c => c.stageKind === 'agent' || c.stageKind === 'approval') ||
+      this.cards().some(c => !!c.agentRun)
+  );
+
+  isSelected(cardId: string): boolean {
+    return this.selectedCardIds().includes(cardId);
+  }
+
+  isRunning(cardId: string): boolean {
+    return this.runningCardIds().includes(cardId);
+  }
 
   stageBreakdown = computed(() => {
     const all = this.cards();
@@ -485,6 +756,7 @@ export class KanbanListViewComponent {
         title: col.title,
         color: col.color || '#6366f1',
         wipLimit: col.wipLimit,
+        wipFull: !!col.wipLimit && count >= col.wipLimit,
         count,
         pct: Math.round((count / maxCount) * 100),
       };
@@ -518,18 +790,61 @@ export class KanbanListViewComponent {
     return { totalPoints, donePoints, subtasksTotal, subtasksDone, blockedCount };
   });
 
+  agentMetrics = computed(() => {
+    const approvalCols = new Set(
+      this.columns()
+        .filter(c => c.stageKind === 'approval')
+        .map(c => c.id)
+    );
+    const runningIds = new Set(this.runningCardIds());
+    let running = 0;
+    let awaitingApproval = 0;
+    let failed = 0;
+    let totalTokens = 0;
+    let totalCost = 0;
+    let totalIterations = 0;
+    let qaPassed = 0;
+    let qaTotal = 0;
+    let confSum = 0;
+    let confCount = 0;
+
+    for (const c of this.cards()) {
+      const run = c.agentRun;
+      if (runningIds.has(c.id) || run?.status === 'running') running++;
+      if (approvalCols.has(c.columnId) && c.approvalGate?.status !== 'approved') awaitingApproval++;
+      if (run?.status === 'failed') failed++;
+      totalTokens += run?.tokensUsed ?? 0;
+      totalCost += run?.costUsd ?? 0;
+      totalIterations += run?.iteration ?? 0;
+      if (run?.report) {
+        qaPassed += run.report.passed;
+        qaTotal += run.report.total;
+      }
+      if (run?.confidencePct != null) {
+        confSum += run.confidencePct;
+        confCount++;
+      }
+    }
+
+    return {
+      running,
+      awaitingApproval,
+      failed,
+      totalTokens,
+      totalCost,
+      totalIterations,
+      qaPassRate: qaTotal > 0 ? Math.round((qaPassed / qaTotal) * 100) : 100,
+      avgConfidence: confCount > 0 ? Math.round(confSum / confCount) : 0,
+    };
+  });
+
   typeBreakdown = computed(() => {
     const all = this.cards();
-    const defs: { type: KanbanWorkItemType; label: string; icon: string }[] = [
-      { type: 'story', label: 'Stories', icon: '📖' },
-      { type: 'bug', label: 'Bugs', icon: '🐞' },
-      { type: 'task', label: 'Tasks', icon: '✓' },
-      { type: 'epic', label: 'Epics', icon: '⚡' },
-      { type: 'agent-task', label: 'Agent Tasks', icon: '🤖' },
-    ];
-    return defs.map(d => ({
-      ...d,
-      count: all.filter(c => (c.itemType || 'story') === d.type).length,
+    return this.workItemTypes().map(d => ({
+      type: d.id,
+      label: d.label,
+      icon: d.icon,
+      count: all.filter(c => (c.itemType || 'story') === d.id).length,
     }));
   });
 
@@ -542,17 +857,11 @@ export class KanbanListViewComponent {
   }
 
   getTypeIcon(itemType?: KanbanWorkItemType): string {
-    switch (itemType) {
-      case 'bug':
-        return '🐞';
-      case 'task':
-        return '✓';
-      case 'epic':
-        return '⚡';
-      case 'agent-task':
-        return '🤖';
-      default:
-        return '📖';
-    }
+    const match = this.workItemTypes().find(t => t.id === (itemType || 'story'));
+    return match?.icon ?? '📖';
+  }
+
+  formatTokens(tokens: number): string {
+    return tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}k` : `${tokens}`;
   }
 }

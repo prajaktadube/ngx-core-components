@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ContentChild,
+  DestroyRef,
   ElementRef,
   QueryList,
   TemplateRef,
@@ -17,6 +18,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import {
+  DEFAULT_WORK_ITEM_TYPES,
+  KanbanAgentActionType,
+  KanbanBoardConfig,
+  KanbanBoardExportEvent,
+  KanbanBulkActionEvent,
   KanbanCard,
   KanbanCardMoveEvent,
   KanbanColumn,
@@ -27,6 +33,7 @@ import {
   KanbanTestReport,
   KanbanWorkItemType,
 } from './models';
+import { KanbanCardComponent } from './components/kanban-card.component';
 import { KanbanCardDrawerComponent } from './components/kanban-card-drawer.component';
 import { KanbanListViewComponent } from './components/kanban-list-view.component';
 
@@ -43,7 +50,7 @@ interface SwimlaneSection {
 @Component({
   selector: 'ngx-kanban',
   standalone: true,
-  imports: [CommonModule, KanbanCardDrawerComponent, KanbanListViewComponent],
+  imports: [CommonModule, KanbanCardComponent, KanbanCardDrawerComponent, KanbanListViewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -51,10 +58,10 @@ interface SwimlaneSection {
       [class.dark]="theme() === 'dark'"
       [class.has-swimlanes]="swimlaneSections().length > 1"
     >
-      @if (showToolbar()) {
+      @if (effectiveShowToolbar()) {
         <div class="kanban-toolbar">
           <div class="toolbar-left">
-            @if (showSearch()) {
+            @if (effectiveShowSearch()) {
               <div class="toolbar-search">
                 <span class="search-glyph" aria-hidden="true">⌕</span>
                 <input
@@ -78,7 +85,7 @@ interface SwimlaneSection {
               </div>
             }
 
-            @if (showFilters()) {
+            @if (effectiveShowFilters()) {
               <div class="priority-filter-group" role="group" aria-label="Filter by priority">
                 @for (p of priorityOptions; track p) {
                   <button
@@ -127,11 +134,9 @@ interface SwimlaneSection {
                 (change)="itemTypeFilter.set($any($event.target).value)"
               >
                 <option value="all">All Types</option>
-                <option value="story">📖 Story</option>
-                <option value="bug">🐞 Bug</option>
-                <option value="task">✓ Task</option>
-                <option value="epic">⚡ Epic</option>
-                <option value="agent-task">🤖 Agent</option>
+                @for (t of resolvedWorkItemTypes(); track t.id) {
+                  <option [value]="t.id">{{ t.icon }} {{ t.label }}</option>
+                }
               </select>
 
               <button
@@ -185,22 +190,26 @@ interface SwimlaneSection {
               >
                 Board
               </button>
-              <button
-                type="button"
-                class="filter-pill"
-                [class.active]="viewMode() === 'list'"
-                (click)="viewMode.set('list')"
-              >
-                List
-              </button>
-              <button
-                type="button"
-                class="filter-pill"
-                [class.active]="viewMode() === 'analytics'"
-                (click)="viewMode.set('analytics')"
-              >
-                Analytics
-              </button>
+              @if (resolvedFeatures().showListView) {
+                <button
+                  type="button"
+                  class="filter-pill"
+                  [class.active]="viewMode() === 'list'"
+                  (click)="viewMode.set('list')"
+                >
+                  List
+                </button>
+              }
+              @if (resolvedFeatures().showAnalytics) {
+                <button
+                  type="button"
+                  class="filter-pill"
+                  [class.active]="viewMode() === 'analytics'"
+                  (click)="viewMode.set('analytics')"
+                >
+                  Analytics
+                </button>
+              }
             </div>
 
             <span class="toolbar-stats" title="Visible cards and completed story points">
@@ -217,13 +226,23 @@ interface SwimlaneSection {
               <button type="button" class="toolbar-btn" (click)="setAllSwimlanesCollapsed(false)">Expand Lanes</button>
               <button type="button" class="toolbar-btn" (click)="setAllSwimlanesCollapsed(true)">Collapse Lanes</button>
             }
-            <button
-              type="button"
-              class="toolbar-btn primary-create"
-              (click)="showQuickCreateBar.set(!showQuickCreateBar())"
-            >
-              + New Item
-            </button>
+            @if (resolvedFeatures().allowExport) {
+              <button type="button" class="toolbar-btn" (click)="exportBoard('json')" title="Export board JSON">
+                ↓ JSON
+              </button>
+              <button type="button" class="toolbar-btn" (click)="exportBoard('csv')" title="Export cards CSV">
+                ↓ CSV
+              </button>
+            }
+            @if (resolvedFeatures().showQuickCreate && resolvedPermissions().canCreateCard) {
+              <button
+                type="button"
+                class="toolbar-btn primary-create"
+                (click)="showQuickCreateBar.set(!showQuickCreateBar())"
+              >
+                + New Item
+              </button>
+            }
           </div>
         </div>
 
@@ -235,11 +254,9 @@ interface SwimlaneSection {
               [value]="quickType()"
               (change)="quickType.set($any($event.target).value)"
             >
-              <option value="story">📖 Story</option>
-              <option value="bug">🐞 Bug</option>
-              <option value="task">✓ Task</option>
-              <option value="epic">⚡ Epic</option>
-              <option value="agent-task">🤖 Agent Task</option>
+              @for (t of resolvedWorkItemTypes(); track t.id) {
+                <option [value]="t.id">{{ t.icon }} {{ t.label }}</option>
+              }
             </select>
             <input
               type="text"
@@ -274,16 +291,125 @@ interface SwimlaneSection {
         }
       }
 
+      @if (loading()) {
+        <div class="kanban-sync-banner" role="status" aria-live="polite">⏳ Loading board state from backend...</div>
+      }
+
+      @if (showAgentFleetBar()) {
+        <div class="agent-fleet-bar" role="region" aria-label="Agent workflow telemetry">
+          <div class="fleet-stats">
+            <span class="fleet-title">🤖 Agent Fleet</span>
+            <button
+              type="button"
+              class="fleet-pill running"
+              [class.active]="agentFilter() === 'running'"
+              (click)="toggleAgentFilter('running')"
+            >
+              @if (fleetMetrics().running > 0) {
+                <span class="fleet-dot"></span>
+              }
+              Running: <strong>{{ fleetMetrics().running }}</strong>
+            </button>
+            <button
+              type="button"
+              class="fleet-pill approval"
+              [class.active]="agentFilter() === 'approval'"
+              (click)="toggleAgentFilter('approval')"
+            >
+              Needs Approval: <strong>{{ fleetMetrics().awaitingApproval }}</strong>
+            </button>
+            <button
+              type="button"
+              class="fleet-pill failed"
+              [class.active]="agentFilter() === 'failed'"
+              (click)="toggleAgentFilter('failed')"
+            >
+              Failed: <strong>{{ fleetMetrics().failed }}</strong>
+            </button>
+            @if (fleetMetrics().tokens > 0) {
+              <span class="fleet-metric">{{ formatFleetTokens(fleetMetrics().tokens) }} tok</span>
+            }
+            @if (fleetMetrics().costUsd > 0) {
+              <span class="fleet-metric">\${{ fleetMetrics().costUsd.toFixed(2) }}</span>
+            }
+          </div>
+          <div class="fleet-actions">
+            @if (agentFilter() !== 'all') {
+              <button type="button" class="toolbar-btn" (click)="agentFilter.set('all')">Clear Focus</button>
+            }
+            <button
+              type="button"
+              class="toolbar-btn fleet-kill-btn"
+              [class.paused]="automationPaused()"
+              (click)="toggleAutomationPaused()"
+              title="Pause or resume automated agent triggers across the board"
+            >
+              {{ automationPaused() ? '▶ Resume Agents' : '⏸ Pause All Agents' }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (activeBannerMessage(); as msg) {
+        <div class="kanban-alert-banner" role="alert">
+          <span>⚠ {{ msg }}</span>
+          <button type="button" class="banner-close-btn" (click)="dismissBanner()" aria-label="Dismiss notice">
+            ✕
+          </button>
+        </div>
+      }
+
+      @if (resolvedFeatures().allowBulkActions && selectedBulkIds().length > 0) {
+        <div class="kanban-bulk-bar" role="region" aria-label="Bulk actions">
+          <strong>{{ selectedBulkIds().length }} selected</strong>
+          <select
+            class="toolbar-select"
+            aria-label="Bulk move to stage"
+            [value]="''"
+            (change)="executeBulkMove($any($event.target).value); $any($event.target).value = ''"
+          >
+            <option value="">Move to stage...</option>
+            @for (col of columnsState(); track col.id) {
+              <option [value]="col.id">{{ col.title }}</option>
+            }
+          </select>
+          <select
+            class="toolbar-select"
+            aria-label="Bulk set priority"
+            [value]="''"
+            (change)="executeBulkPriority($any($event.target).value); $any($event.target).value = ''"
+          >
+            <option value="">Set priority...</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          @if (resolvedPermissions().canDeleteCard) {
+            <button type="button" class="creator-btn btn-danger" (click)="executeBulkDelete()">Delete Selected</button>
+          }
+          <button type="button" class="toolbar-btn" (click)="clearBulkSelection()">Clear</button>
+        </div>
+      }
+
       @if (viewMode() !== 'board') {
         <ngx-kanban-list-view
           [mode]="viewMode() === 'analytics' ? 'analytics' : 'list'"
           [cards]="filteredAllCards()"
           [columns]="columnsState()"
           [dark]="theme() === 'dark'"
+          [allowBulkActions]="resolvedFeatures().allowBulkActions"
+          [selectedCardIds]="selectedBulkIds()"
+          [runningCardIds]="runningCardIdList()"
+          [workItemTypes]="resolvedWorkItemTypes()"
+          [canDragCards]="resolvedPermissions().canDragCards"
+          [canRunAgents]="resolvedPermissions().canRunAgents && !automationPaused()"
+          [canApprove]="resolvedPermissions().canApprove"
           (cardSelect)="onCardClick($event)"
           (stageChange)="changeCardStage($event.card, $event.columnId)"
           (agentTrigger)="runStageAgent($event.card, $event.action)"
           (approvalTrigger)="decideApprovalGate($event.card, $event.decision)"
+          (selectionToggle)="toggleBulkCard($event)"
+          (toggleSelectAll)="toggleSelectAllVisible()"
         />
       } @else {
         <div class="ngx-kanban-board">
@@ -331,13 +457,15 @@ interface SwimlaneSection {
                             ></span>
                             <h4 class="column-title">{{ col.title }}</h4>
                             @if (col.stageKind === 'agent') {
-                              <span class="stage-kind-badge agent" [title]="col.agentName || 'Automated Agent Stage'">
-                                🤖
+                              <span class="stage-kind-pill agent" [title]="col.agentName || 'Automated Agent Stage'">
+                                AI
                               </span>
                             } @else if (col.stageKind === 'approval') {
-                              <span class="stage-kind-badge gate" [title]="col.approverRole || 'Approval Gate'">
-                                🛡️
+                              <span class="stage-kind-pill gate" [title]="col.approverRole || 'Approval Gate'">
+                                GATE
                               </span>
+                            } @else if (col.stageKind === 'done') {
+                              <span class="stage-kind-pill done" title="Completed stage">DONE</span>
                             }
                             <span class="card-count-badge" [class.limit-reached]="isWipReached(col.id, lane.id)">
                               {{ getFilteredCardsForColumn(col.id, lane.id).length }}
@@ -350,15 +478,17 @@ interface SwimlaneSection {
 
                         <div class="column-header-actions">
                           @if (!isColumnCollapsed(col.id)) {
-                            <button
-                              class="add-card-btn"
-                              type="button"
-                              (click)="toggleAddInput(col.id, lane.id)"
-                              [title]="i18n.views?.addCard || 'Add card'"
-                            >
-                              +
-                            </button>
-                            @if (allowStageManagement()) {
+                            @if (resolvedPermissions().canCreateCard) {
+                              <button
+                                class="add-card-btn"
+                                type="button"
+                                (click)="toggleAddInput(col.id, lane.id)"
+                                [title]="i18n.views?.addCard || 'Add card'"
+                              >
+                                +
+                              </button>
+                            }
+                            @if (effectiveAllowStageManagement()) {
                               <button
                                 class="col-collapse-btn"
                                 type="button"
@@ -382,8 +512,20 @@ interface SwimlaneSection {
                           }
                         </div>
                       </div>
+                      @if (col.wipLimit && !isColumnCollapsed(col.id)) {
+                        <div class="col-wip-track" aria-hidden="true">
+                          <div
+                            class="col-wip-fill"
+                            [class.near]="wipPct(col.id, lane.id, col.wipLimit) >= 80"
+                            [class.full]="wipPct(col.id, lane.id, col.wipLimit) >= 100"
+                            [style.width.%]="wipPct(col.id, lane.id, col.wipLimit)"
+                          ></div>
+                        </div>
+                      }
 
-                      @if (allowStageManagement() && editingStageId() === col.id && !isColumnCollapsed(col.id)) {
+                      @if (
+                        effectiveAllowStageManagement() && editingStageId() === col.id && !isColumnCollapsed(col.id)
+                      ) {
                         <div class="stage-editor-box">
                           <input
                             type="text"
@@ -526,10 +668,9 @@ interface SwimlaneSection {
                                   [value]="newCardTypes()[dropKey(col.id, lane.id)] || 'story'"
                                   (change)="updateNewType(col.id, lane.id, $any($event.target).value)"
                                 >
-                                  <option value="story">📖 Story</option>
-                                  <option value="bug">🐞 Bug</option>
-                                  <option value="task">✓ Task</option>
-                                  <option value="agent-task">🤖 Agent</option>
+                                  @for (t of resolvedWorkItemTypes(); track t.id) {
+                                    <option [value]="t.id">{{ t.icon }} {{ t.label }}</option>
+                                  }
                                 </select>
                                 <select
                                   class="creator-priority-select"
@@ -561,7 +702,14 @@ interface SwimlaneSection {
                             getFilteredCardsForColumn(col.id, lane.id).length === 0 &&
                             !columnAddStates()[dropKey(col.id, lane.id)]
                           ) {
-                            <div class="column-empty-state">{{ i18n.views?.noCards || 'No cards here.' }}</div>
+                            <div class="column-empty-state">
+                              <span>{{ i18n.views?.noCards || 'Drop work items here' }}</span>
+                              @if (resolvedPermissions().canCreateCard) {
+                                <button type="button" class="empty-add-link" (click)="toggleAddInput(col.id, lane.id)">
+                                  + {{ i18n.views?.addCard || 'Add item' }}
+                                </button>
+                              }
+                            </div>
                           }
 
                           @for (
@@ -575,7 +723,9 @@ interface SwimlaneSection {
                               [class.priority-accent-high]="card.priority === 'high'"
                               [class.priority-accent-medium]="card.priority === 'medium'"
                               [class.priority-accent-low]="card.priority === 'low'"
-                              [draggable]="!dragHandleOnly()"
+                              [class.is-bulk-selected]="isBulkSelected(card.id)"
+                              [class.is-syncing]="isCardSyncing(card.id)"
+                              [draggable]="!dragHandleOnly() && resolvedPermissions().canDragCards"
                               [class.dragging]="activeDraggingCardId() === card.id"
                               [attr.tabindex]="dragHandleOnly() ? -1 : 0"
                               [attr.aria-grabbed]="activeDraggingCardId() === card.id"
@@ -594,204 +744,43 @@ interface SwimlaneSection {
                                   "
                                 ></ng-container>
                               } @else {
-                                <div class="card-topline">
-                                  <div class="card-top-left">
-                                    <button
-                                      [attr.id]="'k-handle-' + card.id"
-                                      class="drag-handle"
-                                      type="button"
-                                      draggable="true"
-                                      [title]="i18n.views?.dragCard || 'Drag card'"
-                                      [attr.tabindex]="dragHandleOnly() ? 0 : -1"
-                                      (click)="$event.stopPropagation()"
-                                      (dragstart)="onDragStart($event, card)"
-                                      (dragend)="onDragEnd()"
-                                      (keydown)="onCardKeyDown($event, card, col.id, lane.id, cardIndex)"
-                                    >
-                                      ::
-                                    </button>
-                                    <span class="item-type-badge" [title]="card.itemType || 'story'">
-                                      {{ getItemTypeIcon(card.itemType) }}
-                                    </span>
-                                    @if (card.key) {
-                                      <span class="card-key-label">{{ card.key }}</span>
-                                    }
-                                  </div>
-
-                                  <div class="card-top-right">
-                                    @if (card.flagged) {
-                                      <span title="Flagged">🚩</span>
-                                    }
-                                    @if (card.blocked) {
-                                      <span class="blocked-badge" [title]="card.blockedReason || 'Blocked'">🚫</span>
-                                    }
-                                    @if (card.priority) {
-                                      <span
-                                        class="priority-badge"
-                                        [class.priority-low]="card.priority === 'low'"
-                                        [class.priority-medium]="card.priority === 'medium'"
-                                        [class.priority-high]="card.priority === 'high'"
-                                      >
-                                        <span class="priority-dot"></span>
-                                        {{ card.priority }}
-                                      </span>
-                                    }
-                                  </div>
-                                </div>
-
-                                @if (card.epicName) {
-                                  <div class="card-epic-tag" [style.border-left-color]="card.epicColor || '#8b5cf6'">
-                                    ⚡ {{ card.epicName }}
-                                  </div>
-                                }
-
-                                <div class="card-content">
-                                  <h5 class="card-title">{{ card.title }}</h5>
-                                  @if (card.description) {
-                                    <p class="card-desc">{{ card.description }}</p>
-                                  }
-                                </div>
-
-                                @if (card.tags && card.tags.length > 0) {
-                                  <div class="card-tag-pills">
-                                    @for (tag of card.tags.slice(0, 4); track tag) {
-                                      <span class="card-tag">{{ tag }}</span>
-                                    }
-                                  </div>
-                                }
-
-                                @if (card.subtasks && card.subtasks.length > 0) {
-                                  <div class="card-subtask-bar">
-                                    <div class="subtask-bar-meta">
-                                      <span>☑ {{ getSubtasksDone(card) }}/{{ card.subtasks.length }}</span>
-                                      <span>{{ getSubtaskPct(card) }}%</span>
-                                    </div>
-                                    <div class="subtask-bar-track">
-                                      <div class="subtask-bar-fill" [style.width.%]="getSubtaskPct(card)"></div>
-                                    </div>
-                                  </div>
-                                }
-
-                                <!-- Inline Agentic Workflow / Approval Bar -->
-                                @if (
-                                  col.stageKind === 'agent' ||
-                                  col.stageKind === 'approval' ||
-                                  card.agentRun?.report ||
-                                  isCardAgentRunning(card.id)
-                                ) {
-                                  <div
-                                    class="card-workflow-strip"
-                                    role="presentation"
-                                    (click)="$event.stopPropagation()"
-                                  >
-                                    @if (isCardAgentRunning(card.id)) {
-                                      <span class="wf-running-pill">🤖 Running agent...</span>
-                                    } @else {
-                                      @if (card.agentRun?.report; as rep) {
-                                        <span class="wf-report-pill" [class.fail]="rep.failed > 0">
-                                          🧪 {{ rep.passed }}/{{ rep.total }}
-                                        </span>
-                                      }
-                                      @if (card.agentRun?.prStatus) {
-                                        <span class="wf-pr-pill">{{ card.agentRun?.prStatus | uppercase }}</span>
-                                      }
-                                      @if (col.stageKind === 'agent') {
-                                        <button
-                                          type="button"
-                                          class="wf-action-btn run"
-                                          (click)="runStageAgent(card, 'run')"
-                                        >
-                                          ▶ Run {{ col.agentName || 'Agent' }}
-                                        </button>
-                                        @if (col.rejectColumnId) {
-                                          <button
-                                            type="button"
-                                            class="wf-action-btn reject"
-                                            (click)="runStageAgent(card, 'fail-bug')"
-                                            title="Simulate bug found and return to coding agent"
-                                          >
-                                            🐞 Bug
-                                          </button>
-                                        }
-                                      } @else if (col.stageKind === 'approval') {
-                                        <button
-                                          type="button"
-                                          class="wf-action-btn approve"
-                                          (click)="decideApprovalGate(card, 'approved')"
-                                        >
-                                          ✓ Approve
-                                        </button>
-                                        <button
-                                          type="button"
-                                          class="wf-action-btn reject"
-                                          (click)="decideApprovalGate(card, 'rejected')"
-                                        >
-                                          ✕ Return
-                                        </button>
-                                      }
-                                    }
-                                  </div>
-                                }
-
-                                <div class="card-footer">
-                                  <div class="card-footer-left">
-                                    @if (card.dueDate) {
-                                      <div
-                                        class="card-due-pill"
-                                        [class.overdue]="isOverdue(card.dueDate)"
-                                        [class.due-soon]="isDueToday(card.dueDate)"
-                                      >
-                                        {{ isOverdue(card.dueDate) ? '⚠ ' : '' }}{{ formatDueDate(card.dueDate) }}
-                                      </div>
-                                    }
-                                    @if (card.subtasks && card.subtasks.length > 0) {
-                                      <span class="card-meta-pill" title="Subtasks">
-                                        ☑ {{ getSubtasksDone(card) }}/{{ card.subtasks.length }}
-                                      </span>
-                                    }
-                                    @if (card.comments && card.comments.length > 0) {
-                                      <span class="card-meta-pill" title="Comments">💬 {{ card.comments.length }}</span>
-                                    }
-                                    @if (card.attachments && card.attachments.length > 0) {
-                                      <span class="card-meta-pill" title="Attachments">
-                                        📎 {{ card.attachments.length }}
-                                      </span>
-                                    }
-                                    @if (card.links && card.links.length > 0) {
-                                      <span class="card-meta-pill" title="Links">🔗 {{ card.links.length }}</span>
-                                    }
-                                    @if (card.storyPoints !== undefined) {
-                                      <span class="card-meta-pill" title="Story points">{{ card.storyPoints }}p</span>
-                                    }
-                                  </div>
-
-                                  <div class="card-actions">
-                                    <button
-                                      class="card-delete-action"
-                                      type="button"
-                                      (click)="deleteCard($event, card.id)"
-                                      [title]="i18n.views?.deleteCard || 'Delete card'"
-                                    >
-                                      ✕
-                                    </button>
-                                    @if (card.assignee) {
-                                      <div class="assignee-chip" [title]="card.assignee.name">
-                                        <div class="assignee-avatar">
-                                          @if (card.assignee.avatarUrl) {
-                                            <img [src]="card.assignee.avatarUrl" [alt]="card.assignee.name" />
-                                          } @else {
-                                            <span>{{ card.assignee.initials }}</span>
-                                          }
-                                        </div>
-                                      </div>
-                                    }
-                                  </div>
-                                </div>
+                                <ngx-kanban-card
+                                  [card]="card"
+                                  [column]="col"
+                                  [dark]="theme() === 'dark'"
+                                  [typeIcon]="getItemTypeIcon(card.itemType)"
+                                  [customFieldChips]="cardCustomFieldChips(card)"
+                                  [allowBulkActions]="resolvedFeatures().allowBulkActions"
+                                  [isBulkSelected]="isBulkSelected(card.id)"
+                                  [isSyncing]="isCardSyncing(card.id)"
+                                  [isAgentRunning]="isCardAgentRunning(card.id)"
+                                  [canDragCards]="resolvedPermissions().canDragCards"
+                                  [canDeleteCard]="resolvedPermissions().canDeleteCard"
+                                  [canRunAgents]="resolvedPermissions().canRunAgents && !automationPaused()"
+                                  [canApprove]="resolvedPermissions().canApprove"
+                                  [dragHandleOnly]="dragHandleOnly()"
+                                  [dragLabel]="i18n.views?.dragCard || 'Drag card'"
+                                  [deleteLabel]="i18n.views?.deleteCard || 'Delete card'"
+                                  [formattedDueDate]="card.dueDate ? formatDueDate(card.dueDate) : ''"
+                                  [isOverdue]="card.dueDate ? isOverdue(card.dueDate) : false"
+                                  [isDueToday]="card.dueDate ? isDueToday(card.dueDate) : false"
+                                  (bulkToggle)="toggleBulkCard($event)"
+                                  (deleteClicked)="deleteCard($event, card.id)"
+                                  (agentAction)="runStageAgent(card, $event)"
+                                  (approvalAction)="decideApprovalGate(card, $event)"
+                                  (handleDragStart)="onDragStart($event, card)"
+                                  (handleDragEnd)="onDragEnd()"
+                                  (handleKeyDown)="onCardKeyDown($event, card, col.id, lane.id, cardIndex)"
+                                />
                               }
                             </article>
                           }
 
-                          @if (showBottomAddButton() && !columnAddStates()[dropKey(col.id, lane.id)]) {
+                          @if (
+                            showBottomAddButton() &&
+                            resolvedPermissions().canCreateCard &&
+                            !columnAddStates()[dropKey(col.id, lane.id)]
+                          ) {
                             <button
                               type="button"
                               class="column-quick-add-btn"
@@ -805,7 +794,7 @@ interface SwimlaneSection {
                     </div>
                   }
 
-                  @if (allowStageManagement() && laneIdx === 0) {
+                  @if (effectiveAllowStageManagement() && laneIdx === 0) {
                     <div class="add-stage-column">
                       @if (showAddStageBox()) {
                         <div class="stage-editor-box">
@@ -868,7 +857,14 @@ interface SwimlaneSection {
           [card]="activeCard"
           [allCards]="cardsState()"
           [columns]="columnsState()"
-          [availableTags]="availableTags()"
+          [availableTags]="mergedAvailableTags()"
+          [customFieldsSchema]="resolvedCustomFields()"
+          [workItemTypes]="resolvedWorkItemTypes()"
+          [canEditCard]="resolvedPermissions().canEditCard"
+          [canDeleteCard]="resolvedPermissions().canDeleteCard"
+          [canRunAgents]="resolvedPermissions().canRunAgents && !automationPaused()"
+          [canApprove]="resolvedPermissions().canApprove"
+          [isAgentRunning]="isCardAgentRunning(activeCard.id)"
           [currentUser]="currentUser()"
           [dark]="theme() === 'dark'"
           (cardChange)="onCardDrawerUpdate($event)"
@@ -1054,151 +1050,6 @@ interface SwimlaneSection {
         border-style: dashed;
         border-color: var(--primary-color, #6366f1);
         background: var(--border-light, #f8f9fa);
-      }
-      .card-topline {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .drag-handle {
-        flex: 0 0 auto;
-        width: 22px;
-        height: 22px;
-        border: 1px solid var(--border-color, #dee2e6);
-        border-radius: 5px;
-        background: var(--border-light, #f8f9fa);
-        color: var(--text-secondary, #6c757d);
-        cursor: grab;
-        font-size: 10px;
-        line-height: 1;
-      }
-      .card-meta-header {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-        min-width: 0;
-      }
-      .priority-badge {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        padding: 2px 6px;
-        border-radius: 4px;
-        letter-spacing: 0.5px;
-      }
-      .priority-badge.priority-low {
-        background: #e6f4e9;
-        color: #1e7e34;
-      }
-      .priority-badge.priority-medium {
-        background: #fff3cd;
-        color: #856404;
-      }
-      .priority-badge.priority-high {
-        background: #fce8e6;
-        color: #c53929;
-      }
-      .card-tag-pills {
-        display: flex;
-        gap: 4px;
-        flex-wrap: wrap;
-      }
-      .card-tag {
-        font-size: 9px;
-        font-weight: 600;
-        color: var(--text-secondary, #6c757d);
-        background: var(--border-light, #f1f3f5);
-        border: 1px solid var(--border-color, #e9ecef);
-        padding: 1px 6px;
-        border-radius: 4px;
-      }
-      .card-content {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .card-title {
-        margin: 0;
-        font-size: 13px;
-        font-weight: 650;
-        color: var(--text-primary, #212529);
-        line-height: 1.4;
-      }
-      .card-desc {
-        margin: 0;
-        font-size: 12px;
-        color: var(--text-secondary, #6c757d);
-        line-height: 1.4;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-top: 1px solid var(--border-light, #f1f3f5);
-        padding-top: 8px;
-        font-size: 11px;
-      }
-      .spacer {
-        flex: 1;
-      }
-      .card-due-date {
-        color: var(--text-secondary, #6c757d);
-        font-weight: 500;
-      }
-      .card-due-date.overdue {
-        color: #dc3545;
-        font-weight: 650;
-      }
-      .card-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .card-delete-action {
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #adb5bd;
-        width: 22px;
-        height: 22px;
-        border-radius: 4px;
-        opacity: 0;
-        transition: all 0.15s;
-        font-size: 13px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .card-delete-action:hover,
-      .card-delete-action:focus-visible {
-        opacity: 1;
-        color: #dc3545;
-        background: #fce8e6;
-        outline: none;
-      }
-      .assignee-avatar {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: var(--primary-color, #6366f1);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 10px;
-        font-weight: 700;
-        overflow: hidden;
-        border: 1px solid var(--bg-secondary, #fff);
-      }
-      .assignee-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
       }
       .card-creator-box {
         background: var(--bg-secondary, #ffffff);
@@ -1444,34 +1295,6 @@ interface SwimlaneSection {
       .kanban-card.priority-accent-low {
         border-left: 3px solid #10b981;
       }
-      .priority-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .priority-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-      }
-      .card-due-pill {
-        padding: 2px 7px;
-        border-radius: 999px;
-        background: rgba(100, 116, 139, 0.1);
-        color: var(--text-secondary, #475569);
-        font-size: 10.5px;
-        font-weight: 600;
-      }
-      .card-due-pill.due-soon {
-        background: rgba(245, 158, 11, 0.16);
-        color: #b45309;
-      }
-      .card-due-pill.overdue {
-        background: rgba(239, 68, 68, 0.14);
-        color: #dc2626;
-        font-weight: 700;
-      }
 
       /* Dark Mode Support (.dark or ancestor .dark / body.dark / .dark-theme) */
       :host-context(.dark) .ngx-kanban-shell,
@@ -1489,41 +1312,6 @@ interface SwimlaneSection {
       :host-context(.dark) .kanban-card {
         background: #1e293b;
         border-color: #334155;
-      }
-      .ngx-kanban-shell.dark .priority-badge.priority-high,
-      :host-context(.dark) .priority-badge.priority-high {
-        background: rgba(239, 68, 68, 0.2);
-        color: #fca5a5;
-      }
-      .ngx-kanban-shell.dark .priority-badge.priority-medium,
-      :host-context(.dark) .priority-badge.priority-medium {
-        background: rgba(245, 158, 11, 0.2);
-        color: #fcd34d;
-      }
-      .ngx-kanban-shell.dark .priority-badge.priority-low,
-      :host-context(.dark) .priority-badge.priority-low {
-        background: rgba(16, 185, 129, 0.2);
-        color: #6ee7b7;
-      }
-      .ngx-kanban-shell.dark .card-due-pill.overdue,
-      :host-context(.dark) .card-due-pill.overdue {
-        color: #fca5a5;
-      }
-      .card-footer-left {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: wrap;
-        flex: 1;
-        min-width: 0;
-      }
-      .card-meta-pill {
-        font-size: 10.5px;
-        font-weight: 600;
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: var(--border-light, #f1f5f9);
-        color: var(--text-secondary, #64748b);
       }
       .add-stage-column {
         flex: 0 0 240px;
@@ -1600,80 +1388,126 @@ interface SwimlaneSection {
         color: #dc2626;
         background: rgba(239, 68, 68, 0.08);
       }
-      .stage-kind-badge {
-        font-size: 11px;
+      .ngx-kanban-shell.dark .kanban-column {
+        --col-well-bg: #111827;
+        border-color: #1f2937;
       }
-      .item-type-badge,
-      .card-key-label,
-      .blocked-badge,
-      .wf-report-pill,
-      .wf-pr-pill {
-        font-size: 10px;
-        font-weight: 700;
-        padding: 1px 6px;
-        border-radius: 5px;
+      .stage-kind-pill {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        padding: 1px 5px;
+        border-radius: 4px;
       }
-      .card-key-label {
-        font-family: monospace;
-        background: var(--border-light, #f1f5f9);
-        color: var(--text-secondary, #64748b);
+      .stage-kind-pill.agent {
+        background: rgba(99, 102, 241, 0.14);
+        color: #4f46e5;
       }
-      .blocked-badge {
-        background: rgba(239, 68, 68, 0.14);
-        color: #dc2626;
+      .stage-kind-pill.gate {
+        background: rgba(245, 158, 11, 0.16);
+        color: #b45309;
       }
-      .card-workflow-strip {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: wrap;
-        padding-top: 4px;
-      }
-      .wf-report-pill {
+      .stage-kind-pill.done {
         background: rgba(16, 185, 129, 0.14);
         color: #059669;
       }
-      .wf-report-pill.fail {
-        background: rgba(239, 68, 68, 0.14);
-        color: #dc2626;
+      .col-wip-track {
+        height: 3px;
+        background: rgba(148, 163, 184, 0.2);
       }
-      .wf-pr-pill {
+      .col-wip-fill {
+        height: 100%;
+        background: #6366f1;
+        transition: width 0.25s ease;
+      }
+      .col-wip-fill.near {
+        background: #f59e0b;
+      }
+      .col-wip-fill.full {
+        background: #ef4444;
+      }
+      .agent-fleet-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.08), rgba(6, 182, 212, 0.06));
+        border: 1px solid rgba(99, 102, 241, 0.22);
+        font-size: 11.5px;
+      }
+      .fleet-stats,
+      .fleet-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .fleet-title {
+        font-weight: 800;
+        color: #4338ca;
+      }
+      .ngx-kanban-shell.dark .fleet-title,
+      .ngx-kanban-shell.dark .stage-kind-pill.agent {
+        color: #a5b4fc;
+      }
+      .ngx-kanban-shell.dark .stage-kind-pill.gate {
+        color: #fcd34d;
+      }
+      .ngx-kanban-shell.dark .stage-kind-pill.done {
+        color: #6ee7b7;
+      }
+      .fleet-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        background: rgba(148, 163, 184, 0.14);
+        color: inherit;
+      }
+      .fleet-pill.running {
         background: rgba(99, 102, 241, 0.12);
         color: #4f46e5;
       }
-      .wf-action-btn {
-        border: none;
-        border-radius: 5px;
-        padding: 3px 7px;
-        font-size: 10.5px;
-        font-weight: 650;
-        cursor: pointer;
+      .fleet-pill.approval {
+        background: rgba(245, 158, 11, 0.14);
+        color: #b45309;
       }
-      .wf-action-btn.run {
-        background: rgba(79, 70, 229, 0.12);
-        color: #4f46e5;
-      }
-      .wf-action-btn.approve {
-        background: rgba(16, 185, 129, 0.16);
-        color: #059669;
-      }
-      .wf-action-btn.reject {
+      .fleet-pill.failed {
         background: rgba(239, 68, 68, 0.12);
         color: #dc2626;
       }
-      .ngx-kanban-shell.dark .wf-action-btn.run,
-      .ngx-kanban-shell.dark .wf-pr-pill {
-        color: #a5b4fc;
+      .fleet-pill.active {
+        border-color: currentColor;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
       }
-      .ngx-kanban-shell.dark .kanban-column {
-        --col-well-bg: #0f172a;
+      .fleet-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
       }
-      .card-topline {
-        justify-content: space-between;
-        align-items: center;
+      .fleet-metric {
+        font-family: 'SF Mono', Consolas, monospace;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(148, 163, 184, 0.12);
       }
-      .card-top-left,
-      .card-top-right,
+      .fleet-kill-btn.paused {
+        background: #f59e0b;
+        border-color: #f59e0b;
+        color: #0f172a;
+      }
       .avatar-stack {
         display: flex;
         align-items: center;
@@ -1713,45 +1547,81 @@ interface SwimlaneSection {
         flex: 1;
         min-width: 180px;
       }
-      .card-epic-tag {
-        font-size: 10.5px;
-        font-weight: 700;
-        padding: 2px 7px;
-        border-radius: 5px;
-        border-left: 3px solid #8b5cf6;
-        background: rgba(139, 92, 246, 0.08);
-        align-self: flex-start;
-      }
-      .card-subtask-bar {
+      .kanban-sync-banner,
+      .kanban-alert-banner,
+      .kanban-bulk-bar {
         display: flex;
-        flex-direction: column;
-        gap: 3px;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid rgba(79, 70, 229, 0.3);
+        background: rgba(79, 70, 229, 0.08);
       }
-      .subtask-bar-meta {
-        display: flex;
+      .kanban-sync-banner {
+        border-color: rgba(14, 165, 233, 0.35);
+        color: #0369a1;
+      }
+      .kanban-alert-banner {
         justify-content: space-between;
-        font-size: 10px;
-        font-weight: 650;
-        color: var(--text-secondary, #64748b);
+        background: rgba(245, 158, 11, 0.14);
+        border-color: rgba(245, 158, 11, 0.4);
+        color: #92400e;
       }
-      .subtask-bar-track {
-        height: 4px;
-        border-radius: 999px;
-        background: rgba(148, 163, 184, 0.25);
-        overflow: hidden;
+      .banner-close-btn {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
       }
-      .subtask-bar-fill {
-        height: 100%;
-        border-radius: 999px;
-        background: #10b981;
+      .kanban-card.is-bulk-selected {
+        outline: 2px solid #4f46e5;
       }
-      .wf-running-pill {
-        font-size: 10.5px;
+      .kanban-card.is-syncing {
+        opacity: 0.72;
+      }
+      .empty-add-link {
+        display: block;
+        margin: 6px auto 0;
+        border: none;
+        background: transparent;
+        color: var(--primary-color, #4f46e5);
+        font-size: 11.5px;
         font-weight: 700;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: rgba(99, 102, 241, 0.16);
-        color: #4f46e5;
+        cursor: pointer;
+      }
+      .ngx-kanban-shell.dark .kanban-toolbar,
+      .ngx-kanban-shell.dark .quick-create-banner,
+      .ngx-kanban-shell.dark .stage-editor-box,
+      .ngx-kanban-shell.dark .card-creator-box,
+      .ngx-kanban-shell.dark .column-header {
+        background: #0f172a;
+        border-color: #1f2937;
+      }
+      .ngx-kanban-shell.dark .toolbar-input,
+      .ngx-kanban-shell.dark .toolbar-select,
+      .ngx-kanban-shell.dark .toolbar-btn,
+      .ngx-kanban-shell.dark .creator-input,
+      .ngx-kanban-shell.dark .creator-priority-select {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f8fafc;
+      }
+      .ngx-kanban-shell.dark .kanban-alert-banner {
+        color: #fcd34d;
+        background: rgba(245, 158, 11, 0.16);
+      }
+      .ngx-kanban-shell.dark .kanban-sync-banner {
+        color: #7dd3fc;
+      }
+      .ngx-kanban-shell.dark .kanban-bulk-bar {
+        color: #e0e7ff;
+      }
+      .ngx-kanban-shell.dark .empty-add-link {
+        color: #a5b4fc;
       }
     `,
   ],
@@ -1759,12 +1629,17 @@ interface SwimlaneSection {
 export class KanbanComponent {
   private static nextCardId = 0;
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(NGX_CORE_I18N);
   readonly stageColorPalette = STAGE_COLOR_PALETTE;
 
   columns = input<KanbanColumn[]>([]);
   cards = input<KanbanCard[]>([]);
   swimlanes = input<KanbanSwimlane[]>([]);
+  config = input<Partial<KanbanBoardConfig> | null>(null);
+  loading = input(false);
+  syncingCardIds = input<string[]>([]);
+  errorMessage = input<string | null>(null);
   groupBy = model<'none' | 'itemType' | 'priority' | 'assignee'>('none');
   viewMode = model<'board' | 'list' | 'analytics'>('board');
   optimisticUpdates = input(true);
@@ -1795,7 +1670,8 @@ export class KanbanComponent {
   stageAdded = output<KanbanColumn>();
   stageUpdated = output<KanbanColumn>();
   stageDeleted = output<string>();
-  agentAction = output<{ card: KanbanCard; stage: KanbanColumn; action: 'run' | 'fail-bug' }>();
+  agentAction = output<{ card: KanbanCard; stage: KanbanColumn; action: KanbanAgentActionType }>();
+  automationPausedChange = output<boolean>();
   approvalDecision = output<{
     card: KanbanCard;
     stage: KanbanColumn;
@@ -1803,11 +1679,19 @@ export class KanbanComponent {
     notes?: string;
   }>();
   testReportGenerated = output<{ card: KanbanCard; report: KanbanTestReport }>();
+  bulkAction = output<KanbanBulkActionEvent>();
+  boardExport = output<KanbanBoardExportEvent>();
+  configChange = output<KanbanBoardConfig>();
 
   columnsState = signal<KanbanColumn[]>([]);
   cardsState = signal<KanbanCard[]>([]);
   selectedCardId = signal<string | null>(null);
+  selectedBulkIds = signal<string[]>([]);
   runningCardIds = signal<Set<string>>(new Set());
+  runningCardIdList = computed(() => [...this.runningCardIds()]);
+  localNotice = signal<string | null>(null);
+  private noticeTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingAgentTimers = new Map<string, ReturnType<typeof setTimeout>>();
   columnAddStates = signal<Record<string, boolean>>({});
   newCardTitles = signal<Record<string, string>>({});
   newCardTags = signal<Record<string, string>>({});
@@ -1826,6 +1710,8 @@ export class KanbanComponent {
   tagFilter = signal<string>('all');
   itemTypeFilter = signal<'all' | KanbanWorkItemType>('all');
   blockedOnlyFilter = signal(false);
+  agentFilter = signal<'all' | 'running' | 'approval' | 'failed'>('all');
+  automationPaused = signal(false);
   activeDraggingCardId = signal<string | null>(null);
   activeDropTarget = signal<string | null>(null);
 
@@ -1887,6 +1773,86 @@ export class KanbanComponent {
     return [...seen.entries()].slice(0, 5).map(([name, initials]) => ({ name, initials }));
   });
 
+  resolvedPermissions = computed(() => ({
+    canCreateCard: true,
+    canEditCard: true,
+    canDeleteCard: true,
+    canDragCards: true,
+    canManageStages: this.allowStageManagement(),
+    canApprove: true,
+    canRunAgents: true,
+    ...(this.config()?.permissions ?? {}),
+  }));
+
+  resolvedRules = computed(() => ({
+    enforceTransitions: false,
+    preventBlockedAdvance: false,
+    requireApprovalBeforeAdvance: false,
+    ...(this.config()?.rules ?? {}),
+  }));
+
+  resolvedFeatures = computed(() => ({
+    showToolbar: this.showToolbar(),
+    showSearch: this.showSearch(),
+    showFilters: this.showFilters(),
+    showQuickCreate: true,
+    showListView: true,
+    showAnalytics: true,
+    allowExport: true,
+    allowBulkActions: true,
+    showAgentFleetBar: true,
+    ...(this.config()?.features ?? {}),
+  }));
+
+  showAgentFleetBar = computed(
+    () =>
+      this.resolvedFeatures().showAgentFleetBar &&
+      this.columnsState().some(c => c.stageKind === 'agent' || c.stageKind === 'approval')
+  );
+
+  fleetMetrics = computed(() => {
+    const approvalCols = new Set(
+      this.columnsState()
+        .filter(c => c.stageKind === 'approval')
+        .map(c => c.id)
+    );
+    const localRunning = this.runningCardIds();
+    let running = 0;
+    let awaitingApproval = 0;
+    let failed = 0;
+    let tokens = 0;
+    let costUsd = 0;
+    for (const c of this.cardsState()) {
+      if (localRunning.has(c.id) || c.agentRun?.status === 'running') running++;
+      if (approvalCols.has(c.columnId) && c.approvalGate?.status !== 'approved') awaitingApproval++;
+      if (c.agentRun?.status === 'failed') failed++;
+      tokens += c.agentRun?.tokensUsed ?? 0;
+      costUsd += c.agentRun?.costUsd ?? 0;
+    }
+    return { running, awaitingApproval, failed, tokens, costUsd };
+  });
+
+  effectiveShowToolbar = computed(() => this.resolvedFeatures().showToolbar);
+  effectiveShowSearch = computed(() => this.resolvedFeatures().showSearch);
+  effectiveShowFilters = computed(() => this.resolvedFeatures().showFilters);
+  effectiveAllowStageManagement = computed(
+    () => this.allowStageManagement() && this.resolvedPermissions().canManageStages
+  );
+
+  resolvedWorkItemTypes = computed(() => {
+    const types = this.config()?.workItemTypes;
+    return types && types.length > 0 ? types : DEFAULT_WORK_ITEM_TYPES;
+  });
+
+  resolvedCustomFields = computed(() => this.config()?.customFields ?? []);
+
+  mergedAvailableTags = computed(() => {
+    const tags = new Set([...this.availableTags(), ...(this.config()?.suggestedTags ?? [])]);
+    return [...tags].sort((a, b) => a.localeCompare(b));
+  });
+
+  activeBannerMessage = computed(() => this.errorMessage() || this.localNotice());
+
   availableTags = computed(() => {
     const tags = new Set<string>();
     for (const card of this.cardsState()) {
@@ -1904,7 +1870,8 @@ export class KanbanComponent {
       this.assigneeFilter() !== 'all' ||
       this.tagFilter() !== 'all' ||
       this.itemTypeFilter() !== 'all' ||
-      this.blockedOnlyFilter()
+      this.blockedOnlyFilter() ||
+      this.agentFilter() !== 'all'
   );
 
   filteredAllCards = computed(() => this.cardsState().filter(c => this.matchesFilters(c)));
@@ -1934,6 +1901,16 @@ export class KanbanComponent {
     effect(() => {
       this.cardsState.set(this.cards());
     });
+    this.destroyRef.onDestroy(() => {
+      if (this.noticeTimer) {
+        clearTimeout(this.noticeTimer);
+        this.noticeTimer = null;
+      }
+      for (const timer of this.pendingAgentTimers.values()) {
+        clearTimeout(timer);
+      }
+      this.pendingAgentTimers.clear();
+    });
   }
 
   dropKey(columnId: string, laneId: string): string {
@@ -1942,6 +1919,155 @@ export class KanbanComponent {
 
   isCardAgentRunning(cardId: string): boolean {
     return this.runningCardIds().has(cardId);
+  }
+
+  isCardSyncing(cardId: string): boolean {
+    return this.syncingCardIds().includes(cardId);
+  }
+
+  isBulkSelected(cardId: string): boolean {
+    return this.selectedBulkIds().includes(cardId);
+  }
+
+  toggleBulkCard(cardId: string): void {
+    this.selectedBulkIds.update(ids => (ids.includes(cardId) ? ids.filter(id => id !== cardId) : [...ids, cardId]));
+  }
+
+  toggleSelectAllVisible(): void {
+    const visibleIds = this.filteredAllCards().map(c => c.id);
+    const current = new Set(this.selectedBulkIds());
+    const allSelected = visibleIds.length > 0 && visibleIds.every(id => current.has(id));
+    this.selectedBulkIds.set(allSelected ? [] : visibleIds);
+  }
+
+  clearBulkSelection(): void {
+    this.selectedBulkIds.set([]);
+  }
+
+  executeBulkMove(targetColumnId: string): void {
+    const ids = this.selectedBulkIds();
+    if (!targetColumnId || ids.length === 0) return;
+    this.bulkAction.emit({ action: 'move', cardIds: [...ids], value: targetColumnId });
+    if (this.optimisticUpdates()) {
+      const idSet = new Set(ids);
+      this.cardsState.update(list => list.map(c => (idSet.has(c.id) ? { ...c, columnId: targetColumnId } : c)));
+    }
+    this.clearBulkSelection();
+  }
+
+  executeBulkPriority(priority: string): void {
+    const ids = this.selectedBulkIds();
+    if (!priority || ids.length === 0) return;
+    const typed = priority as 'low' | 'medium' | 'high';
+    this.bulkAction.emit({ action: 'priority', cardIds: [...ids], value: typed });
+    if (this.optimisticUpdates()) {
+      const idSet = new Set(ids);
+      this.cardsState.update(list => list.map(c => (idSet.has(c.id) ? { ...c, priority: typed } : c)));
+    }
+    this.clearBulkSelection();
+  }
+
+  executeBulkDelete(): void {
+    const ids = this.selectedBulkIds();
+    if (!this.resolvedPermissions().canDeleteCard || ids.length === 0) return;
+    this.bulkAction.emit({ action: 'delete', cardIds: [...ids] });
+    if (this.optimisticUpdates()) {
+      const idSet = new Set(ids);
+      this.cardsState.update(list => list.filter(c => !idSet.has(c.id)));
+      if (this.selectedCardId() && idSet.has(this.selectedCardId()!)) {
+        this.selectedCardId.set(null);
+      }
+    }
+    this.clearBulkSelection();
+  }
+
+  exportBoard(format: 'json' | 'csv'): void {
+    const columns = this.columnsState();
+    const cards = this.cardsState();
+    this.boardExport.emit({ format, columns, cards });
+    if (typeof document === 'undefined') return;
+
+    let content: string;
+    let mime: string;
+    if (format === 'json') {
+      content = JSON.stringify({ boardId: this.config()?.boardId ?? 'kanban-board', columns, cards }, null, 2);
+      mime = 'application/json';
+    } else {
+      const csvEscape = (v: unknown): string => {
+        const s = String(v ?? '');
+        const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+        return `"${safe.replaceAll('"', '""')}"`;
+      };
+      const headers = [
+        'id',
+        'key',
+        'type',
+        'title',
+        'columnId',
+        'priority',
+        'assignee',
+        'storyPoints',
+        'tags',
+        'blocked',
+      ];
+      const rows = cards.map(c =>
+        [
+          c.id,
+          c.key ?? '',
+          c.itemType ?? 'story',
+          c.title,
+          c.columnId,
+          c.priority ?? '',
+          c.assignee?.name ?? '',
+          c.storyPoints ?? '',
+          (c.tags ?? []).join('|'),
+          c.blocked ? 'true' : 'false',
+        ]
+          .map(csvEscape)
+          .join(',')
+      );
+      content = [headers.join(','), ...rows].join('\n');
+      mime = 'text/csv;charset=utf-8;';
+    }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${this.config()?.boardId || 'kanban-board'}.${format}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  cardCustomFieldChips(card: KanbanCard): { label: string; value: string }[] {
+    const schema = this.resolvedCustomFields();
+    const values = card.customFields;
+    if (!schema.length || !values) return [];
+    const chips: { label: string; value: string }[] = [];
+    for (const field of schema) {
+      if (!field.showOnCard) continue;
+      const raw = values[field.key];
+      if (raw === undefined || raw === null || raw === '') continue;
+      chips.push({ label: field.label, value: typeof raw === 'boolean' ? (raw ? 'Yes' : 'No') : String(raw) });
+      if (chips.length >= 3) break;
+    }
+    return chips;
+  }
+
+  dismissBanner(): void {
+    this.localNotice.set(null);
+    if (this.noticeTimer) {
+      clearTimeout(this.noticeTimer);
+      this.noticeTimer = null;
+    }
+  }
+
+  private showNotice(message: string): void {
+    this.localNotice.set(message);
+    if (this.noticeTimer) clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => {
+      this.localNotice.set(null);
+      this.noticeTimer = null;
+    }, 4500);
   }
 
   toggleAssigneeAvatar(name: string): void {
@@ -2024,18 +2150,8 @@ export class KanbanComponent {
   }
 
   getItemTypeIcon(itemType?: KanbanWorkItemType): string {
-    switch (itemType) {
-      case 'bug':
-        return '🐞';
-      case 'task':
-        return '✓';
-      case 'epic':
-        return '⚡';
-      case 'agent-task':
-        return '🤖';
-      default:
-        return '📖';
-    }
+    const match = this.resolvedWorkItemTypes().find(t => t.id === (itemType || 'story'));
+    return match?.icon ?? '📖';
   }
 
   getCardsForColumn(columnId: string, laneId = DEFAULT_LANE_ID): KanbanCard[] {
@@ -2054,8 +2170,34 @@ export class KanbanComponent {
     return (card.subtasks || []).filter(s => s.done).length;
   }
 
+  toggleAgentFilter(filter: 'running' | 'approval' | 'failed'): void {
+    this.agentFilter.update(cur => (cur === filter ? 'all' : filter));
+  }
+
+  toggleAutomationPaused(): void {
+    const next = !this.automationPaused();
+    this.automationPaused.set(next);
+    this.automationPausedChange.emit(next);
+  }
+
+  formatFleetTokens(tokens: number): string {
+    return tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}k` : `${tokens}`;
+  }
+
+  wipPct(columnId: string, laneId: string, limit: number): number {
+    if (!limit) return 0;
+    return Math.min(100, Math.round((this.getCardsForColumn(columnId, laneId).length / limit) * 100));
+  }
+
   private matchesFilters(card: KanbanCard): boolean {
     if (this.blockedOnlyFilter() && !card.blocked) return false;
+    const af = this.agentFilter();
+    if (af === 'running' && !this.isCardAgentRunning(card.id) && card.agentRun?.status !== 'running') return false;
+    if (af === 'failed' && card.agentRun?.status !== 'failed') return false;
+    if (af === 'approval') {
+      const col = this.columnsState().find(c => c.id === card.columnId);
+      if (col?.stageKind !== 'approval' || card.approvalGate?.status === 'approved') return false;
+    }
     const itemType = this.itemTypeFilter();
     if (itemType !== 'all' && (card.itemType || 'story') !== itemType) return false;
     const prio = this.priorityFilter();
@@ -2082,6 +2224,7 @@ export class KanbanComponent {
     this.tagFilter.set('all');
     this.itemTypeFilter.set('all');
     this.blockedOnlyFilter.set(false);
+    this.agentFilter.set('all');
   }
 
   toggleStageEditor(col: KanbanColumn): void {
@@ -2124,31 +2267,85 @@ export class KanbanComponent {
     this.editingStageId.set(null);
   }
 
-  runStageAgent(card: KanbanCard, action: 'run' | 'fail-bug'): void {
+  runStageAgent(card: KanbanCard, action: KanbanAgentActionType): void {
     const cols = this.columnsState();
     const stageIdx = cols.findIndex(c => c.id === card.columnId);
     const stage = cols[stageIdx];
     if (!stage) return;
 
+    if (this.automationPaused() && (action === 'run' || action === 'retry' || action === 'resume')) {
+      this.showNotice('Agent automation is paused. Click "Resume Agents" in the fleet bar to run.');
+      return;
+    }
+
     this.agentAction.emit({ card, stage, action });
     if (!this.optimisticUpdates()) return;
 
+    if (action === 'pause' || action === 'cancel') {
+      const pending = this.pendingAgentTimers.get(card.id);
+      if (pending) {
+        clearTimeout(pending);
+        this.pendingAgentTimers.delete(card.id);
+      }
+      this.runningCardIds.update(set => {
+        const next = new Set(set);
+        next.delete(card.id);
+        return next;
+      });
+      const status = action === 'pause' ? 'paused' : 'cancelled';
+      const updatedCard: KanbanCard = {
+        ...card,
+        agentRun: {
+          agentName: card.agentRun?.agentName || stage.agentName || stage.title,
+          ...card.agentRun,
+          status,
+          lastRunAt: new Date(),
+        },
+        activityLog: [
+          {
+            id: `act-${Date.now()}`,
+            actor: this.currentUser(),
+            actorType: 'human',
+            action: action === 'pause' ? `Paused ${stage.title} agent` : `Cancelled ${stage.title} agent run`,
+            timestamp: new Date(),
+          },
+          ...(card.activityLog || []),
+        ],
+      };
+      this.cardsState.update(cards => cards.map(c => (c.id === card.id ? updatedCard : c)));
+      this.cardUpdated.emit(updatedCard);
+      return;
+    }
+
+    if (action === 'rollback') {
+      const prevCol = cols[Math.max(0, stageIdx - 1)];
+      if (prevCol && prevCol.id !== card.columnId) {
+        this.moveCard(card.id, prevCol.id, this.cardLaneId(card), 0);
+      }
+      return;
+    }
+
+    const mappedAction: 'run' | 'fail-bug' = action === 'fail-bug' ? 'fail-bug' : 'run';
     const delay = this.asyncAgentDelayMs();
     if (delay > 0) {
+      const prevTimer = this.pendingAgentTimers.get(card.id);
+      if (prevTimer) clearTimeout(prevTimer);
       this.runningCardIds.update(set => new Set([...set, card.id]));
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        this.pendingAgentTimers.delete(card.id);
         this.runningCardIds.update(set => {
           const next = new Set(set);
           next.delete(card.id);
           return next;
         });
         const latest = this.cardsState().find(c => c.id === card.id) || card;
-        this.executeAgentTransition(latest, stage, stageIdx, cols, action);
+        this.executeAgentTransition(latest, stage, stageIdx, cols, mappedAction);
       }, delay);
+      this.pendingAgentTimers.set(card.id, timer);
       return;
     }
 
-    this.executeAgentTransition(card, stage, stageIdx, cols, action);
+    this.executeAgentTransition(card, stage, stageIdx, cols, mappedAction);
   }
 
   private executeAgentTransition(
@@ -2221,6 +2418,38 @@ export class KanbanComponent {
       this.testReportGenerated.emit({ card, report: updatedReport });
     }
 
+    const nextIteration = action === 'fail-bug' ? prevIteration + 1 : prevIteration;
+    const maxIter = card.agentRun?.maxIterations ?? stage.maxIterations;
+    const newStatus = action === 'fail-bug' ? 'failed' : 'passed';
+    const newLog = {
+      id: `log-${Date.now()}`,
+      timestamp: now,
+      level: action === 'fail-bug' ? ('error' as const) : ('info' as const),
+      toolName: agentLabel,
+      message:
+        action === 'fail-bug'
+          ? `Regression flagged on iteration #${prevIteration}; routed back to ${nextStage?.title || 'Coding'}.`
+          : `Stage "${stage.title}" completed cleanly${nextStage ? ` -> ${nextStage.title}` : ''}.`,
+    };
+    const historyEntry = {
+      id: `hist-${Date.now()}`,
+      agentName: agentLabel,
+      iteration: prevIteration,
+      status: newStatus as 'failed' | 'passed',
+      model: card.agentRun?.model,
+      durationMs: this.asyncAgentDelayMs() || 450,
+      tokensUsed: 1200,
+      costUsd: 0.004,
+      summary: newLog.message,
+      finishedAt: now,
+    };
+
+    if (action === 'fail-bug' && maxIter && nextIteration > maxIter) {
+      this.showNotice(
+        `"${card.key || card.title}" reached max iterations (${prevIteration}/${maxIter}). Human review recommended.`
+      );
+    }
+
     const updatedCard: KanbanCard = {
       ...card,
       columnId: targetColId,
@@ -2228,9 +2457,11 @@ export class KanbanComponent {
       agentRun: {
         ...card.agentRun,
         agentName: agentLabel,
-        status: action === 'fail-bug' ? 'failed' : 'passed',
-        iteration: action === 'fail-bug' ? prevIteration + 1 : prevIteration,
+        status: newStatus,
+        iteration: nextIteration,
         lastRunAt: now,
+        tokensUsed: (card.agentRun?.tokensUsed ?? 0) + 1200,
+        costUsd: Number(((card.agentRun?.costUsd ?? 0) + 0.004).toFixed(4)),
         branchName: card.agentRun?.branchName || `feat/${(card.key || card.id).toLowerCase()}`,
         prStatus:
           nextStage?.stageKind === 'done'
@@ -2243,6 +2474,8 @@ export class KanbanComponent {
             ? `${agentLabel} flagged a defect and routed back to ${nextStage?.title || 'Coding'}.`
             : `${agentLabel} completed "${stage.title}" cleanly${nextStage ? ` → moved to ${nextStage.title}` : ''}.`,
         ...(updatedReport ? { report: updatedReport } : {}),
+        logs: [...(card.agentRun?.logs || []), newLog],
+        runHistory: [historyEntry, ...(card.agentRun?.runHistory || [])],
       },
       ...(nextStage?.stageKind === 'approval'
         ? { approvalGate: { role: nextStage.approverRole || 'Reviewer', status: 'pending', updatedAt: now } }
@@ -2403,6 +2636,10 @@ export class KanbanComponent {
   }
 
   onDragStart(event: DragEvent, card: KanbanCard): void {
+    if (!this.resolvedPermissions().canDragCards) {
+      event.preventDefault();
+      return;
+    }
     event.stopPropagation();
     this.activeDraggingCardId.set(card.id);
     if (event.dataTransfer) {
@@ -2568,7 +2805,9 @@ export class KanbanComponent {
     if (!title) return;
 
     if (this.isWipReached(columnId, laneId)) {
-      this.cardMoveRejected.emit({ cardId: '', toColumnId: columnId, reason: 'wip-limit' });
+      const msg = 'WIP limit reached for this stage.';
+      this.showNotice(msg);
+      this.cardMoveRejected.emit({ cardId: '', toColumnId: columnId, reason: 'wip-limit', message: msg });
       return;
     }
 
@@ -2647,8 +2886,76 @@ export class KanbanComponent {
       return;
     }
 
+    if (!sameBucket && !this.resolvedPermissions().canDragCards) {
+      const msg = 'Moving cards is disabled by board permissions.';
+      this.showNotice(msg);
+      this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'permission', message: msg });
+      return;
+    }
+
+    if (!sameBucket) {
+      const cols = this.columnsState();
+      const sourceCol = cols.find(c => c.id === fromColumnId);
+      const targetCol = cols.find(c => c.id === targetColumnId);
+      const fromColIdx = cols.findIndex(c => c.id === fromColumnId);
+      const toColIdx = cols.findIndex(c => c.id === targetColumnId);
+      const rules = this.resolvedRules();
+
+      if (rules.preventBlockedAdvance && sourceCard.blocked && toColIdx > fromColIdx) {
+        const msg = `"${sourceCard.title}" is blocked${sourceCard.blockedReason ? ` (${sourceCard.blockedReason})` : ''} and cannot advance.`;
+        this.showNotice(msg);
+        this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'blocked', message: msg });
+        return;
+      }
+
+      if (
+        rules.requireApprovalBeforeAdvance &&
+        sourceCol?.stageKind === 'approval' &&
+        sourceCard.approvalGate?.status !== 'approved' &&
+        toColIdx > fromColIdx
+      ) {
+        const msg = `"${sourceCard.title}" requires ${sourceCol.approverRole || 'reviewer'} approval before advancing.`;
+        this.showNotice(msg);
+        this.cardMoveRejected.emit({
+          cardId,
+          toColumnId: targetColumnId,
+          reason: 'approval-required',
+          message: msg,
+        });
+        return;
+      }
+
+      if (rules.enforceTransitions) {
+        const disallowedBySource =
+          sourceCol?.allowedToColumnIds && !sourceCol.allowedToColumnIds.includes(targetColumnId);
+        const disallowedByTarget =
+          targetCol?.allowedFromColumnIds && !targetCol.allowedFromColumnIds.includes(fromColumnId);
+        if (disallowedBySource || disallowedByTarget) {
+          const msg = `Transition from "${sourceCol?.title || fromColumnId}" to "${targetCol?.title || targetColumnId}" is not allowed by workflow rules.`;
+          this.showNotice(msg);
+          this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'workflow-rule', message: msg });
+          return;
+        }
+      }
+
+      if (targetCol?.requiredFields && targetCol.requiredFields.length > 0) {
+        const missing = targetCol.requiredFields.filter(field => {
+          const val = (sourceCard as unknown as Record<string, unknown>)[field] ?? sourceCard.customFields?.[field];
+          return val === undefined || val === null || val === '';
+        });
+        if (missing.length > 0) {
+          const msg = `Cannot move to "${targetCol.title}": missing required field(s): ${missing.join(', ')}.`;
+          this.showNotice(msg);
+          this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'validation', message: msg });
+          return;
+        }
+      }
+    }
+
     if (!sameBucket && this.isWipReached(targetColumnId, targetLaneId)) {
-      this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'wip-limit' });
+      const msg = `WIP limit reached for this stage.`;
+      this.showNotice(msg);
+      this.cardMoveRejected.emit({ cardId, toColumnId: targetColumnId, reason: 'wip-limit', message: msg });
       return;
     }
 

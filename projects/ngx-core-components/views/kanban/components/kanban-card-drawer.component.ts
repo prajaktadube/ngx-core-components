@@ -1,7 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { KanbanCard, KanbanColumn, KanbanSubtask } from '../models';
+import {
+  DEFAULT_WORK_ITEM_TYPES,
+  type KanbanAgentActionType,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanCustomFieldSchema,
+  type KanbanSubtask,
+  type KanbanWorkItemTypeConfig,
+} from '../models';
 import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
 
 @Component({
@@ -40,6 +48,7 @@ import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
               type="button"
               class="flag-toggle-btn"
               [class.active]="card().flagged"
+              [disabled]="!canEditCard()"
               (click)="updateField('flagged', !card().flagged)"
               title="Toggle flag"
             >
@@ -49,6 +58,7 @@ import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
               type="button"
               class="flag-toggle-btn"
               [class.active]="card().blocked"
+              [disabled]="!canEditCard()"
               (click)="toggleBlocked()"
               title="Toggle blocked status"
             >
@@ -56,532 +66,690 @@ import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
             </button>
           </div>
           <div class="drawer-header-actions">
-            <button type="button" class="danger-link-btn" (click)="deleteCard.emit(card().id)">Delete</button>
+            @if (canDeleteCard()) {
+              <button type="button" class="danger-link-btn" (click)="deleteCard.emit(card().id)">Delete</button>
+            }
             <button type="button" class="close-btn" aria-label="Close details" (click)="closeDrawer.emit()">✕</button>
           </div>
         </header>
 
+        <div class="drawer-tabs" role="tablist" aria-label="Work item detail tabs">
+          <button
+            type="button"
+            role="tab"
+            class="drawer-tab"
+            [class.active]="activeTab() === 'overview'"
+            [attr.aria-selected]="activeTab() === 'overview'"
+            (click)="activeTab.set('overview')"
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="drawer-tab"
+            [class.active]="activeTab() === 'agent'"
+            [attr.aria-selected]="activeTab() === 'agent'"
+            (click)="activeTab.set('agent')"
+          >
+            Agent &amp; Logs
+            @if (isAgentRunning() || card().agentRun?.status === 'running') {
+              <span class="tab-dot live" title="Agent running"></span>
+            } @else if (card().agentRun?.status === 'failed') {
+              <span class="tab-dot err" title="Agent failed"></span>
+            } @else if (currentStageKind() === 'approval') {
+              <span class="tab-dot warn" title="Approval required"></span>
+            }
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="drawer-tab"
+            [class.active]="activeTab() === 'subtasks'"
+            [attr.aria-selected]="activeTab() === 'subtasks'"
+            (click)="activeTab.set('subtasks')"
+          >
+            Subtasks &amp; QA
+            @if (subtaskStats().total > 0) {
+              <span class="tab-count">{{ subtaskStats().done }}/{{ subtaskStats().total }}</span>
+            }
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="drawer-tab"
+            [class.active]="activeTab() === 'activity'"
+            [attr.aria-selected]="activeTab() === 'activity'"
+            (click)="activeTab.set('activity')"
+          >
+            Activity &amp; Files
+            @if (activityCount() > 0) {
+              <span class="tab-count">{{ activityCount() }}</span>
+            }
+          </button>
+        </div>
+
         <div class="drawer-body">
-          <!-- Title & Description -->
-          <div class="field-group">
-            <input
-              type="text"
-              class="title-input"
-              aria-label="Task title"
-              [ngModel]="card().title"
-              (ngModelChange)="updateField('title', $event)"
-            />
-            <textarea
-              rows="3"
-              class="desc-input"
-              aria-label="Task description"
-              placeholder="Add task details, acceptance criteria, or notes..."
-              [ngModel]="card().description || ''"
-              (ngModelChange)="updateField('description', $event)"
-            ></textarea>
-          </div>
+          @if (!canEditCard()) {
+            <div class="readonly-banner" role="status">
+              🔒 Read-only view — editing is disabled by board permissions.
+            </div>
+          }
+          @if (activeTab() === 'overview') {
+            <!-- Title & Description -->
+            <div class="field-group">
+              <input
+                type="text"
+                class="title-input"
+                aria-label="Task title"
+                [disabled]="!canEditCard()"
+                [ngModel]="card().title"
+                (ngModelChange)="updateField('title', $event)"
+              />
+              <textarea
+                rows="3"
+                class="desc-input"
+                aria-label="Task description"
+                [disabled]="!canEditCard()"
+                placeholder="Add task details, acceptance criteria, or notes..."
+                [ngModel]="card().description || ''"
+                (ngModelChange)="updateField('description', $event)"
+              ></textarea>
+            </div>
 
-          <!-- Agentic Workflow & Approval Gate Panel -->
-          <ngx-kanban-agent-panel
-            [card]="card()"
-            [columns]="columns()"
-            [dark]="dark()"
-            (agentTrigger)="agentTrigger.emit($event)"
-            (approvalSubmit)="approvalSubmit.emit($event)"
-          />
+            @if (card().blocked) {
+              <input
+                type="text"
+                class="prop-control blocked-reason-input"
+                [disabled]="!canEditCard()"
+                placeholder="Why is this work item blocked?"
+                [ngModel]="card().blockedReason || ''"
+                (ngModelChange)="updateField('blockedReason', $event)"
+              />
+            }
 
-          @if (card().blocked) {
-            <input
-              type="text"
-              class="prop-control blocked-reason-input"
-              placeholder="Why is this work item blocked?"
-              [ngModel]="card().blockedReason || ''"
-              (ngModelChange)="updateField('blockedReason', $event)"
+            <!-- Core Properties Grid -->
+            <div class="props-grid">
+              <label class="prop-cell">
+                <span>Work Item Type</span>
+                <select
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="card().itemType || 'story'"
+                  (ngModelChange)="updateField('itemType', $event)"
+                >
+                  @for (t of workItemTypes(); track t.id) {
+                    <option [value]="t.id">{{ t.icon }} {{ t.label }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="prop-cell">
+                <span>Stage</span>
+                <select
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="card().columnId"
+                  (ngModelChange)="updateField('columnId', $event)"
+                >
+                  @for (col of columns(); track col.id) {
+                    <option [value]="col.id">{{ col.title }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="prop-cell">
+                <span>Priority</span>
+                <select
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="card().priority || 'medium'"
+                  (ngModelChange)="updateField('priority', $event)"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+
+              <label class="prop-cell">
+                <span>Assignee</span>
+                <input
+                  type="text"
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  placeholder="Unassigned"
+                  [ngModel]="card().assignee?.name || ''"
+                  (ngModelChange)="updateAssignee($event)"
+                />
+              </label>
+
+              <label class="prop-cell">
+                <span>Due Date</span>
+                <input
+                  type="date"
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="dueDateInput()"
+                  (ngModelChange)="updateDueDate($event)"
+                />
+              </label>
+
+              <label class="prop-cell">
+                <span>Story Points</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="card().storyPoints ?? ''"
+                  (ngModelChange)="updateStoryPoints($event)"
+                />
+              </label>
+
+              <label class="prop-cell">
+                <span>Epic / Feature</span>
+                <input
+                  type="text"
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  placeholder="e.g. Auth & SSO"
+                  [ngModel]="card().epicName || ''"
+                  (ngModelChange)="updateField('epicName', $event || undefined)"
+                />
+              </label>
+
+              <label class="prop-cell">
+                <span>Logged Hours</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  class="prop-control"
+                  [disabled]="!canEditCard()"
+                  [ngModel]="card().loggedHours ?? ''"
+                  (ngModelChange)="updateLoggedHours($event)"
+                />
+              </label>
+            </div>
+
+            <!-- Dynamic Backend-Configured Custom Fields -->
+            @if (customFieldsSchema().length > 0) {
+              <section class="drawer-section">
+                <div class="section-head">
+                  <h5>🧩 Custom Fields</h5>
+                </div>
+                <div class="props-grid">
+                  @for (field of customFieldsSchema(); track field.key) {
+                    <div class="prop-cell">
+                      <span>
+                        {{ field.label }}
+                        @if (field.required) {
+                          <em class="req-star">*</em>
+                        }
+                      </span>
+                      @if (field.type === 'select') {
+                        <select
+                          class="prop-control"
+                          [attr.aria-label]="field.label"
+                          [disabled]="!canEditCard()"
+                          [ngModel]="getCustomFieldValue(field.key) ?? ''"
+                          (ngModelChange)="updateCustomField(field.key, $event === '' ? null : $event)"
+                        >
+                          <option value="">Select...</option>
+                          @for (opt of field.options || []; track opt) {
+                            <option [value]="opt">{{ opt }}</option>
+                          }
+                        </select>
+                      } @else if (field.type === 'boolean') {
+                        <span class="custom-bool-row">
+                          <input
+                            type="checkbox"
+                            [attr.aria-label]="field.label"
+                            [disabled]="!canEditCard()"
+                            [ngModel]="!!getCustomFieldValue(field.key)"
+                            (ngModelChange)="updateCustomField(field.key, $event)"
+                          />
+                          <span>{{ getCustomFieldValue(field.key) ? 'Yes' : 'No' }}</span>
+                        </span>
+                      } @else if (field.type === 'number') {
+                        <input
+                          type="number"
+                          class="prop-control"
+                          [attr.aria-label]="field.label"
+                          [disabled]="!canEditCard()"
+                          [placeholder]="field.placeholder || ''"
+                          [ngModel]="getCustomFieldValue(field.key) ?? ''"
+                          (ngModelChange)="updateCustomField(field.key, $event === '' ? null : +$event)"
+                        />
+                      } @else if (field.type === 'date') {
+                        <input
+                          type="date"
+                          class="prop-control"
+                          [attr.aria-label]="field.label"
+                          [disabled]="!canEditCard()"
+                          [ngModel]="getCustomFieldValue(field.key) ?? ''"
+                          (ngModelChange)="updateCustomField(field.key, $event || null)"
+                        />
+                      } @else {
+                        <input
+                          [type]="field.type === 'url' ? 'url' : 'text'"
+                          class="prop-control"
+                          [attr.aria-label]="field.label"
+                          [disabled]="!canEditCard()"
+                          [placeholder]="field.placeholder || ''"
+                          [ngModel]="getCustomFieldValue(field.key) ?? ''"
+                          (ngModelChange)="updateCustomField(field.key, $event || null)"
+                        />
+                      }
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+
+            <!-- Acceptance Criteria -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>✅ Acceptance Criteria ({{ (card().acceptanceCriteria || []).length }})</h5>
+              </div>
+              @if ((card().acceptanceCriteria || []).length > 0) {
+                <div class="items-list">
+                  @for (ac of card().acceptanceCriteria || []; track $index) {
+                    <div class="resource-row">
+                      <span>• {{ ac }}</span>
+                      <button type="button" class="icon-remove-btn" (click)="removeAc($index)" title="Remove criteria">
+                        ✕
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+              <div class="inline-add-row">
+                <input
+                  type="text"
+                  class="mini-input flex-1"
+                  placeholder="Given / When / Then acceptance criterion..."
+                  [ngModel]="acDraft()"
+                  (ngModelChange)="acDraft.set($event)"
+                  (keydown.enter)="addAc()"
+                />
+                <button type="button" class="mini-btn" (click)="addAc()">Add AC</button>
+              </div>
+            </section>
+
+            <!-- Blocked By Dependencies -->
+            @if (linkableDependencyCards().length > 0 || (card().blockedBy || []).length > 0) {
+              <section class="drawer-section">
+                <div class="section-head">
+                  <h5>⛔ Dependencies (Blocked By)</h5>
+                </div>
+                <div class="tags-wrap">
+                  @for (depId of card().blockedBy || []; track depId) {
+                    <span class="tag-chip dep-chip">
+                      <span>{{ getCardLabel(depId) }}</span>
+                      <button type="button" class="chip-remove" (click)="removeDependency(depId)">✕</button>
+                    </span>
+                  }
+                  @if (linkableDependencyCards().length > 0) {
+                    <select
+                      class="sub-mini-select"
+                      aria-label="Add blocking dependency"
+                      [ngModel]="''"
+                      (ngModelChange)="addDependency($event)"
+                    >
+                      <option value="">+ Link blocker...</option>
+                      @for (other of linkableDependencyCards(); track other.id) {
+                        <option [value]="other.id">{{ other.key || other.id }} — {{ other.title }}</option>
+                      }
+                    </select>
+                  }
+                </div>
+              </section>
+            }
+
+            <!-- Tags Section -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>🏷️ Tags</h5>
+              </div>
+              <div class="tags-wrap">
+                @for (tag of card().tags || []; track tag) {
+                  <span class="tag-chip">
+                    <span>{{ tag }}</span>
+                    <button
+                      type="button"
+                      class="chip-remove"
+                      (click)="removeTag(tag)"
+                      [attr.aria-label]="'Remove ' + tag"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                }
+                <div class="inline-add-row">
+                  <input
+                    type="text"
+                    class="mini-input"
+                    placeholder="Add tag..."
+                    [ngModel]="tagDraft()"
+                    (ngModelChange)="tagDraft.set($event)"
+                    (keydown.enter)="addTag()"
+                  />
+                  <button type="button" class="mini-btn" (click)="addTag()">Add</button>
+                </div>
+              </div>
+              @if (suggestedTags().length > 0) {
+                <div class="suggested-tags-row">
+                  <span class="hint-lbl">Quick tags:</span>
+                  @for (st of suggestedTags(); track st) {
+                    <button type="button" class="quick-tag-btn" (click)="addTag(st)">+ {{ st }}</button>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          @if (activeTab() === 'agent') {
+            <ngx-kanban-agent-panel
+              [card]="card()"
+              [columns]="columns()"
+              [dark]="dark()"
+              [canRunAgents]="canRunAgents()"
+              [canApprove]="canApprove()"
+              [isRunning]="isAgentRunning()"
+              [showActivity]="true"
+              (agentTrigger)="agentTrigger.emit($event)"
+              (approvalSubmit)="approvalSubmit.emit($event)"
             />
           }
 
-          <!-- Core Properties Grid -->
-          <div class="props-grid">
-            <label class="prop-cell">
-              <span>Work Item Type</span>
-              <select
-                class="prop-control"
-                [ngModel]="card().itemType || 'story'"
-                (ngModelChange)="updateField('itemType', $event)"
-              >
-                <option value="story">📖 Story</option>
-                <option value="bug">🐞 Bug</option>
-                <option value="task">✓ Task</option>
-                <option value="epic">⚡ Epic</option>
-                <option value="agent-task">🤖 Agent Task</option>
-              </select>
-            </label>
-
-            <label class="prop-cell">
-              <span>Stage</span>
-              <select
-                class="prop-control"
-                [ngModel]="card().columnId"
-                (ngModelChange)="updateField('columnId', $event)"
-              >
-                @for (col of columns(); track col.id) {
-                  <option [value]="col.id">{{ col.title }}</option>
+          @if (activeTab() === 'subtasks') {
+            <!-- Subtasks & Test Cases Checklist -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>☑ Subtasks &amp; Test Cases</h5>
+                @if (subtaskStats().total > 0) {
+                  <span class="count-pill">
+                    {{ subtaskStats().done }}/{{ subtaskStats().total }}
+                    @if (subtaskStats().hours > 0) {
+                      · {{ subtaskStats().hours }}h
+                    }
+                  </span>
                 }
-              </select>
-            </label>
-
-            <label class="prop-cell">
-              <span>Priority</span>
-              <select
-                class="prop-control"
-                [ngModel]="card().priority || 'medium'"
-                (ngModelChange)="updateField('priority', $event)"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </label>
-
-            <label class="prop-cell">
-              <span>Assignee</span>
-              <input
-                type="text"
-                class="prop-control"
-                placeholder="Unassigned"
-                [ngModel]="card().assignee?.name || ''"
-                (ngModelChange)="updateAssignee($event)"
-              />
-            </label>
-
-            <label class="prop-cell">
-              <span>Due Date</span>
-              <input
-                type="date"
-                class="prop-control"
-                [ngModel]="dueDateInput()"
-                (ngModelChange)="updateDueDate($event)"
-              />
-            </label>
-
-            <label class="prop-cell">
-              <span>Story Points</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                class="prop-control"
-                [ngModel]="card().storyPoints ?? ''"
-                (ngModelChange)="updateStoryPoints($event)"
-              />
-            </label>
-
-            <label class="prop-cell">
-              <span>Epic / Feature</span>
-              <input
-                type="text"
-                class="prop-control"
-                placeholder="e.g. Auth & SSO"
-                [ngModel]="card().epicName || ''"
-                (ngModelChange)="updateField('epicName', $event || undefined)"
-              />
-            </label>
-
-            <label class="prop-cell">
-              <span>Logged Hours</span>
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                class="prop-control"
-                [ngModel]="card().loggedHours ?? ''"
-                (ngModelChange)="updateLoggedHours($event)"
-              />
-            </label>
-          </div>
-
-          <!-- Acceptance Criteria -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>✅ Acceptance Criteria ({{ (card().acceptanceCriteria || []).length }})</h5>
-            </div>
-            @if ((card().acceptanceCriteria || []).length > 0) {
-              <div class="items-list">
-                @for (ac of card().acceptanceCriteria || []; track $index) {
-                  <div class="resource-row">
-                    <span>• {{ ac }}</span>
-                    <button type="button" class="icon-remove-btn" (click)="removeAc($index)" title="Remove criteria">
-                      ✕
-                    </button>
+              </div>
+              @if (subtaskStats().total > 0) {
+                <div class="progress-track">
+                  <div class="progress-fill" [style.width.%]="subtaskStats().pct"></div>
+                </div>
+              }
+              <div class="subtasks-list">
+                @for (sub of card().subtasks || []; track sub.id; let subIdx = $index) {
+                  <div class="subtask-row" [class.sub-failed]="sub.testResult === 'failed'">
+                    <div class="subtask-main-line">
+                      <input
+                        type="checkbox"
+                        aria-label="Toggle subtask complete"
+                        [checked]="sub.done"
+                        (change)="toggleSubtask(sub.id)"
+                      />
+                      @if (sub.kind && sub.kind !== 'checklist') {
+                        <span class="sub-kind-pill">
+                          {{ sub.kind === 'test-case' ? '🧪 TC' : '🐞 Fix' }}
+                        </span>
+                      }
+                      <input
+                        type="text"
+                        class="subtask-inline-title"
+                        [class.done]="sub.done"
+                        aria-label="Subtask title"
+                        [ngModel]="sub.title"
+                        (ngModelChange)="updateSubtaskField(sub.id, 'title', $event)"
+                      />
+                    </div>
+                    <div class="subtask-meta-controls">
+                      <select
+                        class="sub-mini-select"
+                        aria-label="Subtask status"
+                        [ngModel]="sub.status || (sub.done ? 'done' : 'todo')"
+                        (ngModelChange)="updateSubtaskStatus(sub.id, $event)"
+                      >
+                        <option value="todo">To Do</option>
+                        <option value="in-progress">Doing</option>
+                        <option value="done">Done</option>
+                        <option value="failed">Failed</option>
+                      </select>
+                      <select
+                        class="sub-mini-select"
+                        aria-label="Subtask priority"
+                        [ngModel]="sub.priority || 'medium'"
+                        (ngModelChange)="updateSubtaskField(sub.id, 'priority', $event)"
+                      >
+                        <option value="low">Low</option>
+                        <option value="medium">Med</option>
+                        <option value="high">High</option>
+                      </select>
+                      <input
+                        type="text"
+                        class="sub-mini-assignee"
+                        aria-label="Subtask assignee"
+                        placeholder="Owner"
+                        [ngModel]="sub.assignee || ''"
+                        (ngModelChange)="updateSubtaskField(sub.id, 'assignee', $event)"
+                      />
+                      @if (sub.kind === 'test-case') {
+                        <button
+                          type="button"
+                          class="tc-result-btn"
+                          [class.pass]="sub.testResult === 'passed'"
+                          [class.fail]="sub.testResult === 'failed'"
+                          (click)="cycleTestResult(sub.id)"
+                          title="Toggle test case pass/fail"
+                        >
+                          {{ sub.testResult === 'passed' ? 'Pass' : sub.testResult === 'failed' ? 'Fail' : 'Run' }}
+                        </button>
+                      }
+                      @if (sub.testResult === 'failed' || sub.status === 'failed') {
+                        <button
+                          type="button"
+                          class="tc-result-btn fail"
+                          (click)="spawnBugFromSubtask.emit(sub)"
+                          title="Create linked Bug card on board"
+                        >
+                          🐞 Spawn Bug
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="icon-remove-btn"
+                        [disabled]="subIdx === 0"
+                        (click)="moveSubtask(subIdx, -1)"
+                        title="Move up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-remove-btn"
+                        [disabled]="subIdx === (card().subtasks || []).length - 1"
+                        (click)="moveSubtask(subIdx, 1)"
+                        title="Move down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-remove-btn"
+                        (click)="removeSubtask(sub.id)"
+                        title="Delete subtask"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
                 }
               </div>
-            }
-            <div class="inline-add-row">
-              <input
-                type="text"
-                class="mini-input flex-1"
-                placeholder="Given / When / Then acceptance criterion..."
-                [ngModel]="acDraft()"
-                (ngModelChange)="acDraft.set($event)"
-                (keydown.enter)="addAc()"
-              />
-              <button type="button" class="mini-btn" (click)="addAc()">Add AC</button>
-            </div>
-          </section>
-
-          <!-- Blocked By Dependencies -->
-          @if (linkableDependencyCards().length > 0 || (card().blockedBy || []).length > 0) {
-            <section class="drawer-section">
-              <div class="section-head">
-                <h5>⛔ Dependencies (Blocked By)</h5>
-              </div>
-              <div class="tags-wrap">
-                @for (depId of card().blockedBy || []; track depId) {
-                  <span class="tag-chip dep-chip">
-                    <span>{{ getCardLabel(depId) }}</span>
-                    <button type="button" class="chip-remove" (click)="removeDependency(depId)">✕</button>
-                  </span>
-                }
-                @if (linkableDependencyCards().length > 0) {
-                  <select
-                    class="sub-mini-select"
-                    aria-label="Add blocking dependency"
-                    [ngModel]="''"
-                    (ngModelChange)="addDependency($event)"
-                  >
-                    <option value="">+ Link blocker...</option>
-                    @for (other of linkableDependencyCards(); track other.id) {
-                      <option [value]="other.id">{{ other.key || other.id }} — {{ other.title }}</option>
-                    }
-                  </select>
-                }
+              <div class="inline-add-row">
+                <select
+                  class="sub-mini-select"
+                  aria-label="New subtask kind"
+                  [ngModel]="subtaskKindDraft()"
+                  (ngModelChange)="subtaskKindDraft.set($event)"
+                >
+                  <option value="checklist">Checklist</option>
+                  <option value="test-case">🧪 Test Case</option>
+                  <option value="bug-fix">🐞 Bug Fix</option>
+                </select>
+                <input
+                  type="text"
+                  class="mini-input flex-1"
+                  placeholder="Add subtask or test case..."
+                  [ngModel]="subtaskDraft()"
+                  (ngModelChange)="subtaskDraft.set($event)"
+                  (keydown.enter)="addSubtask()"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  class="mini-input hours-input"
+                  placeholder="Hrs"
+                  [ngModel]="subtaskHoursDraft() ?? ''"
+                  (ngModelChange)="subtaskHoursDraft.set($event ? +$event : undefined)"
+                />
+                <button type="button" class="mini-btn" (click)="addSubtask()">Add</button>
               </div>
             </section>
           }
 
-          <!-- Tags Section -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>🏷️ Tags</h5>
-            </div>
-            <div class="tags-wrap">
-              @for (tag of card().tags || []; track tag) {
-                <span class="tag-chip">
-                  <span>{{ tag }}</span>
-                  <button
-                    type="button"
-                    class="chip-remove"
-                    (click)="removeTag(tag)"
-                    [attr.aria-label]="'Remove ' + tag"
-                  >
-                    ✕
-                  </button>
-                </span>
+          @if (activeTab() === 'activity') {
+            <!-- Links -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>🔗 Links ({{ (card().links || []).length }})</h5>
+              </div>
+              @if ((card().links || []).length > 0) {
+                <div class="items-list">
+                  @for (lnk of card().links || []; track lnk.id) {
+                    <div class="resource-row">
+                      @if (safeUrl(lnk.url); as href) {
+                        <a class="resource-link" [href]="href" target="_blank" rel="noopener noreferrer">
+                          <span>{{ lnk.label || lnk.url }}</span>
+                          <span class="ext-arrow">↗</span>
+                        </a>
+                      } @else {
+                        <span class="resource-link muted">{{ lnk.label || lnk.url }}</span>
+                      }
+                      <button type="button" class="icon-remove-btn" (click)="removeLink(lnk.id)" title="Remove link">
+                        ✕
+                      </button>
+                    </div>
+                  }
+                </div>
               }
               <div class="inline-add-row">
                 <input
                   type="text"
                   class="mini-input"
-                  placeholder="Add tag..."
-                  [ngModel]="tagDraft()"
-                  (ngModelChange)="tagDraft.set($event)"
-                  (keydown.enter)="addTag()"
+                  placeholder="Label (e.g. Figma)"
+                  [ngModel]="linkLabelDraft()"
+                  (ngModelChange)="linkLabelDraft.set($event)"
                 />
-                <button type="button" class="mini-btn" (click)="addTag()">Add</button>
+                <input
+                  type="url"
+                  class="mini-input flex-1"
+                  placeholder="https://..."
+                  [ngModel]="linkUrlDraft()"
+                  (ngModelChange)="linkUrlDraft.set($event)"
+                  (keydown.enter)="addLink()"
+                />
+                <button type="button" class="mini-btn" (click)="addLink()">Attach</button>
               </div>
-            </div>
-            @if (suggestedTags().length > 0) {
-              <div class="suggested-tags-row">
-                <span class="hint-lbl">Quick tags:</span>
-                @for (st of suggestedTags(); track st) {
-                  <button type="button" class="quick-tag-btn" (click)="addTag(st)">+ {{ st }}</button>
-                }
-              </div>
-            }
-          </section>
+            </section>
 
-          <!-- Subtasks & Test Cases Checklist -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>☑ Subtasks &amp; Test Cases</h5>
-              @if (subtaskStats().total > 0) {
-                <span class="count-pill">
-                  {{ subtaskStats().done }}/{{ subtaskStats().total }}
-                  @if (subtaskStats().hours > 0) {
-                    · {{ subtaskStats().hours }}h
-                  }
-                </span>
-              }
-            </div>
-            @if (subtaskStats().total > 0) {
-              <div class="progress-track">
-                <div class="progress-fill" [style.width.%]="subtaskStats().pct"></div>
+            <!-- Attachments -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>📎 Attachments ({{ (card().attachments || []).length }})</h5>
+                <button type="button" class="mini-btn" (click)="filePicker.click()">+ Upload File</button>
+                <input #filePicker type="file" style="display: none" multiple (change)="onFilesPicked($event)" />
               </div>
-            }
-            <div class="subtasks-list">
-              @for (sub of card().subtasks || []; track sub.id; let subIdx = $index) {
-                <div class="subtask-row" [class.sub-failed]="sub.testResult === 'failed'">
-                  <div class="subtask-main-line">
-                    <input
-                      type="checkbox"
-                      aria-label="Toggle subtask complete"
-                      [checked]="sub.done"
-                      (change)="toggleSubtask(sub.id)"
-                    />
-                    @if (sub.kind && sub.kind !== 'checklist') {
-                      <span class="sub-kind-pill">
-                        {{ sub.kind === 'test-case' ? '🧪 TC' : '🐞 Fix' }}
-                      </span>
-                    }
-                    <input
-                      type="text"
-                      class="subtask-inline-title"
-                      [class.done]="sub.done"
-                      aria-label="Subtask title"
-                      [ngModel]="sub.title"
-                      (ngModelChange)="updateSubtaskField(sub.id, 'title', $event)"
-                    />
-                  </div>
-                  <div class="subtask-meta-controls">
-                    <select
-                      class="sub-mini-select"
-                      aria-label="Subtask status"
-                      [ngModel]="sub.status || (sub.done ? 'done' : 'todo')"
-                      (ngModelChange)="updateSubtaskStatus(sub.id, $event)"
-                    >
-                      <option value="todo">To Do</option>
-                      <option value="in-progress">Doing</option>
-                      <option value="done">Done</option>
-                      <option value="failed">Failed</option>
-                    </select>
-                    <select
-                      class="sub-mini-select"
-                      aria-label="Subtask priority"
-                      [ngModel]="sub.priority || 'medium'"
-                      (ngModelChange)="updateSubtaskField(sub.id, 'priority', $event)"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Med</option>
-                      <option value="high">High</option>
-                    </select>
-                    <input
-                      type="text"
-                      class="sub-mini-assignee"
-                      aria-label="Subtask assignee"
-                      placeholder="Owner"
-                      [ngModel]="sub.assignee || ''"
-                      (ngModelChange)="updateSubtaskField(sub.id, 'assignee', $event)"
-                    />
-                    @if (sub.kind === 'test-case') {
-                      <button
-                        type="button"
-                        class="tc-result-btn"
-                        [class.pass]="sub.testResult === 'passed'"
-                        [class.fail]="sub.testResult === 'failed'"
-                        (click)="cycleTestResult(sub.id)"
-                        title="Toggle test case pass/fail"
-                      >
-                        {{ sub.testResult === 'passed' ? 'Pass' : sub.testResult === 'failed' ? 'Fail' : 'Run' }}
-                      </button>
-                    }
-                    @if (sub.testResult === 'failed' || sub.status === 'failed') {
-                      <button
-                        type="button"
-                        class="tc-result-btn fail"
-                        (click)="spawnBugFromSubtask.emit(sub)"
-                        title="Create linked Bug card on board"
-                      >
-                        🐞 Spawn Bug
-                      </button>
-                    }
-                    <button
-                      type="button"
-                      class="icon-remove-btn"
-                      [disabled]="subIdx === 0"
-                      (click)="moveSubtask(subIdx, -1)"
-                      title="Move up"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      class="icon-remove-btn"
-                      [disabled]="subIdx === (card().subtasks || []).length - 1"
-                      (click)="moveSubtask(subIdx, 1)"
-                      title="Move down"
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      class="icon-remove-btn"
-                      (click)="removeSubtask(sub.id)"
-                      title="Delete subtask"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              }
-            </div>
-            <div class="inline-add-row">
-              <select
-                class="sub-mini-select"
-                aria-label="New subtask kind"
-                [ngModel]="subtaskKindDraft()"
-                (ngModelChange)="subtaskKindDraft.set($event)"
-              >
-                <option value="checklist">Checklist</option>
-                <option value="test-case">🧪 Test Case</option>
-                <option value="bug-fix">🐞 Bug Fix</option>
-              </select>
-              <input
-                type="text"
-                class="mini-input flex-1"
-                placeholder="Add subtask or test case..."
-                [ngModel]="subtaskDraft()"
-                (ngModelChange)="subtaskDraft.set($event)"
-                (keydown.enter)="addSubtask()"
-              />
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                class="mini-input hours-input"
-                placeholder="Hrs"
-                [ngModel]="subtaskHoursDraft() ?? ''"
-                (ngModelChange)="subtaskHoursDraft.set($event ? +$event : undefined)"
-              />
-              <button type="button" class="mini-btn" (click)="addSubtask()">Add</button>
-            </div>
-          </section>
-
-          <!-- Links -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>🔗 Links ({{ (card().links || []).length }})</h5>
-            </div>
-            @if ((card().links || []).length > 0) {
-              <div class="items-list">
-                @for (lnk of card().links || []; track lnk.id) {
-                  <div class="resource-row">
-                    @if (safeUrl(lnk.url); as href) {
-                      <a class="resource-link" [href]="href" target="_blank" rel="noopener noreferrer">
-                        <span>{{ lnk.label || lnk.url }}</span>
-                        <span class="ext-arrow">↗</span>
-                      </a>
-                    } @else {
-                      <span class="resource-link muted">{{ lnk.label || lnk.url }}</span>
-                    }
-                    <button type="button" class="icon-remove-btn" (click)="removeLink(lnk.id)" title="Remove link">
-                      ✕
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-            <div class="inline-add-row">
-              <input
-                type="text"
-                class="mini-input"
-                placeholder="Label (e.g. Figma)"
-                [ngModel]="linkLabelDraft()"
-                (ngModelChange)="linkLabelDraft.set($event)"
-              />
-              <input
-                type="url"
-                class="mini-input flex-1"
-                placeholder="https://..."
-                [ngModel]="linkUrlDraft()"
-                (ngModelChange)="linkUrlDraft.set($event)"
-                (keydown.enter)="addLink()"
-              />
-              <button type="button" class="mini-btn" (click)="addLink()">Attach</button>
-            </div>
-          </section>
-
-          <!-- Attachments -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>📎 Attachments ({{ (card().attachments || []).length }})</h5>
-              <button type="button" class="mini-btn" (click)="filePicker.click()">+ Upload File</button>
-              <input #filePicker type="file" style="display: none" multiple (change)="onFilesPicked($event)" />
-            </div>
-            @if ((card().attachments || []).length > 0) {
-              <div class="items-list">
-                @for (att of card().attachments || []; track att.id) {
-                  <div class="resource-row">
-                    <div class="att-info">
-                      <span>📄</span>
-                      @if (att.url) {
-                        <a class="resource-link" [href]="att.url" [download]="att.name" target="_blank">
-                          {{ att.name }}
-                        </a>
-                      } @else {
-                        <span class="att-name">{{ att.name }}</span>
-                      }
-                      @if (att.size) {
-                        <span class="att-size">{{ formatFileSize(att.size) }}</span>
-                      }
-                    </div>
-                    <button
-                      type="button"
-                      class="icon-remove-btn"
-                      (click)="removeAttachment(att.id)"
-                      title="Remove attachment"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-          </section>
-
-          <!-- Comments -->
-          <section class="drawer-section">
-            <div class="section-head">
-              <h5>💬 Comments ({{ (card().comments || []).length }})</h5>
-            </div>
-            <div class="comments-list">
-              @for (c of card().comments || []; track c.id) {
-                <div class="comment-card">
-                  <div class="comment-avatar">{{ c.initials || getInitials(c.author) }}</div>
-                  <div class="comment-content">
-                    <div class="comment-meta">
-                      <strong>{{ c.author }}</strong>
-                      <span>{{ c.createdAt | date: 'short' }}</span>
+              @if ((card().attachments || []).length > 0) {
+                <div class="items-list">
+                  @for (att of card().attachments || []; track att.id) {
+                    <div class="resource-row">
+                      <div class="att-info">
+                        <span>📄</span>
+                        @if (att.url) {
+                          <a class="resource-link" [href]="att.url" [download]="att.name" target="_blank">
+                            {{ att.name }}
+                          </a>
+                        } @else {
+                          <span class="att-name">{{ att.name }}</span>
+                        }
+                        @if (att.size) {
+                          <span class="att-size">{{ formatFileSize(att.size) }}</span>
+                        }
+                      </div>
                       <button
                         type="button"
                         class="icon-remove-btn"
-                        (click)="removeComment(c.id)"
-                        title="Delete comment"
+                        (click)="removeAttachment(att.id)"
+                        title="Remove attachment"
                       >
                         ✕
                       </button>
                     </div>
-                    <p>{{ c.text }}</p>
-                  </div>
+                  }
                 </div>
               }
-            </div>
-            <div class="comment-composer">
-              <textarea
-                rows="2"
-                class="desc-input"
-                placeholder="Write a comment... (Ctrl+Enter to post)"
-                [ngModel]="commentDraft()"
-                (ngModelChange)="commentDraft.set($event)"
-                (keydown.control.enter)="addComment()"
-              ></textarea>
-              <div class="comment-actions">
-                <button type="button" class="primary-btn" [disabled]="!commentDraft().trim()" (click)="addComment()">
-                  Post Comment
-                </button>
+            </section>
+
+            <!-- Comments -->
+            <section class="drawer-section">
+              <div class="section-head">
+                <h5>💬 Comments ({{ (card().comments || []).length }})</h5>
               </div>
-            </div>
-          </section>
+              <div class="comments-list">
+                @for (c of card().comments || []; track c.id) {
+                  <div class="comment-card">
+                    <div class="comment-avatar">{{ c.initials || getInitials(c.author) }}</div>
+                    <div class="comment-content">
+                      <div class="comment-meta">
+                        <strong>{{ c.author }}</strong>
+                        <span>{{ c.createdAt | date: 'short' }}</span>
+                        <button
+                          type="button"
+                          class="icon-remove-btn"
+                          (click)="removeComment(c.id)"
+                          title="Delete comment"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <p>{{ c.text }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="comment-composer">
+                <textarea
+                  rows="2"
+                  class="desc-input"
+                  placeholder="Write a comment... (Ctrl+Enter to post)"
+                  [ngModel]="commentDraft()"
+                  (ngModelChange)="commentDraft.set($event)"
+                  (keydown.control.enter)="addComment()"
+                ></textarea>
+                <div class="comment-actions">
+                  <button type="button" class="primary-btn" [disabled]="!commentDraft().trim()" (click)="addComment()">
+                    Post Comment
+                  </button>
+                </div>
+              </div>
+            </section>
+          }
         </div>
       </aside>
     </div>
@@ -598,7 +766,7 @@ import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
         justify-content: flex-end;
       }
       .drawer-panel {
-        width: min(540px, 100vw);
+        width: min(620px, 100vw);
         height: 100%;
         background: #ffffff;
         color: #0f172a;
@@ -1040,6 +1208,93 @@ import { KanbanAgentPanelComponent } from './kanban-agent-panel.component';
         background: rgba(239, 68, 68, 0.12);
         color: #dc2626;
       }
+      .req-star {
+        color: #ef4444;
+        font-style: normal;
+        margin-left: 2px;
+      }
+      .custom-bool-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .drawer-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 0 18px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        overflow-x: auto;
+      }
+      .drawer-backdrop.dark .drawer-tabs {
+        background: #1e293b;
+        border-bottom-color: #334155;
+      }
+      .drawer-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 650;
+        padding: 10px 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .drawer-tab.active {
+        color: #4f46e5;
+        border-bottom-color: #4f46e5;
+      }
+      .drawer-backdrop.dark .drawer-tab.active {
+        color: #a5b4fc;
+        border-bottom-color: #818cf8;
+      }
+      .tab-count {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.14);
+      }
+      .tab-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+      .tab-dot.live {
+        background: #6366f1;
+      }
+      .tab-dot.warn {
+        background: #f59e0b;
+      }
+      .readonly-banner {
+        padding: 7px 11px;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        color: #92400e;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .drawer-backdrop.dark .readonly-banner {
+        color: #fcd34d;
+      }
+      .tab-dot.err {
+        background: #ef4444;
+      }
+      .flag-toggle-btn:disabled,
+      .title-input:disabled,
+      .desc-input:disabled,
+      .prop-control:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
     `,
   ],
 })
@@ -1048,16 +1303,24 @@ export class KanbanCardDrawerComponent {
   allCards = input<KanbanCard[]>([]);
   columns = input<KanbanColumn[]>([]);
   availableTags = input<string[]>([]);
+  customFieldsSchema = input<KanbanCustomFieldSchema[]>([]);
+  workItemTypes = input<KanbanWorkItemTypeConfig[]>(DEFAULT_WORK_ITEM_TYPES);
+  canEditCard = input(true);
+  canDeleteCard = input(true);
+  canRunAgents = input(true);
+  canApprove = input(true);
+  isAgentRunning = input(false);
   currentUser = input('You');
   dark = input(false);
 
   cardChange = output<KanbanCard>();
   deleteCard = output<string>();
   closeDrawer = output<void>();
-  agentTrigger = output<{ action: 'run' | 'fail-bug' }>();
+  agentTrigger = output<{ action: KanbanAgentActionType }>();
   approvalSubmit = output<{ decision: 'approved' | 'rejected'; notes: string }>();
   spawnBugFromSubtask = output<KanbanSubtask>();
 
+  activeTab = signal<'overview' | 'agent' | 'subtasks' | 'activity'>('overview');
   tagDraft = signal('');
   acDraft = signal('');
   subtaskDraft = signal('');
@@ -1073,6 +1336,11 @@ export class KanbanCardDrawerComponent {
   });
 
   stageTitle = computed(() => this.columns().find(c => c.id === this.card().columnId)?.title || this.card().columnId);
+  currentStageKind = computed(() => this.columns().find(c => c.id === this.card().columnId)?.stageKind);
+  activityCount = computed(
+    () =>
+      (this.card().comments?.length ?? 0) + (this.card().attachments?.length ?? 0) + (this.card().links?.length ?? 0)
+  );
 
   suggestedTags = computed(() => {
     const existing = new Set(this.card().tags || []);
@@ -1101,12 +1369,28 @@ export class KanbanCardDrawerComponent {
     };
   });
 
-  private emitUpdated(patch: Partial<KanbanCard>): void {
+  private emitUpdated(patch: Partial<KanbanCard>, bypassEditCheck = false): void {
+    if (!bypassEditCheck && !this.canEditCard()) return;
     this.cardChange.emit({ ...this.card(), ...patch });
   }
 
   updateField<K extends keyof KanbanCard>(field: K, value: KanbanCard[K]): void {
+    if (!this.canEditCard()) return;
     this.emitUpdated({ [field]: value } as Partial<KanbanCard>);
+  }
+
+  getCustomFieldValue(key: string): string | number | boolean | null | undefined {
+    return this.card().customFields?.[key];
+  }
+
+  updateCustomField(key: string, value: string | number | boolean | null): void {
+    if (!this.canEditCard()) return;
+    this.emitUpdated({
+      customFields: {
+        ...(this.card().customFields || {}),
+        [key]: value,
+      },
+    });
   }
 
   updateAssignee(name: string): void {
@@ -1296,23 +1580,26 @@ export class KanbanCardDrawerComponent {
     if (!text) return;
     const author = this.currentUser() || 'You';
     const current = this.card().comments || [];
-    this.emitUpdated({
-      comments: [
-        ...current,
-        {
-          id: `cmt-${Date.now()}-${current.length}`,
-          author,
-          initials: this.getInitials(author),
-          text,
-          createdAt: new Date(),
-        },
-      ],
-    });
+    this.emitUpdated(
+      {
+        comments: [
+          ...current,
+          {
+            id: `cmt-${Date.now()}-${current.length}`,
+            author,
+            initials: this.getInitials(author),
+            text,
+            createdAt: new Date(),
+          },
+        ],
+      },
+      true
+    );
     this.commentDraft.set('');
   }
 
   removeComment(id: string): void {
-    this.emitUpdated({ comments: (this.card().comments || []).filter(c => c.id !== id) });
+    this.emitUpdated({ comments: (this.card().comments || []).filter(c => c.id !== id) }, true);
   }
 
   safeUrl(url?: string): string | null {

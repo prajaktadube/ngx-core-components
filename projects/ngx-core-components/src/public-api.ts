@@ -261,13 +261,22 @@ export type {
   ListViewSelectionEvent,
   ListViewPageChangeEvent,
 } from 'ngx-core-components/views';
-export { KanbanComponent, DEFAULT_AGENTIC_SDLC_COLUMNS } from 'ngx-core-components/views';
+export { KanbanComponent, DEFAULT_AGENTIC_SDLC_COLUMNS, DEFAULT_WORK_ITEM_TYPES } from 'ngx-core-components/views';
 export type {
   KanbanCard,
   KanbanColumn,
   KanbanSwimlane,
   KanbanCardMoveEvent,
   KanbanMoveRejectedEvent,
+  KanbanMoveRejectionReason,
+  KanbanBulkActionEvent,
+  KanbanBoardExportEvent,
+  KanbanBoardConfig,
+  KanbanWorkItemTypeConfig,
+  KanbanCustomFieldSchema,
+  KanbanPermissions,
+  KanbanWorkflowRules,
+  KanbanFeatureFlags,
   KanbanComment,
   KanbanAttachment,
   KanbanLink,
@@ -276,6 +285,11 @@ export type {
   KanbanStageKind,
   KanbanTestReport,
   KanbanApprovalGate,
+  KanbanAgentActionType,
+  KanbanAgentStatus,
+  KanbanAgentLogEntry,
+  KanbanAgentArtifact,
+  KanbanAgentRunHistoryEntry,
   KanbanAgentRun,
   KanbanActivityEntry,
 } from 'ngx-core-components/views';

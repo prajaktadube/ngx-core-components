@@ -1,6 +1,62 @@
-export type KanbanWorkItemType = 'story' | 'bug' | 'task' | 'epic' | 'agent-task';
+export type KanbanWorkItemType = 'story' | 'bug' | 'task' | 'epic' | 'agent-task' | (string & {});
 
 export type KanbanStageKind = 'human' | 'agent' | 'approval' | 'done';
+
+export interface KanbanWorkItemTypeConfig {
+  id: string;
+  label: string;
+  icon: string;
+  color?: string;
+}
+
+export interface KanbanCustomFieldSchema {
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'select' | 'boolean' | 'date' | 'url';
+  options?: string[];
+  placeholder?: string;
+  required?: boolean;
+  showOnCard?: boolean;
+}
+
+export interface KanbanPermissions {
+  canCreateCard?: boolean;
+  canEditCard?: boolean;
+  canDeleteCard?: boolean;
+  canDragCards?: boolean;
+  canManageStages?: boolean;
+  canApprove?: boolean;
+  canRunAgents?: boolean;
+}
+
+export interface KanbanWorkflowRules {
+  enforceTransitions?: boolean;
+  preventBlockedAdvance?: boolean;
+  requireApprovalBeforeAdvance?: boolean;
+}
+
+export interface KanbanFeatureFlags {
+  showToolbar?: boolean;
+  showSearch?: boolean;
+  showFilters?: boolean;
+  showQuickCreate?: boolean;
+  showListView?: boolean;
+  showAnalytics?: boolean;
+  allowExport?: boolean;
+  allowBulkActions?: boolean;
+  showAgentFleetBar?: boolean;
+}
+
+export interface KanbanBoardConfig {
+  boardId?: string;
+  title?: string;
+  workItemTypes?: KanbanWorkItemTypeConfig[];
+  customFields?: KanbanCustomFieldSchema[];
+  permissions?: KanbanPermissions;
+  rules?: KanbanWorkflowRules;
+  features?: KanbanFeatureFlags;
+  suggestedTags?: string[];
+}
 
 export interface KanbanComment {
   id: string;
@@ -53,16 +109,62 @@ export interface KanbanApprovalGate {
   updatedAt?: Date;
 }
 
+export type KanbanAgentActionType = 'run' | 'retry' | 'pause' | 'resume' | 'cancel' | 'rollback' | 'fail-bug';
+
+export type KanbanAgentStatus =
+  'idle' | 'queued' | 'running' | 'paused' | 'awaiting-approval' | 'passed' | 'failed' | 'cancelled';
+
+export interface KanbanAgentLogEntry {
+  id: string;
+  timestamp: Date;
+  level: 'info' | 'warn' | 'error' | 'tool' | 'diff';
+  message: string;
+  toolName?: string;
+}
+
+export interface KanbanAgentArtifact {
+  id: string;
+  kind: 'spec' | 'arch' | 'diff' | 'test-report' | 'pr' | 'log';
+  title: string;
+  url?: string;
+  preview?: string;
+  createdAt?: Date;
+}
+
+export interface KanbanAgentRunHistoryEntry {
+  id: string;
+  agentName: string;
+  iteration: number;
+  status: KanbanAgentStatus;
+  model?: string;
+  durationMs?: number;
+  tokensUsed?: number;
+  costUsd?: number;
+  summary?: string;
+  finishedAt: Date;
+}
+
 export interface KanbanAgentRun {
   agentName: string;
-  status: 'idle' | 'running' | 'passed' | 'failed';
+  status: KanbanAgentStatus;
+  runId?: string;
+  model?: string;
+  durationMs?: number;
+  tokensUsed?: number;
+  costUsd?: number;
+  confidencePct?: number;
   summary?: string;
+  errorMessage?: string;
   branchName?: string;
   prUrl?: string;
   prStatus?: 'open' | 'approved' | 'merged';
   iteration?: number;
+  maxIterations?: number;
   lastRunAt?: Date;
   report?: KanbanTestReport;
+  logs?: KanbanAgentLogEntry[];
+  artifacts?: KanbanAgentArtifact[];
+  runHistory?: KanbanAgentRunHistoryEntry[];
 }
 
 export interface KanbanActivityEntry {
@@ -98,6 +200,8 @@ export interface KanbanCard {
   blockedBy?: string[];
   flagged?: boolean;
   acceptanceCriteria?: string[];
+  customFields?: Record<string, string | number | boolean | null>;
+  version?: number;
   comments?: KanbanComment[];
   attachments?: KanbanAttachment[];
   links?: KanbanLink[];
@@ -117,7 +221,13 @@ export interface KanbanColumn {
   approverRole?: string;
   nextColumnId?: string;
   rejectColumnId?: string;
+  allowedFromColumnIds?: string[];
+  allowedToColumnIds?: string[];
+  requiredFields?: string[];
   autoAdvance?: boolean;
+  maxIterations?: number;
+  slaMinutes?: number;
+  modelHint?: string;
 }
 
 export const DEFAULT_AGENTIC_SDLC_COLUMNS: KanbanColumn[] = [
@@ -206,8 +316,32 @@ export interface KanbanCardMoveEvent {
   toIndex: number;
 }
 
+export type KanbanMoveRejectionReason =
+  'wip-limit' | 'workflow-rule' | 'blocked' | 'approval-required' | 'permission' | 'validation';
+
 export interface KanbanMoveRejectedEvent {
   cardId: string;
   toColumnId: string;
-  reason: 'wip-limit';
+  reason: KanbanMoveRejectionReason;
+  message?: string;
 }
+
+export interface KanbanBulkActionEvent {
+  action: 'move' | 'priority' | 'tag' | 'delete';
+  cardIds: string[];
+  value?: string;
+}
+
+export interface KanbanBoardExportEvent {
+  format: 'json' | 'csv';
+  columns: KanbanColumn[];
+  cards: KanbanCard[];
+}
+
+export const DEFAULT_WORK_ITEM_TYPES: KanbanWorkItemTypeConfig[] = [
+  { id: 'story', label: 'Story', icon: '📖', color: '#3b82f6' },
+  { id: 'bug', label: 'Bug', icon: '🐞', color: '#ef4444' },
+  { id: 'task', label: 'Task', icon: '✓', color: '#10b981' },
+  { id: 'epic', label: 'Epic', icon: '⚡', color: '#8b5cf6' },
+  { id: 'agent-task', label: 'Agent Task', icon: '🤖', color: '#6366f1' },
+];
