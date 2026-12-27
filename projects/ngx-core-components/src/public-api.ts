@@ -223,6 +223,7 @@ export {
   NgxGridEditCellTemplateDirective,
   NgxGridHeaderTemplateDirective,
   NgxGridFooterTemplateDirective,
+  NgxGridEmptyTemplateDirective,
 } from 'ngx-core-components/grid';
 export { GridRemoteDataController, GridStateService } from 'ngx-core-components/grid';
 export type {
@@ -249,6 +250,12 @@ export type {
   GridRowTemplateContext,
   GridDetailTemplateContext,
   GridFooterTemplateContext,
+  GridCellValidationError,
+  GridEditChangeset,
+  GridDensity,
+  GridConditionalFormatRule,
+  GridBulkActionEvent,
+  GridSavedViewPreset,
   PivotValueDef,
 } from 'ngx-core-components/grid';
 

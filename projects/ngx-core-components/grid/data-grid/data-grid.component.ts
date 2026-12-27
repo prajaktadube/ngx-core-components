@@ -34,8 +34,22 @@ import { GridContextMenuComponent } from './components/grid-context-menu/grid-co
 import { GridColumnChooserComponent } from './components/grid-column-chooser/grid-column-chooser.component';
 import { GridGroupingPanelComponent } from './components/grid-grouping-panel/grid-grouping-panel.component';
 import { GridFilterPopoverComponent } from './components/grid-filter-popover/grid-filter-popover.component';
+import { GridSavedViewsComponent } from './components/grid-saved-views/grid-saved-views.component';
+import { GridFilterChip, GridToolbarBarsComponent } from './components/grid-toolbar-bars/grid-toolbar-bars.component';
+import { resolveConditionalFormatClasses, validateCellValue } from './utils/grid-validation.util';
 import { computeColumnRowSpan, computeRowDragTransform } from './utils/grid-layout.util';
-import type { TreeDataConfig, FilterExpression, GridStatusBarAggregates, GridInfiniteScrollEvent } from './models';
+import type {
+  TreeDataConfig,
+  FilterExpression,
+  GridStatusBarAggregates,
+  GridInfiniteScrollEvent,
+  GridBulkActionEvent,
+  GridCellValidationError,
+  GridConditionalFormatRule,
+  GridDensity,
+  GridEditChangeset,
+  GridSavedViewPreset,
+} from './models';
 import { compareValues as compareGridValues } from './utils/grid-sort.util';
 import {
   buildGridHeaderRows,
@@ -142,6 +156,14 @@ export class NgxGridFooterTemplateDirective {
   templateRef = inject(TemplateRef);
 }
 
+@Directive({
+  selector: '[ngxGridEmptyTemplate]',
+  standalone: true,
+})
+export class NgxGridEmptyTemplateDirective {
+  templateRef = inject(TemplateRef);
+}
+
 @Component({
   selector: 'ngx-data-grid',
   standalone: true,
@@ -154,6 +176,8 @@ export class NgxGridFooterTemplateDirective {
     GridColumnChooserComponent,
     GridGroupingPanelComponent,
     GridFilterPopoverComponent,
+    GridSavedViewsComponent,
+    GridToolbarBarsComponent,
   ],
   providers: [GridExportXlsxService, GridEditService, GridClipboardService, GridVirtualizationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -168,6 +192,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   @ContentChildren(NgxGridEditCellTemplateDirective) editCellTemplates!: QueryList<NgxGridEditCellTemplateDirective>;
   @ContentChildren(NgxGridHeaderTemplateDirective) headerTemplates!: QueryList<NgxGridHeaderTemplateDirective>;
   @ContentChildren(NgxGridFooterTemplateDirective) footerTemplates!: QueryList<NgxGridFooterTemplateDirective>;
+  @ContentChildren(NgxGridEmptyTemplateDirective) emptyTemplates!: QueryList<NgxGridEmptyTemplateDirective>;
 
   /**
    * The tabular dataset to render in the grid.
@@ -191,12 +216,30 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   // Enterprise feature inputs & outputs
   showStatusBar = input<boolean>(false);
   showFilterBuilder = input<boolean>(false);
+  showHeaderFilterRow = input<boolean>(false);
+  showSavedViews = input<boolean>(false);
+  showDensityToggle = input<boolean>(false);
+  showBulkActionBar = input<boolean>(true);
+  batchEdit = input<boolean>(false);
+  enableFillHandle = input<boolean>(false);
+  responsiveCardView = input<boolean>(false);
+  density = input<GridDensity>('normal');
+  errorMessage = input<string | null>(null);
+  skeletonRows = input<number>(5);
+  conditionalFormatting = input<GridConditionalFormatRule<T>[]>([]);
+  emptyTemplate = input<TemplateRef<unknown> | null>(null);
   treeData = input<TreeDataConfig | null>(null);
   treeChildrenRequested = output<T>();
   pinnedTopRows = input<T[]>([]);
   pinnedBottomRows = input<T[]>([]);
   infiniteScroll = input<boolean>(false);
   filterExpression = input<FilterExpression | null>(null);
+  retryLoad = output<void>();
+  bulkAction = output<GridBulkActionEvent<T>>();
+  batchSave = output<GridEditChangeset<T>>();
+  batchDiscard = output<void>();
+  validationError = output<GridCellValidationError[]>();
+  densityChange = output<GridDensity>();
   filterExpressionChange = output<FilterExpression | null>();
   infiniteScrollLoad = output<GridInfiniteScrollEvent>();
 
@@ -452,6 +495,38 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   // Global search state
   searchText = signal<string>('');
 
+  // Saved views, density, error dismiss, batch edits, validation, fill handle
+  activeDensity = signal<GridDensity>('normal');
+  dismissedErrorText = signal<string | null>(null);
+  savedViews = signal<GridSavedViewPreset[]>([]);
+  activeViewId = signal<string | null>(null);
+  validationErrors = signal<Record<string, string>>({});
+  batchDirtyMap = signal<Map<string, { previous: T; current: T; dirtyFields: Set<string>; index: number }>>(new Map());
+  isFillDragging = signal(false);
+  private fillSource: { row: T; colField: string; value: unknown } | null = null;
+  fillPreviewKeys = signal<Set<string>>(new Set());
+
+  skeletonRowItems = computed(() => Array.from({ length: Math.max(1, this.skeletonRows()) }, (_, i) => i));
+  batchDirtyCount = computed(() => this.batchDirtyMap().size);
+  validationErrorCount = computed(() => Object.keys(this.validationErrors()).length);
+  visibleErrorMessage = computed(() => {
+    const err = this.errorMessage();
+    return err && err !== this.dismissedErrorText() ? err : null;
+  });
+  activeFilterChips = computed<GridFilterChip[]>(() => {
+    const chips: GridFilterChip[] = [];
+    const q = this.searchText().trim();
+    if (q) chips.push({ key: '__search__', label: 'Search', value: q });
+    for (const [field, f] of this.filterStates().entries()) {
+      const val = f.selectedValues?.length ? `${f.selectedValues.length} selected` : f.value;
+      if (val) chips.push({ key: field, label: this.getColumnTitle(field), value: val });
+    }
+    if (this.internalFilterExpression()) {
+      chips.push({ key: '__expr__', label: 'Filter Rule', value: 'Custom' });
+    }
+    return chips;
+  });
+
   readonly boundPinnedState = (field: string) => this.getColumnPinnedState(field);
   readonly boundColumnIndex = (field: string) => this.columnIndex(field);
 
@@ -493,6 +568,16 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     effect(() => {
       const externalGroupBy = this.groupBy();
       untracked(() => this.internalGroupBy.set(externalGroupBy));
+    });
+
+    effect(() => {
+      const d = this.density();
+      untracked(() => this.activeDensity.set(d));
+    });
+
+    effect(() => {
+      const err = this.errorMessage();
+      if (!err) untracked(() => this.dismissedErrorText.set(null));
     });
 
     effect(() => {
@@ -574,6 +659,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
         if (this.isCellDragging()) {
           this.isCellDragging.set(false);
         }
+        if (this.isFillDragging()) {
+          this.commitFillHandle();
+        }
       };
       const keydownListener = (e: KeyboardEvent) => {
         const activeEl = document.activeElement as HTMLElement | null;
@@ -597,6 +685,41 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
             e.preventDefault();
             this.redoEdit();
             return;
+          }
+        }
+        // Delete/Backspace clears selected cell range when not typing in an input
+        if (
+          this.editable() &&
+          (e.key === 'Delete' || e.key === 'Backspace') &&
+          !activeEl.closest('input, textarea, select, [contenteditable="true"]') &&
+          this.selectedCellStart() &&
+          this.selectedCellEnd()
+        ) {
+          e.preventDefault();
+          this.clearSelectedCellRange();
+          return;
+        }
+        // Type-to-edit on a focused editable cell
+        if (
+          this.editable() &&
+          e.key.length === 1 &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !activeEl.closest('input, textarea, select, [contenteditable="true"]') &&
+          this.focusedCell() &&
+          !this.editingRowKey()
+        ) {
+          const focus = this.focusedCell()!;
+          const col = this.columns().find(c => c.field === focus.colField);
+          if (col?.editable) {
+            const idx = this.renderedRowsList().indexOf(focus.row);
+            if (idx >= 0) {
+              this.beginEdit(focus.row, idx);
+              this.updateDraft(focus.colField, e.key);
+              e.preventDefault();
+              return;
+            }
           }
         }
         if (!this.cellSelection()) return;
@@ -702,6 +825,19 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   columnRightOffsets = computed(() =>
     computeRightColumnOffsets(this.orderedColumns(), this.columnWidths(), this.editable())
   );
+
+  /** Exact minimum table width so table-layout:fixed never crushes columns against fixed sticky offsets. */
+  totalTableWidth = computed(() => {
+    let total = 0;
+    if (this.rowReorderable()) total += 44;
+    if (this.showDetailToggle()) total += 44;
+    if (this.selectable()) total += 44;
+    for (const col of this.orderedColumns()) {
+      total += this.getColumnWidth(col) ?? col.width ?? 120;
+    }
+    if (this.editable()) total += 120;
+    return total;
+  });
 
   columnOffsets = computed(() =>
     computeLeftColumnOffsets(this.orderedColumns(), this.columnWidths(), {
@@ -1023,6 +1159,22 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   onCellMouseEnter(row: T, colField: string): void {
+    if (this.isFillDragging() && this.fillSource && colField === this.fillSource.colField) {
+      const rows = this.renderedRowsList();
+      const startIdx = rows.indexOf(this.fillSource.row);
+      const endIdx = rows.indexOf(row);
+      if (startIdx >= 0 && endIdx >= 0) {
+        const min = Math.min(startIdx, endIdx);
+        const max = Math.max(startIdx, endIdx);
+        const keys = new Set<string>();
+        for (let i = min; i <= max; i++) {
+          keys.add(`${this.keyOf(rows[i])}::${colField}`);
+        }
+        this.fillPreviewKeys.set(keys);
+      }
+      return;
+    }
+
     if (!this.cellSelection() || !this.isCellDragging()) return;
 
     this.selectedCellEnd.set({ row, colField });
@@ -1863,6 +2015,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     const key = this.keyOf(row);
     this.editingRowKey.set(key);
     this.editingDraft.set({ ...(row as Record<string, unknown>) });
+    this.validationErrors.set({});
   }
 
   isEditing(row: T): boolean {
@@ -1870,7 +2023,17 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   updateDraft(field: string, value: unknown): void {
-    this.editingDraft.set({ ...this.editingDraft(), [field]: value });
+    const nextDraft = { ...this.editingDraft(), [field]: value };
+    this.editingDraft.set(nextDraft);
+    const col = this.columns().find(c => c.field === field);
+    const key = this.editingRowKey();
+    if (col?.validators?.length && key) {
+      const err = validateCellValue(value, nextDraft as T, col);
+      const nextErrs = { ...this.validationErrors() };
+      if (err) nextErrs[field] = err;
+      else delete nextErrs[field];
+      this.validationErrors.set(nextErrs);
+    }
   }
 
   getDraftValue(row: T, field: string): unknown {
@@ -1882,9 +2045,33 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     return Object.prototype.hasOwnProperty.call(draft, field) ? draft[field] : (row as Record<string, unknown>)[field];
   }
 
+  getCellValidationError(row: T, field: string): string | null {
+    return this.isEditing(row) ? (this.validationErrors()[field] ?? null) : null;
+  }
+
   saveEdit(row: T, index: number): void {
+    const draft = this.editingDraft();
+    const errs: Record<string, string> = {};
+    const emittedErrors: GridCellValidationError[] = [];
+    for (const col of this.columns()) {
+      if (!col.editable || !col.validators?.length) continue;
+      const val = Object.prototype.hasOwnProperty.call(draft, col.field)
+        ? draft[col.field]
+        : (row as Record<string, unknown>)[col.field];
+      const msg = validateCellValue(val, { ...(row as Record<string, unknown>), ...draft } as T, col);
+      if (msg) {
+        errs[col.field] = msg;
+        emittedErrors.push({ field: col.field, rowIndex: index, message: msg, validator: col.validators[0] });
+      }
+    }
+    if (emittedErrors.length > 0) {
+      this.validationErrors.set(errs);
+      this.validationError.emit(emittedErrors);
+      return;
+    }
+
     const previousSnapshot = { ...(row as Record<string, unknown>) } as T;
-    const updated = { ...(row as Record<string, unknown>), ...this.editingDraft() } as T;
+    const updated = { ...(row as Record<string, unknown>), ...draft } as T;
     this.editService.pushCommand({
       type: 'cell-edit',
       rowIndex: index,
@@ -1892,9 +2079,275 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       newValue: { ...(updated as Record<string, unknown>) },
       row: row as Record<string, unknown>,
     });
+
+    if (this.batchEdit()) {
+      const key = this.keyOf(row);
+      const nextBatch = new Map(this.batchDirtyMap());
+      const existing = nextBatch.get(key);
+      const basePrev = existing ? existing.previous : previousSnapshot;
+      const dirtyFields = new Set(existing?.dirtyFields ?? []);
+      for (const col of this.columns()) {
+        if ((basePrev as Record<string, unknown>)[col.field] !== (updated as Record<string, unknown>)[col.field]) {
+          dirtyFields.add(col.field);
+        }
+      }
+      if (dirtyFields.size > 0) {
+        nextBatch.set(key, { previous: basePrev, current: updated, dirtyFields, index });
+      } else {
+        nextBatch.delete(key);
+      }
+      this.batchDirtyMap.set(nextBatch);
+    }
+
     Object.assign(row as Record<string, unknown>, updated);
     this.rowUpdate.emit({ previous: previousSnapshot, updated, index });
     this.cancelEdit();
+  }
+
+  commitBatchEdits(): void {
+    const map = this.batchDirtyMap();
+    if (map.size === 0 || this.validationErrorCount() > 0) return;
+    const changeset: GridEditChangeset<T> = {
+      added: [],
+      updated: [...map.values()].map(entry => ({
+        previous: entry.previous,
+        current: entry.current,
+        dirtyFields: [...entry.dirtyFields],
+      })),
+      deleted: [],
+    };
+    this.batchDirtyMap.set(new Map());
+    this.batchSave.emit(changeset);
+  }
+
+  discardBatchEdits(): void {
+    const map = this.batchDirtyMap();
+    const rows = this.data();
+    for (const entry of map.values()) {
+      const match = rows[entry.index] ?? rows.find(r => this.keyOf(r) === this.keyOf(entry.previous));
+      if (match) Object.assign(match as Record<string, unknown>, entry.previous);
+    }
+    this.batchDirtyMap.set(new Map());
+    this.validationErrors.set({});
+    this.batchDiscard.emit();
+  }
+
+  isRowBatchDirty(row: T): boolean {
+    return this.batchDirtyMap().has(this.keyOf(row));
+  }
+
+  onDensityChange(next: GridDensity): void {
+    this.activeDensity.set(next);
+    this.densityChange.emit(next);
+  }
+
+  dismissGridError(): void {
+    this.dismissedErrorText.set(this.errorMessage());
+  }
+
+  removeFilterChip(key: string): void {
+    if (key === '__search__') {
+      this.searchText.set('');
+      return;
+    }
+    if (key === '__expr__') {
+      this.onFilterExpressionChange(null);
+      return;
+    }
+    const next = new Map(this.filterStates());
+    next.delete(key);
+    this.filterStates.set(next);
+    this.currentPage.set(1);
+    this.filterChange.emit({ filters: Array.from(next.values()) });
+    this.emitDataState();
+  }
+
+  onHeaderInlineFilter(field: string, value: string): void {
+    const next = new Map(this.filterStates());
+    const trimmed = value.trim();
+    if (!trimmed) {
+      next.delete(field);
+    } else {
+      const col = this.columns().find(c => c.field === field);
+      const operator = col?.columnType === 'enum' || col?.columnType === 'boolean' ? 'eq' : 'contains';
+      next.set(field, { field, value: trimmed, operator });
+    }
+    this.filterStates.set(next);
+    this.currentPage.set(1);
+    this.filterChange.emit({ filters: Array.from(next.values()) });
+    this.emitDataState();
+  }
+
+  onBulkAction(action: 'export-csv' | 'export-json' | 'delete' | 'clear'): void {
+    const selected = this.resolveSelectedRows(this.selectedRows());
+    if (action === 'export-csv') {
+      this.gridExportService.exportToCsv(selected, this.orderedColumns(), 'grid-selected.csv');
+    } else if (action === 'export-json') {
+      this.gridExportService.exportToJson(selected, 'grid-selected.json');
+    } else if (action === 'clear') {
+      this.selectedRows.set(new Set());
+      this.selectionChange.emit([]);
+    }
+    this.bulkAction.emit({ action, rows: selected });
+  }
+
+  onSaveViewPreset(name: string): void {
+    const id = `view-${Date.now()}`;
+    const preset: GridSavedViewPreset = {
+      id,
+      name,
+      state: {
+        sortStates: [...this.sortStates()],
+        filters: Array.from(this.filterStates().values()),
+        searchText: this.searchText(),
+        hiddenColumns: Array.from(this.hiddenColumns()),
+        columnOrder: [...this.columnOrder()],
+        columnPinnedOverrides: { ...this.columnPinnedOverrides() },
+        groupBy: this.internalGroupBy(),
+      },
+    };
+    this.savedViews.update(list => [...list, preset]);
+    this.activeViewId.set(id);
+  }
+
+  onApplyViewPreset(viewId: string): void {
+    const preset = this.savedViews().find(v => v.id === viewId);
+    if (!preset) return;
+    this.sortStates.set([...preset.state.sortStates]);
+    this.filterStates.set(new Map(preset.state.filters.map(f => [f.field, f])));
+    this.searchText.set(preset.state.searchText);
+    this.hiddenColumns.set(new Set(preset.state.hiddenColumns));
+    this.columnOrder.set([...preset.state.columnOrder]);
+    this.columnPinnedOverrides.set({ ...preset.state.columnPinnedOverrides });
+    this.internalGroupBy.set(preset.state.groupBy);
+    this.activeViewId.set(viewId);
+    this.currentPage.set(1);
+    this.emitDataState(preset.state.groupBy);
+  }
+
+  onDeleteViewPreset(viewId: string): void {
+    this.savedViews.update(list => list.filter(v => v.id !== viewId));
+    if (this.activeViewId() === viewId) this.activeViewId.set(null);
+  }
+
+  resetGridView(): void {
+    this.clearAllFilters();
+    this.sortStates.set([]);
+    this.hiddenColumns.set(
+      new Set(
+        this.columns()
+          .filter(c => c.hidden)
+          .map(c => c.field)
+      )
+    );
+    this.columnOrder.set([]);
+    this.columnPinnedOverrides.set({});
+    this.internalGroupBy.set(null);
+    this.activeViewId.set(null);
+    this.currentPage.set(1);
+    this.emitDataState(null);
+  }
+
+  getConditionalFormatClass(row: T, field: string): string {
+    return resolveConditionalFormatClasses(this.getCellValue(row, field), row, field, this.conditionalFormatting());
+  }
+
+  onFillHandleMouseDown(event: MouseEvent, row: T, colField: string): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const col = this.columns().find(c => c.field === colField);
+    if (!this.editable() || !col?.editable) return;
+    this.isFillDragging.set(true);
+    this.fillSource = { row, colField, value: (row as Record<string, unknown>)[colField] };
+    this.fillPreviewKeys.set(new Set([`${this.keyOf(row)}::${colField}`]));
+  }
+
+  private commitFillHandle(): void {
+    const src = this.fillSource;
+    const keys = this.fillPreviewKeys();
+    this.isFillDragging.set(false);
+    this.fillSource = null;
+    this.fillPreviewKeys.set(new Set());
+    if (!src || keys.size <= 1) return;
+
+    const rows = this.renderedRowsList();
+    const pasted: PastedCellChange[] = [];
+    rows.forEach((row, index) => {
+      if (row === src.row) return;
+      if (!keys.has(`${this.keyOf(row)}::${src.colField}`)) return;
+      const previous = { ...(row as Record<string, unknown>) } as T;
+      const oldVal = (row as Record<string, unknown>)[src.colField];
+      const updated = { ...previous, [src.colField]: src.value } as T;
+      Object.assign(row as Record<string, unknown>, updated);
+      this.editService.pushCommand({
+        type: 'cell-edit',
+        rowIndex: index,
+        previousValue: previous,
+        newValue: { ...(updated as Record<string, unknown>) },
+        row: row as Record<string, unknown>,
+      });
+      this.rowUpdate.emit({ previous, updated, index });
+      pasted.push({
+        rowIndex: index,
+        field: src.colField,
+        previousValue: oldVal,
+        newValue: src.value == null ? '' : String(src.value),
+      });
+    });
+    if (pasted.length > 0) this.cellPaste.emit(pasted);
+  }
+
+  isFillPreviewCell(row: T, colField: string): boolean {
+    return this.fillPreviewKeys().has(`${this.keyOf(row)}::${colField}`);
+  }
+
+  private clearSelectedCellRange(): void {
+    const start = this.selectedCellStart();
+    const end = this.selectedCellEnd();
+    if (!start || !end) return;
+    const rows = this.renderedRowsList();
+    const cols = this.orderedColumns();
+    const r0 = rows.indexOf(start.row);
+    const r1 = rows.indexOf(end.row);
+    const c0 = cols.findIndex(c => c.field === start.colField);
+    const c1 = cols.findIndex(c => c.field === end.colField);
+    if (r0 < 0 || r1 < 0 || c0 < 0 || c1 < 0) return;
+
+    const minR = Math.min(r0, r1);
+    const maxR = Math.max(r0, r1);
+    const minC = Math.min(c0, c1);
+    const maxC = Math.max(c0, c1);
+    const pasted: PastedCellChange[] = [];
+
+    for (let ri = minR; ri <= maxR; ri++) {
+      const row = rows[ri];
+      const previous = { ...(row as Record<string, unknown>) } as T;
+      let changed = false;
+      for (let ci = minC; ci <= maxC; ci++) {
+        const col = cols[ci];
+        if (!col.editable) continue;
+        const oldVal = (row as Record<string, unknown>)[col.field];
+        (row as Record<string, unknown>)[col.field] = '';
+        pasted.push({ rowIndex: ri, field: col.field, previousValue: oldVal, newValue: '' });
+        changed = true;
+      }
+      if (changed) {
+        const updated = { ...(row as Record<string, unknown>) } as T;
+        this.editService.pushCommand({
+          type: 'cell-edit',
+          rowIndex: ri,
+          previousValue: previous,
+          newValue: { ...(updated as Record<string, unknown>) },
+          row: row as Record<string, unknown>,
+        });
+        this.rowUpdate.emit({ previous, updated, index: ri });
+      }
+    }
+    if (pasted.length > 0) this.cellPaste.emit(pasted);
+  }
+
+  resolveEmptyTemplate(): TemplateRef<unknown> | null {
+    return this.emptyTemplate() ?? this.emptyTemplates?.first?.templateRef ?? null;
   }
 
   undoEdit(): boolean {
@@ -1922,6 +2375,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   cancelEdit(): void {
     this.editingRowKey.set(null);
     this.editingDraft.set({});
+    this.validationErrors.set({});
   }
 
   getCellValue(row: T, field: string): unknown {
