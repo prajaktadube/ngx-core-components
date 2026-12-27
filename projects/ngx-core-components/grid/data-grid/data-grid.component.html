@@ -1,7 +1,9 @@
 <div
   class="ngx-data-grid"
   [class.loading]="loading()"
-  [class.compact]="compact()"
+  [class.compact]="compact() || activeDensity() === 'compact'"
+  [class.density-comfortable]="activeDensity() === 'comfortable'"
+  [class.responsive-card-view]="responsiveCardView()"
   role="region"
   [attr.aria-label]="i18n.grid.dataGrid"
   [attr.tabindex]="keyboardNavigation() || enableContextMenu() ? 0 : null"
@@ -53,6 +55,20 @@
         >
           Clear Filters
         </button>
+      }
+      @if (showSavedViews() || showDensityToggle()) {
+        <ngx-grid-saved-views
+          [views]="savedViews()"
+          [activeViewId]="activeViewId()"
+          [density]="activeDensity()"
+          [showViews]="showSavedViews()"
+          [showDensity]="showDensityToggle()"
+          (saveView)="onSaveViewPreset($event)"
+          (applyView)="onApplyViewPreset($event)"
+          (deleteView)="onDeleteViewPreset($event)"
+          (resetView)="resetGridView()"
+          (densityChange)="onDensityChange($event)"
+        />
       }
       @if (showColumnChooser()) {
         <button
@@ -144,6 +160,22 @@
       </button>
     </div>
   </div>
+
+  <ngx-grid-toolbar-bars
+    [errorMessage]="visibleErrorMessage()"
+    [batchDirtyCount]="batchDirtyCount()"
+    [validationErrorCount]="validationErrorCount()"
+    [selectedCount]="selectedRows().size"
+    [showBulkBar]="selectable() && showBulkActionBar()"
+    [filterChips]="activeFilterChips()"
+    (retry)="retryLoad.emit()"
+    (dismissError)="dismissGridError()"
+    (batchSave)="commitBatchEdits()"
+    (batchDiscard)="discardBatchEdits()"
+    (bulkAction)="onBulkAction($event)"
+    (removeFilter)="removeFilterChip($event)"
+    (clearAllFilters)="clearAllFilters()"
+  />
 
   <ng-template #pinnedRowTemplate let-row let-index="index" let-top="top">
     <tr
@@ -237,7 +269,12 @@
     (scroll)="onViewportScroll($event)"
     [attr.aria-busy]="loading()"
   >
-    <table class="grid-table" [class.striped]="striped()" [class.virtual-columns]="virtualColumnScroll()">
+    <table
+      class="grid-table"
+      [class.striped]="striped()"
+      [class.virtual-columns]="virtualColumnScroll()"
+      [style.min-width.px]="totalTableWidth()"
+    >
       <colgroup>
         @if (rowReorderable()) {
           <col style="width: 44px" />
@@ -462,17 +499,106 @@
             }
           </tr>
         }
+        @if (showHeaderFilterRow()) {
+          <tr class="grid-header-filter-row">
+            @if (rowReorderable()) {
+              <th
+                class="grid-filter-cell pinned-left"
+                [class.pinned-left-last]="isRowReorderableLastPinned()"
+                style="left: 0px; width: 44px"
+              ></th>
+            }
+            @if (showDetailToggle()) {
+              <th
+                class="grid-filter-cell pinned-left"
+                [class.pinned-left-last]="isDetailToggleLastPinned()"
+                [style.left.px]="rowReorderable() ? 44 : 0"
+              ></th>
+            }
+            @if (selectable()) {
+              <th
+                class="grid-filter-cell pinned-left"
+                [class.pinned-left-last]="isSelectableLastPinned()"
+                [style.left.px]="(rowReorderable() ? 44 : 0) + (showDetailToggle() ? 44 : 0)"
+              ></th>
+            }
+            @if (virtualColumnWindow().leftSpacerWidth > 0) {
+              <th class="grid-filter-cell" [style.width.px]="virtualColumnWindow().leftSpacerWidth"></th>
+            }
+            @for (col of displayedColumns(); track col.field) {
+              <th
+                class="grid-filter-cell"
+                [class.pinned-left]="col.pinned === 'left'"
+                [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
+                [class.pinned-right]="col.pinned === 'right'"
+                [class.pinned-right-first]="col.pinned === 'right' && firstPinnedRightColumnField() === col.field"
+                [style.left.px]="col.pinned === 'left' ? columnOffsets()[col.field] : null"
+                [style.right.px]="col.pinned === 'right' ? columnRightOffsets()[col.field] : null"
+              >
+                @if (col.filterable !== false) {
+                  @if (col.columnType === 'enum' && col.enumValues?.length) {
+                    <select
+                      class="header-inline-filter"
+                      [attr.aria-label]="'Filter ' + col.title"
+                      [value]="getFilter(col.field)"
+                      (change)="onHeaderInlineFilter(col.field, $any($event.target).value)"
+                    >
+                      <option value="">All</option>
+                      @for (opt of col.enumValues; track opt) {
+                        <option [value]="opt">{{ opt }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <input
+                      type="text"
+                      class="header-inline-filter"
+                      [placeholder]="'Filter ' + col.title + '...'"
+                      [attr.aria-label]="'Filter ' + col.title"
+                      [value]="getFilter(col.field)"
+                      (input)="onHeaderInlineFilter(col.field, $any($event.target).value)"
+                    />
+                  }
+                }
+              </th>
+            }
+            @if (virtualColumnWindow().rightSpacerWidth > 0) {
+              <th class="grid-filter-cell" [style.width.px]="virtualColumnWindow().rightSpacerWidth"></th>
+            }
+            @if (editable()) {
+              <th
+                class="grid-filter-cell"
+                [class.pinned-right]="true"
+                [class.pinned-right-first]="firstPinnedRightColumnField() === null"
+                style="right: 0px; width: 120px"
+              ></th>
+            }
+          </tr>
+        }
       </thead>
       <tbody>
         @for (row of pinnedTopRows(); track getKey(row, $index); let i = $index) {
           <ng-container *ngTemplateOutlet="pinnedRowTemplate; context: { $implicit: row, index: i, top: true }" />
         }
         @if (loading()) {
-          <tr>
-            <td [attr.colspan]="renderColumnCount()" class="grid-loading-cell">
-              <div class="grid-spinner"></div>
-            </td>
-          </tr>
+          @for (sk of skeletonRowItems(); track sk) {
+            <tr class="grid-skeleton-row" aria-hidden="true">
+              @if (rowReorderable()) {
+                <td class="grid-td"><div class="grid-skeleton-bar sm"></div></td>
+              }
+              @if (showDetailToggle()) {
+                <td class="grid-td"><div class="grid-skeleton-bar sm"></div></td>
+              }
+              @if (selectable()) {
+                <td class="grid-td"><div class="grid-skeleton-bar sm"></div></td>
+              }
+              @for (col of displayedColumns(); track col.field) {
+                <td class="grid-td"><div class="grid-skeleton-bar"></div></td>
+              }
+              @if (editable()) {
+                <td class="grid-td"><div class="grid-skeleton-bar sm"></div></td>
+              }
+            </tr>
+          }
         } @else if (
           flatRenderedRows().length === 0 &&
           groupedRows().length === 0 &&
@@ -480,7 +606,13 @@
           pinnedBottomRows().length === 0
         ) {
           <tr>
-            <td [attr.colspan]="renderColumnCount()" class="grid-empty-cell">{{ i18n.grid.noData }}</td>
+            <td [attr.colspan]="renderColumnCount()" class="grid-empty-cell">
+              @if (resolveEmptyTemplate(); as emptyTpl) {
+                <ng-container *ngTemplateOutlet="emptyTpl" />
+              } @else {
+                {{ i18n.grid.noData }}
+              }
+            </td>
           </tr>
         } @else if (groupedRows().length > 0) {
           @for (group of groupedRows(); track group.key) {
@@ -837,8 +969,8 @@
                   }
                 </tr>
 
-                @if (showDetailToggle() && detailRowTemplate()) {
-                  <tr class="grid-detail-row" [class.expanded]="isExpanded(row)">
+                @if (showDetailToggle() && detailRowTemplate() && isExpanded(row)) {
+                  <tr class="grid-detail-row expanded">
                     <td [attr.colspan]="renderColumnCount()" class="grid-detail-cell">
                       <div class="detail-wrapper" [class.expanded]="isExpanded(row)">
                         <ng-container
@@ -991,8 +1123,12 @@
                 @for (col of displayedColumns(); track col.field) {
                   @if (getCellRowSpan(row, col.field, actualIndex) > 0) {
                     <td
-                      class="grid-td"
+                      [class]="'grid-td ' + getConditionalFormatClass(row, col.field)"
+                      [attr.data-label]="col.title"
                       [attr.rowspan]="getCellRowSpan(row, col.field, actualIndex)"
+                      [class.cell-invalid]="!!getCellValidationError(row, col.field)"
+                      [class.cell-fill-preview]="isFillPreviewCell(row, col.field)"
+                      [class.cell-dirty-row]="isRowBatchDirty(row)"
                       [class.pinned-left]="col.pinned === 'left'"
                       [class.pinned-left-last]="col.pinned === 'left' && lastPinnedColumnField() === col.field"
                       [class.pinned-right]="col.pinned === 'right'"
@@ -1054,10 +1190,16 @@
                         } @else {
                           <input
                             class="grid-edit-input"
+                            [class.invalid]="!!getCellValidationError(row, col.field)"
+                            [attr.aria-invalid]="!!getCellValidationError(row, col.field)"
+                            [attr.title]="getCellValidationError(row, col.field) || null"
                             [value]="toStringSafe(getDraftValue(row, col.field))"
                             (input)="updateDraft(col.field, $any($event.target).value)"
                             (click)="$event.stopPropagation()"
                           />
+                          @if (getCellValidationError(row, col.field); as errMsg) {
+                            <div class="cell-error-msg" role="alert">{{ errMsg }}</div>
+                          }
                         }
                       } @else if (resolveCellTemplate(col)) {
                         <ng-container
@@ -1079,6 +1221,21 @@
                         } @else {
                           {{ getCellValue(row, col.field) }}
                         }
+                      }
+                      @if (
+                        enableFillHandle() &&
+                        editable() &&
+                        col.editable &&
+                        !isEditing(row) &&
+                        selectedCellStart()?.row === row &&
+                        selectedCellStart()?.colField === col.field
+                      ) {
+                        <span
+                          class="grid-fill-handle"
+                          role="presentation"
+                          title="Drag down to fill values"
+                          (mousedown)="onFillHandleMouseDown($event, row, col.field)"
+                        ></span>
                       }
                     </td>
                   }
@@ -1124,8 +1281,8 @@
               }
             </tr>
 
-            @if (showDetailToggle() && detailRowTemplate()) {
-              <tr class="grid-detail-row" [class.expanded]="isExpanded(row)">
+            @if (showDetailToggle() && detailRowTemplate() && isExpanded(row)) {
+              <tr class="grid-detail-row expanded">
                 <td [attr.colspan]="renderColumnCount()" class="grid-detail-cell">
                   <div class="detail-wrapper" [class.expanded]="isExpanded(row)">
                     <ng-container

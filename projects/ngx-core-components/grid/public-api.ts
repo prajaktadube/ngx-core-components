@@ -17,6 +17,7 @@ export {
   NgxGridEditCellTemplateDirective,
   NgxGridHeaderTemplateDirective,
   NgxGridFooterTemplateDirective,
+  NgxGridEmptyTemplateDirective,
 } from './data-grid/data-grid.component';
 
 // ─── Models & Interfaces ──────────────────────────────────────────────────
@@ -50,6 +51,10 @@ export type {
   GridCellValidationError,
   GridEditChangeset,
   GridStatusBarAggregates,
+  GridDensity,
+  GridConditionalFormatRule,
+  GridBulkActionEvent,
+  GridSavedViewPreset,
 } from './data-grid/models';
 
 // ─── Services ─────────────────────────────────────────────────────────────

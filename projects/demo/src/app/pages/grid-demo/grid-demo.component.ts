@@ -5,7 +5,10 @@ import {
   NgxGridEditCellTemplateDirective,
   NgxGridFooterTemplateDirective,
   GridColumnDef,
+  GridConditionalFormatRule,
   GridDataStateChangeEvent,
+  GridEditChangeset,
+  GridBulkActionEvent,
   GridGroupResult,
   GridGroupState,
   GridRowClickEvent,
@@ -224,6 +227,57 @@ interface ApiRow {
               Compact Mode
             </label>
 
+            <label class="ctrl-item toggle-item">
+              <input
+                type="checkbox"
+                [checked]="showHeaderFilterRow()"
+                (change)="showHeaderFilterRow.set($any($event.target).checked)"
+              />
+              Header Filter Row
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input type="checkbox" [checked]="batchEdit()" (change)="batchEdit.set($any($event.target).checked)" />
+              Batch Edit
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input
+                type="checkbox"
+                [checked]="enableFillHandle()"
+                (change)="enableFillHandle.set($any($event.target).checked)"
+              />
+              Fill Handle
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input
+                type="checkbox"
+                [checked]="enableConditionalFormat()"
+                (change)="enableConditionalFormat.set($any($event.target).checked)"
+              />
+              Conditional Format
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input
+                type="checkbox"
+                [checked]="responsiveCardView()"
+                (change)="responsiveCardView.set($any($event.target).checked)"
+              />
+              Mobile Card View
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input type="checkbox" [checked]="loading()" (change)="loading.set($any($event.target).checked)" />
+              Skeleton Loading
+            </label>
+
+            <label class="ctrl-item toggle-item">
+              <input type="checkbox" [checked]="simError()" (change)="toggleSimError($any($event.target).checked)" />
+              Sim API Error
+            </label>
+
             <button
               class="grid-action-btn detail-ctrl-btn"
               type="button"
@@ -307,6 +361,14 @@ interface ApiRow {
             [enableContextMenu]="enableContextMenu()"
             [keyboardNavigation]="keyboardNavigation()"
             [groupAggregations]="groupAggregations()"
+            [showHeaderFilterRow]="showHeaderFilterRow()"
+            [showSavedViews]="true"
+            [showDensityToggle]="true"
+            [batchEdit]="batchEdit()"
+            [enableFillHandle]="enableFillHandle()"
+            [responsiveCardView]="responsiveCardView()"
+            [conditionalFormatting]="enableConditionalFormat() ? conditionalRules : []"
+            [errorMessage]="gridError()"
             (rowClick)="onRowClick($event)"
             (selectionChange)="onSelectionChange($event)"
             (dataStateChange)="onDataStateChange($event)"
@@ -314,6 +376,10 @@ interface ApiRow {
             (columnReorder)="onColumnReorder($event)"
             (rowReorder)="onRowReorder($event)"
             (cellSelectionChange)="onCellSelectionChange($event)"
+            (retryLoad)="onRetryLoad()"
+            (batchSave)="onBatchSave($event)"
+            (batchDiscard)="onBatchDiscard()"
+            (bulkAction)="onBulkAction($event)"
           >
             <!-- Custom Cell Template for Name (includes Avatar) -->
             <ng-template ngxGridCellTemplate="name" let-value let-row="row">
@@ -476,6 +542,26 @@ interface ApiRow {
 
           <div class="section-label">Declarative Custom Cell Templates</div>
           <pre class="code-block">{{ cellTemplateCode }}</pre>
+        </div>
+      }
+
+      @if (activeTab() === 'Backend & Data Flow') {
+        <div class="tab-content">
+          <div class="section-label">Server-Side Data Flow (REST / GraphQL / Optimistic vs Confirmed)</div>
+          <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-secondary);">
+            Connect <code>ngx-data-grid</code> to any backend using <code>(dataStateChange)</code> or
+            <code>GridRemoteDataController</code>. Errors surface cleanly via <code>[errorMessage]</code> +
+            <code>(retryLoad)</code>, and batch edits emit a structured <code>GridEditChangeset</code>.
+          </p>
+
+          <div class="section-label">1. Remote Pagination, Sort &amp; Filter Contract</div>
+          <pre class="code-block">{{ remoteFlowCode }}</pre>
+
+          <div class="section-label">2. Batch Edit Changeset &amp; HTTP 409 Rollback</div>
+          <pre class="code-block">{{ batchSaveFlowCode }}</pre>
+
+          <div class="section-label">3. Inline Validators &amp; Conditional Formatting Rules</div>
+          <pre class="code-block">{{ validationAndFormatCode }}</pre>
         </div>
       }
 
@@ -861,41 +947,46 @@ interface ApiRow {
         font-weight: 500;
       }
       .detail-card {
-        padding: 24px;
-        background: var(--bg-secondary, rgba(255, 255, 255, 0.45));
-        backdrop-filter: blur(8px);
-        border-radius: 12px;
-        border: 1px solid var(--border-color);
-        box-shadow:
-          inset 0 2px 4px rgba(0, 0, 0, 0.02),
-          0 4px 12px rgba(0, 0, 0, 0.03);
+        padding: 14px 16px;
+        background: var(--bg-primary, #ffffff);
+        border-radius: 10px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-left: 3px solid var(--primary-color, #4f46e5);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       }
       .detail-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 18px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px;
       }
       .detail-header-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
       .detail-icon {
-        font-size: 20px;
+        font-size: 16px;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(79, 70, 229, 0.08);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       .detail-title-wrap {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
       }
       .detail-title {
-        font-size: 14px;
-        font-weight: 750;
+        font-size: 13px;
+        font-weight: 700;
         color: var(--text-primary);
         margin: 0;
         font-family: var(--ngx-heading-font-family, 'Outfit', sans-serif);
@@ -906,32 +997,39 @@ interface ApiRow {
         font-weight: 500;
       }
       .detail-header-right {
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--text-secondary);
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(79, 70, 229, 0.08);
       }
       .detail-stat strong {
         color: var(--primary-color, #4f46e5);
-        font-size: 14px;
+        font-size: 12px;
       }
       .detail-table {
         width: 100%;
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         font-size: 12px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 8px;
+        overflow: hidden;
       }
       .detail-table th,
       .detail-table td {
         text-align: left;
-        padding: 10px 14px;
-        border-bottom: 1px solid var(--border-color);
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
         color: var(--text-primary);
       }
       .detail-table th {
         color: var(--text-secondary);
         font-size: 10px;
-        font-weight: 800;
+        font-weight: 750;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        background: rgba(0, 0, 0, 0.015);
+        letter-spacing: 0.05em;
+        background: var(--border-light, #f8fafc);
       }
       .detail-table tbody tr {
         transition: background-color 0.15s ease;
@@ -1065,7 +1163,7 @@ export class GridDemoComponent {
   @ViewChild('grid') grid!: DataGridComponent;
 
   activeTab = signal('Demo');
-  tabs = ['Demo', 'How to Use', 'API Reference'];
+  tabs = ['Demo', 'How to Use', 'Backend & Data Flow', 'API Reference'];
 
   processingMode = signal<'client' | 'server'>('client');
   groupField = signal('');
@@ -1083,10 +1181,81 @@ export class GridDemoComponent {
   virtualScroll = signal(false);
   virtualColumnScroll = signal(false);
   compact = signal(false);
+  showHeaderFilterRow = signal(false);
+  batchEdit = signal(true);
+  enableFillHandle = signal(true);
+  enableConditionalFormat = signal(false);
+  responsiveCardView = signal(false);
+  simError = signal(false);
+  gridError = signal<string | null>(null);
   gridPage = signal(1);
   gridPageSize = signal(8);
   selectedCount = signal(0);
   lastEvent = signal('');
+
+  conditionalRules: GridConditionalFormatRule<Employee>[] = [
+    { field: 'salary', operator: 'gte', value: 120000, className: 'cf-positive' },
+    { field: 'salary', operator: 'lt', value: 85000, className: 'cf-warning' },
+    { field: 'status', operator: 'eq', value: 'Inactive', className: 'cf-negative' },
+  ];
+
+  remoteFlowCode = `<ngx-data-grid
+  [data]="rows()"
+  [columns]="columns"
+  [loading]="loading()"
+  [errorMessage]="error()"
+  [total]="total()"
+  sortMode="server"
+  filterMode="server"
+  pagingMode="server"
+  [showHeaderFilterRow]="true"
+  [showSavedViews]="true"
+  (dataStateChange)="fetchPage($event)"
+  (retryLoad)="retryLastQuery()"
+/>
+
+fetchPage(state: GridDataStateChangeEvent): void {
+  this.loading.set(true);
+  this.error.set(null);
+  this.http.post<{ items: Employee[]; total: number }>('/api/employees/query', state).subscribe({
+    next: res => { this.rows.set(res.items); this.total.set(res.total); this.loading.set(false); },
+    error: err => { this.error.set(err.error?.message || 'Failed to load rows.'); this.loading.set(false); },
+  });
+}`;
+
+  batchSaveFlowCode = `<ngx-data-grid
+  [data]="rows()"
+  [columns]="columns"
+  [editable]="true"
+  [batchEdit]="true"
+  (batchSave)="commitChangeset($event)"
+  (batchDiscard)="lastEvent.set('Discarded unsaved edits')"
+/>
+
+commitChangeset(changeset: GridEditChangeset<Employee>): void {
+  this.http.patch('/api/employees/batch', changeset.updated).subscribe({
+    next: () => this.lastEvent.set(\`Saved \${changeset.updated.length} row(s)\`),
+    error: err => this.gridError.set(err.error?.message || 'HTTP 409 Conflict — retry or discard.'),
+  });
+}`;
+
+  validationAndFormatCode = `columns: GridColumnDef<Employee>[] = [
+  {
+    field: 'salary',
+    title: 'Salary',
+    editable: true,
+    validators: [
+      { type: 'required', message: 'Salary is required' },
+      { type: 'min', value: 30000, message: 'Must be at least $30,000' },
+    ],
+  },
+  { field: 'status', title: 'Status', columnType: 'enum', enumValues: ['Active', 'On Leave', 'Inactive'] },
+];
+
+conditionalRules: GridConditionalFormatRule<Employee>[] = [
+  { field: 'salary', operator: 'gte', value: 120000, className: 'cf-positive' },
+  { field: 'status', operator: 'eq', value: 'Inactive', className: 'cf-negative' },
+];`;
 
   customRowClass = (row: Employee): string => {
     if (row.status === 'Inactive') return 'row-inactive';
@@ -1113,6 +1282,7 @@ export class GridDemoComponent {
       editable: true,
       width: 190,
       pinned: 'left',
+      validators: [{ type: 'required', message: 'Name is required' }],
     },
     {
       field: 'title',
@@ -1154,8 +1324,9 @@ export class GridDemoComponent {
       editable: true,
       width: 120,
       aggregation: 'sum',
-      category: 'Employment',
+      category: 'Payroll',
       pinned: 'right',
+      validators: [{ type: 'min', value: 30000, message: 'Min $30,000' }],
     },
     {
       field: 'status',
@@ -1164,6 +1335,8 @@ export class GridDemoComponent {
       filterable: true,
       groupable: true,
       editable: true,
+      columnType: 'enum',
+      enumValues: ['Active', 'On Leave', 'Inactive'],
       width: 110,
       category: 'Employment',
     },
@@ -1302,6 +1475,34 @@ export class GridDemoComponent {
   onSelectionChange(rows: Employee[]): void {
     this.selectedCount.set(rows.length);
     this.lastEvent.set(`${rows.length} row(s) selected`);
+  }
+
+  toggleSimError(enabled: boolean): void {
+    this.simError.set(enabled);
+    this.gridError.set(enabled ? 'HTTP 503: Simulated backend timeout. Click Retry to recover.' : null);
+  }
+
+  onRetryLoad(): void {
+    this.simError.set(false);
+    this.gridError.set(null);
+    this.lastEvent.set('Retried backend query — data refreshed');
+  }
+
+  onBatchSave(changeset: GridEditChangeset<Employee>): void {
+    this.lastEvent.set(`Batch saved ${changeset.updated.length} updated row(s)`);
+  }
+
+  onBatchDiscard(): void {
+    this.lastEvent.set('Discarded unsaved batch edits');
+  }
+
+  onBulkAction(evt: GridBulkActionEvent<Employee>): void {
+    if (evt.action === 'delete') {
+      const idSet = new Set(evt.rows.map(r => r.id));
+      this.employees.update(list => list.filter(r => !idSet.has(r.id)));
+      this.selectedCount.set(0);
+    }
+    this.lastEvent.set(`Bulk action "${evt.action}" on ${evt.rows.length} row(s)`);
   }
 
   onDataStateChange(state: GridDataStateChangeEvent): void {

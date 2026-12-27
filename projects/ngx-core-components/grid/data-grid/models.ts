@@ -208,3 +208,32 @@ export interface GridStatusBarAggregates {
   min: number | null;
   max: number | null;
 }
+
+export type GridDensity = 'compact' | 'normal' | 'comfortable';
+
+export interface GridConditionalFormatRule<T = Record<string, unknown>> {
+  field: string;
+  operator: 'gt' | 'gte' | 'lt' | 'lte' | 'eq' | 'neq' | 'contains' | 'custom';
+  value?: unknown;
+  className: string;
+  predicate?: (value: unknown, row: T) => boolean;
+}
+
+export interface GridBulkActionEvent<T = Record<string, unknown>> {
+  action: 'export-csv' | 'export-json' | 'delete' | 'clear';
+  rows: T[];
+}
+
+export interface GridSavedViewPreset {
+  id: string;
+  name: string;
+  state: {
+    sortStates: GridSortState[];
+    filters: GridFilterState[];
+    searchText: string;
+    hiddenColumns: string[];
+    columnOrder: string[];
+    columnPinnedOverrides: Record<string, 'left' | 'right' | null>;
+    groupBy: GridGroupState | null;
+  };
+}

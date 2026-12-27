@@ -266,7 +266,7 @@ export class GridExportService {
       </head>
       <body>
         <div class="header">
-          <div class="title">${title}</div>
+          <div class="title">${this.escapeHtml(title)}</div>
           <div class="date">${new Date().toLocaleString()}</div>
         </div>
         ${tableHtml}
