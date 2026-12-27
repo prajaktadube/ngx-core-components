@@ -2,6 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import type { GridGroupState } from '../../models';
 
+export interface GroupChipItem {
+  field: string;
+  title: string;
+}
+
 @Component({
   selector: 'ngx-grid-grouping-panel',
   standalone: true,
@@ -15,14 +20,37 @@ import type { GridGroupState } from '../../models';
       [class.drag-over]="dragOver()"
     >
       <div class="grouping-panel-label">
-        @if (groupBy(); as gb) {
+        @if (groupChips().length > 0) {
+          <span>{{ i18n.grid.groupedBy }}</span>
+          @for (chip of groupChips(); track chip.field; let last = $last) {
+            <span class="group-chip">
+              {{ chip.title }}
+              <button
+                type="button"
+                class="remove-group-btn"
+                [attr.aria-label]="'Remove group ' + chip.title"
+                (click)="removeGroupField.emit(chip.field)"
+              >
+                ×
+              </button>
+            </span>
+            @if (!last) {
+              <span class="group-arrow">›</span>
+            }
+          }
+          <div class="group-panel-actions">
+            <button type="button" class="gp-mini-btn" (click)="expandAll.emit()">Expand All</button>
+            <button type="button" class="gp-mini-btn" (click)="collapseAll.emit()">Collapse All</button>
+            <button type="button" class="gp-mini-btn danger" (click)="clearGrouping.emit()">Clear</button>
+          </div>
+        } @else if (groupBy()) {
           <span>{{ i18n.grid.groupedBy }}</span>
           <span class="group-chip">
             {{ columnTitle() }}
             <button type="button" class="remove-group-btn" (click)="clearGrouping.emit()">×</button>
           </span>
         } @else {
-          <span>{{ i18n.grid.groupColumnsHint }}</span>
+          <span>{{ i18n.grid.groupColumnsHint }} (supports multi-level grouping)</span>
         }
       </div>
     </div>
@@ -53,6 +81,7 @@ import type { GridGroupState } from '../../models';
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+        width: 100%;
       }
       .group-chip {
         display: inline-flex;
@@ -64,6 +93,29 @@ import type { GridGroupState } from '../../models';
         border-radius: 99px;
         font-size: 11px;
         font-weight: 700;
+      }
+      .group-arrow {
+        font-size: 14px;
+        font-weight: 700;
+        color: #64748b;
+      }
+      .group-panel-actions {
+        margin-left: auto;
+        display: inline-flex;
+        gap: 5px;
+      }
+      .gp-mini-btn {
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--ngx-grid-border, #cbd5e1);
+        background: var(--ngx-grid-bg, #ffffff);
+        color: var(--ngx-grid-text, #334155);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .gp-mini-btn.danger {
+        color: #dc2626;
       }
       .remove-group-btn {
         background: transparent;
@@ -84,10 +136,14 @@ export class GridGroupingPanelComponent {
   readonly i18n = inject(NGX_CORE_I18N);
   readonly groupBy = input<GridGroupState | null>(null);
   readonly columnTitle = input<string>('');
+  readonly groupChips = input<GroupChipItem[]>([]);
   readonly dragOver = input<boolean>(false);
 
   readonly panelDragOver = output<DragEvent>();
   readonly panelDragLeave = output<DragEvent>();
   readonly panelDrop = output<DragEvent>();
+  readonly removeGroupField = output<string>();
+  readonly expandAll = output<void>();
+  readonly collapseAll = output<void>();
   readonly clearGrouping = output<void>();
 }

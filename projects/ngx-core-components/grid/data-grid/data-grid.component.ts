@@ -36,6 +36,25 @@ import { GridGroupingPanelComponent } from './components/grid-grouping-panel/gri
 import { GridFilterPopoverComponent } from './components/grid-filter-popover/grid-filter-popover.component';
 import { GridSavedViewsComponent } from './components/grid-saved-views/grid-saved-views.component';
 import { GridFilterChip, GridToolbarBarsComponent } from './components/grid-toolbar-bars/grid-toolbar-bars.component';
+import { GridSparklineComponent } from './components/grid-sparkline/grid-sparkline.component';
+import { GridFindReplaceComponent } from './components/grid-find-replace/grid-find-replace.component';
+import {
+  GridChartDatum,
+  GridChartSeries,
+  GridRangeChartComponent,
+} from './components/grid-range-chart/grid-range-chart.component';
+import { GridSideBarComponent } from './components/grid-side-bar/grid-side-bar.component';
+import { GridImportWizardComponent } from './components/grid-import-wizard/grid-import-wizard.component';
+import { GridNotePopoverComponent } from './components/grid-note-popover/grid-note-popover.component';
+import { PivotGridComponent } from '../pivot-grid/pivot-grid.component';
+import {
+  computeExtendedAggregate,
+  evaluateGridFormula,
+  ExtendedAggregateFn,
+  isFormulaInput,
+} from './utils/grid-formula.util';
+import { buildMultiLevelGroups, collectAllGroupKeys, flattenGroupNodes } from './utils/grid-grouping.util';
+import { applyRowTransaction } from './utils/grid-transaction.util';
 import { resolveConditionalFormatClasses, validateCellValue } from './utils/grid-validation.util';
 import { computeColumnRowSpan, computeRowDragTransform } from './utils/grid-layout.util';
 import type {
@@ -49,6 +68,16 @@ import type {
   GridDensity,
   GridEditChangeset,
   GridSavedViewPreset,
+  GridRowTransaction,
+  GridFlashDirection,
+  GridCellNoteEvent,
+  GridFindMatch,
+  GridPivotConfig,
+  GridImportEvent,
+  GridExternalRowDropEvent,
+  GridExportProgress,
+  GridMultiGroupNode,
+  GridFlatGroupRow,
 } from './models';
 import { compareValues as compareGridValues } from './utils/grid-sort.util';
 import {
@@ -178,6 +207,13 @@ export class NgxGridEmptyTemplateDirective {
     GridFilterPopoverComponent,
     GridSavedViewsComponent,
     GridToolbarBarsComponent,
+    GridSparklineComponent,
+    GridFindReplaceComponent,
+    GridRangeChartComponent,
+    GridSideBarComponent,
+    GridImportWizardComponent,
+    GridNotePopoverComponent,
+    PivotGridComponent,
   ],
   providers: [GridExportXlsxService, GridEditService, GridClipboardService, GridVirtualizationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -242,6 +278,44 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   densityChange = output<GridDensity>();
   filterExpressionChange = output<FilterExpression | null>();
   infiniteScrollLoad = output<GridInfiniteScrollEvent>();
+
+  // Paid-tier enterprise feature inputs & outputs
+  showSideBar = input<boolean>(false);
+  enableRangeCharts = input<boolean>(false);
+  enableCellChangeFlash = input<boolean>(false);
+  enableCellNotes = input<boolean>(false);
+  showFindReplace = input<boolean>(false);
+  showImportExportExtras = input<boolean>(false);
+  pivotMode = input<boolean>(false);
+  pivotConfig = input<GridPivotConfig | null>(null);
+  rowIdField = input<string>('id');
+  rowDragGroup = input<string>('');
+  groupByFields = input<string[]>([]);
+  /** Max height of the scrollable grid viewport (e.g. '600px', '70vh', or 'none'). */
+  maxHeight = input<string>('600px');
+  getRowHeight = input<((row: T, index: number) => number) | null>(null);
+
+  transactionApplied = output<{ data: T[]; addedCount: number; updatedCount: number; removedCount: number }>();
+  cellNoteChange = output<GridCellNoteEvent<T>>();
+  rowsImport = output<GridImportEvent<T>>();
+  externalRowDrop = output<GridExternalRowDropEvent<T>>();
+  groupByFieldsChange = output<string[]>();
+
+  // Signals for new enterprise features
+  readonly activeGroupFields = signal<string[]>([]);
+  readonly collapsedMultiGroupKeys = signal<Set<string>>(new Set());
+  readonly cellFlashMap = signal<Map<string, GridFlashDirection>>(new Map());
+  readonly cellNotesMap = signal<Map<string, string>>(new Map());
+  readonly activeNotePopover = signal<{ row: T; field: string; top: number; left: number } | null>(null);
+  readonly isFindOpen = signal<boolean>(false);
+  readonly findQuery = signal<string>('');
+  readonly findActiveIndex = signal<number>(0);
+  readonly isRangeChartOpen = signal<boolean>(false);
+  readonly isImportWizardOpen = signal<boolean>(false);
+  readonly activePivotMode = signal<boolean>(false);
+  readonly exportProgress = signal<GridExportProgress>({ active: false, percent: 0, label: '' });
+  private readonly transactionDataOverride = signal<T[] | null>(null);
+  private flashTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Injected services
   private xlsxExportService = inject(GridExportXlsxService);
@@ -562,6 +636,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
       if (currentData !== this.previousDataReference) {
         this.previousDataReference = currentData;
         this.lastInfiniteScrollEnd = null;
+        untracked(() => this.transactionDataOverride.set(null));
       }
     });
 
@@ -770,25 +845,78 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   private loadState(): void {
     const state = readSavedGridState(this.stateKey());
-    if (!state) return;
-    if (state.columnWidths) this.columnWidths.set(state.columnWidths);
-    if (state.columnOrder) this.columnOrder.set(state.columnOrder);
-    if (state.sortStates) {
-      this.sortStates.set(state.sortStates);
-      this.sortState.set(state.sortStates.length > 0 ? state.sortStates[0] : null);
-    } else if (state.sortState !== undefined) {
-      this.sortState.set(state.sortState);
-      this.sortStates.set(state.sortState ? [state.sortState] : []);
+    if (state) {
+      if (state.columnWidths) this.columnWidths.set(state.columnWidths);
+      if (state.columnOrder) this.columnOrder.set(state.columnOrder);
+      if (state.sortStates) {
+        this.sortStates.set(state.sortStates);
+        this.sortState.set(state.sortStates.length > 0 ? state.sortStates[0] : null);
+      } else if (state.sortState !== undefined) {
+        this.sortState.set(state.sortState);
+        this.sortStates.set(state.sortState ? [state.sortState] : []);
+      }
+      if (state.currentPage !== undefined) this.currentPage.set(state.currentPage);
+      if (state.filters) {
+        const map = new Map<string, GridFilterState>();
+        state.filters.forEach(f => map.set(f.field, f));
+        this.filterStates.set(map);
+      }
+      if (state.searchText !== undefined) this.searchText.set(state.searchText);
+      if (state.hiddenColumns) this.hiddenColumns.set(new Set(state.hiddenColumns));
+      if (state.columnPinnedOverrides) this.columnPinnedOverrides.set(state.columnPinnedOverrides);
     }
-    if (state.currentPage !== undefined) this.currentPage.set(state.currentPage);
-    if (state.filters) {
-      const map = new Map<string, GridFilterState>();
-      state.filters.forEach(f => map.set(f.field, f));
-      this.filterStates.set(map);
+    this.loadPersistedExtras();
+  }
+
+  private getExtrasStorageKey(suffix: 'views' | 'notes'): string | null {
+    const k = this.stateKey().trim();
+    return k ? `ngx-grid-${suffix}:${k}` : null;
+  }
+
+  private loadPersistedExtras(): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      const vKey = this.getExtrasStorageKey('views');
+      if (vKey) {
+        const raw = localStorage.getItem(vKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as GridSavedViewPreset[];
+          if (Array.isArray(parsed)) this.savedViews.set(parsed);
+        }
+      }
+      const nKey = this.getExtrasStorageKey('notes');
+      if (nKey) {
+        const raw = localStorage.getItem(nKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as [string, string][];
+          if (Array.isArray(parsed)) this.cellNotesMap.set(new Map(parsed));
+        }
+      }
+    } catch {
+      // Ignore storage quota or parse errors
     }
-    if (state.searchText !== undefined) this.searchText.set(state.searchText);
-    if (state.hiddenColumns) this.hiddenColumns.set(new Set(state.hiddenColumns));
-    if (state.columnPinnedOverrides) this.columnPinnedOverrides.set(state.columnPinnedOverrides);
+  }
+
+  private persistSavedViews(): void {
+    if (typeof localStorage === 'undefined') return;
+    const vKey = this.getExtrasStorageKey('views');
+    if (!vKey) return;
+    try {
+      localStorage.setItem(vKey, JSON.stringify(this.savedViews()));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  private persistCellNotes(): void {
+    if (typeof localStorage === 'undefined') return;
+    const nKey = this.getExtrasStorageKey('notes');
+    if (!nKey) return;
+    try {
+      localStorage.setItem(nKey, JSON.stringify(Array.from(this.cellNotesMap().entries())));
+    } catch {
+      // Ignore quota errors
+    }
   }
 
   orderedColumns = computed(() =>
@@ -875,11 +1003,12 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   activeFilters = computed<GridFilterState[]>(() => Array.from(this.filterStates().values()));
 
   private clientFilteredData = computed(() => {
+    const source = this.effectiveData();
     if (this.filterMode() !== 'client') {
-      return this.data();
+      return source;
     }
     return filterClientGridRows(
-      this.data() as T[],
+      source,
       this.activeFilters(),
       this.internalFilterExpression(),
       this.searchText(),
@@ -912,6 +1041,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   totalItems = computed(() => {
     if (this.pagingMode() === 'server') {
       return this.total() > 0 ? this.total() : this.data().length;
+    }
+    if (this.multiGroupNodes().length > 0) {
+      return this.allMultiGroupRows().length;
     }
     return this.treeView().rows.length;
   });
@@ -1504,7 +1636,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   getDistinctValues(field: string): string[] {
-    return computeDistinctFieldValues(this.data(), field);
+    return computeDistinctFieldValues(this.effectiveData(), field);
   }
 
   getFilteredDistinctValues(field: string): string[] {
@@ -1600,7 +1732,19 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   hasAggregation = computed(() => this.columns().some(col => col.aggregation));
 
   getAggregationValue(col: GridColumnDef<T>): string {
-    return computeColumnAggregateText(this.clientFilteredData(), col);
+    const rows = this.clientFilteredData();
+    if (col.footerAggregator) {
+      return String(col.footerAggregator(rows));
+    }
+    if (!rows.length || !col.aggregation) return '-';
+    if (['median', 'distinct', 'weightedAvg', 'percentile'].includes(col.aggregation)) {
+      const val = computeExtendedAggregate(rows, col.field, col.aggregation as ExtendedAggregateFn, {
+        weightField: col.weightField,
+        percentileTarget: col.percentileTarget,
+      });
+      return typeof val === 'number' ? (val % 1 === 0 ? String(val) : val.toFixed(2)) : String(val);
+    }
+    return computeColumnAggregateText(rows, col);
   }
 
   onSort(column: GridColumnDef<T>, event?: MouseEvent): void {
@@ -1659,7 +1803,14 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     if (field) {
       const col = this.columns().find(c => c.field === field);
       if (col && col.groupable) {
+        const current = this.activeGroupFields();
+        if (!current.includes(field)) {
+          const next = [...current, field];
+          this.activeGroupFields.set(next);
+          this.groupByFieldsChange.emit(next);
+        }
         const newGroup = { field, dir: 'asc' as const };
+        this.currentPage.set(1);
         this.internalGroupBy.set(newGroup);
         this.groupChange.emit({ group: newGroup });
         this.emitDataState();
@@ -1669,6 +1820,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   clearGrouping(): void {
+    this.activeGroupFields.set([]);
+    this.collapsedMultiGroupKeys.set(new Set());
+    this.groupByFieldsChange.emit([]);
     this.internalGroupBy.set(null);
     this.groupChange.emit({ group: null });
     this.emitDataState();
@@ -1720,11 +1874,18 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   onRowDragStart(event: DragEvent, index: number): void {
-    if (!this.rowReorderable()) return;
+    if (!this.rowReorderable() && !this.rowDragGroup()) return;
     this.draggingRowIndex.set(index);
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', String(index));
+      const row = this.renderedRowsList()[index];
+      if (row && this.rowDragGroup()) {
+        event.dataTransfer.setData(
+          'application/x-ngx-grid-row',
+          JSON.stringify({ sourceGroup: this.rowDragGroup(), row })
+        );
+      }
     }
   }
 
@@ -1739,6 +1900,19 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   onRowDrop(event: DragEvent, targetIndex: number): void {
+    const extRaw = event.dataTransfer?.getData('application/x-ngx-grid-row');
+    if (extRaw && this.draggingRowIndex() === null) {
+      try {
+        const parsed = JSON.parse(extRaw) as { sourceGroup: string; row: T };
+        if (parsed?.row) {
+          event.preventDefault();
+          this.externalRowDrop.emit({ sourceGroup: parsed.sourceGroup, row: parsed.row, targetIndex });
+          return;
+        }
+      } catch {
+        // Ignore malformed external drag payload
+      }
+    }
     if (!this.rowReorderable()) return;
     const sourceIndex = this.draggingRowIndex();
     if (sourceIndex !== null && sourceIndex !== targetIndex) {
@@ -2050,7 +2224,19 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   saveEdit(row: T, index: number): void {
-    const draft = this.editingDraft();
+    const rawDraft = this.editingDraft();
+    const draft: Record<string, unknown> = { ...rawDraft };
+    // Evaluate spreadsheet formulas (e.g. "=salary * 1.1", "=SUM(salary)") before validation
+    const allRows = this.effectiveData();
+    for (const [field, val] of Object.entries(draft)) {
+      if (isFormulaInput(val)) {
+        draft[field] = evaluateGridFormula(
+          String(val),
+          { ...(row as Record<string, unknown>), ...draft } as T,
+          allRows
+        );
+      }
+    }
     const errs: Record<string, string> = {};
     const emittedErrors: GridCellValidationError[] = [];
     for (const col of this.columns()) {
@@ -2208,6 +2394,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     };
     this.savedViews.update(list => [...list, preset]);
     this.activeViewId.set(id);
+    this.persistSavedViews();
   }
 
   onApplyViewPreset(viewId: string): void {
@@ -2228,6 +2415,7 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   onDeleteViewPreset(viewId: string): void {
     this.savedViews.update(list => list.filter(v => v.id !== viewId));
     if (this.activeViewId() === viewId) this.activeViewId.set(null);
+    this.persistSavedViews();
   }
 
   resetGridView(): void {
@@ -2510,6 +2698,11 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   @HostListener('keydown', ['$event'])
   handleKeyDown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f' && this.showFindReplace()) {
+      event.preventDefault();
+      this.isFindOpen.set(true);
+      return;
+    }
     if (!this.keyboardNavigation()) return;
     handleGridCellKeyDown(event, {
       grid: this.elementRef.nativeElement as HTMLElement,
@@ -2579,5 +2772,348 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
 
   getGroupAggregationValue(group: GridGroupResult<T>, col: GridColumnDef<T>): string {
     return computeColumnAggregateText(group.items, col);
+  }
+
+  // ─── Enterprise Paid-Tier Feature APIs ──────────────────────────────────
+  readonly effectiveData = computed<T[]>(() => this.transactionDataOverride() ?? this.data());
+
+  readonly effectiveGroupFields = computed<string[]>(() => {
+    const internal = this.activeGroupFields();
+    if (internal.length) return internal;
+    const ext = this.groupByFields();
+    return ext.length ? ext : [];
+  });
+
+  readonly multiGroupChips = computed(() =>
+    this.effectiveGroupFields().map(field => ({ field, title: this.getColumnTitle(field) }))
+  );
+
+  readonly multiGroupNodes = computed<GridMultiGroupNode<T>[]>(() => {
+    const fields = this.effectiveGroupFields();
+    if (fields.length < 2) return [];
+    return buildMultiLevelGroups(this.clientSortedData(), fields, this.columns(), (row, field) =>
+      this.getCellValue(row, field)
+    );
+  });
+
+  readonly allMultiGroupRows = computed<GridFlatGroupRow<T>[]>(() => {
+    const nodes = this.multiGroupNodes();
+    if (!nodes.length) return [];
+    return flattenGroupNodes(nodes, this.collapsedMultiGroupKeys());
+  });
+
+  readonly flatMultiGroupRows = computed<GridFlatGroupRow<T>[]>(() => {
+    const all = this.allMultiGroupRows();
+    if (!all.length || this.pagingMode() === 'server') return all;
+    const pageSize = Math.max(1, this.internalPageSize());
+    const start = (this.currentPage() - 1) * pageSize;
+    return all.slice(start, start + pageSize);
+  });
+
+  removeGroupField(field: string): void {
+    const next = this.effectiveGroupFields().filter(f => f !== field);
+    this.activeGroupFields.set(next);
+    this.currentPage.set(1);
+    this.groupByFieldsChange.emit(next);
+    if (next.length === 1) {
+      this.internalGroupBy.set({ field: next[0], dir: 'asc' });
+    } else if (next.length === 0) {
+      this.internalGroupBy.set(null);
+    }
+    this.emitDataState();
+  }
+
+  toggleMultiGroup(key: string): void {
+    const next = new Set(this.collapsedMultiGroupKeys());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.collapsedMultiGroupKeys.set(next);
+  }
+
+  expandAllMultiGroups(): void {
+    this.collapsedMultiGroupKeys.set(new Set());
+  }
+
+  collapseAllMultiGroups(): void {
+    this.collapsedMultiGroupKeys.set(new Set(collectAllGroupKeys(this.multiGroupNodes())));
+  }
+
+  /** Imperative high-frequency delta transaction API with optional cell change flashing. */
+  applyTransaction(transaction: GridRowTransaction<T>): void {
+    const result = applyRowTransaction(this.effectiveData(), transaction, this.rowIdField());
+    this.transactionDataOverride.set(result.rows);
+    if (this.enableCellChangeFlash() && result.flashes.size > 0) {
+      this.cellFlashMap.set(result.flashes);
+      if (this.flashTimer) clearTimeout(this.flashTimer);
+      this.flashTimer = setTimeout(() => this.cellFlashMap.set(new Map()), 950);
+    }
+    this.transactionApplied.emit({
+      data: result.rows,
+      addedCount: result.addedCount,
+      updatedCount: result.updatedCount,
+      removedCount: result.removedCount,
+    });
+  }
+
+  getCellFlashClass(row: T, field: string): string {
+    if (!this.enableCellChangeFlash()) return '';
+    const id = String((row as Record<string, unknown>)[this.rowIdField()] ?? this.keyOf(row));
+    const dir = this.cellFlashMap().get(`${id}::${field}`);
+    return dir ? `cell-flash-${dir}` : '';
+  }
+
+  getDistinctValueCounts(field: string): ReadonlyMap<string, number> {
+    const counts = new Map<string, number>();
+    for (const row of this.effectiveData()) {
+      const val = (row as Record<string, unknown>)[field];
+      const key = val == null || val === '' ? '(Blank)' : String(val);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }
+
+  autoSizeAllColumns(): void {
+    const next: Record<string, number> = {};
+    for (const col of this.orderedColumns()) {
+      next[col.field] = computeAutoColumnWidth(this.clientFilteredData(), col, (row, field) =>
+        this.getCellValue(row, field)
+      );
+    }
+    this.columnWidths.set(next);
+  }
+
+  getCellNote(row: T, field: string): string {
+    return this.cellNotesMap().get(`${this.keyOf(row)}::${field}`) ?? '';
+  }
+
+  openCellNotePopover(row?: T | null, field?: string | null): void {
+    const menu = this.activeContextMenu();
+    const targetRow = row ?? menu?.row ?? null;
+    const targetField = field ?? menu?.colField ?? null;
+    if (!targetRow || !targetField) return;
+    this.activeNotePopover.set({
+      row: targetRow,
+      field: targetField,
+      top: Math.min(window.innerHeight - 190, menu?.y ?? 140),
+      left: Math.min(window.innerWidth - 280, menu?.x ?? 180),
+    });
+    this.closeContextMenu();
+  }
+
+  saveCellNote(note: string): void {
+    const pop = this.activeNotePopover();
+    if (!pop) return;
+    const rowKey = this.keyOf(pop.row);
+    const mapKey = `${rowKey}::${pop.field}`;
+    const next = new Map(this.cellNotesMap());
+    if (note) next.set(mapKey, note);
+    else next.delete(mapKey);
+    this.cellNotesMap.set(next);
+    this.persistCellNotes();
+    this.cellNoteChange.emit({ rowKey, field: pop.field, note, row: pop.row });
+    this.activeNotePopover.set(null);
+  }
+
+  getBatchDiffTooltip(row: T, field: string): string | null {
+    const entry = this.batchDirtyMap().get(this.keyOf(row));
+    if (!entry || !entry.dirtyFields.has(field)) return null;
+    const prev = (entry.previous as Record<string, unknown>)[field];
+    const curr = (entry.current as Record<string, unknown>)[field];
+    return `Changed: ${prev ?? '(empty)'} → ${curr ?? '(empty)'}`;
+  }
+
+  // Find & Replace (searches across ALL filtered rows and jumps pages to active match)
+  readonly findMatches = computed<GridFindMatch[]>(() => {
+    const q = this.findQuery().trim().toLowerCase();
+    if (!q) return [];
+    const matches: GridFindMatch[] = [];
+    const rows = this.clientSortedData();
+    const cols = this.orderedColumns();
+    rows.forEach((row, rowIndex) => {
+      for (const col of cols) {
+        const val = String(this.getCellValue(row, col.field) ?? '');
+        if (val.toLowerCase().includes(q)) {
+          matches.push({ rowIndex, field: col.field, value: val });
+        }
+      }
+    });
+    return matches;
+  });
+
+  isActiveFindMatch(pageRowIndex: number, field: string): boolean {
+    const matches = this.findMatches();
+    if (!matches.length) return false;
+    const globalRowIndex =
+      this.pagingMode() === 'server'
+        ? pageRowIndex
+        : (this.currentPage() - 1) * Math.max(1, this.internalPageSize()) + pageRowIndex;
+    const active = matches[this.findActiveIndex() % matches.length];
+    return active?.rowIndex === globalRowIndex && active?.field === field;
+  }
+
+  private jumpToActiveFindMatch(): void {
+    const matches = this.findMatches();
+    if (!matches.length || this.pagingMode() === 'server') return;
+    const active = matches[this.findActiveIndex() % matches.length];
+    const targetPage = Math.floor(active.rowIndex / Math.max(1, this.internalPageSize())) + 1;
+    if (targetPage !== this.currentPage()) {
+      this.currentPage.set(targetPage);
+    }
+  }
+
+  highlightFindText(value: unknown): string {
+    return highlightCellSearchHtml(value, this.findQuery(), this.isFindOpen() && !!this.findQuery().trim());
+  }
+
+  findNext(): void {
+    const total = this.findMatches().length;
+    if (!total) return;
+    this.findActiveIndex.update(i => (i + 1) % total);
+    this.jumpToActiveFindMatch();
+  }
+
+  findPrev(): void {
+    const total = this.findMatches().length;
+    if (!total) return;
+    this.findActiveIndex.update(i => (i - 1 + total) % total);
+    this.jumpToActiveFindMatch();
+  }
+
+  replaceCurrentFindMatch(replacement: string): void {
+    const matches = this.findMatches();
+    if (!matches.length || !this.editable()) return;
+    const target = matches[this.findActiveIndex() % matches.length];
+    const row = this.clientSortedData()[target.rowIndex];
+    if (!row) return;
+    const q = this.findQuery().trim();
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const prev = { ...(row as Record<string, unknown>) } as T;
+    const nextVal = target.value.replace(regex, replacement);
+    const updated = { ...(row as Record<string, unknown>), [target.field]: nextVal } as T;
+    this.rowUpdate.emit({ previous: prev, updated, index: target.rowIndex });
+    this.findNext();
+  }
+
+  replaceAllFindMatches(replacement: string): void {
+    const matches = this.findMatches();
+    if (!matches.length || !this.editable()) return;
+    const q = this.findQuery().trim();
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    const rows = [...this.clientSortedData()];
+    for (const m of matches) {
+      const row = rows[m.rowIndex];
+      if (!row) continue;
+      const prev = { ...(row as Record<string, unknown>) } as T;
+      const nextVal = String(this.getCellValue(row, m.field) ?? '').replace(regex, replacement);
+      const updated = { ...(row as Record<string, unknown>), [m.field]: nextVal } as T;
+      this.rowUpdate.emit({ previous: prev, updated, index: m.rowIndex });
+    }
+    this.findActiveIndex.set(0);
+  }
+
+  // Range Charts (respects dragged cell-selection range or selected rows, with multi-series support)
+  private resolveRangeChartRows(): T[] {
+    const start = this.selectedCellStart();
+    const end = this.selectedCellEnd();
+    if (start && end && start.row !== end.row) {
+      const all = this.flatRenderedRows();
+      const i1 = all.indexOf(start.row);
+      const i2 = all.indexOf(end.row);
+      if (i1 !== -1 && i2 !== -1) {
+        return all.slice(Math.min(i1, i2), Math.max(i1, i2) + 1).slice(0, 14);
+      }
+    }
+    const selected = this.resolveSelectedRows(this.selectedRows());
+    return (selected.length ? selected : this.clientFilteredData()).slice(0, 14);
+  }
+
+  readonly rangeChartSeries = computed<GridChartSeries[]>(() => {
+    const sourceRows = this.resolveRangeChartRows();
+    const cols = this.orderedColumns();
+    const labelCol = cols.find(c => c.columnType !== 'number' && c.columnType !== 'sparkline') ?? cols[0];
+    if (!labelCol || !sourceRows.length) return [];
+    const numericCols = cols
+      .filter(
+        c =>
+          c.columnType !== 'sparkline' &&
+          c.field !== labelCol.field &&
+          (c.columnType === 'number' ||
+            sourceRows.some(r => {
+              const v = this.getCellValue(r, c.field);
+              return typeof v === 'number' && Number.isFinite(v);
+            }))
+      )
+      .slice(0, 4);
+    return numericCols.map(nc => ({
+      name: nc.title,
+      data: sourceRows.map(r => ({
+        label: String(this.getCellValue(r, labelCol.field) ?? ''),
+        value: Number(this.getCellValue(r, nc.field)) || 0,
+      })),
+    }));
+  });
+
+  readonly rangeChartData = computed<GridChartDatum[]>(() => {
+    const series = this.rangeChartSeries();
+    return series.length > 0 ? series[0].data : [];
+  });
+
+  readonly effectivePivotConfig = computed<GridPivotConfig>(() => {
+    const cfg = this.pivotConfig();
+    if (cfg) return cfg;
+    const cols = this.columns();
+    const strCols = cols.filter(c => c.columnType !== 'number' && c.columnType !== 'sparkline').map(c => c.field);
+    const numCol = cols.find(c => c.columnType === 'number')?.field ?? cols[0]?.field ?? 'value';
+    return {
+      rows: strCols.slice(0, 1),
+      columns: strCols.slice(1, 2),
+      values: [{ field: numCol, label: this.getColumnTitle(numCol), aggregate: 'sum' }],
+    };
+  });
+
+  readonly pivotRowsInput = computed(() => this.clientFilteredData() as unknown as Record<string, unknown>[]);
+
+  // Export & Import Polish
+  exportSelectedToCsv(): void {
+    const selected = this.resolveSelectedRows(this.selectedRows());
+    if (!selected.length) return;
+    this.exportProgress.set({ active: true, percent: 50, label: `Exporting ${selected.length} rows…` });
+    this.gridExportService.exportToCsv(selected, this.orderedColumns(), 'grid-selected.csv');
+    setTimeout(() => this.exportProgress.set({ active: false, percent: 100, label: '' }), 400);
+  }
+
+  printGrid(): void {
+    if (typeof window !== 'undefined') {
+      window.print();
+    }
+  }
+
+  onImportComplete(event: GridImportEvent<T>): void {
+    this.isImportWizardOpen.set(false);
+    this.rowsImport.emit(event);
+    if (event.rows.length) {
+      this.applyTransaction({ add: event.rows });
+    }
+  }
+
+  // Dynamic colSpan & custom row heights
+  getCellColSpan(row: T, col: GridColumnDef<T>, index: number): number {
+    if (!col.colSpan) return 1;
+    const span = col.colSpan({ row, value: this.getCellValue(row, col.field), column: col, index });
+    return Math.max(1, span);
+  }
+
+  isCellCoveredByColSpan(row: T, colIndex: number, rowIndex: number): boolean {
+    const cols = this.displayedColumns();
+    for (let i = 0; i < colIndex; i++) {
+      const span = this.getCellColSpan(row, cols[i], rowIndex);
+      if (i + span > colIndex) return true;
+    }
+    return false;
+  }
+
+  getCustomRowHeight(row: T, index: number): number | null {
+    const fn = this.getRowHeight();
+    return fn ? fn(row, index) : null;
   }
 }

@@ -55,6 +55,21 @@ export type {
   GridConditionalFormatRule,
   GridBulkActionEvent,
   GridSavedViewPreset,
+  GridSparklineConfig,
+  GridRowTransaction,
+  GridFlashDirection,
+  GridCellNoteEvent,
+  GridFindMatch,
+  GridRangeChartType,
+  GridRangeChartConfig,
+  GridPivotConfig,
+  GridSideBarTab,
+  GridImportEvent,
+  GridExportProgress,
+  GridExternalRowDropEvent,
+  GridFilterCountOption,
+  GridMultiGroupNode,
+  GridFlatGroupRow,
 } from './data-grid/models';
 
 // ─── Services ─────────────────────────────────────────────────────────────
@@ -77,6 +92,12 @@ export type {
 // ─── Sub-Components ───────────────────────────────────────────────────────
 export { GridStatusBarComponent } from './data-grid/components/grid-status-bar/grid-status-bar.component';
 export { GridFilterBuilderComponent } from './data-grid/components/grid-filter-builder/grid-filter-builder.component';
+export { GridSparklineComponent } from './data-grid/components/grid-sparkline/grid-sparkline.component';
+export { GridFindReplaceComponent } from './data-grid/components/grid-find-replace/grid-find-replace.component';
+export { GridRangeChartComponent } from './data-grid/components/grid-range-chart/grid-range-chart.component';
+export { GridSideBarComponent } from './data-grid/components/grid-side-bar/grid-side-bar.component';
+export { GridImportWizardComponent } from './data-grid/components/grid-import-wizard/grid-import-wizard.component';
+export { GridNotePopoverComponent } from './data-grid/components/grid-note-popover/grid-note-popover.component';
 
 // ─── Utilities ────────────────────────────────────────────────────────────
 export { naturalCompare, compareValues, sortByField, sortByMultipleFields } from './data-grid/utils/grid-sort.util';
@@ -95,6 +116,10 @@ export {
   formatAggregateValue,
 } from './data-grid/utils/grid-aggregate.util';
 export type { AggregateFunction } from './data-grid/utils/grid-aggregate.util';
+export { computeExtendedAggregate, evaluateGridFormula, isFormulaInput } from './data-grid/utils/grid-formula.util';
+export type { ExtendedAggregateFn } from './data-grid/utils/grid-formula.util';
+export { buildMultiLevelGroups, flattenGroupNodes, collectAllGroupKeys } from './data-grid/utils/grid-grouping.util';
+export { applyRowTransaction } from './data-grid/utils/grid-transaction.util';
 
 // ─── Pivot Grid ───────────────────────────────────────────────────────────
 export { PivotGridComponent } from './pivot-grid/pivot-grid.component';
