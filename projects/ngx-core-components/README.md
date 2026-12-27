@@ -5,10 +5,10 @@
 [![npm version](https://img.shields.io/npm/v/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
 [![npm downloads](https://img.shields.io/npm/dm/ngx-core-components.svg)](https://www.npmjs.com/package/ngx-core-components)
 [![npm provenance](https://img.shields.io/badge/provenance-SLSA-brightgreen?logo=npm)](https://www.npmjs.com/package/ngx-core-components)
-[![Snyk Package Health](https://snyk.io/advisor/npm-package/ngx-core-components/badge.svg)](https://snyk.io/advisor/npm-package/ngx-core-components)
-[![Known Vulnerabilities](https://img.shields.io/snyk/vulnerabilities/npm/ngx-core-components)](https://security.snyk.io/package/npm/ngx-core-components)
+[![Snyk Security](https://img.shields.io/badge/security-snyk_advisor-4C4A73?logo=snyk)](https://security.snyk.io/package/npm/ngx-core-components)
 [![CI](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml/badge.svg)](https://github.com/prajaktadube/ngx-core-components/actions/workflows/ci.yml)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/ngx-core-components)](https://bundlephobia.com/package/ngx-core-components)
+[![Bundle Size](https://img.shields.io/badge/bundlephobia-tree--shakable-0ea5e9)](https://bundlephobia.com/package/ngx-core-components)
+[![Angular](https://img.shields.io/badge/Angular-19--21-dd0031?logo=angular)](https://github.com/prajaktadube/ngx-core-components/blob/main/SUPPORT.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/prajaktadube/ngx-core-components/blob/main/LICENSE)
 [![StackBlitz](https://img.shields.io/badge/StackBlitz-Try_It_Live-blue?logo=stackblitz)](https://stackblitz.com/github/prajaktadube/ngx-core-components?file=projects%2Fdemo%2Fsrc%2Fapp%2Fapp.component.ts)
 
