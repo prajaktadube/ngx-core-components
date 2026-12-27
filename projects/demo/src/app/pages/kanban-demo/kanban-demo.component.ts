@@ -1,12 +1,19 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  KanbanComponent,
+  KanbanAgentActionType,
+  KanbanBoardConfig,
+  KanbanBoardExportEvent,
+  KanbanBulkActionEvent,
   KanbanCard,
+  KanbanCardMoveEvent,
   KanbanColumn,
+  KanbanComponent,
+  KanbanMoveRejectedEvent,
   KanbanSwimlane,
   DEFAULT_AGENTIC_SDLC_COLUMNS,
+  DEFAULT_WORK_ITEM_TYPES,
 } from 'ngx-core-components';
 
 interface ApiRow {
@@ -61,19 +68,74 @@ interface ApiRow {
               </div>
               <div class="panel-controls">
                 <button class="action-btn" (click)="switchBoardPreset(boardMode() === 'agile' ? 'agentic' : 'agile')">
-                  {{ boardMode() === 'agile' ? '🤖 Switch to Agentic SDLC' : '📋 Switch to Agile Board' }}
+                  {{ boardMode() === 'agile' ? '🤖 Agentic SDLC' : '📋 Agile Board' }}
                 </button>
+                @if (boardMode() === 'agentic') {
+                  <button
+                    class="action-btn"
+                    [class.active-ctrl]="streamingDemoActive()"
+                    (click)="simulateAgentStream()"
+                    title="Stream live agent logs, token usage, and test report onto SDLC-103"
+                  >
+                    {{ streamingDemoActive() ? '■ Stop Stream' : '▶ Stream Live Run' }}
+                  </button>
+                }
+                <button
+                  class="action-btn"
+                  [class.active-ctrl]="syncMode() === 'pessimistic'"
+                  (click)="toggleSyncMode()"
+                  title="Switch between instant optimistic updates and simulated REST backend confirmation"
+                >
+                  {{ syncMode() === 'optimistic' ? '⚡ Optimistic UI' : '🌐 Backend Confirmed' }}
+                </button>
+                <label class="demo-toggle">
+                  <input type="checkbox" [ngModel]="enforceRules()" (ngModelChange)="toggleEnforceRules($event)" />
+                  <span>Enforce Rules</span>
+                </label>
+                <label class="demo-toggle">
+                  <input
+                    type="checkbox"
+                    [ngModel]="simulateApiError()"
+                    (ngModelChange)="simulateApiError.set($event)"
+                  />
+                  <span>Sim API Error</span>
+                </label>
                 <label class="demo-toggle">
                   <input type="checkbox" [ngModel]="showSwimlanes()" (ngModelChange)="showSwimlanes.set($event)" />
                   <span>Swimlanes</span>
                 </label>
-                <button class="action-btn" (click)="boardTheme.set(boardTheme() === 'light' ? 'dark' : 'light')">
-                  {{ boardTheme() === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode' }}
+                <button class="action-btn" (click)="toggleJsonConfig()">
+                  {{ showConfigEditor() ? 'Hide JSON Config' : '🧩 JSON Config' }}
                 </button>
-                <button class="action-btn" (click)="resetBoard()">Reset Board</button>
+                <button class="action-btn" (click)="boardTheme.set(boardTheme() === 'light' ? 'dark' : 'light')">
+                  {{ boardTheme() === 'light' ? '🌙 Dark' : '☀️ Light' }}
+                </button>
+                <button class="action-btn" (click)="resetBoard()">Reset</button>
                 <button class="action-btn" (click)="clearLogs()">Clear Logs</button>
               </div>
             </div>
+
+            @if (showConfigEditor()) {
+              <div class="config-editor-panel">
+                <div class="config-editor-head">
+                  <strong>Dynamic Backend Board Config (<code>[config]</code> JSON)</strong>
+                  <div class="config-editor-actions">
+                    <button type="button" class="action-btn" (click)="applyJsonConfig()">Apply Config</button>
+                    <button type="button" class="action-btn" (click)="resetJsonConfig()">Reset JSON</button>
+                  </div>
+                </div>
+                <textarea
+                  rows="10"
+                  class="config-json-textarea"
+                  aria-label="KanbanBoardConfig JSON editor"
+                  [ngModel]="configJsonDraft()"
+                  (ngModelChange)="configJsonDraft.set($event)"
+                ></textarea>
+                @if (configJsonError()) {
+                  <div class="config-json-err">Invalid JSON: {{ configJsonError() }}</div>
+                }
+              </div>
+            }
 
             <!-- Kanban Component Container -->
             <div class="demo-kanban-container" [class.dark]="boardTheme() === 'dark'">
@@ -81,18 +143,26 @@ interface ApiRow {
                 [columns]="activeColumns()"
                 [cards]="cards()"
                 [swimlanes]="showSwimlanes() ? swimlanes : []"
+                [config]="boardConfig()"
+                [optimisticUpdates]="syncMode() === 'optimistic'"
+                [syncingCardIds]="syncingCardIds()"
+                [errorMessage]="syncError()"
                 [theme]="boardTheme()"
                 [asyncAgentDelayMs]="550"
                 (cardMoved)="onCardMoved($event)"
+                (cardMoveRejected)="onCardMoveRejected($event)"
                 (cardClicked)="onCardClicked($event)"
                 (cardAdded)="onCardAdded($event)"
                 (cardUpdated)="onCardUpdated($event)"
                 (cardDeleted)="onCardDeleted($event)"
+                (columnsChange)="onColumnsChange($event)"
                 (stageAdded)="onStageAdded($event)"
                 (stageUpdated)="onStageUpdated($event)"
                 (stageDeleted)="onStageDeleted($event)"
                 (agentAction)="onAgentAction($event)"
                 (approvalDecision)="onApprovalDecision($event)"
+                (bulkAction)="onBulkAction($event)"
+                (boardExport)="onBoardExport($event)"
               />
             </div>
 
@@ -146,6 +216,89 @@ interface ApiRow {
           </div>
         }
 
+        <!-- ===== BACKEND & DATA FLOW ===== -->
+        @if (activeTab() === 'Backend & Data Flow') {
+          <div class="doc-panel">
+            <h3>Backend Architecture &amp; Dynamic Data Flow</h3>
+            <p class="doc-intro">
+              <code>ngx-kanban</code> is intentionally backend-agnostic. It takes state and schema configuration via
+              inputs (<code>[columns]</code>, <code>[cards]</code>, <code>[config]</code>,
+              <code>[syncingCardIds]</code>) and emits strongly typed intent events for REST, GraphQL, or WebSocket
+              sync.
+            </p>
+
+            <div class="flow-diagram" aria-label="Kanban backend data flow">
+              <div class="flow-node">
+                <span class="flow-step">1</span>
+                <strong>Backend DB / API</strong>
+                <small>GET /api/boards/:id<br />Returns columns, cards &amp; JSON config</small>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-node">
+                <span class="flow-step">2</span>
+                <strong>Angular Store / Service</strong>
+                <small>Holds signals, RBAC, loading &amp; syncingCardIds[]</small>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-node highlight">
+                <span class="flow-step">3</span>
+                <strong>&lt;ngx-kanban&gt;</strong>
+                <small>Validates rules, WIP, permissions &amp; renders customFields</small>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-node">
+                <span class="flow-step">4</span>
+                <strong>Intent Outputs</strong>
+                <small>(cardMoved), (cardUpdated), (agentAction), (bulkAction)</small>
+              </div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-node">
+                <span class="flow-step">5</span>
+                <strong>PATCH / SSE / Webhook</strong>
+                <small>Persist changes, bump version, or run AI agents</small>
+              </div>
+            </div>
+
+            <div class="doc-section">
+              <h3>Pattern A: Load Dynamic Config &amp; Schema from Backend</h3>
+              <p>
+                Serve board columns, custom fields, RBAC permissions, workflow rules, and work item types as a single
+                JSON payload so new boards need zero frontend code changes:
+              </p>
+              <div class="code-wrapper">
+                <pre><code>{{ backendConfigCode }}</code></pre>
+                <button class="copy-code-btn" (click)="copyCode(backendConfigCode, $event)">Copy Snippet</button>
+              </div>
+            </div>
+
+            <div class="doc-section">
+              <h3>Pattern B: Optimistic vs. Backend-Confirmed (Pessimistic) Sync</h3>
+              <p>
+                Set <code>[optimisticUpdates]="false"</code> when your API enforces server-side state machines,
+                concurrency checks (<code>card.version</code>), or audit logs. Add the card ID to
+                <code>[syncingCardIds]</code> while awaiting the HTTP response so the card shows a live syncing pill:
+              </p>
+              <div class="code-wrapper">
+                <pre><code>{{ pessimisticSyncCode }}</code></pre>
+                <button class="copy-code-btn" (click)="copyCode(pessimisticSyncCode, $event)">Copy Snippet</button>
+              </div>
+            </div>
+
+            <div class="doc-section">
+              <h3>Pattern C: Agentic SDLC Webhook / Orchestrator Flow</h3>
+              <p>
+                Connect <code>(agentAction)</code> and <code>(approvalDecision)</code> to your backend agent runner
+                (LangGraph, Temporal, GitHub Actions, etc.) and push updated <code>agentRun</code> /
+                <code>report</code> state back into <code>cards</code> via SSE or WebSocket:
+              </p>
+              <div class="code-wrapper">
+                <pre><code>{{ agenticBackendCode }}</code></pre>
+                <button class="copy-code-btn" (click)="copyCode(agenticBackendCode, $event)">Copy Snippet</button>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- ===== API REFERENCE ===== -->
         @if (activeTab() === 'API Reference') {
           <div class="doc-panel">
@@ -190,6 +343,54 @@ interface ApiRow {
                     <tr>
                       <td class="api-name">{{ row.name }}</td>
                       <td class="api-type">{{ row.type }}</td>
+                      <td>{{ row.description }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="section-label">KanbanBoardConfig ([config]) Schema</div>
+            <div class="api-table-wrapper">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of configFields; track row.name) {
+                    <tr>
+                      <td class="api-name">{{ row.name }}</td>
+                      <td class="api-type">{{ row.type }}</td>
+                      <td class="api-default">{{ row.default }}</td>
+                      <td>{{ row.description }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="section-label">KanbanColumn Stage Fields</div>
+            <div class="api-table-wrapper">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>Field Name</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of columnFields; track row.name) {
+                    <tr>
+                      <td class="api-name">{{ row.name }}</td>
+                      <td class="api-type">{{ row.type }}</td>
+                      <td class="api-default">{{ row.default }}</td>
                       <td>{{ row.description }}</td>
                     </tr>
                   }
@@ -557,16 +758,157 @@ interface ApiRow {
         white-space: nowrap;
         font-weight: 500;
       }
+      .active-ctrl {
+        background: #4f46e5 !important;
+        color: #fff !important;
+        border-color: #4f46e5 !important;
+      }
+      .config-editor-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: var(--bg-primary, #f8fafc);
+      }
+      .config-editor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .config-editor-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .config-json-textarea {
+        width: 100%;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #0f172a;
+        color: #e2e8f0;
+        box-sizing: border-box;
+      }
+      .config-json-err {
+        font-size: 12px;
+        color: #dc2626;
+        font-weight: 600;
+      }
+      .doc-intro {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 0 0 18px;
+        line-height: 1.6;
+      }
+      .flow-diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-primary, #f8fafc);
+      }
+      .flow-node {
+        flex: 1 1 150px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-secondary, #fff);
+        font-size: 12.5px;
+      }
+      .flow-node.highlight {
+        border-color: #4f46e5;
+        background: rgba(79, 70, 229, 0.06);
+      }
+      .flow-node small {
+        font-size: 11px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+      }
+      .flow-step {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .flow-arrow {
+        font-size: 18px;
+        font-weight: 800;
+        color: #4f46e5;
+      }
     `,
   ],
 })
 export class KanbanDemoComponent {
-  tabs = ['Interactive Board', 'How to Use', 'API Reference'];
+  tabs = ['Interactive Board', 'Backend & Data Flow', 'How to Use', 'API Reference'];
   activeTab = signal('Interactive Board');
   logs = signal<string[]>([]);
   boardTheme = signal<'light' | 'dark'>('light');
   boardMode = signal<'agile' | 'agentic'>('agentic');
   showSwimlanes = signal(false);
+  syncMode = signal<'optimistic' | 'pessimistic'>('optimistic');
+  enforceRules = signal(false);
+  simulateApiError = signal(false);
+  syncingCardIds = signal<string[]>([]);
+  syncError = signal<string | null>(null);
+  showConfigEditor = signal(false);
+  configJsonDraft = signal('');
+  configJsonError = signal<string | null>(null);
+
+  private readonly defaultBoardConfig: KanbanBoardConfig = {
+    boardId: 'enterprise-sdlc',
+    title: 'Enterprise SDLC Pipeline',
+    workItemTypes: DEFAULT_WORK_ITEM_TYPES,
+    customFields: [
+      { key: 'environment', label: 'Env', type: 'select', options: ['Dev', 'Staging', 'Prod'], showOnCard: true },
+      { key: 'costCenter', label: 'Cost Center', type: 'text', placeholder: 'e.g. PLAT-101', showOnCard: false },
+      { key: 'securitySignoff', label: 'Sec Sign-off', type: 'boolean', showOnCard: true },
+    ],
+    suggestedTags: ['auth', 'security', 'performance', 'api', 'ui', 'agentic'],
+    permissions: {
+      canCreateCard: true,
+      canEditCard: true,
+      canDeleteCard: true,
+      canDragCards: true,
+      canManageStages: true,
+      canApprove: true,
+      canRunAgents: true,
+    },
+    rules: {
+      enforceTransitions: false,
+      preventBlockedAdvance: false,
+      requireApprovalBeforeAdvance: false,
+    },
+    features: {
+      showToolbar: true,
+      showSearch: true,
+      showFilters: true,
+      showQuickCreate: true,
+      showListView: true,
+      showAnalytics: true,
+      allowExport: true,
+      allowBulkActions: true,
+    },
+  };
+
+  boardConfig = signal<KanbanBoardConfig>(structuredClone(this.defaultBoardConfig));
 
   swimlanes: KanbanSwimlane[] = [
     { id: 'lane-core', title: 'Core Platform', description: 'Architecture & runtime reliability tasks' },
@@ -586,9 +928,215 @@ export class KanbanDemoComponent {
 
   // Cards Configuration
   cards = signal<KanbanCard[]>([]);
+  streamingDemoActive = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
+  private streamTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
+    this.configJsonDraft.set(JSON.stringify(this.boardConfig(), null, 2));
     this.resetBoard();
+    this.destroyRef.onDestroy(() => this.stopAgentStream());
+  }
+
+  simulateAgentStream(): void {
+    if (this.streamingDemoActive()) {
+      this.stopAgentStream();
+      return;
+    }
+    const targetId = this.cards().find(c => c.id === 'sdlc-103')?.id ?? this.cards()[0]?.id;
+    if (!targetId) return;
+
+    const steps: {
+      level: 'info' | 'tool' | 'diff' | 'warn';
+      toolName?: string;
+      message: string;
+      tokens: number;
+      cost: number;
+    }[] = [
+      { level: 'info', message: 'Initializing sandbox worker (run-stream-live)...', tokens: 600, cost: 0.002 },
+      {
+        level: 'tool',
+        toolName: 'git_checkout',
+        message: 'Synced feat/sdlc-103-virtual-grid at HEAD',
+        tokens: 850,
+        cost: 0.003,
+      },
+      {
+        level: 'tool',
+        toolName: 'playwright_e2e',
+        message: 'Running 50,000-row virtual scroll benchmark (target < 16ms)...',
+        tokens: 1400,
+        cost: 0.005,
+      },
+      {
+        level: 'diff',
+        toolName: 'patch_check',
+        message: 'Confirmed overscan buffer keeps p99 frame time at 11.4ms',
+        tokens: 1200,
+        cost: 0.004,
+      },
+      {
+        level: 'info',
+        message: 'All E2E assertions green (6/6 passed, 95% coverage). Ready to merge!',
+        tokens: 950,
+        cost: 0.003,
+      },
+    ];
+
+    let stepIdx = 0;
+    this.streamingDemoActive.set(true);
+    this.cards.update(list =>
+      list.map(c =>
+        c.id === targetId
+          ? {
+              ...c,
+              agentRun: {
+                agentName: c.agentRun?.agentName || 'QA Testing Agent',
+                ...c.agentRun,
+                status: 'running',
+                lastRunAt: new Date(),
+              },
+            }
+          : c
+      )
+    );
+    this.logEvent(`▶ Live stream started on ${targetId} — open the card's "Agent & Logs" tab to watch.`);
+
+    this.streamTimer = setInterval(() => {
+      const step = steps[stepIdx++];
+      if (!step) {
+        this.cards.update(list =>
+          list.map(c =>
+            c.id === targetId && c.agentRun
+              ? {
+                  ...c,
+                  agentRun: {
+                    ...c.agentRun,
+                    status: 'passed',
+                    confidencePct: 96,
+                    report: {
+                      total: 6,
+                      passed: 6,
+                      failed: 0,
+                      coveragePct: 95,
+                      summary: 'Live streaming run completed with zero regressions.',
+                      generatedAt: new Date(),
+                    },
+                  },
+                }
+              : c
+          )
+        );
+        this.logEvent(`✓ Live stream completed on ${targetId}.`);
+        this.stopAgentStream();
+        return;
+      }
+
+      this.cards.update(list =>
+        list.map(c => {
+          if (c.id !== targetId) return c;
+          const prev = c.agentRun ?? { agentName: 'QA Testing Agent', status: 'running' as const };
+          return {
+            ...c,
+            agentRun: {
+              ...prev,
+              status: 'running',
+              tokensUsed: (prev.tokensUsed ?? 0) + step.tokens,
+              costUsd: Number(((prev.costUsd ?? 0) + step.cost).toFixed(4)),
+              durationMs: (prev.durationMs ?? 0) + 550,
+              logs: [
+                ...(prev.logs ?? []),
+                {
+                  id: `stream-${Date.now()}-${stepIdx}`,
+                  timestamp: new Date(),
+                  level: step.level,
+                  toolName: step.toolName,
+                  message: step.message,
+                },
+              ],
+            },
+          };
+        })
+      );
+    }, 650);
+  }
+
+  private stopAgentStream(): void {
+    if (this.streamTimer) {
+      clearInterval(this.streamTimer);
+      this.streamTimer = null;
+    }
+    this.streamingDemoActive.set(false);
+  }
+
+  toggleSyncMode(): void {
+    const next = this.syncMode() === 'optimistic' ? 'pessimistic' : 'optimistic';
+    this.syncMode.set(next);
+    this.syncError.set(null);
+    this.logEvent(
+      next === 'pessimistic'
+        ? '🌐 Switched to Backend-Confirmed mode (simulated 500ms REST API with [syncingCardIds]).'
+        : '⚡ Switched to Optimistic UI mode (instant client updates + background emit).'
+    );
+  }
+
+  toggleEnforceRules(enabled: boolean): void {
+    this.enforceRules.set(enabled);
+    this.boardConfig.update(cfg => ({
+      ...cfg,
+      rules: {
+        ...cfg.rules,
+        preventBlockedAdvance: enabled,
+        requireApprovalBeforeAdvance: enabled,
+      },
+    }));
+    this.configJsonDraft.set(JSON.stringify(this.boardConfig(), null, 2));
+    this.logEvent(`Rules engine ${enabled ? 'ENABLED' : 'DISABLED'} (blocks advancing blocked or unapproved items).`);
+  }
+
+  toggleJsonConfig(): void {
+    const next = !this.showConfigEditor();
+    this.showConfigEditor.set(next);
+    if (next) {
+      this.configJsonDraft.set(JSON.stringify(this.boardConfig(), null, 2));
+      this.configJsonError.set(null);
+    }
+  }
+
+  applyJsonConfig(): void {
+    try {
+      const parsed = JSON.parse(this.configJsonDraft()) as KanbanBoardConfig;
+      this.boardConfig.set(parsed);
+      this.configJsonError.set(null);
+      this.logEvent('Applied custom JSON [config] dynamically to board.');
+    } catch (err) {
+      this.configJsonError.set(err instanceof Error ? err.message : 'Unable to parse JSON');
+    }
+  }
+
+  resetJsonConfig(): void {
+    const fresh = structuredClone(this.defaultBoardConfig);
+    this.boardConfig.set(fresh);
+    this.configJsonDraft.set(JSON.stringify(fresh, null, 2));
+    this.configJsonError.set(null);
+    this.enforceRules.set(false);
+    this.logEvent('Reset dynamic [config] JSON to defaults.');
+  }
+
+  private simulateBackendCommit(cardId: string, label: string, apply: () => void): void {
+    this.syncError.set(null);
+    this.syncingCardIds.update(ids => (ids.includes(cardId) ? ids : [...ids, cardId]));
+    setTimeout(() => {
+      this.syncingCardIds.update(ids => ids.filter(id => id !== cardId));
+      if (this.simulateApiError()) {
+        const msg = `HTTP 409 Conflict: Failed to persist "${label}" (simulated backend error). State unchanged.`;
+        this.syncError.set(msg);
+        this.logEvent(`❌ ${msg}`);
+        return;
+      }
+      apply();
+      this.logEvent(`✅ Server confirmed: ${label}`);
+    }, 500);
   }
 
   switchBoardPreset(mode: 'agile' | 'agentic'): void {
@@ -620,6 +1168,7 @@ export class KanbanDemoComponent {
           storyPoints: 5,
           loggedHours: 2.5,
           tags: ['auth', 'sso'],
+          customFields: { environment: 'Staging', securitySignoff: true },
           assignee: { name: 'Story Refiner Agent', initials: 'SR' },
           acceptanceCriteria: [
             'Support SAML 2.0 & OIDC IdP discovery per tenant slug',
@@ -656,6 +1205,44 @@ export class KanbanDemoComponent {
           tags: ['ai-suite', 'telemetry'],
           assignee: { name: 'Business Analyst', initials: 'BA' },
           approvalGate: { role: 'Business Analyst', status: 'pending' },
+          agentRun: {
+            agentName: 'Story Refiner Agent',
+            status: 'awaiting-approval',
+            runId: 'run-ref-8841',
+            model: 'claude-sonnet-4',
+            durationMs: 4200,
+            tokensUsed: 6420,
+            costUsd: 0.031,
+            confidencePct: 92,
+            iteration: 1,
+            maxIterations: 3,
+            summary: 'Refined user story into 4 testable acceptance criteria and flagged SSE edge cases.',
+            artifacts: [
+              {
+                id: 'art-spec-1',
+                kind: 'spec',
+                title: 'Refined Acceptance Criteria Spec',
+                preview:
+                  'Given an active SSE stream\nWhen each token chunk arrives\nThen update prompt/completion token counters without layout shift.\n\nEdge case: show cached estimate if stream aborts mid-response.',
+              },
+            ],
+            logs: [
+              { id: 'lg-1', timestamp: today, level: 'info', message: 'Loaded story context from backlog (SDLC-102)' },
+              {
+                id: 'lg-2',
+                timestamp: today,
+                level: 'tool',
+                toolName: 'repo_search',
+                message: 'Scanned projects/ngx-core-components/ai/ai-chat for token emitters',
+              },
+              {
+                id: 'lg-3',
+                timestamp: today,
+                level: 'info',
+                message: 'Generated 4 AC criteria; routed to BA Approval',
+              },
+            ],
+          },
           activityLog: [
             {
               id: 'a-2',
@@ -681,9 +1268,75 @@ export class KanbanDemoComponent {
           agentRun: {
             agentName: 'QA Testing Agent',
             status: 'idle',
+            runId: 'run-qa-9012',
+            model: 'gemini-2.5-pro',
+            durationMs: 18400,
+            tokensUsed: 24800,
+            costUsd: 0.084,
+            confidencePct: 89,
             branchName: 'feat/sdlc-103-virtual-grid',
+            prUrl: 'https://github.com/prajaktadube/ngx-core-components/pull/412',
             prStatus: 'approved',
-            iteration: 1,
+            iteration: 2,
+            maxIterations: 3,
+            summary: 'Coding Agent patched row recycling window; awaiting automated QA regression run.',
+            artifacts: [
+              {
+                id: 'art-diff-1',
+                kind: 'diff',
+                title: 'data-grid-viewport.patch (+42 / -19)',
+                preview:
+                  '@@ -112,7 +112,9 @@ export class DataGridViewport {\n-  visibleRows = computed(() => this.rows().slice(start, end));\n+  visibleRows = computed(() => {\n+    const buffer = this.overscanRows();\n+    return this.rows().slice(Math.max(0, start - buffer), end + buffer);\n+  });',
+              },
+              {
+                id: 'art-pr-1',
+                kind: 'pr',
+                title: 'PR #412: Virtual scroll frame-budget optimization',
+                url: 'https://github.com/prajaktadube/ngx-core-components/pull/412',
+              },
+            ],
+            logs: [
+              { id: 'lg-10', timestamp: today, level: 'info', message: 'Checked out feat/sdlc-103-virtual-grid' },
+              {
+                id: 'lg-11',
+                timestamp: today,
+                level: 'diff',
+                message: 'Applied patch to data-grid-viewport.component.ts (+42/-19)',
+              },
+              {
+                id: 'lg-12',
+                timestamp: today,
+                level: 'tool',
+                toolName: 'karma_runner',
+                message: 'Previous run: 519/520 passed (1 scroll-position assertion flaked)',
+              },
+            ],
+            runHistory: [
+              {
+                id: 'rh-1',
+                agentName: 'Coding Agent',
+                iteration: 1,
+                status: 'passed',
+                model: 'claude-sonnet-4',
+                durationMs: 28100,
+                tokensUsed: 18400,
+                costUsd: 0.062,
+                summary: 'Initial viewport recycling implementation & PR opened.',
+                finishedAt: new Date(today.getTime() - 3600000),
+              },
+              {
+                id: 'rh-2',
+                agentName: 'QA Testing Agent',
+                iteration: 1,
+                status: 'failed',
+                model: 'gemini-2.5-pro',
+                durationMs: 14200,
+                tokensUsed: 9600,
+                costUsd: 0.028,
+                summary: 'Caught PageDown focus loss at row 49,950.',
+                finishedAt: new Date(today.getTime() - 1800000),
+              },
+            ],
           },
           subtasks: [
             {
@@ -704,6 +1357,62 @@ export class KanbanDemoComponent {
             },
           ],
         },
+        {
+          id: 'sdlc-104',
+          key: 'SDLC-104',
+          itemType: 'bug',
+          title: 'Fix Safari date-picker popup clipping on scroll',
+          description: 'Coding Agent hit a test assertion failure on iteration 3/3. Inspect logs & click Retry.',
+          columnId: 'sdlc-coding',
+          swimlaneId: 'lane-ui',
+          priority: 'high',
+          storyPoints: 5,
+          tags: ['overlay', 'safari'],
+          assignee: { name: 'Coding Agent', initials: 'CA' },
+          agentRun: {
+            agentName: 'Coding Agent',
+            status: 'failed',
+            runId: 'run-code-7731',
+            model: 'claude-sonnet-4',
+            durationMs: 22600,
+            tokensUsed: 15100,
+            costUsd: 0.049,
+            confidencePct: 48,
+            iteration: 3,
+            maxIterations: 3,
+            errorMessage: 'Expected popup top offset >= 8px on Safari viewport resize, received -14px.',
+            logs: [
+              { id: 'lg-20', timestamp: today, level: 'info', message: 'Reproducing clipping bug in headless WebKit' },
+              {
+                id: 'lg-21',
+                timestamp: today,
+                level: 'warn',
+                message: 'Iteration limit reached (3/3) — human intervention recommended',
+              },
+              {
+                id: 'lg-22',
+                timestamp: today,
+                level: 'error',
+                message: 'AssertionError: expected -14 to be at least 8 in date-picker.spec.ts:142',
+              },
+            ],
+          },
+        },
+        {
+          id: 'sdlc-105',
+          key: 'SDLC-105',
+          itemType: 'story',
+          title: 'OAuth2 SAML SSO enterprise connector',
+          description: 'Awaiting IdP sandbox credentials before Architect Agent can validate token exchange.',
+          columnId: 'sdlc-architect',
+          swimlaneId: 'lane-core',
+          priority: 'high',
+          storyPoints: 13,
+          blocked: true,
+          blockedReason: 'Waiting for Okta tenant keys',
+          tags: ['security', 'sso'],
+          assignee: { name: 'Architect Agent', initials: 'AA' },
+        },
       ]);
       this.logEvent(
         'Agentic SDLC Pipeline loaded (Story -> Refiner -> BA -> Architect -> Coding -> PR -> QA -> Merge).'
@@ -721,6 +1430,7 @@ export class KanbanDemoComponent {
         priority: 'high',
         storyPoints: 5,
         tags: ['auth', 'backend'],
+        customFields: { environment: 'Dev', securitySignoff: false },
         assignee: { name: 'Sarah Connor', initials: 'SC' },
         subtasks: [
           { id: 's1', title: 'Draft OpenAPI JWT contract', done: true },
@@ -796,31 +1506,76 @@ export class KanbanDemoComponent {
   }
 
   // Events Handlers
-  onCardMoved(event: { cardId: string; fromColumnId: string; toColumnId: string }): void {
+  onCardMoved(event: KanbanCardMoveEvent): void {
+    const cols = this.activeColumns();
     const card = this.cards().find(c => c.id === event.cardId);
-    const fromCol = this.columns.find(c => c.id === event.fromColumnId);
-    const toCol = this.columns.find(c => c.id === event.toColumnId);
+    const fromCol = cols.find(c => c.id === event.fromColumnId);
+    const toCol = cols.find(c => c.id === event.toColumnId);
+    const label = `"${card?.title || event.cardId}" [${fromCol?.title || event.fromColumnId}] ➔ [${toCol?.title || event.toColumnId}]`;
 
-    this.logEvent(`Card "${card?.title || event.cardId}" moved from [${fromCol?.title}] ➔ [${toCol?.title}]`);
+    if (this.syncMode() === 'pessimistic') {
+      this.simulateBackendCommit(event.cardId, `Move ${label}`, () => {
+        this.cards.update(list =>
+          list.map(c =>
+            c.id === event.cardId ? { ...c, columnId: event.toColumnId, version: (c.version ?? 1) + 1 } : c
+          )
+        );
+      });
+      return;
+    }
+
+    this.logEvent(`Card moved: ${label}`);
+  }
+
+  onCardMoveRejected(event: KanbanMoveRejectedEvent): void {
+    this.logEvent(`🚫 Move rejected (${event.reason}): ${event.message || event.cardId}`);
   }
 
   onCardClicked(card: KanbanCard): void {
     this.logEvent(`Card Clicked: "${card.title}" (${card.priority || 'no'} priority)`);
   }
 
-  onCardAdded(event: { columnId: string; title: string }): void {
-    const col = this.columns.find(c => c.id === event.columnId);
-    this.logEvent(`Card Created: "${event.title}" inside [${col?.title}] column.`);
+  onCardAdded(event: { columnId: string; title: string; card: KanbanCard }): void {
+    const col = this.activeColumns().find(c => c.id === event.columnId);
+    if (this.syncMode() === 'pessimistic') {
+      this.simulateBackendCommit(event.card.id, `Create "${event.title}"`, () => {
+        this.cards.update(list => [...list, event.card]);
+      });
+      return;
+    }
+    this.logEvent(`Card Created: "${event.title}" inside [${col?.title || event.columnId}] column.`);
   }
 
   onCardDeleted(cardId: string): void {
+    if (this.syncMode() === 'pessimistic') {
+      this.simulateBackendCommit(cardId, `Delete "${cardId}"`, () => {
+        this.cards.update(list => list.filter(c => c.id !== cardId));
+      });
+      return;
+    }
     this.logEvent(`Card Deleted: ID "${cardId}" removed from board state.`);
   }
 
   onCardUpdated(card: KanbanCard): void {
+    if (this.syncMode() === 'pessimistic') {
+      this.simulateBackendCommit(card.id, `Update "${card.title}"`, () => {
+        this.cards.update(list =>
+          list.map(c => (c.id === card.id ? { ...card, version: (card.version ?? 1) + 1 } : c))
+        );
+      });
+      return;
+    }
     this.logEvent(
       `Card Updated: "${card.title}" (${(card.comments || []).length} comments, ${(card.tags || []).length} tags)`
     );
+  }
+
+  onColumnsChange(next: KanbanColumn[]): void {
+    if (this.syncMode() === 'pessimistic') {
+      this.logEvent(`Columns layout update emitted (${next.length} stages) — persist via PUT /api/boards/:id/columns`);
+      return;
+    }
+    this.activeColumns.set(next);
   }
 
   onStageAdded(stage: KanbanColumn): void {
@@ -835,7 +1590,7 @@ export class KanbanDemoComponent {
     this.logEvent(`Stage Deleted: "${stageId}"`);
   }
 
-  onAgentAction(evt: { card: KanbanCard; stage: KanbanColumn; action: 'run' | 'fail-bug' }): void {
+  onAgentAction(evt: { card: KanbanCard; stage: KanbanColumn; action: KanbanAgentActionType }): void {
     this.logEvent(
       `🤖 Agent "${evt.stage.agentName || evt.stage.title}" triggered (${evt.action}) on ${evt.card.key || evt.card.title}`
     );
@@ -845,6 +1600,16 @@ export class KanbanDemoComponent {
     this.logEvent(
       `🛡️ ${evt.stage.approverRole || 'Reviewer'} ${evt.decision.toUpperCase()} "${evt.card.key || evt.card.title}"`
     );
+  }
+
+  onBulkAction(evt: KanbanBulkActionEvent): void {
+    this.logEvent(
+      `📦 Bulk ${evt.action.toUpperCase()} on ${evt.cardIds.length} card(s)${evt.value ? ` -> ${evt.value}` : ''}`
+    );
+  }
+
+  onBoardExport(evt: KanbanBoardExportEvent): void {
+    this.logEvent(`↓ Exported ${evt.cards.length} cards as ${evt.format.toUpperCase()}.`);
   }
 
   // Code copy helpers
@@ -884,7 +1649,7 @@ export class MyBoardComponent {}`;
   (cardDeleted)="onCardDeleted($event)"
 />`;
 
-  bindCode = `import { Component, signal } from '@angular/core';
+  bindCode = `import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { KanbanColumn, KanbanCard } from 'ngx-core-components/views';
 
 @Component({ ... })
@@ -904,25 +1669,150 @@ export class MyBoardComponent {
   }
 }`;
 
+  backendConfigCode = `// GET /api/boards/enterprise-sdlc
+{
+  "columns": [
+    {
+      "id": "ba-approval",
+      "title": "BA Approval",
+      "stageKind": "approval",
+      "approverRole": "Business Analyst",
+      "allowedToColumnIds": ["architect", "refine"],
+      "requiredFields": ["acceptanceCriteria", "assignee"]
+    }
+  ],
+  "config": {
+    "boardId": "enterprise-sdlc",
+    "workItemTypes": [
+      { "id": "story", "label": "Story", "icon": "📖", "color": "#3b82f6" },
+      { "id": "incident", "label": "Incident", "icon": "🚨", "color": "#ef4444" }
+    ],
+    "customFields": [
+      { "key": "environment", "label": "Env", "type": "select", "options": ["Dev", "Staging", "Prod"], "showOnCard": true },
+      { "key": "costCenter", "label": "Cost Center", "type": "text", "required": false },
+      { "key": "securitySignoff", "label": "Sec Sign-off", "type": "boolean", "showOnCard": true }
+    ],
+    "permissions": {
+      "canCreateCard": true,
+      "canDragCards": true,
+      "canDeleteCard": false,
+      "canManageStages": false,
+      "canApprove": true
+    },
+    "rules": {
+      "enforceTransitions": true,
+      "preventBlockedAdvance": true,
+      "requireApprovalBeforeAdvance": true
+    }
+  }
+}`;
+
+  pessimisticSyncCode = `<ngx-kanban
+  [columns]="columns()"
+  [cards]="cards()"
+  [config]="boardConfig()"
+  [loading]="loading()"
+  [syncingCardIds]="syncingIds()"
+  [errorMessage]="syncError()"
+  [optimisticUpdates]="false"
+  (cardMoved)="persistMove($event)"
+  (cardMoveRejected)="toast($event.message)"
+/>
+
+persistMove(evt: KanbanCardMoveEvent): void {
+  const card = this.cards().find(c => c.id === evt.cardId);
+  this.syncingIds.update(ids => [...ids, evt.cardId]);
+  this.http.patch<KanbanCard>(\`/api/cards/\${evt.cardId}/move\`, {
+    toColumnId: evt.toColumnId,
+    toIndex: evt.toIndex,
+    expectedVersion: card?.version,
+  }).subscribe({
+    next: saved => {
+      this.cards.update(list => list.map(c => (c.id === saved.id ? saved : c)));
+      this.syncingIds.update(ids => ids.filter(id => id !== evt.cardId));
+    },
+    error: err => {
+      this.syncError.set(err.error?.message || 'Move rejected by server.');
+      this.syncingIds.update(ids => ids.filter(id => id !== evt.cardId));
+    },
+  });
+}`;
+
+  agenticBackendCode = `onAgentAction(evt: { card: KanbanCard; stage: KanbanColumn; action: KanbanAgentActionType }): void {
+  // action: 'run' | 'retry' | 'pause' | 'resume' | 'cancel' | 'rollback' | 'fail-bug'
+  this.syncingIds.update(ids => [...ids, evt.card.id]);
+  this.http.post<KanbanCard>(\`/api/agents/\${evt.stage.id}/\${evt.action}\`, {
+    cardId: evt.card.id,
+    runId: evt.card.agentRun?.runId,
+    agentName: evt.stage.agentName,
+  }).subscribe(updatedCard => {
+    this.cards.update(list => list.map(c => (c.id === updatedCard.id ? updatedCard : c)));
+    this.syncingIds.update(ids => ids.filter(id => id !== evt.card.id));
+  });
+}`;
+
   // API Reference Data
   inputs: ApiRow[] = [
     {
       name: 'columns',
       type: 'KanbanColumn[]',
       default: '[]',
-      description: 'List of column categories shown left-to-right across the board.',
+      description: 'Ordered stage/column definitions (supports stageKind, WIP, transition matrix, requiredFields).',
     },
     {
       name: 'cards',
       type: 'KanbanCard[]',
       default: '[]',
-      description: 'List of tasks/cards displayed in their respective columns.',
+      description: 'Work item records mapped to columns and swimlanes.',
     },
     {
       name: 'swimlanes',
       type: 'KanbanSwimlane[]',
       default: '[]',
-      description: 'Optional collapsible horizontal swimlane groups.',
+      description: 'Optional horizontal collapsible swimlane rows.',
+    },
+    {
+      name: 'config',
+      type: 'Partial<KanbanBoardConfig> | null',
+      default: 'null',
+      description:
+        'Backend-driven board config: customFields, workItemTypes, permissions (RBAC), rules, features, suggestedTags.',
+    },
+    {
+      name: 'loading',
+      type: 'boolean',
+      default: 'false',
+      description: 'Displays an inline backend loading banner while fetching initial board data.',
+    },
+    {
+      name: 'syncingCardIds',
+      type: 'string[]',
+      default: '[]',
+      description: 'Marks cards waiting for backend API confirmation with a syncing status pill.',
+    },
+    {
+      name: 'errorMessage',
+      type: 'string | null',
+      default: 'null',
+      description: 'Displays an inline dismissible error alert banner (e.g., HTTP 409 conflict / validation failure).',
+    },
+    {
+      name: 'optimisticUpdates',
+      type: 'boolean',
+      default: 'true',
+      description: 'Set false for pessimistic server-confirmed REST/WebSocket flows.',
+    },
+    {
+      name: 'viewMode',
+      type: "model<'board' | 'list' | 'analytics'>",
+      default: "'board'",
+      description: 'Two-way signal binding switching Board, Backlog List table, and Analytics dashboard views.',
+    },
+    {
+      name: 'groupBy',
+      type: "model<'none' | 'itemType' | 'priority' | 'assignee'>",
+      default: "'none'",
+      description: 'Dynamic client-side swimlane grouping when explicit swimlanes are not provided.',
     },
     {
       name: 'theme',
@@ -934,13 +1824,62 @@ export class MyBoardComponent {
       name: 'showToolbar',
       type: 'boolean',
       default: 'true',
-      description: 'Toggles quick toolbar with live search, priority/assignee filters, and lane controls.',
+      description: 'Toggles quick toolbar (overridden by config.features.showToolbar).',
+    },
+    { name: 'showSearch', type: 'boolean', default: 'true', description: 'Toggles live search input.' },
+    {
+      name: 'showFilters',
+      type: 'boolean',
+      default: 'true',
+      description: 'Toggles priority, assignee, tag, item type, blocked, and groupBy filters.',
+    },
+    {
+      name: 'showBottomAddButton',
+      type: 'boolean',
+      default: 'true',
+      description: 'Shows inline + Add Card trigger at the bottom of each column.',
     },
     {
       name: 'collapsibleColumns',
       type: 'boolean',
       default: 'true',
       description: 'Enables collapsing columns into compact vertical rails.',
+    },
+    {
+      name: 'allowStageManagement',
+      type: 'boolean',
+      default: 'true',
+      description: 'Enables + Add Stage and stage settings editor (also gated by config.permissions.canManageStages).',
+    },
+    {
+      name: 'dragHandleOnly',
+      type: 'boolean',
+      default: 'false',
+      description: 'Restricts dragging to the card grip handle button.',
+    },
+    {
+      name: 'allowSameColumnReorder',
+      type: 'boolean',
+      default: 'true',
+      description: 'Allows drag reordering within the same column.',
+    },
+    {
+      name: 'enableCardDetails',
+      type: 'boolean',
+      default: 'true',
+      description: 'Opens the Jira/ADO detail drawer on card click.',
+    },
+    {
+      name: 'asyncAgentDelayMs',
+      type: 'number',
+      default: '0',
+      description: 'Optional delay simulating async agent execution in optimistic demo mode.',
+    },
+    {
+      name: 'currentUser',
+      type: 'string',
+      default: "'You'",
+      description: 'Actor label attributed to comments and audit activity log entries.',
     },
     {
       name: 'cardTemplate',
@@ -953,58 +1892,248 @@ export class MyBoardComponent {
   outputs: ApiRow[] = [
     {
       name: '(cardMoved)',
-      type: '{ cardId: string, fromColumnId: string, toColumnId: string }',
-      default: 'Fired when a user drags a card to another column.',
-      description: 'Emits card ID, starting column, and target column.',
+      type: 'KanbanCardMoveEvent',
+      default: '',
+      description:
+        'Fired when a card moves across stages/swimlanes or reorders (cardId, fromColumnId, toColumnId, fromIndex, toIndex).',
     },
     {
-      name: '(cardClicked)',
-      type: 'KanbanCard',
-      default: 'Fired when a user clicks a card.',
-      description: 'Emits the clicked card instance details.',
+      name: '(cardMoveRejected)',
+      type: 'KanbanMoveRejectedEvent',
+      default: '',
+      description:
+        'Fired when a move is blocked (reason: wip-limit | workflow-rule | blocked | approval-required | permission | validation, message).',
     },
+    { name: '(cardClicked)', type: 'KanbanCard', default: '', description: 'Emits the clicked card instance.' },
     {
       name: '(cardAdded)',
-      type: '{ columnId: string, title: string }',
-      default: "Fired when a new card is created using the column's inline input.",
-      description: 'Emits column ID and user-typed title.',
+      type: '{ columnId, title, swimlaneId?, card }',
+      default: '',
+      description: 'Emits newly created card payload from inline or quick-create forms (and Spawn Bug).',
     },
     {
-      name: '(cardDeleted)',
+      name: '(cardUpdated)',
+      type: 'KanbanCard',
+      default: '',
+      description:
+        'Emits full updated card whenever fields, customFields, subtasks, comments, tags, links, or agent runs change.',
+    },
+    { name: '(cardDeleted)', type: 'string', default: '', description: 'Emits the deleted card ID.' },
+    {
+      name: '(columnsChange)',
+      type: 'KanbanColumn[]',
+      default: '',
+      description: 'Emits updated ordered columns array after stage add/edit/reorder/delete.',
+    },
+    { name: '(stageAdded)', type: 'KanbanColumn', default: '', description: 'Emits newly created stage definition.' },
+    { name: '(stageUpdated)', type: 'KanbanColumn', default: '', description: 'Emits updated stage definition.' },
+    { name: '(stageDeleted)', type: 'string', default: '', description: 'Emits deleted stage ID.' },
+    {
+      name: '(agentAction)',
+      type: '{ card, stage, action: KanbanAgentActionType }',
+      default: '',
+      description:
+        "Emits lifecycle commands ('run' | 'retry' | 'pause' | 'resume' | 'cancel' | 'rollback' | 'fail-bug') for automated stages.",
+    },
+    {
+      name: '(automationPausedChange)',
+      type: 'boolean',
+      default: '',
+      description: 'Emits when the user toggles the board-level Pause All Agents kill-switch in the Agent Fleet bar.',
+    },
+    {
+      name: '(approvalDecision)',
+      type: '{ card, stage, decision, notes? }',
+      default: '',
+      description: "Emits when a human approval gate receives 'approved' or 'rejected'.",
+    },
+    {
+      name: '(testReportGenerated)',
+      type: '{ card, report }',
+      default: '',
+      description: 'Emits structured QA test execution report when a testing agent completes.',
+    },
+    {
+      name: '(bulkAction)',
+      type: 'KanbanBulkActionEvent',
+      default: '',
+      description:
+        "Emits bulk multi-select intents ({ action: 'move' | 'priority' | 'tag' | 'delete', cardIds, value? }).",
+    },
+    {
+      name: '(boardExport)',
+      type: 'KanbanBoardExportEvent',
+      default: '',
+      description: "Emits exported board snapshot ({ format: 'json' | 'csv', columns, cards }).",
+    },
+  ];
+
+  configFields: ApiRow[] = [
+    {
+      name: 'boardId',
       type: 'string',
-      default: "Fired when a user clicks a card's delete button.",
-      description: 'Emits the card ID that was deleted.',
+      default: 'undefined',
+      description: 'Identifier used for export filenames and backend sync payloads.',
+    },
+    {
+      name: 'workItemTypes',
+      type: 'KanbanWorkItemTypeConfig[]',
+      default: 'DEFAULT_WORK_ITEM_TYPES',
+      description: 'Custom work item types ({ id, label, icon, color }) for dropdowns, cards, and analytics.',
+    },
+    {
+      name: 'customFields',
+      type: 'KanbanCustomFieldSchema[]',
+      default: '[]',
+      description:
+        'Dynamic field definitions ({ key, label, type, options, required, showOnCard }) rendered on cards and drawer.',
+    },
+    {
+      name: 'permissions',
+      type: 'KanbanPermissions',
+      default: 'all true',
+      description:
+        'RBAC flags: canCreateCard, canEditCard, canDeleteCard, canDragCards, canManageStages, canApprove, canRunAgents.',
+    },
+    {
+      name: 'rules',
+      type: 'KanbanWorkflowRules',
+      default: 'all false',
+      description: 'Guard rules: enforceTransitions, preventBlockedAdvance, requireApprovalBeforeAdvance.',
+    },
+    {
+      name: 'features',
+      type: 'KanbanFeatureFlags',
+      default: 'all true',
+      description:
+        'UI toggles: showToolbar, showSearch, showFilters, showQuickCreate, showListView, showAnalytics, allowExport, allowBulkActions.',
+    },
+    {
+      name: 'suggestedTags',
+      type: 'string[]',
+      default: '[]',
+      description: 'Backend-provided tag suggestions merged with tags present on active cards.',
+    },
+  ];
+
+  columnFields: ApiRow[] = [
+    { name: 'id / title', type: 'string', default: 'required', description: 'Unique stage ID and display label.' },
+    {
+      name: 'color / wipLimit',
+      type: 'string / number',
+      default: 'undefined',
+      description: 'Top accent color and optional maximum card count per lane.',
+    },
+    {
+      name: 'stageKind',
+      type: "'human' | 'agent' | 'approval' | 'done'",
+      default: "'human'",
+      description: 'Controls inline agent execution buttons, approval gates, and completed velocity metrics.',
+    },
+    {
+      name: 'agentName / approverRole',
+      type: 'string',
+      default: 'undefined',
+      description: 'Display name of automated agent or human approver role.',
+    },
+    {
+      name: 'nextColumnId / rejectColumnId',
+      type: 'string',
+      default: 'undefined',
+      description: 'Target stage IDs for automatic agent/approval advance or bug/rejection loop.',
+    },
+    {
+      name: 'allowedFromColumnIds',
+      type: 'string[]',
+      default: 'undefined',
+      description: 'Whitelist of source stages permitted to move into this stage (when rules.enforceTransitions=true).',
+    },
+    {
+      name: 'allowedToColumnIds',
+      type: 'string[]',
+      default: 'undefined',
+      description: 'Whitelist of target stages permitted from this stage (when rules.enforceTransitions=true).',
+    },
+    {
+      name: 'requiredFields',
+      type: 'string[]',
+      default: 'undefined',
+      description: 'Card or customField keys required before entering this stage (emits validation rejection).',
     },
   ];
 
   modelFields: ApiRow[] = [
-    { name: 'id', type: 'string', default: 'required', description: 'Unique identifier of the card.' },
-    { name: 'title', type: 'string', default: 'required', description: 'Card text heading.' },
-    { name: 'description', type: 'string', default: 'undefined', description: 'Card detailed text body.' },
     {
-      name: 'columnId',
+      name: 'id / title / columnId',
       type: 'string',
       default: 'required',
-      description: 'The ID of the column this card belongs to.',
+      description: 'Core card identifier, heading, and owning stage ID.',
+    },
+    {
+      name: 'key / itemType',
+      type: 'string / KanbanWorkItemType',
+      default: 'undefined',
+      description: 'Ticket key (e.g. SDLC-101) and built-in or custom work item type ID.',
+    },
+    {
+      name: 'description / epicName',
+      type: 'string',
+      default: 'undefined',
+      description: 'Rich description body and linked epic label.',
     },
     {
       name: 'priority',
       type: "'low' | 'medium' | 'high'",
       default: 'undefined',
-      description: 'Task priority level (colors card badge).',
+      description: 'Priority badge and card left-border accent.',
     },
-    { name: 'tags', type: 'string[]', default: 'undefined', description: 'List of text tags.' },
+    {
+      name: 'tags / acceptanceCriteria',
+      type: 'string[]',
+      default: 'undefined',
+      description: 'Labels and Given/When/Then acceptance checklist.',
+    },
+    {
+      name: 'customFields',
+      type: 'Record<string, string | number | boolean | null>',
+      default: 'undefined',
+      description: 'Dynamic backend field values matching config.customFields[].key.',
+    },
+    {
+      name: 'version',
+      type: 'number',
+      default: 'undefined',
+      description: 'Optional optimistic concurrency token sent with PATCH requests.',
+    },
     {
       name: 'assignee',
-      type: '{ name: string, avatarUrl?: string, initials: string }',
+      type: '{ name, initials, avatarUrl? }',
       default: 'undefined',
-      description: 'Task assigned user metadata.',
+      description: 'Assigned user or agent identity.',
     },
     {
-      name: 'dueDate',
-      type: 'Date',
+      name: 'storyPoints / loggedHours / dueDate',
+      type: 'number / Date',
       default: 'undefined',
-      description: 'Task due date (triggers red warning if overdue).',
+      description: 'Estimation, time tracking, and overdue badge date.',
+    },
+    {
+      name: 'blocked / blockedReason / blockedBy / flagged',
+      type: 'boolean / string / string[]',
+      default: 'undefined',
+      description: 'Impediment flags and linked blocker card IDs.',
+    },
+    {
+      name: 'subtasks / comments / attachments / links',
+      type: 'typed arrays',
+      default: '[]',
+      description: 'Rich Jira/ADO work-item collections editable inside the detail drawer.',
+    },
+    {
+      name: 'agentRun / approvalGate / activityLog',
+      type: 'typed objects',
+      default: 'undefined',
+      description: 'Agent execution status, QA test report, PR state, approval sign-off, and audit trail.',
     },
   ];
 }
