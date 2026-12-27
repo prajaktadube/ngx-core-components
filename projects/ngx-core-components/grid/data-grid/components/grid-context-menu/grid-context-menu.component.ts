@@ -28,6 +28,19 @@ export interface GridContextMenuPayload<T = unknown> {
       <button type="button" class="menu-item" role="menuitem" [disabled]="!hasCellSelection()" (click)="copy.emit()">
         <span class="menu-icon">📋</span> Copy Selection
       </button>
+      @if (enableRangeCharts()) {
+        <button type="button" class="menu-item" role="menuitem" (click)="chartRange.emit()">
+          <span class="menu-icon">📈</span> Chart Range
+        </button>
+      }
+      @if (enableCellNotes() && menu().row && menu().colField) {
+        <button type="button" class="menu-item" role="menuitem" (click)="editNote.emit()">
+          <span class="menu-icon">💬</span> Add / Edit Cell Note
+        </button>
+      }
+      <button type="button" class="menu-item" role="menuitem" (click)="autoSizeAll.emit()">
+        <span class="menu-icon">↔</span> Auto-Size All Columns
+      </button>
       <div class="menu-divider"></div>
       @if (showDetailOptions()) {
         <button type="button" class="menu-item" role="menuitem" (click)="menu().row && toggleDetail.emit(menu().row!)">
@@ -80,6 +93,11 @@ export interface GridContextMenuPayload<T = unknown> {
       <button type="button" class="menu-item" role="menuitem" (click)="exportCsv.emit()">
         <span class="menu-icon">📊</span> Export to CSV
       </button>
+      @if (hasRowSelection()) {
+        <button type="button" class="menu-item" role="menuitem" (click)="exportSelectedCsv.emit()">
+          <span class="menu-icon">✅</span> Export Selected CSV
+        </button>
+      }
       <button type="button" class="menu-item" role="menuitem" (click)="exportExcel.emit()">
         <span class="menu-icon">📈</span> Export to Excel
       </button>
@@ -149,6 +167,9 @@ export class GridContextMenuComponent<T = unknown> {
   readonly i18n = inject(NGX_CORE_I18N);
   readonly menu = input.required<GridContextMenuPayload<T>>();
   readonly hasCellSelection = input<boolean>(false);
+  readonly hasRowSelection = input<boolean>(false);
+  readonly enableRangeCharts = input<boolean>(false);
+  readonly enableCellNotes = input<boolean>(false);
   readonly showDetailOptions = input<boolean>(false);
   readonly rowExpanded = input<boolean>(false);
   readonly columnDef = input<GridColumnDef<T> | null>(null);
@@ -159,6 +180,10 @@ export class GridContextMenuComponent<T = unknown> {
 
   readonly menuKeydown = output<KeyboardEvent>();
   readonly copy = output<void>();
+  readonly chartRange = output<void>();
+  readonly editNote = output<void>();
+  readonly autoSizeAll = output<void>();
+  readonly exportSelectedCsv = output<void>();
   readonly toggleDetail = output<T>();
   readonly expandAllDetails = output<void>();
   readonly collapseAllDetails = output<void>();

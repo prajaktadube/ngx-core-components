@@ -31,6 +31,7 @@ interface Employee {
   department: string;
   email: string;
   salary: number;
+  trend: number[];
   status: 'Active' | 'On Leave' | 'Inactive';
   startDate: string;
   city: string;
@@ -281,6 +282,23 @@ interface ApiRow {
             <button
               class="grid-action-btn detail-ctrl-btn"
               type="button"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #047857;"
+              (click)="simulateLiveTick()"
+            >
+              ⚡ Live Tick
+            </button>
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              type="button"
+              style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.25); color: var(--primary-color, #4f46e5);"
+              (click)="toggleMultiLevelGroup()"
+            >
+              {{ demoGroupFields().length ? '× Clear Multi-Group' : '⊞ Group Dept › City' }}
+            </button>
+
+            <button
+              class="grid-action-btn detail-ctrl-btn"
+              type="button"
               style="padding: 6px 12px; font-size: 12px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; background: rgba(79, 70, 229, 0.08); border: 1px solid rgba(79, 70, 229, 0.15); color: var(--primary-color, #4f46e5);"
               (click)="grid.undoEdit()"
               [disabled]="!grid?.canUndo()"
@@ -369,6 +387,15 @@ interface ApiRow {
             [responsiveCardView]="responsiveCardView()"
             [conditionalFormatting]="enableConditionalFormat() ? conditionalRules : []"
             [errorMessage]="gridError()"
+            [showSideBar]="true"
+            [enableRangeCharts]="true"
+            [enableCellChangeFlash]="true"
+            [enableCellNotes]="true"
+            [showFindReplace]="true"
+            [showImportExportExtras]="true"
+            [pivotMode]="true"
+            [groupByFields]="demoGroupFields()"
+            [rowDragGroup]="'demo-employees'"
             (rowClick)="onRowClick($event)"
             (selectionChange)="onSelectionChange($event)"
             (dataStateChange)="onDataStateChange($event)"
@@ -1317,6 +1344,14 @@ conditionalRules: GridConditionalFormatRule<Employee>[] = [
     },
     { field: 'email', title: 'Email', filterable: true, editable: true, width: 220, category: 'Contact & Location' },
     {
+      field: 'trend',
+      title: '6M Trend',
+      width: 140,
+      columnType: 'sparkline',
+      sparklineConfig: { type: 'area', color: '#4f46e5', showMarkers: true },
+      category: 'Payroll',
+    },
+    {
       field: 'salary',
       title: 'Salary',
       sortable: true,
@@ -1626,6 +1661,26 @@ conditionalRules: GridConditionalFormatRule<Employee>[] = [
     this.serverRows.set(rows.slice(start, start + pageSize));
   }
 
+  demoGroupFields = signal<string[]>([]);
+
+  toggleMultiLevelGroup(): void {
+    this.gridPage.set(1);
+    this.demoGroupFields.update(curr => (curr.length ? [] : ['department', 'city']));
+  }
+
+  simulateLiveTick(): void {
+    const rows = this.displayRows();
+    if (!rows.length || !this.grid) return;
+    const sample = rows.slice(0, 3);
+    const updates = sample.map(r => {
+      const delta = (Math.random() > 0.45 ? 1 : -1) * Math.round(500 + Math.random() * 2500);
+      const nextSalary = Math.max(35000, r.salary + delta);
+      const nextTrend = [...r.trend.slice(1), Math.round(nextSalary / 1500)];
+      return { ...r, salary: nextSalary, trend: nextTrend };
+    });
+    this.grid.applyTransaction({ update: updates });
+  }
+
   private seedEmployees(): Employee[] {
     const departments = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'Analytics'];
     const cities = ['New York', 'Berlin', 'Bangalore', 'London', 'Toronto'];
@@ -1652,6 +1707,14 @@ conditionalRules: GridConditionalFormatRule<Employee>[] = [
         department,
         email: `employee${id}@corp.com`,
         salary: 68000 + (i % 12) * 6200,
+        trend: [
+          42 + (i % 15),
+          48 + ((i * 3) % 18),
+          44 + ((i * 5) % 20),
+          56 + ((i * 2) % 16),
+          52 + ((i * 7) % 19),
+          60 + (i % 22),
+        ],
         status,
         startDate: `202${i % 5}-0${(i % 9) + 1}-1${i % 9}`,
         city,
@@ -1978,6 +2041,91 @@ export class MyCellTemplateComponent {
       default: 'false',
       description: 'Enables windowed column virtualization for wide schemas.',
     },
+    {
+      name: 'maxHeight',
+      type: 'string',
+      default: "'600px'",
+      description: "Max height of the internal scrollable viewport with sticky headers (pass 'none' for auto-height).",
+    },
+    {
+      name: 'showSideBar',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the collapsible right Tool Panel (Columns, Filters, Studio Tools).',
+    },
+    {
+      name: 'groupByFields',
+      type: 'string[]',
+      default: '[]',
+      description:
+        "Multi-level row grouping hierarchy (e.g. ['department', 'city']) with pagination and sub-aggregates.",
+    },
+    {
+      name: 'enableCellChangeFlash',
+      type: 'boolean',
+      default: 'false',
+      description: 'Flashes cells green/red/blue when values change via applyTransaction().',
+    },
+    {
+      name: 'enableRangeCharts',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables integrated SVG single/multi-series Bar, Line, Area, and Pie range charts.',
+    },
+    {
+      name: 'enableCellNotes',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows attaching persistent cell notes/comments with corner indicators.',
+    },
+    {
+      name: 'showFindReplace',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables cross-page Find & Replace bar (Ctrl+F) with inline match highlighting.',
+    },
+    {
+      name: 'pivotMode',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables toggling into the embedded Pivot Grid view without re-binding data.',
+    },
+    {
+      name: 'showImportExportExtras',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables the CSV/TSV Import Wizard and print-friendly view controls.',
+    },
+    {
+      name: 'rowDragGroup',
+      type: 'string',
+      default: "''",
+      description: 'Group identifier for cross-grid HTML5 row drag-and-drop.',
+    },
+    {
+      name: 'getRowHeight',
+      type: '(row: T, index: number) => number',
+      default: 'null',
+      description: 'Callback returning dynamic per-row pixel height.',
+    },
+    {
+      name: 'showHeaderFilterRow',
+      type: 'boolean',
+      default: 'false',
+      description: 'Displays persistent inline filter inputs beneath column headers.',
+    },
+    {
+      name: 'showSavedViews',
+      type: 'boolean',
+      default: 'false',
+      description: 'Displays the Saved Views preset manager (persisted to localStorage when stateKey is set).',
+    },
+    {
+      name: 'batchEdit',
+      type: 'boolean',
+      default: 'false',
+      description: 'Buffers inline edits across rows with Save All / Discard and diff tooltips.',
+    },
   ];
 
   gridOutputs: ApiRow[] = [
@@ -2029,6 +2177,48 @@ export class MyCellTemplateComponent {
       default: '—',
       description: 'Emitted when an inline edit undo or redo is applied.',
     },
+    {
+      name: '(transactionApplied)',
+      type: '{ data: T[]; addedCount: number; updatedCount: number; removedCount: number }',
+      default: '—',
+      description: 'Emitted after an imperative applyTransaction() delta update.',
+    },
+    {
+      name: '(cellNoteChange)',
+      type: 'GridCellNoteEvent<T>',
+      default: '—',
+      description: 'Emitted when a cell note is added, updated, or removed.',
+    },
+    {
+      name: '(rowsImport)',
+      type: 'GridImportEvent<T>',
+      default: '—',
+      description: 'Emitted when rows are imported via the CSV/TSV Import Wizard.',
+    },
+    {
+      name: '(externalRowDrop)',
+      type: 'GridExternalRowDropEvent<T>',
+      default: '—',
+      description: 'Emitted when a row is dropped from another grid sharing rowDragGroup.',
+    },
+    {
+      name: '(groupByFieldsChange)',
+      type: 'string[]',
+      default: '—',
+      description: 'Emitted when multi-level grouping fields are added or removed.',
+    },
+    {
+      name: '(batchSave)',
+      type: 'GridEditChangeset<T>',
+      default: '—',
+      description: 'Emitted with added/updated/deleted records when saving batch edits.',
+    },
+    {
+      name: '(bulkAction)',
+      type: 'GridBulkActionEvent<T>',
+      default: '—',
+      description: 'Emitted when a bulk selection bar action is triggered.',
+    },
   ];
 
   gridMethods: ApiRow[] = [
@@ -2055,6 +2245,30 @@ export class MyCellTemplateComponent {
       type: '(col: GridColumnDef): void',
       default: '—',
       description: 'Automatically calculates and sets the column width based on its longest data value.',
+    },
+    {
+      name: 'autoSizeAllColumns',
+      type: '(): void',
+      default: '—',
+      description: 'Auto-sizes all visible columns to fit their longest displayed values.',
+    },
+    {
+      name: 'applyTransaction',
+      type: '(tx: GridRowTransaction<T>): void',
+      default: '—',
+      description: 'Applies high-frequency add/update/remove deltas with cell change flashing.',
+    },
+    {
+      name: 'exportSelectedToCsv',
+      type: '(): void',
+      default: '—',
+      description: 'Exports only the currently selected rows to a CSV file.',
+    },
+    {
+      name: 'printGrid',
+      type: '(): void',
+      default: '—',
+      description: 'Opens a print-friendly view that hides toolbar overlays and expands scroll bounds.',
     },
     {
       name: 'goPage',

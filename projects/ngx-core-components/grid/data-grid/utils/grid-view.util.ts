@@ -1,5 +1,6 @@
 import type { GridColumnDef } from '../models';
 import { computeAggregate } from './grid-aggregate.util';
+import { computeExtendedAggregate } from './grid-formula.util';
 
 export interface CellSelectionEndpoint<T> {
   row: T;
@@ -75,9 +76,22 @@ export function highlightCellSearchHtml(value: unknown, query: string, enabled: 
 }
 
 export function computeColumnAggregateText<T extends object>(rows: T[], col: GridColumnDef<T>): string {
+  if (col.footerAggregator) return String(col.footerAggregator(rows));
   if (rows.length === 0 || !col.aggregation) return '-';
   if (col.aggregation === 'count') {
     return String(rows.length);
+  }
+  if (
+    col.aggregation === 'median' ||
+    col.aggregation === 'distinct' ||
+    col.aggregation === 'weightedAvg' ||
+    col.aggregation === 'percentile'
+  ) {
+    const extRes = computeExtendedAggregate(rows, col.field, col.aggregation, {
+      weightField: col.weightField,
+      percentileTarget: col.percentileTarget,
+    });
+    return typeof extRes === 'number' ? (extRes % 1 === 0 ? String(extRes) : extRes.toFixed(2)) : String(extRes);
   }
   const hasNumeric = rows.some(row => {
     const val = (row as Record<string, unknown>)[col.field];

@@ -13,14 +13,23 @@ export interface GridColumnDef<T = Record<string, unknown>> {
   cellTemplate?: TemplateRef<GridCellTemplateContext<T>>;
   editCellTemplate?: TemplateRef<GridCellTemplateContext<T>>;
   footerTemplate?: TemplateRef<GridFooterTemplateContext<T>>;
-  aggregation?: 'sum' | 'avg' | 'count' | 'min' | 'max';
+  aggregation?: 'sum' | 'avg' | 'count' | 'min' | 'max' | 'median' | 'distinct' | 'weightedAvg' | 'percentile';
+  /** Optional custom field name for weighted average aggregation (e.g. 'weight'). */
+  weightField?: string;
+  /** Percentile target (0-100) when aggregation is 'percentile'. Defaults to 90. */
+  percentileTarget?: number;
+  /** Optional custom footer aggregation callback overriding built-in aggregations. */
+  footerAggregator?: (rows: T[]) => string | number;
   pinned?: 'left' | 'right' | null;
   hidden?: boolean;
   category?: string;
   mergeRows?: boolean;
+  /** Dynamic horizontal colSpan callback for matrix/summary rows. */
+  colSpan?: (params: { row: T; value: unknown; column: GridColumnDef<T>; index: number }) => number;
   minWidth?: number;
   maxWidth?: number;
-  columnType?: 'text' | 'number' | 'date' | 'boolean' | 'enum';
+  columnType?: 'text' | 'number' | 'date' | 'boolean' | 'enum' | 'sparkline';
+  sparklineConfig?: GridSparklineConfig;
   enumValues?: string[];
   validators?: GridCellValidator[];
   resizable?: boolean;
@@ -235,5 +244,100 @@ export interface GridSavedViewPreset {
     columnOrder: string[];
     columnPinnedOverrides: Record<string, 'left' | 'right' | null>;
     groupBy: GridGroupState | null;
+    groupByFields?: string[];
   };
+}
+
+export interface GridSparklineConfig {
+  type: 'line' | 'area' | 'bar' | 'column';
+  color?: string;
+  fillColor?: string;
+  height?: number;
+  showMarkers?: boolean;
+  formatter?: (val: number) => string;
+}
+
+export interface GridRowTransaction<T = Record<string, unknown>> {
+  add?: T[];
+  addIndex?: number;
+  update?: T[];
+  remove?: T[];
+}
+
+export type GridFlashDirection = 'up' | 'down' | 'neutral';
+
+export interface GridCellNoteEvent<T = Record<string, unknown>> {
+  rowKey: string;
+  field: string;
+  note: string;
+  row?: T;
+}
+
+export interface GridFindMatch {
+  rowIndex: number;
+  field: string;
+  value: string;
+}
+
+export type GridRangeChartType = 'bar' | 'line' | 'area' | 'pie';
+
+export interface GridRangeChartConfig {
+  type: GridRangeChartType;
+  title?: string;
+  labelField: string;
+  valueFields: string[];
+}
+
+export interface GridPivotConfig {
+  rows: string[];
+  columns: string[];
+  values: { field: string; label?: string; aggregate?: 'sum' | 'count' | 'avg' | 'min' | 'max' }[];
+}
+
+export interface GridSideBarTab {
+  id: 'columns' | 'filters' | 'views' | 'pivot';
+  label: string;
+}
+
+export interface GridImportEvent<T = Record<string, unknown>> {
+  rows: T[];
+  mapping: Record<string, string>;
+  invalidCount: number;
+}
+
+export interface GridExportProgress {
+  active: boolean;
+  percent: number;
+  label: string;
+}
+
+export interface GridExternalRowDropEvent<T = Record<string, unknown>> {
+  sourceGroup: string;
+  row: T;
+  targetIndex: number;
+}
+
+export interface GridFilterCountOption {
+  value: string;
+  count: number;
+}
+
+export interface GridMultiGroupNode<T = Record<string, unknown>> {
+  key: string;
+  field: string;
+  value: unknown;
+  level: number;
+  count: number;
+  items: T[];
+  subGroups: GridMultiGroupNode<T>[];
+  aggregates: Record<string, number | string>;
+}
+
+export interface GridFlatGroupRow<T = Record<string, unknown>> {
+  kind: 'group' | 'data';
+  groupKey: string;
+  level: number;
+  group?: GridMultiGroupNode<T>;
+  row?: T;
+  dataIndex?: number;
 }

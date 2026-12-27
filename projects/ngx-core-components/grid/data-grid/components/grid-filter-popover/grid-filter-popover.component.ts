@@ -100,7 +100,10 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
           @for (val of distinctValues(); track val) {
             <label class="checklist-item">
               <input type="checkbox" [checked]="selectedValues().has(val)" (change)="toggleItem.emit(val)" />
-              <span>{{ val }}</span>
+              <span class="checklist-val">{{ val }}</span>
+              @if (valueCounts().get(val); as count) {
+                <span class="checklist-count">({{ count }})</span>
+              }
             </label>
           }
         </div>
@@ -375,6 +378,18 @@ export type GridTextFilterOperator = 'contains' | 'eq' | 'startsWith' | 'endsWit
       .popover-btn.clear:hover {
         background: #fef2f2;
       }
+      .checklist-val {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .checklist-count {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--ngx-grid-text-secondary, #94a3b8);
+        font-variant-numeric: tabular-nums;
+      }
     `,
   ],
 })
@@ -394,6 +409,7 @@ export class GridFilterPopoverComponent {
   readonly allSelected = input<boolean>(false);
   readonly indeterminate = input<boolean>(false);
   readonly distinctValues = input<string[]>([]);
+  readonly valueCounts = input<ReadonlyMap<string, number>>(new Map());
   readonly selectedValues = input<ReadonlySet<string>>(new Set());
 
   readonly pinColumn = output<'left' | 'right' | null>();
