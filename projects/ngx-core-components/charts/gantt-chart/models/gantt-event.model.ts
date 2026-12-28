@@ -102,3 +102,16 @@ export interface GanttExpandChangeEvent {
   group?: GanttGroup;
   expanded: boolean;
 }
+
+export type GanttFilterMode = 'all' | 'critical' | 'milestones' | 'overdue';
+
+export type GanttCrudAction = 'add' | 'edit' | 'delete' | 'split' | 'indent' | 'outdent' | 'toggle-milestone';
+
+export interface GanttCrudEvent {
+  action: GanttCrudAction;
+  task: GanttTask;
+  tasks: GanttTask[];
+  dependencies: GanttDependency[];
+}
+
+export type GanttExportFormat = 'csv' | 'json' | 'xml' | 'print';

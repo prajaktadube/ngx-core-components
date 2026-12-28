@@ -52,7 +52,7 @@ For design tokens and dark mode overrides, see [THEMING.md](THEMING.md).
 | Entry point                      | Summary                                                                                                                                  |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `ngx-core-components`            | Primary entry (`TooltipDirective`, `PopoverComponent`, `NgxThemeService`, `provideNgxTheme`) plus re-exports                             |
-| `ngx-core-components/charts`     | Native SVG charts (core, statistical, relational, financial, AI/ML, geospatial, and Gantt)                                               |
+| `ngx-core-components/charts`     | Native SVG charts (core, statistical, relational, financial, AI/ML, geospatial) and enterprise Gantt (auto-schedule, WBS, resources, export) |
 | `ngx-core-components/inputs`     | Form controls, Currency/Phone/InlineEdit, pickers, Form Builder (repeaters, formulas, custom registry, JSON Schema import)               |
 | `ngx-core-components/grid`       | Data Grid (sort, filter, group, paginate, inline edit, `valueGetter`, `sizeColumnsToFit`, virtualization, export) and Pivot Grid         |
 | `ngx-core-components/views`      | Tree View, List View, Kanban, Timeline, Scheduler, Virtual List, Org Chart, Calendar, JSON Viewer                                        |

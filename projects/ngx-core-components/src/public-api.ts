@@ -185,7 +185,29 @@ export type {
   GanttViewChangeEvent,
   GanttExpandChangeEvent,
   GanttTooltipContext,
+  GanttConstraintType,
+  GanttResourceAssignee,
+  GanttTaskSegment,
+  GanttCalendarConfig,
+  GanttFilterMode,
+  GanttCrudAction,
+  GanttCrudEvent,
+  GanttExportFormat,
 } from 'ngx-core-components/charts';
+export {
+  isWorkingDay,
+  addWorkingDays,
+  diffWorkingDays,
+  wouldCreateDependencyCycle,
+  computeWbsMap,
+  rollupSummaryTasks,
+  applyAutoSchedule,
+  computeResourceWorkload,
+  ganttToCsv,
+  ganttToJson,
+  ganttToMsProjectXml,
+} from 'ngx-core-components/charts';
+export type { GanttResourceDayLoad, GanttResourceSummary } from 'ngx-core-components/charts';
 export { ZoomLevel, DependencyType } from 'ngx-core-components/charts';
 
 // AI-Native Chart Types

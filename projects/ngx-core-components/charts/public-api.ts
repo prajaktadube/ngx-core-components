@@ -17,6 +17,7 @@ export { GanttScaleService } from './gantt-chart/services/gantt-scale.service';
 export { GanttPrintService } from './gantt-chart/services/gantt-print.service';
 export type { FlatRow } from './gantt-chart/services/gantt-layout.service';
 export * from './gantt-chart/utils/date-utils';
+export * from './gantt-chart/utils/gantt-schedule.util';
 
 // Gauge & Radar charts
 export { GaugeChartComponent } from './gauge-chart/gauge-chart.component';
