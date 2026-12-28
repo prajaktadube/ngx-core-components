@@ -5,12 +5,46 @@ import { htmlToDocJson, htmlToMarkdown, sanitizeRichHtml } from './rich-text-edi
 describe('RichTextEditorComponent', () => {
   it('sanitizes unsafe HTML tags, event handlers, and javascript URLs', () => {
     const dirty =
-      '<p onclick="alert(1)">Hello</p><script>evil()</script><a href="javascript:alert(2)">Bad</a><a href="https://ok.dev">Good</a>';
+      '<p onclick="alert(1)">Hello</p><script>evil()</script ><script>second()</script>' +
+      '<a href="javascript:alert(2)">Bad</a>' +
+      '<a href="&#106;avascript:alert(3)">Encoded</a>' +
+      '<a href="vbscript:msgbox(1)">VBS</a>' +
+      '<a href="data:text/html,<script>alert(4)</script>">DataHref</a>' +
+      '<a href="https://ok.dev" target="_blank">Good</a>' +
+      '<img src="data:text/html,<script>alert(5)</script>" alt="bad-img">' +
+      '<img src="data:image/svg+xml;base64,PHN2Zz4=" alt="svg-img">' +
+      '<img src="data:image/png;base64,iVBORw0KGgo=" alt="ok-img">' +
+      '<input type="password" value="secret">' +
+      '<input type="checkbox" checked>';
     const clean = sanitizeRichHtml(dirty);
     expect(clean).not.toContain('<script');
     expect(clean).not.toContain('onclick');
     expect(clean).not.toContain('javascript:');
-    expect(clean).toContain('https://ok.dev');
+    expect(clean).not.toContain('vbscript:');
+    expect(clean).not.toContain('data:text/html');
+    expect(clean).not.toContain('data:image/svg+xml');
+    expect(clean).not.toContain('type="password"');
+    expect(clean).toContain('href="https://ok.dev"');
+    expect(clean).toContain('rel="noopener noreferrer"');
+    expect(clean).toContain('src="data:image/png;base64,iVBORw0KGgo="');
+    expect(clean).toContain('<input type="checkbox" checked>');
+    expect(clean).not.toContain('evil()');
+    expect(clean).not.toContain('second()');
+  });
+
+  it('escapes stray angle brackets and avoids double-unescaping entities in Markdown', () => {
+    expect(sanitizeRichHtml('<p>2 < 3 and 5 > 4</p>')).toBe('<p>2 &lt; 3 and 5 &gt; 4</p>');
+    expect(sanitizeRichHtml('<script>partial')).toBe('');
+    expect(sanitizeRichHtml('<div onmouseover=alert(1)>Safe</div>')).toBe('<div>Safe</div>');
+
+    const md = htmlToMarkdown('<p>&amp;lt;script&amp;gt; &lt;b&gt;not html&lt;/b&gt;</p>');
+    expect(md).toBe('&lt;script&gt; <b>not html</b>');
+
+    const checklistMd = htmlToMarkdown(
+      '<p><input type="checkbox" checked> Done</p><p><input type="checkbox"> Todo</p>'
+    );
+    expect(checklistMd).toContain('[x] Done');
+    expect(checklistMd).toContain('[ ] Todo');
   });
 
   it('converts rich HTML to Markdown and structured JSON document nodes', () => {
