@@ -530,6 +530,10 @@ export {
   DEFAULT_EN_I18N,
   createNgxI18nLocale,
   provideNgxI18n,
+  isElementRtl,
+} from 'ngx-core-components/i18n';
+export type { DeepPartial, NgxCoreI18n, NgxSupportedLocale } from 'ngx-core-components/i18n';
+export {
   LOCALE_ES_I18N,
   LOCALE_FR_I18N,
   LOCALE_DE_I18N,
@@ -538,9 +542,7 @@ export {
   NGX_I18N_LOCALES,
   getNgxLocalePreset,
   provideNgxLocale,
-  isElementRtl,
-} from 'ngx-core-components/i18n';
-export type { DeepPartial, NgxCoreI18n, NgxSupportedLocale } from 'ngx-core-components/i18n';
+} from 'ngx-core-components/i18n/locales';
 
 // ===== Theme Service (primary entry) =====
 export { NgxThemeService, NGX_THEME_CONFIG, provideNgxTheme } from './lib/theme/theme.service';

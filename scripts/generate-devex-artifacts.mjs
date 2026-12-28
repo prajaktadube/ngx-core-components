@@ -128,7 +128,7 @@ const llmsLines = [
   '- `npm install ngx-core-components`',
   '- Stylesheet: `ngx-core-components/themes/theme.css` (supports light, dark, auto, compact/spacious density, high-contrast)',
   '- Runtime helper: `provideNgxTheme({ theme: "auto", density: "comfortable" })` from `ngx-core-components`',
-  '- Localization: `provideNgxLocale("en" | "es" | "fr" | "de" | "ja" | "ar")` from `ngx-core-components/i18n`',
+  '- Localization: `provideNgxLocale("en" | "es" | "fr" | "de" | "ja" | "ar")` from `ngx-core-components/i18n/locales`',
   '- Custom Form Fields: `provideNgxFormFields({ type, label, component })` from `ngx-core-components/inputs`',
   '',
   '## Standalone Component Selectors by Entry Point',

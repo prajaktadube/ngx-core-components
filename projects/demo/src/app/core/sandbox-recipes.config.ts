@@ -485,11 +485,11 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
     route: '/theming',
     title: 'Built-In Locale Presets & RTL (Arabic)',
     componentName: 'provideNgxLocale / PaginatorComponent',
-    packageImport: 'ngx-core-components/i18n',
+    packageImport: 'ngx-core-components/i18n/locales',
     description: 'Ready-to-import translations for en, es, fr, de, ja, and ar (with dir: "rtl" metadata).',
     imports: [
       "import { Component, signal } from '@angular/core';",
-      "import { provideNgxLocale } from 'ngx-core-components/i18n';",
+      "import { provideNgxLocale } from 'ngx-core-components/i18n/locales';",
       "import { PaginatorComponent } from 'ngx-core-components/navigation';",
     ],
     providersCode: `provideNgxLocale('ar')`,

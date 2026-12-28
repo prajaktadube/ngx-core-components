@@ -7,7 +7,7 @@ import { CarouselComponent } from 'ngx-core-components/layout';
 import { MenuComponent } from 'ngx-core-components/navigation';
 import { ContextMenuComponent } from 'ngx-core-components/navigation';
 import { DatePickerComponent } from 'ngx-core-components/inputs';
-import { provideNgxLocale } from 'ngx-core-components/i18n';
+import { provideNgxLocale } from 'ngx-core-components/i18n/locales';
 
 @Component({
   standalone: true,
