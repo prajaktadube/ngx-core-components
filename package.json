@@ -79,7 +79,6 @@
     "node-forge": "^1.4.4",
     "undici": "^7.30.1",
     "fast-uri": "^3.1.9",
-    "vite": "^6.4.6",
     "launch-editor": "^2.14.2",
     "ip-address": "^10.7.1",
     "postcss": "^8.5.23",
@@ -98,6 +97,9 @@
     },
     "node-gyp": {
       "tar": "^7.5.24"
+    },
+    "@angular/build": {
+      "vite": "^6.4.6"
     },
     "@angular-devkit/build-angular": {
       "http-proxy-middleware": "^3.0.10"
