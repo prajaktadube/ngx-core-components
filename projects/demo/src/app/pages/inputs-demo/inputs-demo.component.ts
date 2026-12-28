@@ -24,6 +24,8 @@ import {
   MaskedInputComponent,
   OtpInputComponent,
   MarkdownEditorComponent,
+  RichTextEditorComponent,
+  type RichTextAiActionEvent,
   TransferListComponent,
   TransferListItem,
   CurrencyInputComponent,
@@ -63,6 +65,7 @@ interface ApiRow {
     MaskedInputComponent,
     OtpInputComponent,
     MarkdownEditorComponent,
+    RichTextEditorComponent,
     TransferListComponent,
     CurrencyInputComponent,
     PhoneInputComponent,
@@ -1229,6 +1232,14 @@ interface ApiRow {
               [showToolbar]="true"
             />
           </div>
+          <div class="demo-card" style="margin-top: 16px;">
+            <div class="demo-card-title">Rich Text Editor (WYSIWYG · Slash Commands · &#64;Mentions · AI Hook)</div>
+            <ngx-rich-text-editor
+              [value]="richTextBody()"
+              [aiHandler]="demoAiHandler"
+              (valueChange)="richTextBody.set($event)"
+            />
+          </div>
           <div class="section-label">How to Use</div>
           <pre class="code-block">{{ markdownEditorCode }}</pre>
           <div class="section-label">API Reference</div>
@@ -1868,6 +1879,20 @@ export class InputsDemoComponent {
   maskedCurrency = signal('1250.75');
   otpCode = signal('');
   otpCompleted = signal('');
+  richTextBody = signal(
+    '<h2>Release Notes</h2><p>Welcome to <strong>ngx-core-components</strong>! Try typing <code>/</code> for commands, <code>@</code> to mention someone, or click <strong>✨ AI</strong>.</p><ul><li>Zero external dependencies</li><li>HTML, Markdown &amp; JSON output</li></ul>'
+  );
+  demoAiHandler = async (req: RichTextAiActionEvent): Promise<string> => {
+    const src = req.selectedText || req.fullText || 'Sample text';
+    switch (req.command) {
+      case 'summarize':
+        return `<p><strong>Summary:</strong> ${src.slice(0, 90)}${src.length > 90 ? '…' : ''}</p>`;
+      case 'professional':
+        return `<p>${src} — refined for executive clarity.</p>`;
+      default:
+        return `<p>${src} <em>(polished via AI hook)</em></p>`;
+    }
+  };
   markdownBody = signal(
     '## Release Summary\n\n- **Zero runtime dependencies**\n- `Ctrl+B` / `Ctrl+I` shortcuts\n- Sanitized preview'
   );

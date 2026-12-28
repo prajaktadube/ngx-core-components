@@ -665,6 +665,17 @@ export class FormDesignerComponent {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  downloadJsonSchema(): void {
+    if (typeof document === 'undefined') return;
+    const blob = new Blob([this.jsonSchemaString()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'form-json-schema.json';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   openImportModal(): void {
     this.importError.set(null);
     this.importSchemaPopupOpen.set(true);

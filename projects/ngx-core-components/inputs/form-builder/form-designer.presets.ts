@@ -120,6 +120,7 @@ export const TOOLBOX_GROUPS: ToolboxGroup[] = [
       { type: 'tag-input', label: 'Tag Input', key: 'tags', placeholder: 'Add tag...', colSpan: 12 },
       { type: 'file-upload', label: 'File Upload', key: 'attachment', accept: '.pdf,.png,.jpg', colSpan: 12 },
       { type: 'signature-pad', label: 'E-Signature', key: 'signature', colSpan: 12 },
+      { type: 'rich-text', label: 'Rich Text', key: 'body', placeholder: 'Write formatted content...', colSpan: 12 },
     ],
   },
   {

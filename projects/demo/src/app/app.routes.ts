@@ -30,6 +30,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/inputs-demo/inputs-demo.component').then(m => m.InputsDemoComponent),
   },
   {
+    path: 'rich-text-editor',
+    loadComponent: () =>
+      import('./pages/rich-text-editor-demo/rich-text-editor-demo.component').then(m => m.RichTextEditorDemoComponent),
+  },
+  {
     path: 'grid',
     loadComponent: () => import('./pages/grid-demo/grid-demo.component').then(m => m.GridDemoComponent),
   },

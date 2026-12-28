@@ -132,3 +132,90 @@ export function jsonSchemaToFormFields(input: unknown): { fields: FormBuilderFie
 
   return { fields, warnings };
 }
+
+/**
+ * Convert `FormBuilderField[]` back into a JSON Schema (Draft 2020-12) object
+ * for round-trip import/export with backend APIs and form designers.
+ */
+export function formFieldsToJsonSchema(fields: FormBuilderField[], title = 'Generated Form'): Record<string, unknown> {
+  const properties: Record<string, unknown> = {};
+  const required: string[] = [];
+
+  for (const field of fields) {
+    if (field.type === 'section') continue;
+    if (field.required) required.push(field.key);
+    const prop: Record<string, unknown> = { title: field.label };
+    if (field.hint) prop['description'] = field.hint;
+    if (field.value !== undefined) prop['default'] = field.value;
+    if (field.disabled) prop['readOnly'] = true;
+
+    switch (field.type) {
+      case 'number':
+      case 'slider':
+      case 'range':
+      case 'rating':
+      case 'currency':
+        prop['type'] = 'number';
+        if (field.min !== undefined) prop['minimum'] = Number(field.min);
+        if (field.max !== undefined) prop['maximum'] = Number(field.max);
+        if (field.step !== undefined) prop['multipleOf'] = field.step;
+        break;
+      case 'checkbox':
+      case 'switch':
+        prop['type'] = 'boolean';
+        break;
+      case 'multi-select':
+        prop['type'] = 'array';
+        prop['items'] = {
+          type: 'string',
+          ...(field.options?.length ? { enum: field.options.map(o => o.value) } : {}),
+        };
+        break;
+      case 'tag-input':
+        prop['type'] = 'array';
+        prop['items'] = { type: 'string' };
+        break;
+      case 'repeater': {
+        const sub = formFieldsToJsonSchema(field.itemFields ?? [], field.label);
+        prop['type'] = 'array';
+        prop['items'] = {
+          type: 'object',
+          properties: sub['properties'],
+          ...(Array.isArray(sub['required']) && (sub['required'] as string[]).length
+            ? { required: sub['required'] }
+            : {}),
+        };
+        if (field.minItems !== undefined) prop['minItems'] = field.minItems;
+        if (field.maxItems !== undefined) prop['maxItems'] = field.maxItems;
+        break;
+      }
+      case 'select':
+      case 'segmented-control':
+      case 'autocomplete':
+        prop['type'] = 'string';
+        if (field.options?.length) prop['enum'] = field.options.map(o => o.value);
+        break;
+      default:
+        prop['type'] = 'string';
+        if (field.type === 'email') prop['format'] = 'email';
+        else if (field.type === 'password') prop['format'] = 'password';
+        else if (field.type === 'date') prop['format'] = 'date';
+        else if (field.type === 'time') prop['format'] = 'time';
+        else if (field.type === 'color-picker') prop['format'] = 'color';
+        if (field.minLength !== undefined) prop['minLength'] = field.minLength;
+        if (field.maxLength !== undefined) prop['maxLength'] = field.maxLength;
+        if (field.pattern) prop['pattern'] = field.pattern;
+        break;
+    }
+
+    properties[field.key] = prop;
+  }
+
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    type: 'object',
+    title,
+    properties,
+    ...(required.length ? { required } : {}),
+  };
+}

@@ -17,7 +17,19 @@ export { SplitterComponent } from './splitter/splitter.component';
 
 // Dashboard Layout - Grid widget panel orchestrator
 export { DashboardLayoutComponent } from './dashboard-layout/dashboard-layout.component';
-export type { DashboardItem, DashboardLayoutChangeEvent, DashboardPanelActionEvent } from './dashboard-layout/models';
+export {
+  compactLayoutVertically,
+  computeResponsiveItems,
+  detectBreakpoint,
+  resolveCollisions,
+} from './dashboard-layout/dashboard-layout.util';
+export type {
+  DashboardBreakpoint,
+  DashboardItem,
+  DashboardLayoutChangeEvent,
+  DashboardLayoutPreset,
+  DashboardPanelActionEvent,
+} from './dashboard-layout/models';
 
 // Carousel Slider
 export { CarouselComponent } from './carousel/carousel.component';

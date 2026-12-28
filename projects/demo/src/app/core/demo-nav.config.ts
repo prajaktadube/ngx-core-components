@@ -65,6 +65,14 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         featured: true,
       },
       {
+        path: '/rich-text-editor',
+        label: 'Rich Text Editor',
+        icon: '✍️',
+        desc: 'WYSIWYG editor with slash commands, @mentions, tables, and AI hook',
+        keywords: 'rich text wysiwyg editor slash mention table ai markdown html json',
+        featured: true,
+      },
+      {
         path: '/segmented-control',
         label: 'Segmented Control',
         icon: '🎛️',

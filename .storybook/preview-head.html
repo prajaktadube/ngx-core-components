@@ -1,0 +1,18 @@
+<style>
+  /* Override demo app's global html/body overflow: hidden so Storybook Canvas and Docs scroll cleanly. */
+  html,
+  body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+  }
+
+  body.sb-show-main,
+  body.sb-show-main.sb-main-padded,
+  .sbdocs-wrapper,
+  .sbdocs-content {
+    overflow: visible !important;
+    height: auto !important;
+  }
+</style>
