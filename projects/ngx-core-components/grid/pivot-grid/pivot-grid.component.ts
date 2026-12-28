@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import {
   PivotAggregateFn,
   PivotDisplayMode,
@@ -42,18 +43,18 @@ interface PivotRow {
       <div class="pivot-toolbar">
         <div class="toolbar-title">
           <span class="pivot-icon">📊</span>
-          <span class="title-text">Pivot Analysis Studio</span>
-          <span class="record-pill">{{ filteredData().length }} rows</span>
+          <span class="title-text">{{ i18n().title }}</span>
+          <span class="record-pill">{{ filteredData().length }} {{ i18n().rows }}</span>
         </div>
 
         <div class="toolbar-controls">
           <input
             type="text"
             class="pv-search"
-            placeholder="Search rows..."
+            [placeholder]="i18n().searchPlaceholder"
             [value]="searchText()"
             (input)="searchText.set($any($event.target).value)"
-            aria-label="Search pivot rows"
+            [attr.aria-label]="i18n().searchPlaceholder"
           />
 
           <select
@@ -298,7 +299,7 @@ interface PivotRow {
                 >
               </div>
               <div class="pv-modal-actions">
-                <button type="button" class="pv-btn" (click)="exportDrillDownCsv(dd)">Export CSV</button>
+                <button type="button" class="pv-btn" (click)="exportDrillDownCsv(dd)">{{ i18n().exportCsv }}</button>
                 <button type="button" class="pv-close" (click)="drillDown.set(null)" aria-label="Close drill-down">
                   ×
                 </button>
@@ -707,6 +708,8 @@ interface PivotRow {
   ],
 })
 export class PivotGridComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().pivotGrid ?? DEFAULT_EN_I18N.pivotGrid!);
   data = input<Record<string, unknown>[]>([]);
   rows = input<string[] | null>([]);
   columns = input<string[] | null>([]);

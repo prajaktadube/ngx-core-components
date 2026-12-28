@@ -29,6 +29,7 @@ import {
 } from './models';
 import { AIChatMessageExtrasComponent } from './components/ai-chat-message-extras.component';
 import { AIChatArtifactPaneComponent } from './components/ai-chat-artifact-pane.component';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
   {
@@ -134,7 +135,7 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
               </button>
             }
             @if (resolvedConfig().showClear) {
-              <button type="button" class="header-btn" (click)="clearHistory.emit()" title="Clear chat history">
+              <button type="button" class="header-btn" (click)="clearHistory.emit()" [title]="i18n().clearChat">
                 <svg viewBox="0 0 24 24" class="svg-icon">
                   <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
                 </svg>
@@ -1672,6 +1673,8 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
   ],
 })
 export class AIChatComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
   private sanitizer = inject(DomSanitizer);
   messages = input<AIMessage[]>([]);
   agentName = input('AI Agent');

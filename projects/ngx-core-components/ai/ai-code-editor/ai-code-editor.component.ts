@@ -1,6 +1,7 @@
-import { Component, input, signal, output, ViewChild, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, signal, output, ViewChild, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 @Component({
   selector: 'ngx-ai-code-editor',
@@ -122,7 +123,7 @@ import { FormsModule } from '@angular/forms';
         <div class="editor-footer justify-end">
           <div class="action-buttons">
             <button class="footer-btn secondary-btn" (click)="explainSuggestedCode()">Explain Code</button>
-            <button class="footer-btn primary-btn" (click)="triggerRegenerate()">Re-generate Suggestion</button>
+            <button class="footer-btn primary-btn" (click)="triggerRegenerate()">{{ i18n().regenerate }}</button>
           </div>
         </div>
       }
@@ -680,6 +681,8 @@ import { FormsModule } from '@angular/forms';
   ],
 })
 export class AICodeEditorComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
   // Inputs
   code = input<string>('');
   suggestion = input<string>('');

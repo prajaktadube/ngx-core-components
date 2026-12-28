@@ -326,6 +326,91 @@ export interface NgxCoreI18n {
     finish: string;
     stepOf: (current: number, total: number) => string;
   };
+  ai?: {
+    sendMessage: string;
+    stopGenerating: string;
+    regenerate: string;
+    copy: string;
+    copied: string;
+    typing: string;
+    clearChat: string;
+    newChat: string;
+    promptPlaceholder: string;
+    attachFile: string;
+    noMessages: string;
+    ragInspectorTitle: string;
+    searchChunks: string;
+    noChunks: string;
+    promptEditorTitle: string;
+    variables: string;
+    runPrompt: string;
+    codeEditorTitle: string;
+    formatCode: string;
+    resetCode: string;
+    applyChanges: string;
+  };
+  pivotGrid?: {
+    title: string;
+    fields: string;
+    rows: string;
+    columns: string;
+    values: string;
+    filters: string;
+    searchPlaceholder: string;
+    exportCsv: string;
+    exportJson: string;
+    grandTotal: string;
+    subtotal: string;
+    noData: string;
+    drillDownTitle: string;
+    close: string;
+  };
+  richTextEditor?: {
+    toolbarLabel: string;
+    undo: string;
+    redo: string;
+    bold: string;
+    italic: string;
+    underline: string;
+    strike: string;
+    codeBlock: string;
+    bulletList: string;
+    orderedList: string;
+    checklist: string;
+    insertTable: string;
+    insertLink: string;
+    insertImage: string;
+    divider: string;
+    clearFormatting: string;
+    apply: string;
+    cancel: string;
+    words: string;
+    chars: string;
+    slashCommands: string;
+    mention: string;
+  };
+  dashboard?: {
+    layoutToolbar: string;
+    addWidget: string;
+    resetLayout: string;
+    undo: string;
+    redo: string;
+    savePreset: string;
+    presets: string;
+    maximize: string;
+    restore: string;
+    removeWidget: string;
+    widgetPalette: string;
+    close: string;
+  };
+  treeView?: {
+    searchPlaceholder: string;
+    expandAll: string;
+    collapseAll: string;
+    noResults: string;
+    selectAll: string;
+    clearSelection: string;
+  };
 }
 
 /**
@@ -655,6 +740,91 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     skip: 'Skip',
     finish: 'Finish',
     stepOf: (current, total) => `${current} / ${total}`,
+  },
+  ai: {
+    sendMessage: 'Send',
+    stopGenerating: 'Stop',
+    regenerate: 'Regenerate',
+    copy: 'Copy',
+    copied: 'Copied',
+    typing: 'Thinking...',
+    clearChat: 'Clear chat',
+    newChat: 'New chat',
+    promptPlaceholder: 'Ask anything...',
+    attachFile: 'Attach file',
+    noMessages: 'No messages yet',
+    ragInspectorTitle: 'RAG Inspector',
+    searchChunks: 'Search chunks...',
+    noChunks: 'No retrieved chunks',
+    promptEditorTitle: 'Prompt Editor',
+    variables: 'Variables',
+    runPrompt: 'Run',
+    codeEditorTitle: 'AI Code Editor',
+    formatCode: 'Format',
+    resetCode: 'Reset',
+    applyChanges: 'Apply',
+  },
+  pivotGrid: {
+    title: 'Pivot Grid',
+    fields: 'Fields',
+    rows: 'Rows',
+    columns: 'Columns',
+    values: 'Values',
+    filters: 'Filters',
+    searchPlaceholder: 'Search...',
+    exportCsv: 'Export CSV',
+    exportJson: 'Export JSON',
+    grandTotal: 'Grand Total',
+    subtotal: 'Subtotal',
+    noData: 'No data to pivot',
+    drillDownTitle: 'Drill-down Details',
+    close: 'Close',
+  },
+  richTextEditor: {
+    toolbarLabel: 'Rich text formatting toolbar',
+    undo: 'Undo',
+    redo: 'Redo',
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    strike: 'Strikethrough',
+    codeBlock: 'Code block',
+    bulletList: 'Bullet list',
+    orderedList: 'Numbered list',
+    checklist: 'Checklist',
+    insertTable: 'Insert table',
+    insertLink: 'Insert link',
+    insertImage: 'Insert image',
+    divider: 'Divider',
+    clearFormatting: 'Clear formatting',
+    apply: 'Apply',
+    cancel: 'Cancel',
+    words: 'words',
+    chars: 'chars',
+    slashCommands: 'Slash Commands',
+    mention: 'Mention',
+  },
+  dashboard: {
+    layoutToolbar: 'Dashboard layout toolbar',
+    addWidget: 'Add Widget',
+    resetLayout: 'Reset',
+    undo: 'Undo',
+    redo: 'Redo',
+    savePreset: 'Save Preset',
+    presets: 'Presets',
+    maximize: 'Maximize',
+    restore: 'Restore',
+    removeWidget: 'Remove widget',
+    widgetPalette: 'Widget Palette',
+    close: 'Close',
+  },
+  treeView: {
+    searchPlaceholder: 'Search tree...',
+    expandAll: 'Expand all',
+    collapseAll: 'Collapse all',
+    noResults: 'No matching nodes',
+    selectAll: 'Select all',
+    clearSelection: 'Clear selection',
   },
 };
 

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DEFAULT_EN_I18N, NGX_CORE_I18N, provideNgxI18n } from './ngx-core-i18n';
+import { NgxCoreI18nService } from './ngx-core-i18n.service';
 import { LOCALE_AR_I18N, NGX_I18N_LOCALES, getNgxLocalePreset, provideNgxLocale } from './locales';
 import { isElementRtl } from './rtl.util';
 
@@ -177,5 +178,36 @@ describe('provideNgxI18n', () => {
 
     expect(isElementRtl(innerChild)).toBeFalse();
     expect(isElementRtl(null, LOCALE_AR_I18N)).toBeTrue();
+  });
+
+  it('switches locales reactively via NgxCoreI18nService including RTL document sync', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideNgxLocale('fr')],
+    });
+    const service = TestBed.inject(NgxCoreI18nService);
+    service.registerLocales(NGX_I18N_LOCALES);
+    expect(service.locale()).toBe('fr');
+    expect(service.dir()).toBe('ltr');
+    expect(service.translations().dialog.close).toBe('Fermer');
+    expect(service.translations().ai?.sendMessage).toBe('Envoyer');
+
+    const prevDir = document.documentElement.dir;
+    const prevLang = document.documentElement.lang;
+    try {
+      service.setLocale('ar', undefined, true);
+      expect(service.locale()).toBe('ar');
+      expect(service.dir()).toBe('rtl');
+      expect(document.documentElement.dir).toBe('rtl');
+      expect(document.documentElement.lang).toBe('ar');
+      expect(service.translations().pivotGrid?.title).toBe('الجدول المحوري');
+
+      service.setLocale('en', undefined, true);
+      expect(service.locale()).toBe('en');
+      expect(service.dir()).toBe('ltr');
+    } finally {
+      document.documentElement.dir = prevDir;
+      document.documentElement.lang = prevLang;
+    }
   });
 });

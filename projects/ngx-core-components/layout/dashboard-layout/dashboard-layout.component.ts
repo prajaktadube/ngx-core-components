@@ -10,9 +10,11 @@ import {
   output,
   computed,
   effect,
+  inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import {
   DashboardBreakpoint,
   DashboardItem,
@@ -42,59 +44,71 @@ import {
       [class.bp-mobile]="activeBreakpoint() === 'mobile'"
     >
       @if (showToolbar()) {
-        <div class="dashboard-toolbar" role="toolbar" aria-label="Dashboard layout controls">
+        <div class="dashboard-toolbar" role="toolbar" [attr.aria-label]="i18n().layoutToolbar">
           <div class="toolbar-left">
             <span class="bp-badge">{{ activeBreakpoint() }} · {{ effectiveColumns() }} cols</span>
             @if (autoCompact()) {
               <button type="button" class="tb-btn" (click)="compactNow()">⇪ Compact</button>
             }
-            <button type="button" class="tb-btn" [disabled]="!canUndo()" (click)="undo()" title="Undo (Ctrl+Z)">
-              ↶ Undo
+            <button
+              type="button"
+              class="tb-btn"
+              [disabled]="!canUndo()"
+              (click)="undo()"
+              [title]="i18n().undo + ' (Ctrl+Z)'"
+            >
+              ↶ {{ i18n().undo }}
             </button>
-            <button type="button" class="tb-btn" [disabled]="!canRedo()" (click)="redo()" title="Redo (Ctrl+Y)">
-              ↷ Redo
+            <button
+              type="button"
+              class="tb-btn"
+              [disabled]="!canRedo()"
+              (click)="redo()"
+              [title]="i18n().redo + ' (Ctrl+Y)'"
+            >
+              ↷ {{ i18n().redo }}
             </button>
           </div>
           <div class="toolbar-right">
             @if (availableWidgets().length > 0 || closedWidgets().length > 0) {
               <button type="button" class="tb-btn primary" (click)="paletteOpen.set(!paletteOpen())">
-                + Widgets ({{ addableWidgets().length }})
+                + {{ i18n().widgetPalette }} ({{ addableWidgets().length }})
               </button>
             }
             @if (storageKey()) {
               <input
                 type="text"
                 class="preset-input"
-                placeholder="Preset name..."
+                [placeholder]="i18n().savePreset + '...'"
                 [value]="presetName()"
                 (input)="presetName.set($any($event.target).value)"
               />
               <button type="button" class="tb-btn" [disabled]="!presetName().trim()" (click)="savePreset()">
-                Save
+                {{ i18n().savePreset }}
               </button>
               @if (presets().length > 0) {
                 <select
                   class="preset-select"
-                  aria-label="Load layout preset"
+                  [attr.aria-label]="i18n().presets"
                   (change)="loadPreset($any($event.target).value); $any($event.target).value = ''"
                 >
-                  <option value="">Presets ({{ presets().length }})</option>
+                  <option value="">{{ i18n().presets }} ({{ presets().length }})</option>
                   @for (p of presets(); track p.id) {
                     <option [value]="p.id">{{ p.name }}</option>
                   }
                 </select>
               }
-              <button type="button" class="tb-btn" (click)="resetLayout()">↺ Reset</button>
+              <button type="button" class="tb-btn" (click)="resetLayout()">↺ {{ i18n().resetLayout }}</button>
             }
           </div>
         </div>
       }
 
       @if (paletteOpen()) {
-        <div class="widget-palette-drawer" role="region" aria-label="Widget palette">
+        <div class="widget-palette-drawer" role="region" [attr.aria-label]="i18n().widgetPalette">
           <div class="palette-head">
-            <strong>Widget Palette</strong>
-            <button type="button" class="tb-btn" (click)="paletteOpen.set(false)">Close</button>
+            <strong>{{ i18n().widgetPalette }}</strong>
+            <button type="button" class="tb-btn" (click)="paletteOpen.set(false)">{{ i18n().close }}</button>
           </div>
           @if (addableWidgets().length === 0) {
             <p class="palette-empty">All available widgets are already on the dashboard.</p>
@@ -545,6 +559,8 @@ import {
   ],
 })
 export class DashboardLayoutComponent implements AfterViewInit, OnDestroy {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().dashboard ?? DEFAULT_EN_I18N.dashboard!);
   @ViewChild('wrapperEl') wrapperEl?: ElementRef<HTMLDivElement>;
 
   items = input<DashboardItem[]>([]);

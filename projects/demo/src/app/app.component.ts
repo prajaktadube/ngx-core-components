@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
 import { CHART_CATALOG_CATEGORIES, getChartCategory } from './core/chart-catalog.config';
 import { SandboxBarComponent } from './core/sandbox-bar.component';
+import { DemoI18nService } from './core/demo-i18n.service';
+import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +16,7 @@ import { SandboxBarComponent } from './core/sandbox-bar.component';
 })
 export class AppComponent {
   private readonly isBrowser = typeof window !== 'undefined';
+  protected readonly demoI18n = inject(DemoI18nService);
   readonly contentBody = viewChild<ElementRef<HTMLElement>>('contentBody');
   isDarkMode = signal(false);
   sidebarOpen = signal(true);
@@ -312,6 +315,13 @@ export class AppComponent {
         container?.querySelector<HTMLElement>(`#${CSS.escape(fragment)}`) ?? document.getElementById(fragment);
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
+  }
+
+  onLocaleChange(event: Event): void {
+    const select = event.target as HTMLSelectElement | null;
+    if (select?.value) {
+      this.demoI18n.setLocale(select.value as NgxSupportedLocale);
+    }
   }
 
   toggleTheme(): void {

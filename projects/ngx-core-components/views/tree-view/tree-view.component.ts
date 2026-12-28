@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output, signal, computed, OnInit } from '@angular/core';
 import { NgTemplateOutlet, CommonModule } from '@angular/common';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 export interface TreeNode {
   id: string;
@@ -28,7 +29,7 @@ export interface TreeNodeEvent {
           <input
             type="text"
             class="tree-search-input"
-            [placeholder]="searchPlaceholder()"
+            [placeholder]="resolvedSearchPlaceholder()"
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
@@ -333,13 +334,18 @@ export interface TreeNodeEvent {
   ],
 })
 export class TreeViewComponent implements OnInit {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().treeView ?? DEFAULT_EN_I18N.treeView!);
+  protected readonly resolvedSearchPlaceholder = computed(
+    () => this.searchPlaceholder() || this.i18n().searchPlaceholder
+  );
   nodes = input<TreeNode[]>([]);
   selectable = input<boolean>(true);
   checkable = input<boolean>(false);
   selectedId = input<string | null>(null);
   expandedIds = input<string[]>([]);
   showSearch = input<boolean>(false);
-  searchPlaceholder = input<string>('Search nodes...');
+  searchPlaceholder = input<string>('');
   showActions = input<boolean>(false);
   theme = input<'light' | 'dark'>('light');
 

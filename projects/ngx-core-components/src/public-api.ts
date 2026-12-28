@@ -526,6 +526,7 @@ export type { WebLlmMessage } from 'ngx-core-components/ai';
 // ===== i18n =====
 export {
   NGX_CORE_I18N,
+  NgxCoreI18nService,
   DEFAULT_EN_I18N,
   createNgxI18nLocale,
   provideNgxI18n,
