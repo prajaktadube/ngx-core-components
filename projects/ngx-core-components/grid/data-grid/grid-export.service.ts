@@ -285,6 +285,111 @@ export class GridExportService {
   }
 
   /**
+   * Print ONLY the grid table using an isolated hidden iframe so the outer
+   * application shell (sidebar, headers, tabs, controls) is never printed.
+   */
+  printTable<T extends object>(
+    data: T[],
+    columns: GridColumnDef<T>[],
+    title = 'Data Grid',
+    groupBy?: GridGroupState | null
+  ): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const printableCols = columns.filter(c => c.columnType !== 'sparkline');
+    if (!printableCols.length) return;
+
+    let tableHtml = '<table><thead><tr>';
+    printableCols.forEach(c => {
+      const alignClass = c.align ? ` class="text-${c.align}"` : '';
+      tableHtml += `<th${alignClass}>${this.escapeHtml(c.title)}</th>`;
+    });
+    tableHtml += '</tr></thead><tbody>';
+
+    const appendRow = (row: T, indentFirst = false) => {
+      const r = row as Record<string, unknown>;
+      tableHtml += '<tr>';
+      printableCols.forEach((c, idx) => {
+        const val = c.valueGetter ? c.valueGetter(row) : (r[c.field] ?? '');
+        const valStr = this.escapeHtml(this.valueToString(val));
+        const alignClass = c.align ? ` class="text-${c.align}"` : '';
+        const indentStyle = indentFirst && idx === 0 ? ' style="padding-left:20px"' : '';
+        tableHtml += `<td${alignClass}${indentStyle}>${valStr}</td>`;
+      });
+      tableHtml += '</tr>';
+    };
+
+    if (groupBy) {
+      const groupsMap = new Map<string, T[]>();
+      data.forEach(row => {
+        const val = (row as Record<string, unknown>)[groupBy.field] ?? '';
+        const key = String(val === '' || val == null ? '(Blank)' : val);
+        const list = groupsMap.get(key) ?? [];
+        list.push(row);
+        groupsMap.set(key, list);
+      });
+      groupsMap.forEach((items, key) => {
+        tableHtml += `<tr class="group-header"><td colspan="${printableCols.length}">${this.escapeHtml(
+          `${groupBy.field.toUpperCase()}: ${key} (${items.length})`
+        )}</td></tr>`;
+        items.forEach(row => appendRow(row, true));
+      });
+    } else {
+      data.forEach(row => appendRow(row));
+    }
+    tableHtml += '</tbody></table>';
+
+    const docHtml = `<!doctype html><html><head><meta charset="utf-8"><title>${this.escapeHtml(title)}</title>
+      <style>
+        @page { size: landscape; margin: 12mm; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; }
+        .hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 12px; }
+        .hdr h1 { font-size: 16px; margin: 0; }
+        .hdr span { font-size: 11px; color: #64748b; }
+        table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; }
+        th { background: #f1f5f9; color: #1e293b; font-weight: 700; border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+        td { border: 1px solid #cbd5e1; padding: 5px 6px; color: #334155; }
+        .group-header td { background: #e2e8f0; font-weight: 700; color: #0f172a; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+      </style></head><body>
+      <div class="hdr"><h1>${this.escapeHtml(title)}</h1><span>${data.length} row(s) · ${new Date().toLocaleString()}</span></div>
+      ${tableHtml}
+      </body></html>`;
+
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('aria-hidden', 'true');
+    iframe.style.position = 'fixed';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.opacity = '0';
+    document.body.appendChild(iframe);
+
+    const frameDoc = iframe.contentDocument ?? iframe.contentWindow?.document;
+    const frameWin = iframe.contentWindow;
+    if (!frameDoc || !frameWin) {
+      iframe.remove();
+      return;
+    }
+
+    frameDoc.open();
+    frameDoc.write(docHtml);
+    frameDoc.close();
+
+    window.setTimeout(() => {
+      try {
+        frameWin.focus();
+        frameWin.print();
+      } finally {
+        window.setTimeout(() => iframe.remove(), 1000);
+      }
+    }, 100);
+  }
+
+  /**
    * Create a temporary anchor element, trigger a download, and clean up.
    */
   private triggerDownload(href: string, filename: string): void {

@@ -271,6 +271,10 @@ export type {
   GridFilterCountOption,
   GridMultiGroupNode,
   GridFlatGroupRow,
+  PivotAggregateFn,
+  PivotDisplayMode,
+  PivotDrillDownEvent,
+  PivotSortMode,
   PivotValueDef,
 } from 'ngx-core-components/grid';
 
