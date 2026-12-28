@@ -3062,11 +3062,24 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
     const cfg = this.pivotConfig();
     if (cfg) return cfg;
     const cols = this.columns();
-    const strCols = cols.filter(c => c.columnType !== 'number' && c.columnType !== 'sparkline').map(c => c.field);
-    const numCol = cols.find(c => c.columnType === 'number')?.field ?? cols[0]?.field ?? 'value';
+    const sample = this.clientFilteredData().slice(0, 200);
+    const dimCandidates = cols.filter(c => c.columnType !== 'number' && c.columnType !== 'sparkline');
+    const preferred = dimCandidates.filter(c => c.groupable || c.columnType === 'enum');
+    const pool = preferred.length >= 2 ? preferred : dimCandidates;
+    const ranked = [...pool].sort((a, b) => {
+      const cardA = new Set(sample.map(r => String(this.getCellValue(r, a.field) ?? ''))).size;
+      const cardB = new Set(sample.map(r => String(this.getCellValue(r, b.field) ?? ''))).size;
+      return cardA - cardB;
+    });
+    const numCol =
+      cols.find(c => c.aggregation === 'sum' || c.aggregation === 'avg')?.field ??
+      cols.find(c => c.columnType === 'number' && c.field !== 'id')?.field ??
+      cols.find(c => c.columnType === 'number')?.field ??
+      cols[0]?.field ??
+      'value';
     return {
-      rows: strCols.slice(0, 1),
-      columns: strCols.slice(1, 2),
+      rows: ranked[0] ? [ranked[0].field] : [],
+      columns: ranked[1] ? [ranked[1].field] : [],
       values: [{ field: numCol, label: this.getColumnTitle(numCol), aggregate: 'sum' }],
     };
   });
@@ -3083,9 +3096,9 @@ export class DataGridComponent<T extends object = Record<string, unknown>> imple
   }
 
   printGrid(): void {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    const selected = this.resolveSelectedRows(this.selectedRows());
+    const rows = selected.length ? selected : this.clientSortedData();
+    this.gridExportService.printTable(rows, this.orderedColumns(), this.i18n.grid.dataGrid, this.internalGroupBy());
   }
 
   onImportComplete(event: GridImportEvent<T>): void {

@@ -123,4 +123,17 @@ export { applyRowTransaction } from './data-grid/utils/grid-transaction.util';
 
 // ─── Pivot Grid ───────────────────────────────────────────────────────────
 export { PivotGridComponent } from './pivot-grid/pivot-grid.component';
-export type { PivotValueDef } from './pivot-grid/pivot-grid.component';
+export {
+  computePivotAggregate,
+  computeHeatmapColor,
+  formatPivotCell,
+  pivotMatrixToCsv,
+  transformDisplayValue,
+} from './pivot-grid/pivot-grid.util';
+export type {
+  PivotAggregateFn,
+  PivotDisplayMode,
+  PivotDrillDownEvent,
+  PivotSortMode,
+  PivotValueDef,
+} from './pivot-grid/pivot-grid.util';
