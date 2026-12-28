@@ -18,6 +18,10 @@
         "./projects/ngx-core-components/i18n/public-api.ts",
         "./dist/ngx-core-components/i18n"
       ],
+      "ngx-core-components/i18n/locales": [
+        "./projects/ngx-core-components/i18n/locales/public-api.ts",
+        "./dist/ngx-core-components/i18n/locales"
+      ],
       "ngx-core-components/inputs": [
         "./projects/ngx-core-components/inputs/public-api.ts",
         "./dist/ngx-core-components/inputs"

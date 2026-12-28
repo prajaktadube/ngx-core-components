@@ -241,7 +241,7 @@ export class DemoI18nService {
     if (locale === 'en') {
       this.ngxI18n.setLocale('en', undefined, true);
     } else {
-      void import('ngx-core-components/i18n').then(m => {
+      void import('ngx-core-components/i18n/locales').then(m => {
         this.ngxI18n.setLocaleBundle(locale, m.getNgxLocalePreset(locale), true);
       });
     }

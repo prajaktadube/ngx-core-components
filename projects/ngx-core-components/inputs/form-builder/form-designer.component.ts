@@ -11,13 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  DEFAULT_EN_I18N,
-  NGX_CORE_I18N,
-  type NgxCoreI18n,
-  type NgxSupportedLocale,
-  getNgxLocalePreset,
-} from 'ngx-core-components/i18n';
+import { DEFAULT_EN_I18N, NGX_CORE_I18N, type NgxCoreI18n, type NgxSupportedLocale } from 'ngx-core-components/i18n';
+import { getNgxLocalePreset } from 'ngx-core-components/i18n/locales';
 import {
   FormBuilderComponent,
   FormBuilderCondition,

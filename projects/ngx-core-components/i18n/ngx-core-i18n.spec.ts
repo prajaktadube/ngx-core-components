@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DEFAULT_EN_I18N, NGX_CORE_I18N, provideNgxI18n } from './ngx-core-i18n';
 import { NgxCoreI18nService } from './ngx-core-i18n.service';
-import { LOCALE_AR_I18N, NGX_I18N_LOCALES, getNgxLocalePreset, provideNgxLocale } from './locales';
+import { LOCALE_AR_I18N, NGX_I18N_LOCALES, getNgxLocalePreset, provideNgxLocale } from './locales/locales';
 import { isElementRtl } from './rtl.util';
 
 describe('provideNgxI18n', () => {

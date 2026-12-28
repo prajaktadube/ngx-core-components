@@ -1,6 +1,11 @@
 import { InjectionToken, Provider } from '@angular/core';
 
 /**
+ * Supported built-in locale codes.
+ */
+export type NgxSupportedLocale = 'en' | 'es' | 'fr' | 'de' | 'ja' | 'ar';
+
+/**
  * Interface representing all user-facing labels in ngx-core-components
  */
 export interface NgxCoreI18n {

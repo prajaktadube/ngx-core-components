@@ -21,7 +21,7 @@ import {
   NgxHeadlessDropdownTriggerDirective,
   NgxHeadlessSwitchDirective,
 } from 'ngx-core-components/unstyled';
-import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n';
+import { NGX_I18N_LOCALES, NgxSupportedLocale } from 'ngx-core-components/i18n/locales';
 import { SandboxBarComponent } from '../../core/sandbox-bar.component';
 
 @Component({
@@ -377,7 +377,7 @@ export class EnterpriseShowcaseDemoComponent {
 <ngx-transfer-list [items]="allRoles" [(targetKeys)]="assignedKeys" [searchable]="true" />`;
 
   readonly paginatorI18nUsage = `import { PaginatorComponent } from 'ngx-core-components/navigation';
-import { provideNgxLocale } from 'ngx-core-components/i18n';
+import { provideNgxLocale } from 'ngx-core-components/i18n/locales';
 
 // Provide Arabic locale with automatic RTL direction metadata:
 providers: [provideNgxLocale('ar')]

@@ -4,11 +4,12 @@ import {
   DeepPartial,
   NGX_CORE_I18N,
   NgxCoreI18n,
+  NgxSupportedLocale,
   createNgxI18nLocale,
   provideNgxI18n,
-} from './ngx-core-i18n';
+} from 'ngx-core-components/i18n';
 
-export type NgxSupportedLocale = 'en' | 'es' | 'fr' | 'de' | 'ja' | 'ar';
+export type { NgxSupportedLocale };
 
 /**
  * Spanish (`es`) locale preset.

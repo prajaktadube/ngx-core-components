@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { AlertComponent } from '../feedback/alert/alert.component';
 import { PaginatorComponent } from '../navigation/paginator/paginator.component';
-import { NGX_I18N_LOCALES, provideNgxLocale, type NgxSupportedLocale } from './locales';
+import { NGX_I18N_LOCALES, provideNgxLocale, type NgxSupportedLocale } from './locales/locales';
 
 const meta: Meta = {
   title: 'Internationalization/LocalePresetsAndRTL',

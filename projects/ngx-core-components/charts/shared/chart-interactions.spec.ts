@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideNgxLocale } from 'ngx-core-components/i18n';
+import { provideNgxLocale } from 'ngx-core-components/i18n/locales';
 import { ChartBrushZoomComponent } from './chart-brush-zoom.component';
 import { ChartSyncGroupDirective } from './chart-sync-group.directive';
 import { ChartSkeletonComponent } from './chart-skeleton.component';
