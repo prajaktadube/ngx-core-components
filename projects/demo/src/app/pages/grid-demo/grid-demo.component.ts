@@ -1668,12 +1668,24 @@ conditionalRules: GridConditionalFormatRule<Employee>[] = [
     this.demoGroupFields.update(curr => (curr.length ? [] : ['department', 'city']));
   }
 
+  private liveTickCounter = 0;
+
+  private nextDemoRandom(): number {
+    if (typeof globalThis.crypto?.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      globalThis.crypto.getRandomValues(buf);
+      return buf[0] / 0x100000000;
+    }
+    this.liveTickCounter = (this.liveTickCounter + 37) % 100;
+    return this.liveTickCounter / 100;
+  }
+
   simulateLiveTick(): void {
     const rows = this.displayRows();
     if (!rows.length || !this.grid) return;
     const sample = rows.slice(0, 3);
     const updates = sample.map(r => {
-      const delta = (Math.random() > 0.45 ? 1 : -1) * Math.round(500 + Math.random() * 2500);
+      const delta = (this.nextDemoRandom() > 0.45 ? 1 : -1) * Math.round(500 + this.nextDemoRandom() * 2500);
       const nextSalary = Math.max(35000, r.salary + delta);
       const nextTrend = [...r.trend.slice(1), Math.round(nextSalary / 1500)];
       return { ...r, salary: nextSalary, trend: nextTrend };
