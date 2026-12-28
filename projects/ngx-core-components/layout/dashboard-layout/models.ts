@@ -1,3 +1,5 @@
+export type DashboardBreakpoint = 'desktop' | 'tablet' | 'mobile';
+
 export interface DashboardItem {
   id: string;
   title: string;
@@ -21,12 +23,19 @@ export interface DashboardItem {
   maxRowSpan?: number;
 }
 
+export interface DashboardLayoutPreset {
+  id: string;
+  name: string;
+  items: DashboardItem[];
+  savedAt: string;
+}
+
 export interface DashboardLayoutChangeEvent {
   items: DashboardItem[];
 }
 
 export interface DashboardPanelActionEvent {
   panelId: string;
-  action: 'close' | 'minimize' | 'maximize' | 'restore' | 'settings';
+  action: 'close' | 'minimize' | 'maximize' | 'restore' | 'settings' | 'add';
   item: DashboardItem;
 }

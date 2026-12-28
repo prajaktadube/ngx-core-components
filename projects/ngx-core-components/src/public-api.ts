@@ -380,6 +380,10 @@ export {
   StepperComponent,
   SplitterComponent,
   DashboardLayoutComponent,
+  compactLayoutVertically,
+  computeResponsiveItems,
+  detectBreakpoint,
+  resolveCollisions,
   CarouselComponent,
   DrawerComponent,
 } from 'ngx-core-components/layout';
@@ -387,8 +391,10 @@ export type {
   CardVariant,
   AccordionItem,
   StepperStep,
+  DashboardBreakpoint,
   DashboardItem,
   DashboardLayoutChangeEvent,
+  DashboardLayoutPreset,
   DashboardPanelActionEvent,
 } from 'ngx-core-components/layout';
 
@@ -467,6 +473,10 @@ export {
   MaskedInputComponent,
   OtpInputComponent,
   MarkdownEditorComponent,
+  RichTextEditorComponent,
+  sanitizeRichHtml,
+  htmlToMarkdown,
+  htmlToDocJson,
   TransferListComponent,
   CurrencyInputComponent,
   PhoneInputComponent,
@@ -477,8 +487,14 @@ export {
   provideNgxFormFields,
   evaluateFormFormula,
   jsonSchemaToFormFields,
+  formFieldsToJsonSchema,
 } from 'ngx-core-components/inputs';
 export type {
+  RichTextMention,
+  RichTextDocNode,
+  RichTextAiCommand,
+  RichTextAiActionEvent,
+  RichTextEditorMode,
   UploadFileItem,
   PreviewFileItem,
   SegmentedOption,

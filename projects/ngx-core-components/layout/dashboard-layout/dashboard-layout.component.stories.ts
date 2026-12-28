@@ -51,9 +51,14 @@ const defaultItems = [
   },
 ];
 
+const availableWidgets = [
+  { id: '5', title: 'SLA Uptime Monitor', col: 0, row: 0, colSpan: 4, rowSpan: 1, category: 'ops' },
+  { id: '6', title: 'Billing Alerts', col: 0, row: 0, colSpan: 4, rowSpan: 1, category: 'alerts' },
+];
+
 export const Default = {
   render: (args: any) => ({
-    props: args,
+    props: { ...args, availableWidgets },
     template: `
       <div style="height: 600px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
         <ngx-dashboard-layout 
@@ -63,6 +68,11 @@ export const Default = {
           [theme]="theme"
           [allowDragging]="allowDragging"
           [allowResizing]="allowResizing"
+          [responsive]="true"
+          [autoCompact]="true"
+          [showToolbar]="true"
+          [storageKey]="'storybook-dashboard-layout'"
+          [availableWidgets]="availableWidgets"
         >
           <!-- Custom Projected Panel for Panel ID 1 -->
           <div panel-id="1" style="padding: 16px; background: rgba(59, 130, 246, 0.05); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center;">

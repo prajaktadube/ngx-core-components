@@ -20,6 +20,7 @@ import { FileUploadComponent } from '../file-upload/file-upload.component';
 import { MultiSelectComponent } from '../multi-select/multi-select.component';
 import { PhoneInputComponent } from '../phone-input/phone-input.component';
 import { RatingComponent } from '../rating/rating.component';
+import { RichTextEditorComponent } from '../rich-text-editor/rich-text-editor.component';
 import { SegmentedControlComponent, type SegmentedOption } from '../segmented-control/segmented-control.component';
 import { SignaturePadComponent } from '../signature-pad/signature-pad.component';
 import { SliderComponent } from '../slider/slider.component';
@@ -36,7 +37,7 @@ export interface FormBuilderCondition {
   field: string;
   operator: 'eq' | 'neq' | 'contains' | 'gt' | 'lt' | 'isTrue' | 'isFalse';
   value?: unknown;
-  action: 'show' | 'hide' | 'enable' | 'disable';
+  action: 'show' | 'hide' | 'enable' | 'disable' | 'require' | 'optional';
 }
 
 export interface FormBuilderField {
@@ -167,6 +168,7 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
     FileUploadComponent,
     PhoneInputComponent,
     RatingComponent,
+    RichTextEditorComponent,
     SegmentedControlComponent,
     SignaturePadComponent,
     SliderComponent,
@@ -175,6 +177,22 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form class="ngx-form-builder" [attr.dir]="activeI18n().dir || 'ltr'" (submit)="submit($event)">
+      @if (draftRestoredBanner()) {
+        <div
+          class="form-draft-banner"
+          role="status"
+          style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:12px;border-radius:8px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.22);font-size:12px;font-weight:600;"
+        >
+          <span>Draft restored from your last session.</span>
+          <button
+            type="button"
+            style="border:none;background:transparent;color:#4f46e5;font-weight:700;cursor:pointer;text-decoration:underline;"
+            (click)="clearDraft()"
+          >
+            Discard draft
+          </button>
+        </div>
+      }
       @if (schemaErrors().length > 0) {
         <ul class="form-schema-errors" role="alert">
           @for (error of schemaErrors(); track error) {
@@ -218,7 +236,7 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
               @if (field.type !== 'checkbox' && field.type !== 'switch') {
                 <label class="field-label" [attr.for]="field.key">
                   {{ field.label }}
-                  @if (field.required) {
+                  @if (isFieldRequired(field)) {
                     <strong class="req-star">*</strong>
                   }
                 </label>
@@ -487,6 +505,15 @@ export function findSchemaErrors(fields: FormBuilderField[], translations: NgxCo
                       </button>
                     }
                   </div>
+                }
+                @case ('rich-text') {
+                  <ngx-rich-text-editor
+                    [value]="'' + valueFor(field.key)"
+                    [placeholder]="field.placeholder || 'Write formatted content...'"
+                    [disabled]="isFieldDisabled(field)"
+                    [readOnly]="readOnly()"
+                    (valueChange)="updateValue(field.key, $event)"
+                  />
                 }
                 @default {
                   @if (customComponentFor(field.type); as customEntry) {
@@ -831,9 +858,17 @@ export class FormBuilderComponent {
   readOnly = input<boolean>(false);
   stepTitles = input<Record<number, string>>({});
   i18nOverride = input<NgxCoreI18n | null>(null);
+  /** Optional localStorage key enabling draft autosave & resume. */
+  draftKey = input<string>('');
+  autosaveDraft = input<boolean>(false);
 
   formSubmit = output<Record<string, unknown>>();
   formChange = output<Record<string, unknown>>();
+  draftSaved = output<Record<string, unknown>>();
+  draftRestored = output<Record<string, unknown>>();
+
+  readonly draftRestoredBanner = signal(false);
+  private draftLoadedForKey = '';
 
   readonly activeI18n = computed(() => this.i18nOverride() ?? this.i18n);
   private formState = signal<Record<string, unknown>>({});
@@ -882,7 +917,29 @@ export class FormBuilderComponent {
         }
       });
 
-      this.formState.set(this.applyFormulas(next, fields));
+      const evaluated = this.applyFormulas(next, fields);
+      const dKey = this.draftKey().trim();
+      if (dKey && dKey !== this.draftLoadedForKey && typeof localStorage !== 'undefined') {
+        this.draftLoadedForKey = dKey;
+        try {
+          const raw = localStorage.getItem(`ngx-form-draft:${dKey}`);
+          if (raw) {
+            const parsed = JSON.parse(raw) as Record<string, unknown>;
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              const merged = this.applyFormulas({ ...evaluated, ...parsed }, fields);
+              this.formState.set(merged);
+              untracked(() => {
+                this.draftRestoredBanner.set(true);
+                this.draftRestored.emit(merged);
+              });
+              return;
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      this.formState.set(evaluated);
     });
 
     effect(() => {
@@ -1046,6 +1103,42 @@ export class FormBuilderComponent {
     return false;
   }
 
+  isFieldRequired(field: FormBuilderField): boolean {
+    let required = Boolean(field.required);
+    if (!field.conditions?.length) return required;
+    const state = this.formState();
+    for (const cond of field.conditions) {
+      const match = this.evaluateCondition(state[cond.field], cond);
+      if (cond.action === 'require' && match) required = true;
+      if (cond.action === 'optional' && match) required = false;
+    }
+    return required;
+  }
+
+  private persistDraft(state: Record<string, unknown>): void {
+    const dKey = this.draftKey().trim();
+    if (!dKey || !this.autosaveDraft() || typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(`ngx-form-draft:${dKey}`, JSON.stringify(state));
+      this.draftSaved.emit(state);
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  clearDraft(): void {
+    const dKey = this.draftKey().trim();
+    if (dKey && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.removeItem(`ngx-form-draft:${dKey}`);
+      } catch {
+        // Ignore
+      }
+    }
+    this.draftRestoredBanner.set(false);
+    this.resetForm();
+  }
+
   updateValue(key: string, val: unknown): void {
     this.validationRun++;
     this.pending.set(false);
@@ -1054,6 +1147,7 @@ export class FormBuilderComponent {
     this.validationErrors.set(errors);
     const updated = this.applyFormulas({ ...this.formState(), [key]: val }, this.fields());
     this.formState.set(updated);
+    this.persistDraft(updated);
     this.formChange.emit(updated);
   }
 
@@ -1108,6 +1202,15 @@ export class FormBuilderComponent {
     event.preventDefault();
     if (this.readOnly() || this.schemaErrors().length > 0) return;
     if (await this.validateFields(this.visibleFields())) {
+      const dKey = this.draftKey().trim();
+      if (dKey && typeof localStorage !== 'undefined') {
+        try {
+          localStorage.removeItem(`ngx-form-draft:${dKey}`);
+        } catch {
+          // Ignore
+        }
+      }
+      this.draftRestoredBanner.set(false);
       this.formSubmit.emit(this.formState());
     }
   }
@@ -1157,7 +1260,7 @@ export class FormBuilderComponent {
   ): string | null {
     const missing =
       value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
-    if (field.required && missing) {
+    if (this.isFieldRequired(field) && missing) {
       return field.requiredMessage?.trim() || this.activeI18n().formBuilder.required;
     }
     if (missing) return null;

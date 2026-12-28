@@ -76,7 +76,7 @@ export {
 } from './form-builder/form-field-registry';
 export type { NgxFormFieldContext, NgxFormFieldRegistryEntry } from './form-builder/form-field-registry';
 export { evaluateFormFormula } from './form-builder/form-formula.util';
-export { jsonSchemaToFormFields } from './form-builder/json-schema.util';
+export { jsonSchemaToFormFields, formFieldsToJsonSchema } from './form-builder/json-schema.util';
 
 // Signature Pad
 export { SignaturePadComponent } from './signature-pad/signature-pad.component';
@@ -102,6 +102,15 @@ export type { MaskedInputPreset } from './masked-input/masked-input.component';
 export { OtpInputComponent } from './otp-input/otp-input.component';
 export { MarkdownEditorComponent, renderSafeMarkdown } from './markdown-editor/markdown-editor.component';
 export type { MarkdownEditorMode } from './markdown-editor/markdown-editor.component';
+export { RichTextEditorComponent } from './rich-text-editor/rich-text-editor.component';
+export { sanitizeRichHtml, htmlToMarkdown, htmlToDocJson } from './rich-text-editor/rich-text-editor.util';
+export type {
+  RichTextMention,
+  RichTextDocNode,
+  RichTextAiCommand,
+  RichTextAiActionEvent,
+  RichTextEditorMode,
+} from './rich-text-editor/rich-text-editor.util';
 export { TransferListComponent } from './transfer-list/transfer-list.component';
 export type { TransferListItem } from './transfer-list/transfer-list.component';
 export { CurrencyInputComponent } from './currency-input/currency-input.component';

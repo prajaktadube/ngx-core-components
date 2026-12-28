@@ -302,3 +302,41 @@ export const RtlDirection: Story = {
     pageSize: 6,
   },
 };
+
+export const EnterpriseSuite: Story = {
+  args: {
+    data: sampleData.map((row, idx) => ({
+      ...row,
+      trend: [40 + idx * 4, 48 + idx * 3, 44 + idx * 5, 62 + idx * 2, 58 + idx * 4, 70 + idx * 3],
+    })),
+    columns: [
+      { ...sampleColumns[0], pinned: 'left' },
+      { ...sampleColumns[1], pinned: 'left' },
+      ...sampleColumns.slice(2, 6),
+      {
+        field: 'trend',
+        title: '6M Trend',
+        width: 140,
+        columnType: 'sparkline',
+        sparklineConfig: { type: 'area', color: '#4f46e5', showMarkers: true },
+      },
+      sampleColumns[6],
+    ],
+    pageSize: 8,
+    maxHeight: '520px',
+    showSideBar: true,
+    enableRangeCharts: true,
+    enableCellChangeFlash: true,
+    enableCellNotes: true,
+    showFindReplace: true,
+    showImportExportExtras: true,
+    pivotMode: true,
+    showSavedViews: true,
+    showDensityToggle: true,
+    showHeaderFilterRow: true,
+    showGroupingPanel: true,
+    groupByFields: ['department', 'role'],
+    selectable: true,
+    editable: true,
+  },
+};

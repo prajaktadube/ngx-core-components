@@ -48,6 +48,15 @@
       >
         ⬇ Export JSON
       </button>
+      <button
+        type="button"
+        class="header-action-btn"
+        [disabled]="designerFields().length === 0"
+        (click)="downloadJsonSchema()"
+        title="Export Draft 2020-12 JSON Schema"
+      >
+        ⬇ JSON Schema
+      </button>
 
       @if (confirmingClear()) {
         <button type="button" class="header-action-btn danger" (click)="clearAll()">Confirm Clear</button>
@@ -738,6 +747,8 @@
                             <option value="hide">Hide</option>
                             <option value="enable">Enable</option>
                             <option value="disable">Disable</option>
+                            <option value="require">Require</option>
+                            <option value="optional">Optional</option>
                           </select>
                           <select
                             aria-label="Condition target field"

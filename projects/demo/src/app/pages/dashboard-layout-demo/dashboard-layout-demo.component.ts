@@ -61,9 +61,6 @@ import {
             <div class="toolbar-section">
               <h3>Board Configurations</h3>
               <div class="controls-row">
-                <button class="btn btn-primary" (click)="addNewPanel()">➕ Add Widget Card</button>
-                <button class="btn btn-secondary" (click)="resetLayout()">🔄 Reset Grid Layout</button>
-
                 <label class="toggle-checkbox">
                   <input type="checkbox" [(ngModel)]="allowDragging" />
                   <span>Allow Draggable Dragging</span>
@@ -97,6 +94,11 @@ import {
                 [theme]="theme()"
                 [allowDragging]="allowDragging"
                 [allowResizing]="allowResizing"
+                [responsive]="true"
+                [autoCompact]="true"
+                [showToolbar]="true"
+                [storageKey]="'demo-dashboard-layout'"
+                [availableWidgets]="paletteWidgets"
                 (layoutChange)="onLayoutChange($event)"
                 (panelAction)="onPanelAction($event)"
               >
@@ -954,6 +956,29 @@ export class DashboardLayoutDemoComponent {
       name: 'Consulting Streams',
       data: [12000, 14000, 11000, 18000, 15000, 19000],
       color: '#10b981',
+    },
+  ];
+
+  paletteWidgets: DashboardItem[] = [
+    {
+      id: 'sla-monitor',
+      title: 'SLA Uptime Monitor',
+      category: 'ops',
+      row: 0,
+      col: 0,
+      rowSpan: 1,
+      colSpan: 4,
+      description: 'Live regional availability and error-budget indicators.',
+    },
+    {
+      id: 'billing-alerts',
+      title: 'Billing & Quota Alerts',
+      category: 'alerts',
+      row: 0,
+      col: 0,
+      rowSpan: 1,
+      colSpan: 4,
+      description: 'Pending enterprise renewals and overage notices.',
     },
   ];
 
