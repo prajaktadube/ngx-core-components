@@ -11,7 +11,7 @@ import {
   ElementRef,
   TemplateRef,
 } from '@angular/core';
-import { NGX_CORE_I18N } from 'ngx-core-components/i18n';
+import { NgxCoreI18nService } from 'ngx-core-components/i18n';
 import {
   GanttTask,
   GanttSubtask,
@@ -41,6 +41,10 @@ import {
   GanttViewChangeEvent,
   GanttExpandChangeEvent,
   GanttTooltipContext,
+  GanttFilterMode,
+  GanttCrudAction,
+  GanttCrudEvent,
+  GanttExportFormat,
 } from './models';
 import { GanttScaleService } from './services/gantt-scale.service';
 import { GanttLayoutService, FlatRow } from './services/gantt-layout.service';
@@ -48,13 +52,34 @@ import { GanttKeyboardService } from './services/gantt-keyboard.service';
 import { GanttPrintService } from './services/gantt-print.service';
 import { getDateRange, getColumnDates, isWeekend, startOfDay, addDays, addHours } from './utils/date-utils';
 import { Rect, computeDependencyPath } from './utils/svg-utils';
+import {
+  addWorkingDays,
+  applyAutoSchedule,
+  computeResourceWorkload,
+  computeWbsMap,
+  diffWorkingDays,
+  ganttToCsv,
+  ganttToJson,
+  ganttToMsProjectXml,
+  rollupSummaryTasks,
+  wouldCreateDependencyCycle,
+} from './utils/gantt-schedule.util';
 import { GanttToolbarComponent } from './components/gantt-toolbar.component';
 import { GanttTooltipComponent } from './components/gantt-tooltip.component';
+import { GanttTaskEditorComponent } from './components/gantt-task-editor.component';
+import { GanttResourcePanelComponent } from './components/gantt-resource-panel.component';
+import { GanttContextMenuAction, GanttContextMenuComponent } from './components/gantt-context-menu.component';
 
 @Component({
   selector: 'ngx-gantt-chart',
   standalone: true,
-  imports: [GanttToolbarComponent, GanttTooltipComponent],
+  imports: [
+    GanttToolbarComponent,
+    GanttTooltipComponent,
+    GanttTaskEditorComponent,
+    GanttResourcePanelComponent,
+    GanttContextMenuComponent,
+  ],
   providers: [GanttScaleService, GanttLayoutService, GanttKeyboardService, GanttPrintService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -76,6 +101,19 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
           [isAreaZoomMode]="isAreaZoomMode()"
           [isZoomed]="isZoomed()"
           [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+          [showSearch]="!!mergedConfig().showSearch"
+          [searchText]="searchText()"
+          [filterMode]="filterMode()"
+          [showUndoRedo]="!!mergedConfig().showUndoRedo"
+          [canUndo]="canUndo()"
+          [canRedo]="canRedo()"
+          [showFitToProject]="!!mergedConfig().showFitToProject"
+          [showAddTask]="!!mergedConfig().showAddTask"
+          [showExport]="!!mergedConfig().showExport"
+          [showEnterpriseToggles]="!!mergedConfig().showEnterpriseToggles"
+          [autoSchedule]="effectiveAutoSchedule()"
+          [showWbs]="effectiveShowWbs()"
+          [showResourceHistogram]="effectiveShowResources()"
           (viewChange)="onToolbarViewChange($event)"
           (scrollToToday)="scrollToToday()"
           (expandAll)="expandAll()"
@@ -83,6 +121,16 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
           (toggleCriticalPath)="toggleCriticalPath()"
           (toggleAreaZoom)="toggleAreaZoomMode()"
           (resetZoom)="resetZoom()"
+          (searchChange)="searchText.set($event)"
+          (filterModeChange)="filterMode.set($event)"
+          (undo)="undo()"
+          (redo)="redo()"
+          (fitToProject)="zoomToFit()"
+          (addTask)="openNewTaskEditor(null)"
+          (exportRequested)="onExportRequested($event)"
+          (toggleAutoSchedule)="toggleAutoSchedule()"
+          (toggleWbs)="toggleWbs()"
+          (toggleResourceHistogram)="toggleResourceHistogram()"
         />
       }
 
@@ -98,7 +146,18 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
               <thead>
                 <tr>
                   @for (col of sidebarColumns(); track col.header + '-' + $index) {
-                    <th class="k-header-cell">{{ col.header }}</th>
+                    <th
+                      class="k-header-cell"
+                      [class.k-sortable]="mergedConfig().enableColumnSort"
+                      (click)="onHeaderSort(col)"
+                    >
+                      {{ col.header }}
+                      @if (
+                        mergedConfig().enableColumnSort && typeofFieldKey(col) && sortField() === typeofFieldKey(col)
+                      ) {
+                        <span class="k-sort-ind">{{ sortDir() === 'asc' ? '▲' : '▼' }}</span>
+                      }
+                    </th>
                   }
                 </tr>
               </thead>
@@ -129,6 +188,7 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
                     (mouseenter)="hoveredTaskId.set(row.task.id)"
                     (mouseleave)="hoveredTaskId.set(null)"
                     (click)="onRowClick(row.task, $event)"
+                    (contextmenu)="onTaskContextMenu(row.task, $event)"
                   >
                     @if (row.isGroupHeader) {
                       <td class="k-treelist-cell k-group-cell" [attr.colspan]="sidebarColumns().length">
@@ -147,55 +207,72 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
                       @for (col of sidebarColumns(); track col.header + '-' + $index; let colIndex = $index) {
                         <td
                           class="k-treelist-cell"
+                          [class.k-wbs-cell]="col.field === 'wbs'"
                           [class.k-name-cell]="isNameColumn(col, colIndex)"
                           [class.k-date-cell]="isDateColumn(col)"
                           [class.k-pct-cell]="isProgressColumn(col)"
                         >
                           @if (isNameColumn(col, colIndex)) {
-                            @if (mergedConfig().tableDraggable && row.task.itemDraggable !== false) {
-                              <span
-                                class="k-drag-handle"
-                                draggable="true"
-                                (dragstart)="onTableDragStart($event, row)"
-                                (dragend)="onTableDragEnd($event, row)"
-                                title="Drag to reorder"
-                                >&#8942;&#8942;</span
-                              >
-                            }
-                            <span class="k-indent" [style.width.px]="row.depth * 20"></span>
-                            @if (row.hasChildren && mergedConfig().collapsible) {
-                              <button
-                                class="k-collapse-btn"
-                                (click)="onToggleCollapse(row.task.id); $event.stopPropagation()"
-                                [attr.aria-expanded]="!row.task.collapsed"
-                              >
-                                <span class="k-icon" [class.k-collapsed]="row.task.collapsed">&#9660;</span>
-                              </button>
-                            } @else {
-                              <span class="k-collapse-spacer"></span>
-                            }
-                            @if (row.task.isMilestone) {
-                              <span class="k-milestone-icon">&#9670;</span>
-                            }
-                            <div class="k-name-wrapper">
-                              <span
-                                class="k-task-name"
-                                [class.k-summary-name]="row.hasChildren"
-                                [title]="row.task.name"
-                                >{{ row.task.name }}</span
-                              >
-                              @if (getUniqueExtraTasks(row).length > 0) {
-                                <div class="k-extra-tasks-chips">
-                                  @for (extra of getUniqueExtraTasks(row); track extra.id) {
-                                    <span
-                                      class="k-extra-task-chip"
-                                      [style.background]="extra.color || '#6c757d'"
-                                      [title]="extra.name"
-                                      >{{ extra.name.length > 14 ? extra.name.slice(0, 14) + '…' : extra.name }}</span
-                                    >
-                                  }
-                                </div>
+                            <div class="k-name-cell-inner">
+                              @if (mergedConfig().tableDraggable && row.task.itemDraggable !== false) {
+                                <span
+                                  class="k-drag-handle"
+                                  draggable="true"
+                                  (dragstart)="onTableDragStart($event, row)"
+                                  (dragend)="onTableDragEnd($event, row)"
+                                  title="Drag to reorder"
+                                  >&#8942;&#8942;</span
+                                >
                               }
+                              <span class="k-indent" [style.width.px]="row.depth * 18"></span>
+                              @if (row.hasChildren && mergedConfig().collapsible) {
+                                <button
+                                  class="k-collapse-btn"
+                                  (click)="onToggleCollapse(row.task.id); $event.stopPropagation()"
+                                  [attr.aria-expanded]="!row.task.collapsed"
+                                >
+                                  <span class="k-icon" [class.k-collapsed]="row.task.collapsed">&#9660;</span>
+                                </button>
+                              } @else {
+                                <span class="k-collapse-spacer"></span>
+                              }
+                              @if (row.task.isMilestone) {
+                                <span class="k-milestone-icon">&#9670;</span>
+                              }
+                              <div class="k-name-wrapper">
+                                @if (editingInlineTaskId() === row.task.id) {
+                                  <input
+                                    type="text"
+                                    class="k-inline-edit-input"
+                                    [value]="inlineNameDraft()"
+                                    (input)="inlineNameDraft.set($any($event.target).value)"
+                                    (keydown.enter)="commitInlineRename(row.task)"
+                                    (keydown.escape)="cancelInlineRename()"
+                                    (blur)="commitInlineRename(row.task)"
+                                    (click)="$event.stopPropagation()"
+                                  />
+                                } @else {
+                                  <span
+                                    class="k-task-name"
+                                    [class.k-summary-name]="row.hasChildren"
+                                    [title]="row.task.name"
+                                    (dblclick)="onNameCellDblClick(row.task, $event)"
+                                    >{{ row.task.name }}</span
+                                  >
+                                }
+                                @if (getUniqueExtraTasks(row).length > 0) {
+                                  <div class="k-extra-tasks-chips">
+                                    @for (extra of getUniqueExtraTasks(row); track extra.id) {
+                                      <span
+                                        class="k-extra-task-chip"
+                                        [style.background]="extra.color || '#6c757d'"
+                                        [title]="extra.name"
+                                        >{{ extra.name.length > 14 ? extra.name.slice(0, 14) + '…' : extra.name }}</span
+                                      >
+                                    }
+                                  </div>
+                                }
+                              </div>
                             </div>
                           } @else if (isProgressColumn(col) && row.extraTasks.length > 0) {
                             <span class="k-multi-pct" [title]="getRowProgressTitle(row)"
@@ -470,6 +547,7 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
                         (click)="onTaskBarClick(bar.task, $event)"
                         (keydown.enter)="onTaskBarKeydown(bar.task, $event)"
                         (dblclick)="onTaskBarDblClick(bar.task, $event)"
+                        (contextmenu)="onTaskContextMenu(bar.task, $event)"
                         tabindex="0"
                         role="img"
                         [attr.aria-label]="bar.task.name + ' - ' + bar.task.progress + '% complete'"
@@ -477,7 +555,31 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
                         <div class="k-task-progress" [style.width.%]="bar.task.progress">
                           <div class="k-task-progress-inner"></div>
                         </div>
+                        @if (bar.segmentRects.length > 0) {
+                          <div class="k-segments-overlay" aria-hidden="true">
+                            @for (seg of bar.segmentRects; track seg.id) {
+                              <span
+                                class="k-task-segment"
+                                [style.left.px]="seg.left"
+                                [style.width.px]="seg.width"
+                                [style.background]="seg.color"
+                              ></span>
+                            }
+                          </div>
+                        }
                         <span class="k-task-text">{{ bar.task.name }}</span>
+                        @if (mergedConfig().showAssignees !== false && bar.task.assignees?.length) {
+                          <span class="k-bar-assignees" aria-hidden="true">
+                            @for (a of bar.task.assignees!; track a.id) {
+                              <span
+                                class="k-bar-avatar"
+                                [style.background]="a.color || '#4f46e5'"
+                                [title]="a.name + ' (' + (a.allocation ?? 100) + '%)'"
+                                >{{ getAssigneeInitials(a.name) }}</span
+                              >
+                            }
+                          </span>
+                        }
                         @if (bar.task.draggable !== false) {
                           <div
                             class="k-resize-handle k-resize-w"
@@ -506,6 +608,17 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
                         [style.left.px]="bar.left + bar.width"
                         [style.width.px]="bar.slackWidth"
                       ></div>
+                    }
+                    @if (mergedConfig().showDeadlines !== false && bar.deadlineX !== null) {
+                      <div
+                        class="k-deadline-flag"
+                        [class.k-overdue]="bar.isPastDeadline"
+                        [style.left.px]="bar.deadlineX"
+                        [title]="'Deadline: ' + formatDateFull(bar.task.deadline!)"
+                        aria-hidden="true"
+                      >
+                        ⚑
+                      </div>
                     }
                   </div>
                 }
@@ -581,15 +694,38 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
         </div>
       </div>
 
+      @if (effectiveShowResources()) {
+        <ngx-gantt-resource-panel
+          [resources]="resourceSummaries()"
+          [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+        />
+      }
+
       @if (showLoading()) {
         <div class="k-loading-overlay">
           <div class="k-loading-spinner">
             <div class="k-spinner-circle"></div>
-            <span class="k-loading-text">{{ i18n.common.loading }}</span>
+            <span class="k-loading-text">{{ i18n().common.loading }}</span>
           </div>
         </div>
       }
     </div>
+
+    <ngx-gantt-context-menu
+      [menu]="contextMenu()"
+      [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+      (action)="onContextMenuAction($event)"
+      (closed)="contextMenu.set(null)"
+    />
+
+    <ngx-gantt-task-editor
+      [task]="editorTask()"
+      [isNew]="editorIsNew()"
+      [dark]="mergedConfig().styleOptions.defaultTheme === 'dark'"
+      (saved)="onTaskEditorSave($event)"
+      (deleted)="deleteTask($event)"
+      (cancelled)="editorTask.set(null)"
+    />
 
     <ngx-gantt-tooltip
       [task]="tooltipTask()"
@@ -727,10 +863,19 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
       .k-group-row {
         background: var(--ngx-gantt-header-bg, #f1f3f5) !important;
       }
-      .k-name-cell {
+      .k-name-cell-inner {
         display: flex;
         align-items: center;
-        gap: 0;
+        min-width: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .k-wbs-cell {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ngx-gantt-text-muted, #64748b);
+        font-variant-numeric: tabular-nums;
       }
       .k-indent {
         display: inline-block;
@@ -1415,6 +1560,74 @@ import { GanttTooltipComponent } from './components/gantt-tooltip.component';
         background: var(--k-warning, #f59e0b);
         border-radius: 1px;
       }
+      .k-sortable {
+        cursor: pointer;
+        user-select: none;
+      }
+      .k-sort-ind {
+        margin-left: 4px;
+        font-size: 9px;
+      }
+      .k-inline-edit-input {
+        width: 100%;
+        height: 24px;
+        padding: 0 6px;
+        border: 1px solid var(--k-primary, #4a90d9);
+        border-radius: 4px;
+        font-size: 12px;
+        background: #fff;
+        color: #0f172a;
+      }
+      .k-segments-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .k-task-segment {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 3px;
+        opacity: 0.9;
+      }
+      .k-bar-assignees {
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        transform: translate(100%, -50%);
+        display: inline-flex;
+        gap: 2px;
+        pointer-events: none;
+      }
+      .k-bar-avatar {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #fff;
+      }
+      .k-deadline-flag {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        border-left: 1.5px dashed #d97706;
+        font-size: 12px;
+        color: #d97706;
+        z-index: 4;
+        pointer-events: none;
+        line-height: 1;
+        text-indent: 2px;
+      }
+      .k-deadline-flag.k-overdue {
+        border-left-color: #dc2626;
+        color: #dc2626;
+      }
     `,
   ],
 })
@@ -1422,7 +1635,8 @@ export class GanttChartComponent {
   readonly formatDateBound = (date: Date) => this.formatDateFull(date);
   readonly isTaskCriticalBound = (taskId: string) => this.isTaskCritical(taskId);
   readonly getTaskSlackDaysBound = (taskId: string) => this.getTaskSlackDays(taskId);
-  i18n = inject(NGX_CORE_I18N);
+  private readonly i18nService = inject(NgxCoreI18nService);
+  i18n = this.i18nService.translations;
 
   tasks = input.required<GanttTask[]>();
   dependencies = input<GanttDependency[]>([]);
@@ -1454,6 +1668,10 @@ export class GanttChartComponent {
   tableDragEnded = output<GanttTableDragEndedEvent>();
   tableDragDropped = output<GanttTableDragDroppedEvent>();
   zoomRangeChange = output<{ start: Date; end: Date }>();
+  tasksChange = output<GanttTask[]>();
+  dependenciesChange = output<GanttDependency[]>();
+  taskCrud = output<GanttCrudEvent>();
+  cycleDetected = output<{ fromId: string; toId: string }>();
 
   private scaleService = inject(GanttScaleService);
   private layoutService = inject(GanttLayoutService);
@@ -1496,6 +1714,44 @@ export class GanttChartComponent {
 
   showCriticalPath = signal(false);
 
+  // Enterprise state
+  private internalTasks = signal<GanttTask[] | null>(null);
+  private internalDeps = signal<GanttDependency[] | null>(null);
+  private historyPast = signal<{ tasks: GanttTask[]; dependencies: GanttDependency[] }[]>([]);
+  private historyFuture = signal<{ tasks: GanttTask[]; dependencies: GanttDependency[] }[]>([]);
+  readonly searchText = signal('');
+  readonly filterMode = signal<GanttFilterMode>('all');
+  private readonly autoScheduleOverride = signal<boolean | null>(null);
+  private readonly showWbsOverride = signal<boolean | null>(null);
+  private readonly showResourcesOverride = signal<boolean | null>(null);
+  readonly sortField = signal<string | null>(null);
+  readonly sortDir = signal<'asc' | 'desc'>('asc');
+  readonly editingInlineTaskId = signal<string | null>(null);
+  readonly inlineNameDraft = signal('');
+  readonly editorTask = signal<GanttTask | null>(null);
+  readonly editorIsNew = signal(false);
+  readonly contextMenu = signal<{ task: GanttTask; x: number; y: number } | null>(null);
+
+  readonly effectiveAutoSchedule = computed(() => this.autoScheduleOverride() ?? !!this.mergedConfig().autoSchedule);
+  readonly effectiveShowWbs = computed(() => this.showWbsOverride() ?? !!this.mergedConfig().showWbs);
+  readonly effectiveShowResources = computed(
+    () => this.showResourcesOverride() ?? !!this.mergedConfig().showResourceHistogram
+  );
+  readonly canUndo = computed(() => this.historyPast().length > 0);
+  readonly canRedo = computed(() => this.historyFuture().length > 0);
+
+  private readonly activeTasks = computed<GanttTask[]>(() => this.internalTasks() ?? this.tasks());
+  private readonly activeDeps = computed<GanttDependency[]>(() => this.internalDeps() ?? this.dependencies());
+  readonly wbsMap = computed<Map<string, string>>(() => computeWbsMap(this.activeTasks()));
+  readonly resourceSummaries = computed(() =>
+    computeResourceWorkload(
+      this.activeTasks(),
+      this.dateRange().start,
+      this.dateRange().end,
+      this.mergedConfig().calendar
+    )
+  );
+
   criticalPathInfo = computed(() => {
     if (!this.showCriticalPath()) {
       return {
@@ -1504,7 +1760,7 @@ export class GanttChartComponent {
         taskSlacks: new Map<string, number>(),
       };
     }
-    return this.computeCriticalPath(this.tasks(), this.dependencies());
+    return this.computeCriticalPath(this.activeTasks(), this.activeDeps());
   });
 
   toggleCriticalPath(): void {
@@ -1579,13 +1835,64 @@ export class GanttChartComponent {
 
   sidebarColumns = computed<GanttColumnDef[]>(() => {
     const columns = this.mergedConfig().sidebarColumns ?? [];
-    if (columns.length === 0) return DEFAULT_GANTT_CONFIG.sidebarColumns;
-    return columns.map(c => ({ ...c, width: Math.max(60, c.width || 120) }));
+    const base = columns.length === 0 ? DEFAULT_GANTT_CONFIG.sidebarColumns : columns;
+    const mapped = base.map(c => ({ ...c, width: Math.max(60, c.width || 120) }));
+    if (this.effectiveShowWbs() && !mapped.some(c => c.field === 'wbs')) {
+      return [{ field: 'wbs', header: 'WBS', width: 64 }, ...mapped];
+    }
+    return mapped;
   });
 
   private effectiveTasks = computed<GanttTask[]>(() => {
     const collapsed = this.internalCollapsed();
-    return this.tasks().map(t => ({ ...t, collapsed: collapsed.has(t.id) ? collapsed.get(t.id)! : t.collapsed }));
+    const wbs = this.wbsMap();
+    const q = this.searchText().trim().toLowerCase();
+    const mode = this.filterMode();
+    const critIds = this.criticalPathInfo().criticalTaskIds;
+    const today = startOfDay(new Date()).getTime();
+
+    let list = this.activeTasks().map(t => ({
+      ...t,
+      wbs: t.wbs ?? wbs.get(t.id),
+      collapsed: collapsed.has(t.id) ? collapsed.get(t.id)! : t.collapsed,
+    }));
+
+    if (q || mode !== 'all') {
+      const matched = new Set<string>();
+      const byId = new Map(list.map(t => [t.id, t]));
+      for (const t of list) {
+        const matchesText = !q || t.name.toLowerCase().includes(q) || (t.wbs ?? '').includes(q);
+        const matchesMode =
+          mode === 'all' ||
+          (mode === 'critical' && critIds.has(t.id)) ||
+          (mode === 'milestones' && t.isMilestone) ||
+          (mode === 'overdue' && !t.isMilestone && t.progress < 100 && t.end.getTime() < today);
+        if (matchesText && matchesMode) {
+          matched.add(t.id);
+          let pid = t.parentId;
+          while (pid && byId.has(pid)) {
+            matched.add(pid);
+            pid = byId.get(pid)!.parentId;
+          }
+        }
+      }
+      list = list.filter(t => matched.has(t.id));
+    }
+
+    const sf = this.sortField();
+    if (sf) {
+      const dir = this.sortDir() === 'asc' ? 1 : -1;
+      list = [...list].sort((a, b) => {
+        if (a.parentId !== b.parentId) return 0;
+        if (sf === 'start') return (a.start.getTime() - b.start.getTime()) * dir;
+        if (sf === 'end') return (a.end.getTime() - b.end.getTime()) * dir;
+        if (sf === 'progress') return (a.progress - b.progress) * dir;
+        if (sf === 'wbs') return (a.wbs ?? '').localeCompare(b.wbs ?? '') * dir;
+        return a.name.localeCompare(b.name) * dir;
+      });
+    }
+
+    return list;
   });
 
   private effectiveGroups = computed<GanttGroup[]>(() => {
@@ -1615,7 +1922,7 @@ export class GanttChartComponent {
     if (customStart && customEnd) {
       return { start: customStart, end: customEnd };
     }
-    return getDateRange(this.tasks());
+    return getDateRange(this.activeTasks());
   });
   private columnDates = computed(() =>
     getColumnDates(this.dateRange().start, this.dateRange().end, this.mergedConfig().zoomLevel)
@@ -1688,9 +1995,30 @@ export class GanttChartComponent {
         slackWidth = Math.max(0, endX - startX);
       }
 
+      const barLeft = isGroupHeader
+        ? 0
+        : this.scaleService.dateToX(task.start, range.start, cfg.columnWidth, cfg.zoomLevel);
+      const deadlineX =
+        !isGroupHeader && task.deadline
+          ? this.scaleService.dateToX(task.deadline, range.start, cfg.columnWidth, cfg.zoomLevel)
+          : null;
+      const isPastDeadline = !!task.deadline && !task.isMilestone && task.progress < 100 && task.end > task.deadline;
+      const segmentRects =
+        !isGroupHeader && task.segments?.length
+          ? task.segments.map(seg => ({
+              id: seg.id,
+              left: this.scaleService.dateToX(seg.start, range.start, cfg.columnWidth, cfg.zoomLevel) - barLeft,
+              width: Math.max(
+                4,
+                this.scaleService.getBarWidth(seg.start, seg.end, range.start, cfg.columnWidth, cfg.zoomLevel)
+              ),
+              color: seg.color || task.color || '#4a90d9',
+            }))
+          : [];
+
       return {
         task,
-        left: isGroupHeader ? 0 : this.scaleService.dateToX(task.start, range.start, cfg.columnWidth, cfg.zoomLevel),
+        left: barLeft,
         width:
           isGroupHeader || task.isMilestone
             ? 0
@@ -1702,6 +2030,9 @@ export class GanttChartComponent {
         primaryTaskId,
         isGroupHeader,
         slackWidth,
+        deadlineX,
+        isPastDeadline,
+        segmentRects,
       };
     };
     const bars: ReturnType<typeof makeBar>[] = [];
@@ -1743,7 +2074,7 @@ export class GanttChartComponent {
     const lineType = cfg.linkOptions.lineType || GanttLinkLineType.Straight;
     const barMap = new Map(bars.map(b => [b.task.id, b]));
     const critInfo = this.criticalPathInfo();
-    return this.dependencies()
+    return this.activeDeps()
       .filter(dep => barMap.has(dep.fromId) && barMap.has(dep.toId))
       .map(dep => {
         const from = barMap.get(dep.fromId)!;
@@ -2012,7 +2343,7 @@ export class GanttChartComponent {
     }
     this.selectedTaskIds.set(current);
     if (cfg.selectable) {
-      const selectedTasks = this.tasks().filter(t => current.has(t.id));
+      const selectedTasks = this.activeTasks().filter(t => current.has(t.id));
       this.selectedChange.emit({ event, current: task, selectedValue: cfg.multiple ? selectedTasks : task });
     }
   }
@@ -2118,6 +2449,10 @@ export class GanttChartComponent {
       barEl.style.zIndex = '';
       barEl.style.opacity = '';
       barEl.classList.remove('k-dragging');
+      // Always restore inline styles so Angular's binding stays in sync even when
+      // snapping or auto-scheduling keeps the task at its original date/position.
+      barEl.style.left = origLeft + 'px';
+      barEl.style.width = origWidth + 'px';
       this.dragEnded.emit({ task });
       const deltaX = e.clientX - startX;
       if (Math.abs(deltaX) < 2) return;
@@ -2147,8 +2482,15 @@ export class GanttChartComponent {
 
       if (mode === 'move') {
         ns = this.scaleService.xToDate(newLeft, range.start, cfg.columnWidth, cfg.zoomLevel);
-        const duration = pe.getTime() - ps.getTime();
-        ne = new Date(ns.getTime() + duration);
+        if (this.effectiveAutoSchedule() && cfg.zoomLevel !== ZoomLevel.Hour) {
+          const snappedNs = cfg.snapTo !== 'none' ? this.scaleService.snapDate(ns, cfg.snapTo) : ns;
+          const workDur = Math.max(0, diffWorkingDays(ps, pe, cfg.calendar));
+          ns = snappedNs;
+          ne = task.isMilestone ? new Date(snappedNs) : addWorkingDays(snappedNs, workDur, cfg.calendar);
+        } else {
+          const duration = pe.getTime() - ps.getTime();
+          ne = new Date(ns.getTime() + duration);
+        }
       } else if (mode === 'resize-right') {
         ns = ps;
         ne = this.scaleService.xToDate(newLeft + newWidth, range.start, cfg.columnWidth, cfg.zoomLevel);
@@ -2192,8 +2534,29 @@ export class GanttChartComponent {
           });
         }
       }
+      let segs = task.segments;
+      if (segs && segs.length > 0) {
+        const od = pe.getTime() - ps.getTime();
+        const nd = ne.getTime() - ns.getTime();
+        if (mode === 'move') {
+          const sh = ns.getTime() - ps.getTime();
+          segs = segs.map(s => ({
+            ...s,
+            start: new Date(s.start.getTime() + sh),
+            end: new Date(s.end.getTime() + sh),
+          }));
+        } else if (od > 0) {
+          segs = segs.map(s => {
+            const sr = (s.start.getTime() - ps.getTime()) / od;
+            const er = (s.end.getTime() - ps.getTime()) / od;
+            return { ...s, start: new Date(ns.getTime() + sr * nd), end: new Date(ns.getTime() + er * nd) };
+          });
+        }
+      }
+      const updated = { ...task, start: ns, end: ne, subtasks: subs, segments: segs };
+      this.commitTaskUpdate(updated);
       this.taskChange.emit({
-        task: { ...task, start: ns, end: ne, subtasks: subs },
+        task: updated,
         previousStart: ps,
         previousEnd: pe,
       });
@@ -2244,7 +2607,11 @@ export class GanttChartComponent {
           else if (side === 'start' && ts === 'start') lt = DependencyType.StartToStart;
           else if (side === 'end' && ts === 'end') lt = DependencyType.FinishToFinish;
           else lt = DependencyType.StartToFinish;
-          this.linkDragEnded.emit({ source: task, target: targetRow.task, type: lt });
+          if (wouldCreateDependencyCycle(this.activeDeps(), task.id, targetRow.task.id)) {
+            this.cycleDetected.emit({ fromId: task.id, toId: targetRow.task.id });
+          } else {
+            this.linkDragEnded.emit({ source: task, target: targetRow.task, type: lt });
+          }
         }
       } else {
         this.linkDragEnded.emit({ source: task });
@@ -2316,16 +2683,19 @@ export class GanttChartComponent {
   onTaskBarDblClick(task: GanttTask, event: MouseEvent): void {
     event.stopPropagation();
     this.taskDblClick.emit({ task, originalEvent: event });
+    if (this.mergedConfig().enableTaskEditor) {
+      this.openTaskEditor(task);
+    }
   }
   onDependencyClick(dep: GanttDependency, event: MouseEvent): void {
     this.dependencyClick.emit({ dependency: dep, originalEvent: event });
-    const source = this.tasks().find(t => t.id === dep.fromId);
-    const target = this.tasks().find(t => t.id === dep.toId);
+    const source = this.activeTasks().find(t => t.id === dep.fromId);
+    const target = this.activeTasks().find(t => t.id === dep.toId);
     if (source && target) this.lineClick.emit({ event, source, target });
   }
   onToggleCollapse(taskId: string): void {
     const current = new Map(this.internalCollapsed());
-    const task = this.tasks().find(t => t.id === taskId);
+    const task = this.activeTasks().find(t => t.id === taskId);
     if (!task) return;
     const isCollapsed = current.has(taskId) ? current.get(taskId)! : task.collapsed;
     current.set(taskId, !isCollapsed);
@@ -2548,8 +2918,21 @@ export class GanttChartComponent {
     return m[vt] || vt;
   }
   onKeyDown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+      if (this.canUndo() || this.canRedo()) {
+        event.preventDefault();
+        if (event.shiftKey) this.redo();
+        else this.undo();
+        return;
+      }
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y' && this.canRedo()) {
+      event.preventDefault();
+      this.redo();
+      return;
+    }
+
     const focusedId = this.keyboardService.focusedTaskId();
-    const task = focusedId ? this.tasks().find(t => t.id === focusedId) : null;
+    const task = focusedId ? this.activeTasks().find(t => t.id === focusedId) : null;
 
     if (task && task.draggable !== false && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       // Rescheduling or resizing via keyboard
@@ -2573,7 +2956,14 @@ export class GanttChartComponent {
       } else {
         // Move entire task bar
         ns = new Date(ps.getTime() + deltaMs);
-        ne = new Date(pe.getTime() + deltaMs);
+        if (this.effectiveAutoSchedule() && !isHour) {
+          const snappedNs = cfg.snapTo !== 'none' ? this.scaleService.snapDate(ns, cfg.snapTo) : ns;
+          const workDur = Math.max(0, diffWorkingDays(ps, pe, cfg.calendar));
+          ns = snappedNs;
+          ne = task.isMilestone ? new Date(snappedNs) : addWorkingDays(snappedNs, workDur, cfg.calendar);
+        } else {
+          ne = new Date(pe.getTime() + deltaMs);
+        }
       }
 
       if (ne <= ns) {
@@ -2605,8 +2995,29 @@ export class GanttChartComponent {
         }
       }
 
+      let segs = task.segments;
+      if (segs && segs.length > 0) {
+        const od = pe.getTime() - ps.getTime();
+        const nd = ne.getTime() - ns.getTime();
+        if (!isResize) {
+          const sh = ns.getTime() - ps.getTime();
+          segs = segs.map(s => ({
+            ...s,
+            start: new Date(s.start.getTime() + sh),
+            end: new Date(s.end.getTime() + sh),
+          }));
+        } else if (od > 0) {
+          segs = segs.map(s => {
+            const sr = (s.start.getTime() - ps.getTime()) / od;
+            const er = (s.end.getTime() - ps.getTime()) / od;
+            return { ...s, start: new Date(ns.getTime() + sr * nd), end: new Date(ns.getTime() + er * nd) };
+          });
+        }
+      }
+      const updated = { ...task, start: ns, end: ne, subtasks: subs, segments: segs };
+      this.commitTaskUpdate(updated);
       this.taskChange.emit({
-        task: { ...task, start: ns, end: ne, subtasks: subs },
+        task: updated,
         previousStart: ps,
         previousEnd: pe,
       });
@@ -2616,7 +3027,7 @@ export class GanttChartComponent {
     const ids = this.renderedRows().map(r => r.task.id);
     this.keyboardService.handleKeyDown(event, ids, {
       onSelect: taskId => {
-        const task = this.tasks().find(t => t.id === taskId);
+        const task = this.activeTasks().find(t => t.id === taskId);
         if (task) {
           this.toggleSelection(task, event as unknown as Event);
           this.taskClick.emit({ task, originalEvent: event as unknown as MouseEvent });
@@ -2640,6 +3051,353 @@ export class GanttChartComponent {
   scrollToToday(): void {
     this.scrollToDate(new Date());
   }
+
+  zoomToFit(): void {
+    const list = this.activeTasks();
+    if (!list.length) return;
+    const range = getDateRange(list);
+    this.zoomStart.set(range.start);
+    this.zoomEnd.set(range.end);
+    const spanDays = Math.max(1, (range.end.getTime() - range.start.getTime()) / 86400000);
+    if (spanDays > 180) this.internalZoomLevel.set(ZoomLevel.Month);
+    else if (spanDays > 45) this.internalZoomLevel.set(ZoomLevel.Week);
+    else this.internalZoomLevel.set(ZoomLevel.Day);
+    this.zoomColumnWidth.set(null);
+    this.zoomRangeChange.emit(range);
+  }
+
+  toggleAutoSchedule(): void {
+    const next = !this.effectiveAutoSchedule();
+    this.autoScheduleOverride.set(next);
+    if (next) {
+      this.commitSnapshot(this.activeTasks(), this.activeDeps(), true);
+    }
+  }
+
+  toggleWbs(): void {
+    this.showWbsOverride.set(!this.effectiveShowWbs());
+  }
+
+  toggleResourceHistogram(): void {
+    this.showResourcesOverride.set(!this.effectiveShowResources());
+  }
+
+  typeofFieldKey(col: GanttColumnDef): string | null {
+    return typeof col.field === 'string' ? col.field : null;
+  }
+
+  onHeaderSort(col: GanttColumnDef): void {
+    if (!this.mergedConfig().enableColumnSort) return;
+    const key = this.typeofFieldKey(col);
+    if (!key) return;
+    if (this.sortField() === key) {
+      this.sortDir.update(d => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      this.sortField.set(key);
+      this.sortDir.set('asc');
+    }
+  }
+
+  getAssigneeInitials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(p => p[0]?.toUpperCase() ?? '')
+      .join('');
+  }
+
+  onNameCellDblClick(task: GanttTask, event: MouseEvent): void {
+    if (!this.mergedConfig().enableInlineEdit) return;
+    event.stopPropagation();
+    this.editingInlineTaskId.set(task.id);
+    this.inlineNameDraft.set(task.name);
+  }
+
+  commitInlineRename(task: GanttTask): void {
+    const next = this.inlineNameDraft().trim();
+    this.editingInlineTaskId.set(null);
+    if (next && next !== task.name) {
+      this.commitTaskUpdate({ ...task, name: next }, 'edit');
+    }
+  }
+
+  cancelInlineRename(): void {
+    this.editingInlineTaskId.set(null);
+  }
+
+  onContextMenuAction(event: { type: GanttContextMenuAction; task: GanttTask }): void {
+    this.contextMenu.set(null);
+    switch (event.type) {
+      case 'edit':
+        this.openTaskEditor(event.task);
+        break;
+      case 'add-subtask':
+        this.openNewTaskEditor(event.task.id);
+        break;
+      case 'add-milestone':
+        this.addMilestoneAfter(event.task);
+        break;
+      case 'toggle-milestone':
+        this.toggleTaskMilestone(event.task);
+        break;
+      case 'split':
+        this.splitTask(event.task);
+        break;
+      case 'indent':
+        this.indentTask(event.task);
+        break;
+      case 'outdent':
+        this.outdentTask(event.task);
+        break;
+      case 'scroll':
+        this.scrollToTask(event.task.id);
+        break;
+      case 'delete':
+        this.deleteTask(event.task);
+        break;
+    }
+  }
+
+  onTaskContextMenu(task: GanttTask, event: MouseEvent): void {
+    if (!this.mergedConfig().enableContextMenu) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.contextMenu.set({ task, x: event.clientX, y: event.clientY });
+  }
+
+  openTaskEditor(task: GanttTask): void {
+    this.contextMenu.set(null);
+    this.editorIsNew.set(false);
+    this.editorTask.set({ ...task, start: new Date(task.start), end: new Date(task.end) });
+  }
+
+  openNewTaskEditor(parentId: string | null): void {
+    this.contextMenu.set(null);
+    const baseStart = startOfDay(new Date());
+    const baseEnd = addDays(baseStart, 3);
+    this.editorIsNew.set(true);
+    this.editorTask.set({
+      id: `task-${Date.now()}`,
+      name: '',
+      start: baseStart,
+      end: baseEnd,
+      progress: 0,
+      parentId,
+      collapsed: false,
+      isMilestone: false,
+      color: '#4a90d9',
+    });
+  }
+
+  onTaskEditorSave(saved: GanttTask): void {
+    const isNew = this.editorIsNew();
+    this.editorTask.set(null);
+    if (isNew) {
+      this.pushHistory();
+      const next = [...this.activeTasks(), saved];
+      this.applyAndEmit(next, this.activeDeps(), 'add', saved);
+    } else {
+      this.commitTaskUpdate(saved, 'edit');
+    }
+  }
+
+  addMilestoneAfter(anchor: GanttTask): void {
+    this.contextMenu.set(null);
+    this.pushHistory();
+    const mDate = new Date(anchor.end);
+    const milestone: GanttTask = {
+      id: `ms-${Date.now()}`,
+      name: `${anchor.name} Milestone`,
+      start: mDate,
+      end: mDate,
+      progress: 0,
+      parentId: anchor.parentId,
+      collapsed: false,
+      isMilestone: true,
+      color: '#f59e0b',
+    };
+    const nextTasks = [...this.activeTasks(), milestone];
+    const nextDeps = [
+      ...this.activeDeps(),
+      { fromId: anchor.id, toId: milestone.id, type: DependencyType.FinishToStart },
+    ];
+    this.applyAndEmit(nextTasks, nextDeps, 'add', milestone);
+  }
+
+  toggleTaskMilestone(task: GanttTask): void {
+    this.contextMenu.set(null);
+    const next = {
+      ...task,
+      isMilestone: !task.isMilestone,
+      end: !task.isMilestone ? new Date(task.start) : addDays(task.start, 2),
+    };
+    this.commitTaskUpdate(next, 'toggle-milestone');
+  }
+
+  splitTask(task: GanttTask): void {
+    this.contextMenu.set(null);
+    if (task.isMilestone) return;
+    const totalMs = task.end.getTime() - task.start.getTime();
+    if (totalMs < 86400000 * 2) return;
+    const mid = new Date(task.start.getTime() + totalMs / 2);
+    const gapEnd = addDays(mid, 1);
+    const nextEnd = task.end > gapEnd ? task.end : addDays(gapEnd, 1);
+    const next: GanttTask = {
+      ...task,
+      end: nextEnd,
+      segments: [
+        { id: `${task.id}-seg-1`, start: new Date(task.start), end: mid, color: task.color },
+        { id: `${task.id}-seg-2`, start: gapEnd, end: nextEnd, color: task.color },
+      ],
+    };
+    this.commitTaskUpdate(next, 'split');
+  }
+
+  indentTask(task: GanttTask): void {
+    this.contextMenu.set(null);
+    const list = this.activeTasks();
+    const idx = list.findIndex(t => t.id === task.id);
+    if (idx <= 0) return;
+    const prev = list[idx - 1];
+    if (prev.id === task.id) return;
+    this.commitTaskUpdate({ ...task, parentId: prev.id }, 'indent');
+  }
+
+  outdentTask(task: GanttTask): void {
+    this.contextMenu.set(null);
+    if (!task.parentId) return;
+    const parent = this.activeTasks().find(t => t.id === task.parentId);
+    this.commitTaskUpdate({ ...task, parentId: parent?.parentId ?? null }, 'outdent');
+  }
+
+  deleteTask(task: GanttTask): void {
+    this.contextMenu.set(null);
+    this.editorTask.set(null);
+    this.pushHistory();
+    const removeIds = new Set<string>([task.id]);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const t of this.activeTasks()) {
+        if (t.parentId && removeIds.has(t.parentId) && !removeIds.has(t.id)) {
+          removeIds.add(t.id);
+          added = true;
+        }
+      }
+    }
+    const nextTasks = this.activeTasks().filter(t => !removeIds.has(t.id));
+    const nextDeps = this.activeDeps().filter(d => !removeIds.has(d.fromId) && !removeIds.has(d.toId));
+    this.applyAndEmit(nextTasks, nextDeps, 'delete', task);
+  }
+
+  undo(): void {
+    const past = this.historyPast();
+    if (!past.length) return;
+    const prev = past[past.length - 1];
+    this.historyFuture.update(f => [{ tasks: this.activeTasks(), dependencies: this.activeDeps() }, ...f.slice(0, 49)]);
+    this.historyPast.set(past.slice(0, -1));
+    this.internalTasks.set(prev.tasks);
+    this.internalDeps.set(prev.dependencies);
+    this.tasksChange.emit(prev.tasks);
+    this.dependenciesChange.emit(prev.dependencies);
+  }
+
+  redo(): void {
+    const future = this.historyFuture();
+    if (!future.length) return;
+    const next = future[0];
+    this.historyPast.update(p => [...p.slice(-49), { tasks: this.activeTasks(), dependencies: this.activeDeps() }]);
+    this.historyFuture.set(future.slice(1));
+    this.internalTasks.set(next.tasks);
+    this.internalDeps.set(next.dependencies);
+    this.tasksChange.emit(next.tasks);
+    this.dependenciesChange.emit(next.dependencies);
+  }
+
+  exportCsv(): string {
+    return ganttToCsv(this.activeTasks(), this.activeDeps(), this.wbsMap());
+  }
+
+  exportJson(): string {
+    return ganttToJson(this.activeTasks(), this.activeDeps());
+  }
+
+  exportMsProjectXml(): string {
+    return ganttToMsProjectXml(this.activeTasks(), this.activeDeps());
+  }
+
+  onExportRequested(format: GanttExportFormat): void {
+    if (format === 'print') {
+      void this.exportAsImage('gantt-schedule');
+      return;
+    }
+    if (typeof document === 'undefined' || typeof Blob === 'undefined') return;
+    const map = {
+      csv: { content: this.exportCsv(), mime: 'text/csv;charset=utf-8;', ext: 'csv' },
+      json: { content: this.exportJson(), mime: 'application/json;charset=utf-8;', ext: 'json' },
+      xml: { content: this.exportMsProjectXml(), mime: 'application/xml;charset=utf-8;', ext: 'xml' },
+    }[format];
+    const blob = new Blob([map.content], { type: map.mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gantt-schedule.${map.ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private pushHistory(): void {
+    this.historyPast.update(p => [
+      ...p.slice(-49),
+      {
+        tasks: this.activeTasks().map(t => ({ ...t, start: new Date(t.start), end: new Date(t.end) })),
+        dependencies: this.activeDeps().map(d => ({ ...d })),
+      },
+    ]);
+    this.historyFuture.set([]);
+  }
+
+  private commitTaskUpdate(updated: GanttTask, action?: GanttCrudAction): void {
+    this.pushHistory();
+    const nextTasks = this.activeTasks().map(t => (t.id === updated.id ? updated : t));
+    this.applyAndEmit(nextTasks, this.activeDeps(), action, updated);
+  }
+
+  private commitSnapshot(tasks: GanttTask[], deps: GanttDependency[], forceSchedule = false): void {
+    let nextTasks = tasks;
+    if (forceSchedule || this.effectiveAutoSchedule()) {
+      nextTasks = applyAutoSchedule(
+        nextTasks,
+        deps,
+        this.mergedConfig().calendar,
+        !!this.mergedConfig().autoRollupSummary
+      );
+    } else if (this.mergedConfig().autoRollupSummary) {
+      nextTasks = rollupSummaryTasks(nextTasks);
+    }
+    this.internalTasks.set(nextTasks);
+    this.internalDeps.set(deps);
+    this.tasksChange.emit(nextTasks);
+    this.dependenciesChange.emit(deps);
+  }
+
+  private applyAndEmit(
+    tasks: GanttTask[],
+    deps: GanttDependency[],
+    action?: GanttCrudAction,
+    target?: GanttTask
+  ): void {
+    this.commitSnapshot(tasks, deps);
+    if (action && target) {
+      this.taskCrud.emit({
+        action,
+        task: target,
+        tasks: this.activeTasks(),
+        dependencies: this.activeDeps(),
+      });
+    }
+  }
   scrollToDate(date: Date): void {
     const cfg = this.mergedConfig(),
       range = this.dateRange();
@@ -2655,7 +3413,7 @@ export class GanttChartComponent {
   }
   expandAll(): void {
     const map = new Map<string, boolean>();
-    this.tasks().forEach(t => map.set(t.id, false));
+    this.activeTasks().forEach(t => map.set(t.id, false));
     this.internalCollapsed.set(map);
     const gm = new Map<string, boolean>();
     this.groups().forEach(g => gm.set(g.id, true));
@@ -2694,7 +3452,9 @@ export class GanttChartComponent {
     return date.toLocaleDateString(this.mergedConfig().locale, { month: 'short', day: 'numeric', year: 'numeric' });
   }
   isNameColumn(col: GanttColumnDef, index: number): boolean {
-    return typeof col.field === 'function' ? index === 0 : col.field === 'name' || index === 0;
+    if (col.field === 'wbs') return false;
+    const hasExplicitName = this.sidebarColumns().some(c => c.field === 'name');
+    return hasExplicitName ? col.field === 'name' : index === 0;
   }
   isDateColumn(col: GanttColumnDef): boolean {
     return typeof col.field === 'string' && (col.field === 'start' || col.field === 'end');
@@ -2705,6 +3465,8 @@ export class GanttChartComponent {
   getSidebarCellValue(row: FlatRow, col: GanttColumnDef): string {
     if (typeof col.field === 'function') return String(col.field(row.task) ?? '');
     switch (col.field) {
+      case 'wbs':
+        return row.task.wbs ?? this.wbsMap().get(row.task.id) ?? '';
       case 'start':
         return this.formatDateShort(getRowStart(row));
       case 'end':

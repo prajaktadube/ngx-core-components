@@ -140,15 +140,14 @@ describe('GanttChartComponent Critical Path Highlighting', () => {
     const expectedStart = new Date('2026-06-02T00:00:00');
     expect(emittedEvent.task.start.getTime()).toBe(expectedStart.getTime());
 
-    // Alt + ArrowRight: Resize
+    // Alt + ArrowRight: Resize from the updated activeTasks state (June 2 - June 4 -> June 2 - June 5)
     emittedEvent = null;
     const resizeEvent = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true });
     ganttComponent.onKeyDown(resizeEvent);
 
     expect(emittedEvent).not.toBeNull();
-    // Start date stays June 1, but end date extends by 1 day (ends June 4 instead of June 3)
-    expect(emittedEvent.task.start.getTime()).toBe(new Date('2026-06-01T00:00:00').getTime());
-    expect(emittedEvent.task.end.getTime()).toBe(new Date('2026-06-04T00:00:00').getTime());
+    expect(emittedEvent.task.start.getTime()).toBe(new Date('2026-06-02T00:00:00').getTime());
+    expect(emittedEvent.task.end.getTime()).toBe(new Date('2026-06-05T00:00:00').getTime());
   });
 });
 

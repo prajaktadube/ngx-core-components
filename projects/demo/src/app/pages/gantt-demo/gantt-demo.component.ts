@@ -13,7 +13,10 @@ import {
   DependencyType,
   GanttBaselineItem,
   GanttLinkDragEvent,
+  GanttCrudEvent,
 } from 'ngx-core-components';
+import { SandboxLauncherService } from '../../core/sandbox-launcher.service';
+import { getRecipeById } from '../../core/sandbox-recipes.config';
 import {
   getSampleTasks,
   getSampleDependencies,
@@ -121,6 +124,83 @@ interface ApiRow {
                 {{ formatDate(selectedBasicTask()?.end) }}
               </div>
             }
+          </div>
+        }
+
+        <!-- ===== ENTERPRISE STUDIO ===== -->
+        @if (activeTab() === 'Enterprise Studio') {
+          <div class="scenario-panel">
+            <div class="panel-desc-row">
+              <div class="panel-desc-text">
+                <h3>Enterprise Scheduling Studio</h3>
+                <p>
+                  Full paid-tier suite: <strong>Auto-Schedule</strong> with dependency lag/lead &amp; holiday calendar,
+                  <strong>Summary Roll-up</strong>, <strong>WBS numbering</strong>,
+                  <strong>Undo/Redo</strong> (Ctrl+Z/Y), <strong>Search &amp; quick filters</strong>,
+                  <strong>Inline rename</strong> (dblclick sidebar name), <strong>Right-click context menu</strong>,
+                  <strong>Task Editor modal</strong> (dblclick bar), <strong>Split tasks</strong>,
+                  <strong>Deadline flags</strong>, and <strong>CSV / JSON / MS Project XML / Print</strong> export.
+                </p>
+              </div>
+              <div class="panel-controls">
+                <button type="button" class="stackblitz-cta-btn" (click)="openStackBlitz('gantt-enterprise')">
+                  ⚡ Open in StackBlitz
+                </button>
+              </div>
+            </div>
+
+            <div class="demo-chart-container" style="height: 640px;">
+              <ngx-gantt-chart
+                #studioGantt
+                [tasks]="studioTasks()"
+                [dependencies]="studioDeps()"
+                [config]="studioConfig"
+                (tasksChange)="studioTasks.set($event)"
+                (dependenciesChange)="studioDeps.set($event)"
+                (taskCrud)="onStudioCrud($event)"
+                (cycleDetected)="onStudioCycle($event)"
+              />
+            </div>
+
+            @if (studioLogs().length > 0) {
+              <div class="status-indicator" style="display: block;">
+                <strong>Activity Log:</strong>
+                @for (entry of studioLogs(); track $index) {
+                  <div style="font-size: 12px; opacity: 0.85; margin-top: 2px;">{{ entry }}</div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ===== RESOURCE WORKLOAD ===== -->
+        @if (activeTab() === 'Resource Workload') {
+          <div class="scenario-panel">
+            <div class="panel-desc-row">
+              <div class="panel-desc-text">
+                <h3>Resource Capacity &amp; Over-Allocation Histogram</h3>
+                <p>
+                  Visualize assignee avatars on task bars alongside daily utilization bars below the timeline.
+                  Overlapping tasks pushing any team member above <strong>100%</strong> are highlighted in red.
+                  Double-click any bar to edit assignee or allocation percentage.
+                </p>
+              </div>
+              <div class="panel-controls">
+                <button type="button" class="stackblitz-cta-btn" (click)="openStackBlitz('gantt-resources')">
+                  ⚡ Open in StackBlitz
+                </button>
+              </div>
+            </div>
+
+            <div class="demo-chart-container" style="height: 600px;">
+              <ngx-gantt-chart
+                #resourceGantt
+                [tasks]="resourceTasks()"
+                [dependencies]="resourceDeps()"
+                [config]="resourceConfig"
+                (tasksChange)="resourceTasks.set($event)"
+              />
+            </div>
           </div>
         }
 
@@ -502,6 +582,31 @@ interface ApiRow {
                 <button class="copy-code-btn" (click)="copyCode(bindCode, $event)">Copy Snippet</button>
               </div>
             </div>
+
+            <div class="doc-section">
+              <h3>4. Enable Enterprise Scheduling Studio</h3>
+              <p>
+                Turn on auto-scheduling with working-day calendars, summary roll-up, WBS codes, split segments, deadline
+                flags, resource workload histogram, Task Editor modal, context menu, search, Undo/Redo, and CSV/JSON/MS
+                Project XML exports:
+              </p>
+              <div class="code-wrapper">
+                <pre><code>{{ enterpriseCode }}</code></pre>
+                <button class="copy-code-btn" (click)="copyCode(enterpriseCode, $event)">Copy Snippet</button>
+              </div>
+            </div>
+
+            <div class="doc-section">
+              <h3>5. Pure Scheduling &amp; Export Utilities</h3>
+              <p>
+                Reuse the scheduling, WBS, cycle-detection, workload, and export helpers directly in services or backend
+                sync flows:
+              </p>
+              <div class="code-wrapper">
+                <pre><code>{{ utilsCode }}</code></pre>
+                <button class="copy-code-btn" (click)="copyCode(utilsCode, $event)">Copy Snippet</button>
+              </div>
+            </div>
           </div>
         }
 
@@ -573,6 +678,28 @@ interface ApiRow {
                       <td class="api-name">{{ row.name }}</td>
                       <td class="api-type">{{ row.type }}</td>
                       <td class="api-default">{{ row.default }}</td>
+                      <td>{{ row.description }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="section-label">Scheduling &amp; Export Utilities (ngx-core-components/charts)</div>
+            <div class="api-table-wrapper">
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>Function</th>
+                    <th>Signature</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of scheduleUtils; track row.name) {
+                    <tr>
+                      <td class="api-name">{{ row.name }}</td>
+                      <td class="api-type">{{ row.type }}</td>
                       <td>{{ row.description }}</td>
                     </tr>
                   }
@@ -758,17 +885,17 @@ interface ApiRow {
       /* Tabs Nav */
       .tab-nav {
         display: flex;
-        gap: 0;
+        flex-wrap: wrap;
+        gap: 2px;
         border-bottom: 2px solid var(--border-color);
-        overflow-x: auto;
         padding-bottom: 0;
         flex-shrink: 0;
       }
       .tab-btn {
-        padding: 12px 20px;
+        padding: 10px 14px;
         background: none;
         border: none;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
         color: var(--text-secondary);
         cursor: pointer;
@@ -777,6 +904,26 @@ interface ApiRow {
         font-family: inherit;
         transition: all 0.2s ease;
         white-space: nowrap;
+      }
+      .stackblitz-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid #4f46e5;
+        background: #4f46e5;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      .stackblitz-cta-btn:hover {
+        background: #4338ca;
+        border-color: #4338ca;
       }
       .tab-btn:hover {
         color: var(--text-primary);
@@ -1556,17 +1703,204 @@ interface ApiRow {
 })
 export class GanttDemoComponent {
   @ViewChild('basicGantt') basicGantt!: GanttChartComponent;
+  @ViewChild('studioGantt') studioGantt?: GanttChartComponent;
+  @ViewChild('resourceGantt') resourceGantt?: GanttChartComponent;
   @ViewChild('playgroundGantt') playgroundGantt!: GanttChartComponent;
   @ViewChild('transportGantt') transportGantt!: GanttChartComponent;
 
+  private readonly sandboxLauncher = inject(SandboxLauncherService);
+
   tabs = [
     'Basic View',
+    'Enterprise Studio',
+    'Resource Workload',
     'Interactive Playground',
     'Enterprise Performance',
     'Transport Gantt',
     'How to Use',
     'API Reference',
   ];
+
+  studioLogs = signal<string[]>([]);
+  studioTasks = signal<GanttTask[]>([
+    {
+      id: 'p1',
+      name: 'Platform Launch 2.0',
+      start: new Date(2026, 0, 5),
+      end: new Date(2026, 0, 23),
+      progress: 40,
+      parentId: null,
+      collapsed: false,
+      isMilestone: false,
+    },
+    {
+      id: 't1',
+      name: 'Architecture & RFC',
+      start: new Date(2026, 0, 5),
+      end: new Date(2026, 0, 9),
+      progress: 100,
+      parentId: 'p1',
+      collapsed: false,
+      isMilestone: false,
+      color: '#4f46e5',
+      assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 80, color: '#4f46e5' }],
+    },
+    {
+      id: 't2',
+      name: 'Core API & Auth',
+      start: new Date(2026, 0, 12),
+      end: new Date(2026, 0, 16),
+      progress: 55,
+      parentId: 'p1',
+      collapsed: false,
+      isMilestone: false,
+      color: '#0284c7',
+      deadline: new Date(2026, 0, 19),
+      assignees: [{ id: 'bob', name: 'Bob Patel', allocation: 90, color: '#0284c7' }],
+      segments: [
+        { id: 't2-s1', start: new Date(2026, 0, 12), end: new Date(2026, 0, 13), color: '#0284c7' },
+        { id: 't2-s2', start: new Date(2026, 0, 14), end: new Date(2026, 0, 16), color: '#0284c7' },
+      ],
+    },
+    {
+      id: 't3',
+      name: 'QA & Load Testing',
+      start: new Date(2026, 0, 19),
+      end: new Date(2026, 0, 22),
+      progress: 15,
+      parentId: 'p1',
+      collapsed: false,
+      isMilestone: false,
+      color: '#059669',
+      constraintType: 'SNET',
+      constraintDate: new Date(2026, 0, 19),
+      assignees: [{ id: 'maya', name: 'Maya Rao', allocation: 75, color: '#059669' }],
+    },
+    {
+      id: 'm1',
+      name: 'Production Release',
+      start: new Date(2026, 0, 23),
+      end: new Date(2026, 0, 23),
+      progress: 0,
+      parentId: null,
+      collapsed: false,
+      isMilestone: true,
+      color: '#f59e0b',
+    },
+  ]);
+  studioDeps = signal<GanttDependency[]>([
+    { fromId: 't1', toId: 't2', type: DependencyType.FinishToStart, lagDays: 1 },
+    { fromId: 't2', toId: 't3', type: DependencyType.FinishToStart, lagDays: 1 },
+    { fromId: 't3', toId: 'm1', type: DependencyType.FinishToStart },
+  ]);
+  studioConfig: Partial<GanttConfig> = {
+    zoomLevel: ZoomLevel.Day,
+    sidebarWidth: 344,
+    showToolbar: true,
+    showWbs: true,
+    showSearch: true,
+    showExport: true,
+    showUndoRedo: true,
+    showFitToProject: true,
+    showAddTask: true,
+    showEnterpriseToggles: true,
+    showResourceHistogram: true,
+    showDeadlines: true,
+    showAssignees: true,
+    enableTaskEditor: true,
+    enableContextMenu: true,
+    enableInlineEdit: true,
+    enableColumnSort: true,
+    autoSchedule: true,
+    autoRollupSummary: true,
+    linkable: true,
+    calendar: { workingDays: [1, 2, 3, 4, 5], holidays: ['2026-01-19'] },
+    sidebarColumns: [
+      { field: 'name', header: 'Task Name', width: 215 },
+      { field: 'progress', header: '%', width: 60 },
+    ],
+  };
+
+  resourceTasks = signal<GanttTask[]>([
+    {
+      id: 'r1',
+      name: 'Design System Tokens',
+      start: new Date(2026, 0, 5),
+      end: new Date(2026, 0, 12),
+      progress: 70,
+      parentId: null,
+      collapsed: false,
+      isMilestone: false,
+      color: '#4f46e5',
+      assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 80, color: '#4f46e5' }],
+    },
+    {
+      id: 'r2',
+      name: 'Data Grid Virtual Scroll',
+      start: new Date(2026, 0, 7),
+      end: new Date(2026, 0, 14),
+      progress: 45,
+      parentId: null,
+      collapsed: false,
+      isMilestone: false,
+      color: '#6366f1',
+      assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 60, color: '#4f46e5' }],
+    },
+    {
+      id: 'r3',
+      name: 'API Gateway & Caching',
+      start: new Date(2026, 0, 6),
+      end: new Date(2026, 0, 15),
+      progress: 50,
+      parentId: null,
+      collapsed: false,
+      isMilestone: false,
+      color: '#059669',
+      assignees: [{ id: 'bob', name: 'Bob Patel', allocation: 90, color: '#059669' }],
+    },
+    {
+      id: 'r4',
+      name: 'E2E Regression Suite',
+      start: new Date(2026, 0, 12),
+      end: new Date(2026, 0, 19),
+      progress: 20,
+      parentId: null,
+      collapsed: false,
+      isMilestone: false,
+      color: '#d97706',
+      assignees: [{ id: 'maya', name: 'Maya Rao', allocation: 100, color: '#d97706' }],
+    },
+  ]);
+  resourceDeps = signal<GanttDependency[]>([{ fromId: 'r1', toId: 'r4', type: DependencyType.FinishToStart }]);
+  resourceConfig: Partial<GanttConfig> = {
+    zoomLevel: ZoomLevel.Day,
+    showToolbar: true,
+    showResourceHistogram: true,
+    showAssignees: true,
+    showFitToProject: true,
+    showUndoRedo: true,
+    enableTaskEditor: true,
+    enableInlineEdit: true,
+    sidebarColumns: [
+      { field: 'name', header: 'Task Name', width: 200 },
+      { field: 'progress', header: '%', width: 60 },
+    ],
+  };
+
+  onStudioCrud(event: GanttCrudEvent): void {
+    this.studioLogs.update(logs => [`[${event.action.toUpperCase()}] ${event.task.name}`, ...logs].slice(0, 6));
+  }
+
+  onStudioCycle(event: { fromId: string; toId: string }): void {
+    this.studioLogs.update(logs => [`[BLOCKED CYCLE] ${event.fromId} → ${event.toId}`, ...logs].slice(0, 6));
+  }
+
+  openStackBlitz(recipeId: string): void {
+    const recipe = getRecipeById(recipeId);
+    if (recipe) {
+      this.sandboxLauncher.openInStackBlitz(recipe);
+    }
+  }
 
   activeTab = signal('Basic View');
 
@@ -1718,6 +2052,10 @@ export class GanttDemoComponent {
       this.resetBasicTasks();
     } else if (tab === 'Interactive Playground') {
       this.resetPlayTasks();
+    } else if (tab === 'Enterprise Studio') {
+      setTimeout(() => this.studioGantt?.scrollToDate(new Date(2026, 0, 5)), 80);
+    } else if (tab === 'Resource Workload') {
+      setTimeout(() => this.resourceGantt?.scrollToDate(new Date(2026, 0, 5)), 80);
     }
   }
 
@@ -2044,19 +2382,67 @@ export class MyScheduleComponent {
 
   dependencies: GanttDependency[] = [];
   baselines = [
-    { taskId: '1', start: new Date(2026, 4, 1), end: new Date(2026, 4, 9) }
+    { id: '1', start: new Date(2026, 4, 1), end: new Date(2026, 4, 9) }
   ];
 
   config: Partial<GanttConfig> = {
     zoomLevel: ZoomLevel.Day,
     rowHeight: 40,
-    sidebarWidth: 320,
+    sidebarWidth: 280,
     enableDragToZoom: true
   };
 
   onTaskChange(event: GanttTaskChangeEvent): void {
     console.log('Task rescheduled', event.task);
   }
+}`;
+
+  enterpriseCode = `config: Partial<GanttConfig> = {
+  autoSchedule: true,
+  autoRollupSummary: true,
+  showWbs: true,
+  showDeadlines: true,
+  showAssignees: true,
+  showResourceHistogram: true,
+  showSearch: true,
+  showExport: true,
+  showUndoRedo: true,
+  showFitToProject: true,
+  showAddTask: true,
+  showEnterpriseToggles: true,
+  enableTaskEditor: true,
+  enableContextMenu: true,
+  enableInlineEdit: true,
+  enableColumnSort: true,
+  sidebarWidth: 344,
+  sidebarColumns: [
+    { field: 'wbs', header: 'WBS', width: 64 },
+    { field: 'name', header: 'Task Name', width: 200 },
+    { field: 'progress', header: '%', width: 64 },
+  ],
+  calendar: {
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: ['2026-01-01'],
+  },
+};`;
+
+  utilsCode = `import {
+  applyAutoSchedule,
+  rollupSummaryTasks,
+  computeWbsMap,
+  computeResourceWorkload,
+  wouldCreateDependencyCycle,
+  ganttToCsv,
+  ganttToJson,
+  ganttToMsProjectXml,
+} from 'ngx-core-components/charts';
+
+if (!wouldCreateDependencyCycle(deps, 't3', 't1')) {
+  const scheduled = applyAutoSchedule(tasks, deps, { workingDays: [1, 2, 3, 4, 5], holidays: [] }, true);
+  const wbs = computeWbsMap(scheduled);
+  const workload = computeResourceWorkload(scheduled, startDate, endDate);
+  const csv = ganttToCsv(scheduled, deps);
+  const xml = ganttToMsProjectXml(scheduled, deps);
 }`;
 
   // API Reference Data
@@ -2130,6 +2516,30 @@ export class MyScheduleComponent {
       default: '',
       description: 'Fired when a custom drag-zoom selection completes.',
     },
+    {
+      name: '(tasksChange)',
+      type: 'GanttTask[]',
+      default: '',
+      description: 'Fired with the updated full task list after drags, CRUD, undo/redo, or auto-schedule cascades.',
+    },
+    {
+      name: '(dependenciesChange)',
+      type: 'GanttDependency[]',
+      default: '',
+      description: 'Fired with the updated dependency list when links are added or removed.',
+    },
+    {
+      name: '(taskCrud)',
+      type: 'GanttCrudEvent',
+      default: '',
+      description: 'Fired on add, edit, split, indent, outdent, toggle-milestone, or delete actions.',
+    },
+    {
+      name: '(cycleDetected)',
+      type: '{ fromId: string; toId: string }',
+      default: '',
+      description: 'Fired when attempting to create a dependency link that would introduce a cycle.',
+    },
   ];
 
   configFields: ApiRow[] = [
@@ -2146,7 +2556,7 @@ export class MyScheduleComponent {
       default: '40',
       description: 'Width of a single unit of time column at the active zoom.',
     },
-    { name: 'sidebarWidth', type: 'number', default: '300', description: 'Width of the left sidebar grid.' },
+    { name: 'sidebarWidth', type: 'number', default: '280', description: 'Width of the left sidebar grid.' },
     {
       name: 'showTodayMarker',
       type: 'boolean',
@@ -2168,13 +2578,13 @@ export class MyScheduleComponent {
     {
       name: 'linkable',
       type: 'boolean',
-      default: 'true',
+      default: 'false',
       description: 'Allows users to draw connections between task bars.',
     },
     {
       name: 'selectable',
       type: 'boolean',
-      default: 'true',
+      default: 'false',
       description: 'Allows rows to be highlighted and selected.',
     },
     {
@@ -2192,8 +2602,176 @@ export class MyScheduleComponent {
     {
       name: 'enableDragToZoom',
       type: 'boolean',
-      default: 'true',
+      default: 'false',
       description: 'Enables Shift + drag and Area Selection Zoom timeline modes.',
+    },
+    {
+      name: 'autoSchedule',
+      type: 'boolean',
+      default: 'false',
+      description:
+        'Cascades successor dates along FS/SS/FF/SF links respecting lagDays and working-day calendars. Preserves working-day duration across weekends when moving tasks.',
+    },
+    {
+      name: 'autoRollupSummary',
+      type: 'boolean',
+      default: 'false',
+      description: 'Auto-computes summary parent start, end, and duration-weighted progress from children.',
+    },
+    {
+      name: 'showWbs',
+      type: 'boolean',
+      default: 'false',
+      description: 'Prepends a Work Breakdown Structure numbering column (1, 1.1, 1.2...).',
+    },
+    {
+      name: 'showDeadlines',
+      type: 'boolean',
+      default: 'true',
+      description: 'Renders vertical dashed deadline flag markers on the timeline.',
+    },
+    {
+      name: 'showAssignees',
+      type: 'boolean',
+      default: 'true',
+      description: 'Displays assigned resource avatar badges inside task bars.',
+    },
+    {
+      name: 'showResourceHistogram',
+      type: 'boolean',
+      default: 'false',
+      description: 'Renders the bottom daily resource utilization panel flagging >100% over-allocation.',
+    },
+    {
+      name: 'showSearch',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows search input and quick filter chips (All, Critical, Milestones, Overdue) in the toolbar.',
+    },
+    {
+      name: 'showExport',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows Export menu (CSV, JSON, MS Project XML, Print / PDF) in the toolbar.',
+    },
+    {
+      name: 'showUndoRedo',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows Undo / Redo buttons in the toolbar (also bound to Ctrl+Z / Ctrl+Y).',
+    },
+    {
+      name: 'showFitToProject',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the Fit-to-Project zoom button in the toolbar.',
+    },
+    {
+      name: 'showAddTask',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows the + Add Task button in the toolbar.',
+    },
+    {
+      name: 'showEnterpriseToggles',
+      type: 'boolean',
+      default: 'false',
+      description: 'Shows Auto-Schedule, WBS, and Resources toggle pills in the toolbar.',
+    },
+    {
+      name: 'enableTaskEditor',
+      type: 'boolean',
+      default: 'false',
+      description: 'Opens the built-in Task Editor modal on bar double-click or context menu Edit.',
+    },
+    {
+      name: 'enableContextMenu',
+      type: 'boolean',
+      default: 'false',
+      description: 'Enables right-click task menu (Edit, Add Subtask, Milestone, Split, Indent/Outdent, Delete).',
+    },
+    {
+      name: 'enableInlineEdit',
+      type: 'boolean',
+      default: 'false',
+      description: 'Double-click any sidebar task name to rename it inline.',
+    },
+    {
+      name: 'enableColumnSort',
+      type: 'boolean',
+      default: 'false',
+      description: 'Allows sorting sidebar rows by clicking column headers.',
+    },
+    {
+      name: 'calendar',
+      type: 'GanttCalendarConfig',
+      default: '{ workingDays: [1..5], holidays: [] }',
+      description:
+        'Defines working weekdays (0–6) and YYYY-MM-DD holidays skipped by auto-scheduling and workload math.',
+    },
+  ];
+
+  scheduleUtils: ApiRow[] = [
+    {
+      name: 'applyAutoSchedule',
+      type: '(tasks, deps, calendar?, rollupSummary?) => GanttTask[]',
+      default: '',
+      description:
+        'Applies constraint dates and forward-cascades FS/SS/FF/SF links (including lagDays & split segments).',
+    },
+    {
+      name: 'rollupSummaryTasks',
+      type: '(tasks) => GanttTask[]',
+      default: '',
+      description: 'Recomputes summary parent start, end, and duration-weighted progress from children.',
+    },
+    {
+      name: 'computeWbsMap',
+      type: '(tasks) => Map<string, string>',
+      default: '',
+      description: 'Generates hierarchical Work Breakdown Structure codes (e.g., 1, 1.1, 1.2).',
+    },
+    {
+      name: 'computeResourceWorkload',
+      type: '(tasks, rangeStart, rangeEnd, calendar?) => GanttResourceSummary[]',
+      default: '',
+      description: 'Calculates daily resource allocation percentages and flags >100% over-allocated days.',
+    },
+    {
+      name: 'wouldCreateDependencyCycle',
+      type: '(deps, fromId, toId) => boolean',
+      default: '',
+      description: 'Checks whether adding fromId -> toId would create a circular dependency.',
+    },
+    {
+      name: 'isWorkingDay / snapToWorkingDay',
+      type: '(date, ..., calendar?)',
+      default: '',
+      description: 'Checks working-day status against weekdays/holidays and snaps dates forward or backward.',
+    },
+    {
+      name: 'addWorkingDays / diffWorkingDays',
+      type: '(date, delta|end, calendar?)',
+      default: '',
+      description: 'Adds working days or computes working-day span between two dates.',
+    },
+    {
+      name: 'ganttToCsv',
+      type: '(tasks, deps) => string',
+      default: '',
+      description: 'Exports schedule rows to formula-injection-safe CSV.',
+    },
+    {
+      name: 'ganttToJson',
+      type: '(tasks, deps?) => string',
+      default: '',
+      description: 'Exports tasks and dependencies as formatted JSON with ISO dates.',
+    },
+    {
+      name: 'ganttToMsProjectXml',
+      type: '(tasks, deps?) => string',
+      default: '',
+      description: 'Exports tasks and dependencies as XML-escaped MS Project XML.',
     },
   ];
 

@@ -674,6 +674,120 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
     }, 450);
   }`,
   },
+  {
+    id: 'gantt-basic',
+    route: '/gantt',
+    title: 'Gantt Chart — Basic Schedule',
+    componentName: 'GanttChartComponent',
+    packageImport: 'ngx-core-components/charts',
+    description: 'Zero-dependency SVG Gantt schedule with hierarchy, dependencies, milestones, and critical path.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { GanttChartComponent, DependencyType, ZoomLevel, type GanttTask, type GanttDependency, type GanttConfig } from 'ngx-core-components/charts';",
+    ],
+    templateCode: `<div class="demo-card" style="height: 460px;">
+  <ngx-gantt-chart [tasks]="tasks()" [dependencies]="deps()" [config]="config" />
+</div>`,
+    tsCode: `  tasks = signal<GanttTask[]>([
+    { id: 'p1', name: 'Release 1.0', start: new Date(2026, 0, 5), end: new Date(2026, 0, 16), progress: 45, parentId: null, collapsed: false, isMilestone: false },
+    { id: 't1', name: 'Design', start: new Date(2026, 0, 5), end: new Date(2026, 0, 9), progress: 100, parentId: 'p1', collapsed: false, isMilestone: false },
+    { id: 't2', name: 'Build', start: new Date(2026, 0, 9), end: new Date(2026, 0, 15), progress: 50, parentId: 'p1', collapsed: false, isMilestone: false },
+    { id: 'm1', name: 'Launch', start: new Date(2026, 0, 16), end: new Date(2026, 0, 16), progress: 0, parentId: null, collapsed: false, isMilestone: true, color: '#f59e0b' },
+  ]);
+  deps = signal<GanttDependency[]>([
+    { fromId: 't1', toId: 't2', type: DependencyType.FinishToStart },
+    { fromId: 't2', toId: 'm1', type: DependencyType.FinishToStart },
+  ]);
+  config: Partial<GanttConfig> = {
+    zoomLevel: ZoomLevel.Day,
+    showToolbar: true,
+    showFitToProject: true,
+    sidebarColumns: [
+      { field: 'name', header: 'Task', width: 180 },
+      { field: 'progress', header: '%', width: 64 },
+    ],
+  };`,
+  },
+  {
+    id: 'gantt-enterprise',
+    route: '/gantt',
+    title: 'Gantt Chart — Enterprise Studio (Auto-Schedule, Editor & Export)',
+    componentName: 'GanttChartComponent',
+    packageImport: 'ngx-core-components/charts',
+    description:
+      'Auto-scheduling with lag days, working calendar/holidays, WBS, undo/redo, Task Editor modal, context menu, inline edit, search/filter, and CSV/JSON/XML export.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { GanttChartComponent, DependencyType, ZoomLevel, type GanttTask, type GanttDependency, type GanttConfig } from 'ngx-core-components/charts';",
+    ],
+    templateCode: `<div class="demo-card" style="height: 520px;">
+  <ngx-gantt-chart
+    [tasks]="tasks()"
+    [dependencies]="deps()"
+    [config]="config"
+    (tasksChange)="tasks.set($event)"
+    (dependenciesChange)="deps.set($event)"
+  />
+</div>`,
+    tsCode: `  tasks = signal<GanttTask[]>([
+    { id: 'p1', name: 'Platform Launch', start: new Date(2026, 0, 5), end: new Date(2026, 0, 22), progress: 35, parentId: null, collapsed: false, isMilestone: false },
+    { id: 't1', name: 'Architecture', start: new Date(2026, 0, 5), end: new Date(2026, 0, 9), progress: 100, parentId: 'p1', collapsed: false, isMilestone: false, assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 80 }] },
+    { id: 't2', name: 'Backend API', start: new Date(2026, 0, 12), end: new Date(2026, 0, 16), progress: 50, parentId: 'p1', collapsed: false, isMilestone: false, deadline: new Date(2026, 0, 18), assignees: [{ id: 'bob', name: 'Bob Patel', allocation: 100 }] },
+    { id: 'm1', name: 'Release Gate', start: new Date(2026, 0, 20), end: new Date(2026, 0, 20), progress: 0, parentId: null, collapsed: false, isMilestone: true, color: '#f59e0b' },
+  ]);
+  deps = signal<GanttDependency[]>([
+    { fromId: 't1', toId: 't2', type: DependencyType.FinishToStart, lagDays: 1 },
+    { fromId: 't2', toId: 'm1', type: DependencyType.FinishToStart },
+  ]);
+  config: Partial<GanttConfig> = {
+    zoomLevel: ZoomLevel.Day,
+    showToolbar: true,
+    showWbs: true,
+    showSearch: true,
+    showExport: true,
+    showUndoRedo: true,
+    showFitToProject: true,
+    showAddTask: true,
+    showEnterpriseToggles: true,
+    enableTaskEditor: true,
+    enableContextMenu: true,
+    enableInlineEdit: true,
+    enableColumnSort: true,
+    autoSchedule: true,
+    autoRollupSummary: true,
+    linkable: true,
+    calendar: { workingDays: [1, 2, 3, 4, 5], holidays: ['2026-01-19'] },
+  };`,
+  },
+  {
+    id: 'gantt-resources',
+    route: '/gantt',
+    title: 'Gantt Chart — Resource Workload & Over-Allocation',
+    componentName: 'GanttChartComponent',
+    packageImport: 'ngx-core-components/charts',
+    description:
+      'Assignee avatars on bars with a live bottom utilization histogram highlighting >100% over-allocation.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { GanttChartComponent, ZoomLevel, type GanttTask, type GanttConfig } from 'ngx-core-components/charts';",
+    ],
+    templateCode: `<div class="demo-card" style="height: 540px;">
+  <ngx-gantt-chart [tasks]="tasks()" [config]="config" (tasksChange)="tasks.set($event)" />
+</div>`,
+    tsCode: `  tasks = signal<GanttTask[]>([
+    { id: 't1', name: 'Core API', start: new Date(2026, 0, 5), end: new Date(2026, 0, 12), progress: 60, parentId: null, collapsed: false, isMilestone: false, assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 80, color: '#4f46e5' }] },
+    { id: 't2', name: 'Design System', start: new Date(2026, 0, 7), end: new Date(2026, 0, 14), progress: 40, parentId: null, collapsed: false, isMilestone: false, assignees: [{ id: 'alice', name: 'Alice Chen', allocation: 60, color: '#4f46e5' }] },
+    { id: 't3', name: 'QA Automation', start: new Date(2026, 0, 9), end: new Date(2026, 0, 16), progress: 20, parentId: null, collapsed: false, isMilestone: false, assignees: [{ id: 'bob', name: 'Bob Patel', allocation: 90, color: '#059669' }] },
+  ]);
+  config: Partial<GanttConfig> = {
+    zoomLevel: ZoomLevel.Day,
+    showToolbar: true,
+    showResourceHistogram: true,
+    showAssignees: true,
+    showFitToProject: true,
+    enableTaskEditor: true,
+  };`,
+  },
 ];
 
 const FALLBACK_ROUTE_METADATA: Record<

@@ -60,6 +60,13 @@ export interface GanttColumnDef {
   width: number;
 }
 
+export interface GanttCalendarConfig {
+  /** Working weekdays (0 = Sunday .. 6 = Saturday). Defaults to Monday–Friday [1, 2, 3, 4, 5]. */
+  workingDays?: number[];
+  /** Holiday dates in YYYY-MM-DD format skipped during working-day scheduling. */
+  holidays?: string[];
+}
+
 export interface GanttConfig {
   zoomLevel: ZoomLevel;
   rowHeight: number;
@@ -108,6 +115,40 @@ export interface GanttConfig {
   enableAlternateColumnColor: boolean;
   /** Enable drag to select area zoom feature */
   enableDragToZoom: boolean;
+  /** Automatically cascade successor task dates along dependencies when tasks change */
+  autoSchedule?: boolean;
+  /** Automatically compute summary parent start, end, and weighted progress from children */
+  autoRollupSummary?: boolean;
+  /** Show Work Breakdown Structure numbering column (1, 1.1, 1.2...) */
+  showWbs?: boolean;
+  /** Show task deadline markers on the timeline */
+  showDeadlines?: boolean;
+  /** Show resource assignee badges/avatars on task bars */
+  showAssignees?: boolean;
+  /** Show bottom resource workload / utilization histogram panel */
+  showResourceHistogram?: boolean;
+  /** Show search input and quick filter chips in the toolbar */
+  showSearch?: boolean;
+  /** Show Export menu (CSV / JSON / MS Project XML / Print) in the toolbar */
+  showExport?: boolean;
+  /** Show Undo / Redo buttons in the toolbar */
+  showUndoRedo?: boolean;
+  /** Show Fit to Project button in the toolbar */
+  showFitToProject?: boolean;
+  /** Show Add Task button in the toolbar */
+  showAddTask?: boolean;
+  /** Show toggle buttons for Auto-Schedule, WBS, and Resource Histogram in the toolbar */
+  showEnterpriseToggles?: boolean;
+  /** Open built-in Task Editor modal on double-click or context menu Edit */
+  enableTaskEditor?: boolean;
+  /** Enable right-click context menu on rows and task bars */
+  enableContextMenu?: boolean;
+  /** Allow inline renaming of tasks on sidebar name cell double-click */
+  enableInlineEdit?: boolean;
+  /** Allow sorting sidebar rows by clicking column headers */
+  enableColumnSort?: boolean;
+  /** Working-time calendar and holiday configuration for scheduling */
+  calendar?: GanttCalendarConfig;
 }
 
 export const DEFAULT_GANTT_CONFIG: GanttConfig = {
@@ -162,4 +203,24 @@ export const DEFAULT_GANTT_CONFIG: GanttConfig = {
   enableAlternateRowColor: false,
   enableAlternateColumnColor: false,
   enableDragToZoom: false,
+  autoSchedule: false,
+  autoRollupSummary: false,
+  showWbs: false,
+  showDeadlines: true,
+  showAssignees: true,
+  showResourceHistogram: false,
+  showSearch: false,
+  showExport: false,
+  showUndoRedo: false,
+  showFitToProject: false,
+  showAddTask: false,
+  showEnterpriseToggles: false,
+  enableTaskEditor: false,
+  enableContextMenu: false,
+  enableInlineEdit: false,
+  enableColumnSort: false,
+  calendar: {
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+  },
 };
