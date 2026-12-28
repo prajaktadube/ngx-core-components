@@ -6,7 +6,7 @@
         type="button"
         (click)="toggleSidebar()"
         [attr.aria-expanded]="sidebarOpen()"
-        aria-label="Toggle component navigation"
+        [attr.aria-label]="demoI18n.t().toggleNavigation"
       >
         <span class="hamburger" aria-hidden="true">☰</span>
       </button>
@@ -28,7 +28,7 @@
           class="nav-link"
           (click)="onFragmentLinkClick('featured-components')"
         >
-          Components
+          {{ demoI18n.t().navComponents }}
         </a>
         <a
           routerLink="/home"
@@ -36,7 +36,7 @@
           class="nav-link"
           (click)="onFragmentLinkClick('explore-examples')"
         >
-          Examples
+          {{ demoI18n.t().navExamples }}
         </a>
         <a
           href="https://prajaktadube.github.io/ngx-core-components/storybook/"
@@ -44,7 +44,7 @@
           rel="noopener noreferrer"
           class="nav-link"
         >
-          Storybook
+          {{ demoI18n.t().navStorybook }}
         </a>
         <a
           href="https://prajaktadube.github.io/ngx-core-components/docs/"
@@ -52,7 +52,7 @@
           rel="noopener noreferrer"
           class="nav-link"
         >
-          API
+          {{ demoI18n.t().navApi }}
         </a>
         <a
           href="https://github.com/prajaktadube/ngx-core-components"
@@ -67,15 +67,26 @@
               d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.49-2.7-.95-2.7-.95-.36-.93-.9-1.18-.9-1.18-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.9-3.65-3.98 0-.88.31-1.6.82-2.17-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.83A7.7 7.7 0 0 1 8 5.94c.68 0 1.36.09 2 .27 1.53-1.05 2.2-.83 2.2-.83.44 1.11.16 1.93.08 2.13.51.57.82 1.29.82 2.17 0 3.09-1.87 3.77-3.66 3.97.29.25.54.74.54 1.5v2.23c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"
             />
           </svg>
-          <span>GitHub</span>
+          <span>{{ demoI18n.t().navGitHub }}</span>
         </a>
       </nav>
+      <select
+        class="locale-select"
+        [value]="demoI18n.locale()"
+        [attr.aria-label]="demoI18n.t().languageLabel"
+        [title]="demoI18n.t().languageLabel"
+        (change)="onLocaleChange($event)"
+      >
+        @for (loc of demoI18n.options; track loc.code) {
+          <option [value]="loc.code">{{ loc.label }} · {{ loc.nativeLabel }}</option>
+        }
+      </select>
       <button
         class="theme-toggle-btn"
         type="button"
         (click)="toggleTheme()"
-        [title]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-        [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [title]="isDarkMode() ? demoI18n.t().switchToLight : demoI18n.t().switchToDark"
+        [attr.aria-label]="isDarkMode() ? demoI18n.t().switchToLight : demoI18n.t().switchToDark"
       >
         @if (isDarkMode()) {
           <span class="theme-icon" aria-hidden="true">☀️</span>
@@ -95,19 +106,19 @@
       <div class="sidebar-search">
         <div class="search-header">
           <div>
-            <div class="search-label">Component Categories</div>
+            <div class="search-label">{{ demoI18n.t().sidebarTitle }}</div>
             <p class="search-caption">{{ searchSummary() }}</p>
           </div>
           @if (isSearching()) {
-            <button class="search-clear" (click)="clearSearch()" aria-label="Clear search">✕</button>
+            <button class="search-clear" (click)="clearSearch()" [attr.aria-label]="demoI18n.t().clearSearch">✕</button>
           }
         </div>
         <div class="search-input-wrap">
           <input
             type="text"
             class="search-input"
-            placeholder="Search components..."
-            aria-label="Search component categories"
+            [placeholder]="demoI18n.t().searchPlaceholder"
+            [attr.aria-label]="demoI18n.t().searchAriaLabel"
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
@@ -136,7 +147,7 @@
               (click)="toggleGroup(group.title)"
             >
               <span class="nav-group-icon">{{ group.icon }}</span>
-              <span class="nav-group-title">{{ group.title }}</span>
+              <span class="nav-group-title">{{ demoI18n.translateGroup(group.title) }}</span>
               <span class="group-meta">
                 <span class="group-count">{{ group.count }}</span>
                 <span class="group-chevron" [class.collapsed]="!isGroupExpanded(group.title)">▾</span>
@@ -203,8 +214,8 @@
         }
         @if (isSearching() && visibleGroups().length === 0) {
           <div class="nav-empty-state">
-            <span>No matching components</span>
-            <button type="button" (click)="clearSearch()">Clear search</button>
+            <span>{{ demoI18n.t().noMatches }}</span>
+            <button type="button" (click)="clearSearch()">{{ demoI18n.t().clearSearch }}</button>
           </div>
         }
       </div>

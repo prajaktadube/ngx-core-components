@@ -1,6 +1,17 @@
-import { Component, input, model, output, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  input,
+  model,
+  output,
+  signal,
+  computed,
+  effect,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 export interface PromptSnapshot {
   id: string;
@@ -52,7 +63,7 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
           <div class="card-header">
             <div class="header-top-row">
               <div>
-                <h3>Prompt Engineering Studio</h3>
+                <h3>{{ i18n().promptEditorTitle }}</h3>
                 <p>Design instructions, parse template variables, and estimate token costs.</p>
               </div>
               <div class="header-right-tools">
@@ -840,6 +851,8 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
   ],
 })
 export class AIPromptEditorComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
   private static nextId = 0;
   readonly uid = `ngx-pe-${AIPromptEditorComponent.nextId++}`;
   // Inputs Binds

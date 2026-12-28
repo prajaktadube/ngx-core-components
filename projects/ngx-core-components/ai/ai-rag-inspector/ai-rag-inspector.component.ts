@@ -1,6 +1,7 @@
-import { Component, input, model, signal, computed, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, model, signal, computed, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import { RAGSource, RAGInspectorConfig } from './models';
 
 @Component({
@@ -26,7 +27,7 @@ import { RAGSource, RAGInspectorConfig } from './models';
               type="text"
               [ngModel]="searchQuery()"
               (ngModelChange)="searchQuery.set($event)"
-              placeholder="Search matching snippets..."
+              [placeholder]="i18n().searchChunks"
               class="search-input"
             />
           </div>
@@ -1162,6 +1163,8 @@ import { RAGSource, RAGInspectorConfig } from './models';
   ],
 })
 export class AIRagInspectorComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
   // Inputs
   sources = input<RAGSource[]>([]);
   title = input<string>('Search Citations & Sources');

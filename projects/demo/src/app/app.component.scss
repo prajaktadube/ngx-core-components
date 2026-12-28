@@ -138,6 +138,48 @@
   height: 15px;
 }
 
+.locale-select {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 132px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+  }
+}
+
+:host-context([dir='rtl']) {
+  pre,
+  code,
+  .code-block,
+  .snippet-code {
+    direction: ltr;
+    text-align: left;
+  }
+
+  .app-sidebar {
+    border-right: none;
+    border-left: 1px solid var(--line);
+
+    &.collapsed {
+      transform: translateX(100%);
+      border-left: none;
+    }
+  }
+}
+
 .theme-toggle-btn {
   width: 36px;
   height: 36px;

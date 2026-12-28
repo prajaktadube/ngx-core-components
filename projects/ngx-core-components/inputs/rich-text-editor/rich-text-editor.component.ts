@@ -8,11 +8,13 @@ import {
   computed,
   effect,
   forwardRef,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import {
   RichTextAiActionEvent,
   RichTextAiCommand,
@@ -79,10 +81,10 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
       [class.readonly]="readOnly()"
     >
       <!-- Toolbar -->
-      <div class="rte-toolbar" role="toolbar" aria-label="Rich text formatting toolbar">
+      <div class="rte-toolbar" role="toolbar" [attr.aria-label]="i18n().toolbarLabel">
         <div class="rte-group">
-          <button type="button" class="rte-btn" title="Undo (Ctrl+Z)" (click)="undo()">↶</button>
-          <button type="button" class="rte-btn" title="Redo (Ctrl+Y)" (click)="redo()">↷</button>
+          <button type="button" class="rte-btn" [title]="i18n().undo + ' (Ctrl+Z)'" (click)="undo()">↶</button>
+          <button type="button" class="rte-btn" [title]="i18n().redo + ' (Ctrl+Y)'" (click)="redo()">↷</button>
         </div>
 
         <span class="rte-sep"></span>
@@ -182,8 +184,8 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
             (input)="linkUrl.set($any($event.target).value)"
             (keydown.enter)="applyLink()"
           />
-          <button type="button" class="rte-mini-btn primary" (click)="applyLink()">Apply</button>
-          <button type="button" class="rte-mini-btn" (click)="linkPopoverOpen.set(false)">Cancel</button>
+          <button type="button" class="rte-mini-btn primary" (click)="applyLink()">{{ i18n().apply }}</button>
+          <button type="button" class="rte-mini-btn" (click)="linkPopoverOpen.set(false)">{{ i18n().cancel }}</button>
         </div>
       }
 
@@ -207,8 +209,8 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
           ></div>
 
           @if (slashMenuOpen()) {
-            <div class="rte-float-menu" role="listbox" aria-label="Slash commands">
-              <div class="rte-menu-title">Slash Commands</div>
+            <div class="rte-float-menu" role="listbox" [attr.aria-label]="i18n().slashCommands">
+              <div class="rte-menu-title">{{ i18n().slashCommands }}</div>
               @for (cmd of filteredSlashCommands(); track cmd.id; let i = $index) {
                 <button
                   type="button"
@@ -227,8 +229,8 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
           }
 
           @if (mentionMenuOpen() && filteredMentions().length > 0) {
-            <div class="rte-float-menu" role="listbox" aria-label="Mentions">
-              <div class="rte-menu-title">Mention</div>
+            <div class="rte-float-menu" role="listbox" [attr.aria-label]="i18n().mention">
+              <div class="rte-menu-title">{{ i18n().mention }}</div>
               @for (m of filteredMentions(); track m.id; let i = $index) {
                 <button
                   type="button"
@@ -262,7 +264,7 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
         <span class="rte-hint"
           >Type <code>/</code> for commands · <code>&#64;</code> to mention · Paste or drop images</span
         >
-        <span class="rte-stats">{{ wordCount() }} words · {{ charCount() }} chars</span>
+        <span class="rte-stats">{{ wordCount() }} {{ i18n().words }} · {{ charCount() }} {{ i18n().chars }}</span>
       </div>
     </div>
   `,
@@ -619,6 +621,10 @@ const AI_COMMANDS: { id: RichTextAiCommand; label: string }[] = [
   ],
 })
 export class RichTextEditorComponent implements ControlValueAccessor, AfterViewInit {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(
+    () => this.i18nService.translations().richTextEditor ?? DEFAULT_EN_I18N.richTextEditor!
+  );
   @ViewChild('editorEl') editorEl?: ElementRef<HTMLDivElement>;
 
   value = input<string>('');
