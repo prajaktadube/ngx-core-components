@@ -1,5 +1,17 @@
-import { Component, input, signal, output, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  input,
+  model,
+  signal,
+  output,
+  computed,
+  inject,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 export interface WidgetMessage {
   sender: 'user' | 'assistant';
@@ -24,17 +36,30 @@ export interface WidgetMessage {
     </button>
 
     <!-- Chat Overlay Pane -->
-    <div class="widget-overlay-pane" [class.open]="isOpen()">
+    <div class="widget-overlay-pane" [class.open]="isOpen()" [class.dark]="theme() === 'dark'">
       <!-- Header -->
       <div class="widget-header">
         <div class="header-details">
           <div class="widget-avatar">🤖</div>
           <div>
             <h4 class="widget-title">{{ agentName() }}</h4>
-            <span class="widget-status">Online</span>
+            <span class="widget-status">{{ isStreaming() ? i18n().typing : 'Online' }}</span>
           </div>
         </div>
-        <button class="close-btn" (click)="closeOpen()">✕</button>
+        <div class="header-actions">
+          @if (messages().length > 0) {
+            <button
+              type="button"
+              class="close-btn"
+              (click)="clearChat()"
+              [title]="i18n().clearChat"
+              aria-label="Clear chat"
+            >
+              ↺
+            </button>
+          }
+          <button type="button" class="close-btn" (click)="closeOpen()" aria-label="Close chat">✕</button>
+        </div>
       </div>
 
       <!-- Feed Body -->
@@ -50,6 +75,16 @@ export interface WidgetMessage {
             <div class="msg-bubble" [class.user-bubble]="msg.sender === 'user'">
               <div class="msg-text">{{ msg.text }}</div>
               <div class="msg-time">{{ msg.timestamp | date: 'shortTime' }}</div>
+            </div>
+          </div>
+        }
+        @if (isStreaming()) {
+          <div class="message-row streaming-row">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble streaming-bubble">
+              <span class="streaming-dot"></span>
+              <span class="streaming-dot"></span>
+              <span class="streaming-dot"></span>
             </div>
           </div>
         }
@@ -71,11 +106,31 @@ export interface WidgetMessage {
         <input
           #inputBox
           type="text"
-          [placeholder]="placeholder()"
+          [placeholder]="effectivePlaceholder()"
           (keydown.enter)="sendMessage(inputBox.value); inputBox.value = ''"
           class="widget-input"
         />
-        <button class="send-btn" (click)="sendMessage(inputBox.value); inputBox.value = ''">➔</button>
+        @if (isStreaming()) {
+          <button
+            type="button"
+            class="send-btn stop-btn"
+            (click)="stopGeneration.emit()"
+            [title]="i18n().stopGenerating"
+            aria-label="Stop generating"
+          >
+            ■
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="send-btn"
+            (click)="sendMessage(inputBox.value); inputBox.value = ''"
+            [title]="i18n().sendMessage"
+            aria-label="Send message"
+          >
+            ➔
+          </button>
+        }
       </div>
     </div>
   `,
@@ -363,20 +418,93 @@ export interface WidgetMessage {
       .widget-scroll-bottom-pill:hover {
         background: #4338ca;
       }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .streaming-bubble {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        padding: 10px 14px;
+      }
+      .streaming-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #64748b;
+        animation: widgetPulse 1.1s infinite ease-in-out;
+      }
+      .streaming-dot:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .streaming-dot:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes widgetPulse {
+        0%,
+        80%,
+        100% {
+          opacity: 0.35;
+          transform: scale(0.85);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .send-btn.stop-btn {
+        background: #ef4444;
+        font-size: 11px;
+      }
+      .widget-overlay-pane.dark {
+        background: #0f172a;
+        border-color: #334155;
+        color: #f8fafc;
+      }
+      .widget-overlay-pane.dark .widget-body,
+      .widget-overlay-pane.dark .widget-quick-replies {
+        background: #111827;
+        border-color: #1f2937;
+      }
+      .widget-overlay-pane.dark .msg-bubble:not(.user-bubble) {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f1f5f9;
+      }
+      .widget-overlay-pane.dark .widget-footer {
+        background: #0f172a;
+        border-color: #1f2937;
+      }
+      .widget-overlay-pane.dark .widget-input {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f8fafc;
+      }
     `,
   ],
 })
 export class AIChatWidgetComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
+
   agentName = input<string>('AI Assistant');
   icon = input<string>('💬');
-  placeholder = input<string>('Type a message...');
+  placeholder = input<string>('');
   welcomeMessage = input<string>('Hi! How can I help you today?');
   quickReplies = input<string[]>([]);
+  isStreaming = input<boolean>(false);
+  theme = input<'light' | 'dark'>('light');
+
+  effectivePlaceholder = computed(() => this.placeholder() || this.i18n().promptPlaceholder);
 
   messageSent = output<string>();
+  stopGeneration = output<void>();
+  clearMessages = output<void>();
 
   isOpen = signal<boolean>(false);
-  messages = signal<WidgetMessage[]>([]);
+  messages = model<WidgetMessage[]>([]);
   isUserScrolledUp = signal<boolean>(false);
 
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
@@ -398,6 +526,11 @@ export class AIChatWidgetComponent {
 
   closeOpen(): void {
     this.isOpen.set(false);
+  }
+
+  clearChat(): void {
+    this.messages.set([]);
+    this.clearMessages.emit();
   }
 
   sendMessage(text: string): void {

@@ -1,5 +1,16 @@
-import { Component, input, signal, output, computed, effect, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  input,
+  signal,
+  output,
+  computed,
+  effect,
+  inject,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 export type AIAudioState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
@@ -403,6 +414,9 @@ export type AIAudioState = 'idle' | 'listening' | 'thinking' | 'speaking';
   ],
 })
 export class AIAudioWaveComponent implements OnDestroy {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
+
   // Inputs
   state = input<AIAudioState>('idle');
   color = input<string>('');
@@ -544,7 +558,7 @@ export class AIAudioWaveComponent implements OnDestroy {
       case 'listening':
         return 'Listening...';
       case 'thinking':
-        return 'Thinking...';
+        return this.i18n().typing;
       case 'speaking':
         return 'Speaking...';
       default:

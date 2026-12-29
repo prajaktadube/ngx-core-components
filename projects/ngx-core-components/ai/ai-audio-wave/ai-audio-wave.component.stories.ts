@@ -1,25 +1,28 @@
+import type { Meta, StoryObj } from '@storybook/angular';
 import { AIAudioWaveComponent } from './ai-audio-wave.component';
 
-const meta = {
-  title: 'Intelligence/AI Chat & Agent Console/AIAudioWave',
+const meta: Meta<AIAudioWaveComponent> = {
+  title: 'AI/AIAudioWave',
   component: AIAudioWaveComponent,
   tags: ['autodocs'],
   argTypes: {
-    theme: {
-      control: 'select',
-      options: ['light', 'dark'],
-    },
+    state: { control: 'select', options: ['idle', 'listening', 'thinking', 'speaking'] },
+    theme: { control: 'select', options: ['light', 'dark'] },
+    muted: { control: 'boolean' },
   },
 };
 
 export default meta;
+type Story = StoryObj<AIAudioWaveComponent>;
 
-export const Default = {
-  args: {
-    state: 'idle',
-    color: '',
-    theme: 'light',
-    muted: false,
-    autoCapture: false,
-  },
+export const Listening: Story = {
+  args: { state: 'listening' },
+};
+
+export const Thinking: Story = {
+  args: { state: 'thinking', theme: 'dark' },
+};
+
+export const Speaking: Story = {
+  args: { state: 'speaking', color: '#10b981' },
 };

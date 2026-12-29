@@ -12,6 +12,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
+import { computeLineDiff } from '../shared/ai-code-diff.util';
+import { validateJsonSchema, type JsonSchemaIssue } from '../shared/ai-json-schema.util';
 
 export interface PromptSnapshot {
   id: string;
@@ -311,6 +313,58 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
                     <span class="snap-meta">{{ snap.tokens }}t</span>
                   </button>
                 }
+                @if (snapshots().length >= 2) {
+                  <button
+                    type="button"
+                    class="snapshot-chip compare-toggle-chip"
+                    [class.active]="showSnapshotDiff()"
+                    (click)="toggleSnapshotDiff()"
+                  >
+                    {{ showSnapshotDiff() ? 'Hide Diff' : 'Compare A/B' }}
+                  </button>
+                }
+              </div>
+            }
+
+            @if (showSnapshotDiff() && snapshots().length >= 2) {
+              <div class="snapshot-diff-panel">
+                <div class="snapshot-diff-selectors">
+                  <select
+                    class="studio-input snap-select"
+                    [ngModel]="diffBaseId()"
+                    (ngModelChange)="diffBaseId.set($event)"
+                    aria-label="Baseline snapshot"
+                  >
+                    @for (snap of snapshots(); track snap.id) {
+                      <option [value]="snap.id">A: {{ snap.label }} ({{ snap.model }})</option>
+                    }
+                  </select>
+                  <span class="vs-badge">vs</span>
+                  <select
+                    class="studio-input snap-select"
+                    [ngModel]="diffTargetId()"
+                    (ngModelChange)="diffTargetId.set($event)"
+                    aria-label="Target snapshot"
+                  >
+                    @for (snap of snapshots(); track snap.id) {
+                      <option [value]="snap.id">B: {{ snap.label }} ({{ snap.model }})</option>
+                    }
+                  </select>
+                </div>
+                <div class="snapshot-diff-lines">
+                  @for (dl of snapshotDiffLines(); track $index) {
+                    <div
+                      class="snap-diff-line"
+                      [class.added]="dl.kind === 'added'"
+                      [class.removed]="dl.kind === 'removed'"
+                    >
+                      <span class="snap-diff-sign">{{
+                        dl.kind === 'added' ? '+' : dl.kind === 'removed' ? '-' : ' '
+                      }}</span>
+                      <span>{{ dl.text }}</span>
+                    </div>
+                  }
+                </div>
               </div>
             }
 
@@ -336,7 +390,14 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
 
               <!-- Simulated Output Response -->
               <div class="preview-group flex-fill">
-                <span class="group-label">Simulated AI Response</span>
+                <div class="label-with-tools">
+                  <span class="group-label">Simulated AI Response</span>
+                  @if (schemaValidationState(); as vs) {
+                    <span class="schema-badge" [class.valid]="vs.valid" [class.invalid]="!vs.valid">
+                      {{ vs.valid ? '✓ Schema Valid' : '✕ ' + vs.issues.length + ' Schema Issue(s)' }}
+                    </span>
+                  }
+                </div>
                 <div class="simulation-response-box" [class.loading]="effectiveRunning()">
                   @if (effectiveRunning()) {
                     <div class="pulse-loader"><span></span><span></span><span></span></div>
@@ -346,6 +407,18 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
                     <span class="empty-text">Click Run Simulation to generate a mock response.</span>
                   }
                 </div>
+                @if (schemaValidationState(); as vs) {
+                  @if (!vs.valid) {
+                    <ul class="schema-issues-list">
+                      @for (issue of vs.issues; track $index) {
+                        <li>
+                          <code>{{ issue.path }}</code
+                          >: {{ issue.message }}
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
               </div>
             }
           </div>
@@ -360,6 +433,87 @@ const DEFAULT_PROMPT_MODELS: PromptModelOption[] = [
         height: 100%;
         padding: 4px;
         font-family: inherit;
+      }
+      .compare-toggle-chip.active {
+        background: #4f46e5;
+        color: #fff;
+        border-color: #4f46e5;
+      }
+      .snapshot-diff-panel {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .snapshot-diff-selectors {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .snap-select {
+        flex: 1;
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .vs-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+      .snapshot-diff-lines {
+        font-family: 'Cascadia Code', Consolas, monospace;
+        font-size: 11px;
+        max-height: 160px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+      }
+      .snap-diff-line {
+        display: flex;
+        gap: 6px;
+        padding: 1px 8px;
+        white-space: pre-wrap;
+      }
+      .snap-diff-line.added {
+        background: #ecfdf5;
+        color: #065f46;
+      }
+      .snap-diff-line.removed {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .snap-diff-sign {
+        width: 10px;
+        font-weight: 700;
+        user-select: none;
+      }
+      .schema-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .schema-badge.valid {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .schema-badge.invalid {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .schema-issues-list {
+        margin: 6px 0 0;
+        padding: 8px 12px 8px 26px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #991b1b;
       }
 
       .prompt-studio-grid {
@@ -876,6 +1030,8 @@ export class AIPromptEditorComponent {
   showSimulator = input(true);
   externalResponse = input<string | null>(null);
   externalRunning = input<boolean | null>(null);
+  /** Optional JSON Schema used to validate outputs when responseFormat is 'json'. */
+  responseSchema = input<Record<string, unknown> | null>(null);
 
   // Two-way bindable configuration controls
   selectedModel = model<string>('gpt-4o');
@@ -920,12 +1076,39 @@ export class AIPromptEditorComponent {
   copiedCompiled = signal(false);
   copiedJson = signal(false);
   snapshots = signal<PromptSnapshot[]>([]);
+  showSnapshotDiff = signal(false);
+  diffBaseId = signal('');
+  diffTargetId = signal('');
   varValues = signal<Record<string, string>>({});
   isRunning = signal(false);
   simulatedResponse = signal('');
 
   effectiveRunning = computed(() => this.externalRunning() ?? this.isRunning());
   effectiveResponse = computed(() => this.externalResponse() ?? this.simulatedResponse());
+
+  snapshotDiffLines = computed(() => {
+    const list = this.snapshots();
+    if (list.length < 2) return [];
+    const base = list.find(s => s.id === this.diffBaseId()) ?? list[1];
+    const target = list.find(s => s.id === this.diffTargetId()) ?? list[0];
+    return computeLineDiff(base.template, target.template);
+  });
+
+  schemaValidationState = computed<{ valid: boolean; issues: JsonSchemaIssue[] } | null>(() => {
+    const schema = this.responseSchema();
+    const raw = this.effectiveResponse();
+    if (!schema || this.responseFormat() !== 'json' || !raw.trim()) return null;
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      const issues = validateJsonSchema(parsed, schema);
+      return { valid: issues.length === 0, issues };
+    } catch (err) {
+      return {
+        valid: false,
+        issues: [{ path: '$', message: `Invalid JSON: ${err instanceof Error ? err.message : 'parse error'}` }],
+      };
+    }
+  });
 
   currentModelOption = computed(() => {
     const list = this.models();
@@ -1114,6 +1297,18 @@ export class AIPromptEditorComponent {
     this.templateText.set(snap.template);
     if (this.models().some(m => m.id === snap.model)) {
       this.selectedModel.set(snap.model);
+    }
+  }
+
+  toggleSnapshotDiff(): void {
+    const opening = !this.showSnapshotDiff();
+    this.showSnapshotDiff.set(opening);
+    if (opening) {
+      const list = this.snapshots();
+      if (list.length >= 2) {
+        if (!this.diffTargetId()) this.diffTargetId.set(list[0].id);
+        if (!this.diffBaseId()) this.diffBaseId.set(list[1].id);
+      }
     }
   }
 

@@ -1,44 +1,45 @@
 import { TestBed } from '@angular/core/testing';
+import { provideNgxI18n } from 'ngx-core-components/i18n';
 import { AIAudioWaveComponent } from './ai-audio-wave.component';
 
 describe('AIAudioWaveComponent', () => {
   beforeEach(async () => {
-    // Spy on window.open and window.alert to prevent PDF exports from freezing test runs
-    spyOn(window, 'open').and.returnValue({
-      document: {
-        write: () => {},
-        close: () => {},
-      },
-    } as any);
-    spyOn(window, 'alert').and.stub();
-
     await TestBed.configureTestingModule({
       imports: [AIAudioWaveComponent],
+      providers: [provideNgxI18n({ ai: { typing: 'Réflexion...' } })],
     }).compileComponents();
   });
 
-  it('should create and render with mock data', () => {
+  it('renders state labels with i18n override for thinking state', () => {
     const fixture = TestBed.createComponent(AIAudioWaveComponent);
-    const component = fixture.componentInstance;
+    const comp = fixture.componentInstance;
 
-    try {
-      fixture.detectChanges();
-    } catch {
-      /* ignored */
-    }
-    expect(component).toBeTruthy();
+    fixture.componentRef.setInput('state', 'thinking');
+    fixture.detectChanges();
+    expect(comp.stateLabel()).toBe('Réflexion...');
+
+    fixture.componentRef.setInput('state', 'listening');
+    fixture.detectChanges();
+    expect(comp.stateLabel()).toBe('Listening...');
+    expect(comp.volumePercent()).toBe(45);
+
+    fixture.componentRef.setInput('state', 'speaking');
+    fixture.detectChanges();
+    expect(comp.stateLabel()).toBe('Speaking...');
+    expect(comp.volumePercent()).toBe(78);
   });
 
-  it('should execute interaction handlers and export functions', () => {
+  it('toggles mic and mute state and emits events', () => {
     const fixture = TestBed.createComponent(AIAudioWaveComponent);
-    const component = fixture.componentInstance;
+    const comp = fixture.componentInstance;
+    const muteSpy = spyOn(comp.mutedChange, 'emit');
+    const micSpy = spyOn(comp.micToggle, 'emit');
 
-    try {
-      fixture.detectChanges();
-    } catch {
-      /* ignored */
-    }
+    fixture.detectChanges();
+    comp.toggleMute();
+    expect(muteSpy).toHaveBeenCalledWith(true);
 
-    expect(component).toBeTruthy();
+    comp.toggleMic();
+    expect(micSpy).toHaveBeenCalledWith(false);
   });
 });

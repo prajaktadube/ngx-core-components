@@ -3,6 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import { RAGSource, RAGInspectorConfig } from './models';
+import {
+  escapeHtml,
+  escapeRegExp,
+  formatCitations,
+  splitHighlightSegments,
+  type CitationExportFormat,
+  type HighlightSegment,
+} from '../shared/ai-citations.util';
 
 @Component({
   selector: 'ngx-ai-rag-inspector',
@@ -61,6 +69,31 @@ import { RAGSource, RAGInspectorConfig } from './models';
               <span class="rag-stat-chip"
                 >Context: <strong>~{{ activeContextTokens() }} tok</strong></span
               >
+              @if (effectiveMaxContextTokens() > 0) {
+                <div class="rag-budget-meter" [attr.data-level]="contextBudgetLevel()">
+                  <span class="rag-budget-label">
+                    Budget: {{ activeContextTokens() }} / {{ effectiveMaxContextTokens() }} tok
+                  </span>
+                  <div class="rag-budget-track">
+                    <div class="rag-budget-fill" [style.width.%]="contextBudgetPct()"></div>
+                  </div>
+                </div>
+              }
+              @if (resolvedConfig().showCitationExport && filteredSources().length > 0) {
+                <select
+                  class="rag-format-select"
+                  [ngModel]="citationFormat()"
+                  (ngModelChange)="citationFormat.set($event)"
+                  aria-label="Citation export format"
+                >
+                  <option value="markdown">Markdown</option>
+                  <option value="apa">APA</option>
+                  <option value="json">JSON</option>
+                </select>
+                <button type="button" class="rag-action-chip" (click)="copyFormattedCitations()">
+                  {{ copiedCitations() ? '✓ Citations Copied' : 'Export Citations' }}
+                </button>
+              }
               @if (resolvedConfig().allowCopy && filteredSources().length > 0) {
                 <button type="button" class="rag-action-chip" (click)="copyActiveContext()">
                   {{ copiedAllContext() ? '✓ Context Copied' : 'Copy Active Context' }}
@@ -238,7 +271,9 @@ import { RAGSource, RAGInspectorConfig } from './models';
                   <!-- Expanded Content Area -->
                   <div class="card-details" role="presentation" (click)="$event.stopPropagation()">
                     <div class="snippet-content">
-                      <pre class="snippet-text" [innerHTML]="highlightText(src.snippet)"></pre>
+                      <pre
+                        class="snippet-text"
+                      >@for (seg of highlightSegments(src.snippet); track $index) {@if (seg.match) {<mark class="highlight-mark">{{ seg.text }}</mark>} @else {{{ seg.text }}}}</pre>
                     </div>
 
                     <div class="footer-actions">
@@ -356,7 +391,9 @@ import { RAGSource, RAGInspectorConfig } from './models';
                 <div class="chunk-marker">--- BEGIN CONTEXT WINDOW ---</div>
                 <div class="chunk-highlight-box">
                   <div class="active-chunk-badge">Selected RAG Citation Chunk</div>
-                  <pre class="chunk-highlight-text" [innerHTML]="highlightText(activeChunk()?.snippet || '')"></pre>
+                  <pre
+                    class="chunk-highlight-text"
+                  >@for (seg of highlightSegments(activeChunk()?.snippet || ''); track $index) {@if (seg.match) {<mark class="highlight-mark">{{ seg.text }}</mark>} @else {{{ seg.text }}}}</pre>
                 </div>
                 <div class="chunk-marker">--- END CONTEXT WINDOW ---</div>
               </div>
@@ -1126,6 +1163,52 @@ import { RAGSource, RAGInspectorConfig } from './models';
         background: #854d0e;
         color: #fef08a;
       }
+      .rag-budget-meter {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        font-size: 11px;
+        color: #334155;
+      }
+      .rag-budget-track {
+        width: 72px;
+        height: 6px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        overflow: hidden;
+      }
+      .rag-budget-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: #10b981;
+        transition: width 0.2s ease;
+      }
+      .rag-budget-meter[data-level='warn'] .rag-budget-fill {
+        background: #f59e0b;
+      }
+      .rag-budget-meter[data-level='over'] .rag-budget-fill {
+        background: #ef4444;
+      }
+      .rag-format-select {
+        font-size: 11px;
+        padding: 3px 6px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #334155;
+      }
+      .rag-inspector.dark .rag-budget-meter {
+        background: #1e293b;
+        color: #e2e8f0;
+      }
+      .rag-inspector.dark .rag-format-select {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+      }
 
       .rag-inspector.dark .footer-actions {
         border-top-color: #1f2937;
@@ -1177,12 +1260,18 @@ export class AIRagInspectorComponent {
   showViewToggle = input<boolean | undefined>(undefined);
   allowExclude = input<boolean | undefined>(undefined);
   allowCopy = input<boolean | undefined>(undefined);
+  /** Optional external query (e.g. user's chat prompt) highlighted across snippets. */
+  query = input<string>('');
+  /** Optional token budget cap (0 hides the budget meter). */
+  maxContextTokens = input<number | undefined>(undefined);
+  showCitationExport = input<boolean | undefined>(undefined);
 
   // Two-way bindable controls
   minScorePct = model<number>(0);
   sortMode = model<'score' | 'chunk' | 'title'>('score');
   viewMode = model<'splitscreen' | 'list'>('splitscreen');
   excludedSourceIds = model<string[]>([]);
+  citationFormat = model<CitationExportFormat>('markdown');
 
   resolvedConfig = computed<Required<RAGInspectorConfig>>(() => {
     const cfg = this.config();
@@ -1194,6 +1283,8 @@ export class AIRagInspectorComponent {
       showViewToggle: this.showViewToggle() ?? cfg.showViewToggle ?? true,
       allowExclude: this.allowExclude() ?? cfg.allowExclude ?? true,
       allowCopy: this.allowCopy() ?? cfg.allowCopy ?? true,
+      maxContextTokens: this.maxContextTokens() ?? cfg.maxContextTokens ?? 0,
+      showCitationExport: this.showCitationExport() ?? cfg.showCitationExport ?? true,
     };
   });
 
@@ -1207,8 +1298,25 @@ export class AIRagInspectorComponent {
   selectedType = signal<string>('all');
   copiedSourceId = signal<string | null>(null);
   copiedAllContext = signal(false);
+  copiedCitations = signal(false);
   expandedId = signal<string | null>(null);
   activeChunk = signal<RAGSource | null>(null);
+
+  effectiveHighlightQuery = computed(() => this.searchQuery().trim() || this.query().trim());
+  effectiveMaxContextTokens = computed(() => this.resolvedConfig().maxContextTokens);
+  contextBudgetPct = computed(() => {
+    const budget = this.effectiveMaxContextTokens();
+    if (budget <= 0) return 0;
+    return Math.min(100, Math.round((this.activeContextTokens() / budget) * 100));
+  });
+  contextBudgetLevel = computed<'ok' | 'warn' | 'over'>(() => {
+    const budget = this.effectiveMaxContextTokens();
+    if (budget <= 0) return 'ok';
+    const used = this.activeContextTokens();
+    if (used > budget) return 'over';
+    if (used >= budget * 0.8) return 'warn';
+    return 'ok';
+  });
 
   // Map to store feedback local state
   feedbackMap: Record<string, 'up' | 'down'> = {};
@@ -1302,6 +1410,21 @@ export class AIRagInspectorComponent {
     });
   }
 
+  copyFormattedCitations(): void {
+    const excluded = new Set(this.excludedSourceIds());
+    const active = this.filteredSources().filter(s => !excluded.has(s.id));
+    if (active.length === 0) return;
+    const formatted = formatCitations(active, this.citationFormat());
+    navigator.clipboard?.writeText(formatted).then(() => {
+      this.copiedCitations.set(true);
+      setTimeout(() => this.copiedCitations.set(false), 1800);
+    });
+  }
+
+  highlightSegments(text: string): HighlightSegment[] {
+    return splitHighlightSegments(text, this.effectiveHighlightQuery());
+  }
+
   copySnippet(source: RAGSource): void {
     navigator.clipboard?.writeText(source.snippet).then(() => {
       this.copiedSourceId.set(source.id);
@@ -1367,31 +1490,18 @@ export class AIRagInspectorComponent {
     this.sourceFeedback.emit({ sourceId: source.id, type });
   }
 
-  // Basic HTML text highlight formatter
+  // XSS-safe HTML highlight helper retained for backward compatibility.
   highlightText(text: string): string {
-    const query = this.searchQuery().toLowerCase().trim();
-    if (!text || !query) return this.escapeHtml(text);
+    const query = this.effectiveHighlightQuery();
+    if (!text || !query) return escapeHtml(text);
 
-    // Escape code
-    const escaped = this.escapeHtml(text);
-
-    // Find matches safely and wrap with dynamic class highlight-mark
+    const escaped = escapeHtml(text);
+    const safeQuery = escapeRegExp(escapeHtml(query));
     try {
-      // Avoid breaking search if containing regex chars
-      const safeQuery = query.replace(/[-\\/\\\\^$*+?.()|[\\]{}]/g, '\\$&');
       const regex = new RegExp(`(${safeQuery})`, 'gi');
       return escaped.replace(regex, '<mark class="highlight-mark">$1</mark>');
     } catch {
       return escaped;
     }
-  }
-
-  private escapeHtml(unsafe: string): string {
-    return unsafe
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 }

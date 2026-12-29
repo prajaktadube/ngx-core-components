@@ -170,4 +170,49 @@ describe('AIChatComponent', () => {
     (el.querySelector('.inline-edit-actions .primary') as HTMLButtonElement).click();
     expect(editSpy).toHaveBeenCalledWith({ messageId: 'u1', content: 'Updated prompt' });
   });
+
+  it('switches message branches and enforces PII guardrail modes (warn, redact, block)', () => {
+    const fixture = TestBed.createComponent(AIChatComponent);
+    const comp = fixture.componentInstance;
+    const branchSpy = spyOn(comp.variantChange, 'emit');
+    const piiSpy = spyOn(comp.piiDetected, 'emit');
+    const sentSpy = spyOn(comp.messageSent, 'emit');
+
+    fixture.componentRef.setInput('messages', [
+      {
+        id: 'a1',
+        role: 'assistant',
+        content: 'Draft v1',
+        variants: ['Draft v1', 'Draft v2'],
+        activeVariantIndex: 0,
+        timestamp: new Date(),
+      },
+    ]);
+    fixture.componentRef.setInput('enablePiiGuard', true);
+    fixture.componentRef.setInput('piiGuardMode', 'block');
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.variant-count')?.textContent?.trim()).toBe('1 / 2');
+    const variantButtons = el.querySelectorAll('.variant-btn');
+    (variantButtons[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(branchSpy).toHaveBeenCalledWith({ messageId: 'a1', index: 1 });
+    expect(el.textContent).toContain('Draft v2');
+
+    // Block mode prevents sending sensitive email
+    comp.inputText = 'Contact me at alice@example.com';
+    comp.onComposerChange(comp.inputText);
+    fixture.detectChanges();
+    expect(el.querySelector('.pii-guard-banner')).not.toBeNull();
+    comp.onSubmit();
+    expect(sentSpy).not.toHaveBeenCalled();
+    expect(piiSpy).toHaveBeenCalledWith(jasmine.objectContaining({ action: 'blocked' }));
+
+    // Redact mode auto-masks before sending
+    fixture.componentRef.setInput('piiGuardMode', 'redact');
+    fixture.detectChanges();
+    comp.onSubmit();
+    expect(sentSpy).toHaveBeenCalledWith(jasmine.objectContaining({ content: 'Contact me at [REDACTED_EMAIL]' }));
+  });
 });

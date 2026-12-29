@@ -1,6 +1,7 @@
-import { Component, input, signal, output, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, signal, output, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
 export interface AIModel {
   name: string;
@@ -24,7 +25,7 @@ export interface AIModel {
   template: `
     <div class="model-compare-wrapper" [class.dark]="theme() === 'dark'">
       <!-- Toolbar Filter Bar -->
-      <div class="toolbar-header">
+      <div class="toolbar-header" [attr.aria-label]="i18n().searchChunks">
         <div class="search-box">
           <span class="search-icon">🔍</span>
           <input
@@ -537,6 +538,9 @@ export interface AIModel {
   ],
 })
 export class AIModelCompareComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
+
   // Inputs
   models = input<AIModel[]>([]);
   theme = input<'light' | 'dark'>('light');

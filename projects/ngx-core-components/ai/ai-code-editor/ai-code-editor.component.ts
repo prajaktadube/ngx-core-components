@@ -2,6 +2,14 @@ import { Component, input, signal, output, ViewChild, computed, inject, ChangeDe
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
+import { applyDiffHunks, computeLineDiff, groupDiffHunks, type DiffHunk } from '../shared/ai-code-diff.util';
+
+export interface AICodeEditorConfig {
+  readOnly?: boolean;
+  showLineNumbers?: boolean;
+  showCopy?: boolean;
+  showDiffToggle?: boolean;
+}
 
 @Component({
   selector: 'ngx-ai-code-editor',
@@ -19,15 +27,21 @@ import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
           <span class="editor-lang-badge">{{ language() | uppercase }}</span>
         </div>
         <div class="header-right">
-          @if (hasSuggestion() && !suggestionAccepted()) {
-            <button class="toolbar-toggle-btn" [class.active]="diffMode()" (click)="toggleDiffMode()">
+          @if (resolvedConfig().showDiffToggle && hasDiffProposal()) {
+            <button type="button" class="toolbar-toggle-btn" [class.active]="diffMode()" (click)="toggleDiffMode()">
               {{ diffMode() ? '👁️ Editor' : '🔍 Diff View' }}
             </button>
           }
-          <span class="ai-pill">✨ AI Suggestion Active</span>
-          <button class="icon-btn" (click)="copyCode()" [title]="copyTooltip()">
-            {{ copyText() }}
-          </button>
+          @if (resolvedConfig().readOnly) {
+            <span class="readonly-pill">Read-only</span>
+          } @else {
+            <span class="ai-pill">✨ AI Suggestion Active</span>
+          }
+          @if (resolvedConfig().showCopy) {
+            <button type="button" class="icon-btn" (click)="copyCode()" [title]="copyTooltip()">
+              {{ copyText() }}
+            </button>
+          }
         </div>
       </div>
 
@@ -35,11 +49,13 @@ import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
       @if (!diffMode()) {
         <div class="editor-canvas" role="presentation" (click)="focusTextarea()">
           <!-- Line Numbers -->
-          <div class="line-numbers">
-            @for (line of lines(); track $index) {
-              <div class="line-num">{{ $index + 1 }}</div>
-            }
-          </div>
+          @if (resolvedConfig().showLineNumbers) {
+            <div class="line-numbers">
+              @for (line of lines(); track $index) {
+                <div class="line-num">{{ $index + 1 }}</div>
+              }
+            </div>
+          }
 
           <!-- Code Content Area -->
           <div class="code-content-container">
@@ -52,6 +68,7 @@ import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
               (blur)="isFocused.set(false)"
               (keydown)="handleKeydown($event)"
               [disabled]="disabled()"
+              [readOnly]="resolvedConfig().readOnly"
             ></textarea>
 
             <!-- Rendered Code Grid with Ghost Text -->
@@ -62,21 +79,64 @@ import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
         </div>
       }
 
-      <!-- Diff Canvas -->
-      @if (diffMode() && hasSuggestion() && !suggestionAccepted()) {
-        <div class="diff-canvas">
-          <!-- Left original panel -->
-          <div class="diff-pane original-pane">
-            <div class="diff-pane-title">Original</div>
-            <pre class="diff-code"><code>{{ code() }}</code></pre>
-          </div>
-          <!-- Right proposed panel -->
-          <div class="diff-pane proposed-pane">
-            <div class="diff-pane-title">Proposed</div>
-            <pre
-              class="diff-code"
-            ><code>{{ code() }}<span class="diff-highlight">{{ currentSuggestion() }}</span></code></pre>
-          </div>
+      <!-- Real LCS Hunk Diff Canvas -->
+      @if (diffMode() && hasDiffProposal()) {
+        <div class="diff-hunks-container">
+          @if (diffHunks().length === 0) {
+            <div class="diff-empty">No line differences detected between original and proposed code.</div>
+          } @else {
+            <div class="diff-hunks-toolbar">
+              <span>{{ diffHunks().length }} hunk(s)</span>
+              <button
+                type="button"
+                class="footer-btn accept-btn"
+                [disabled]="disabled() || resolvedConfig().readOnly"
+                (click)="applyHunkSelections()"
+              >
+                Apply Selected Hunks
+              </button>
+            </div>
+            @for (hunk of diffHunks(); track hunk.id) {
+              <div class="diff-hunk-card" [attr.data-decision]="hunkDecisions()[hunk.id] || 'pending'">
+                <div class="diff-hunk-header">
+                  <span class="diff-hunk-range">
+                    &#64;&#64; -{{ hunk.origStart }},{{ hunk.origEnd }} +{{ hunk.propStart }},{{ hunk.propEnd }} &#64;&#64;
+                    <em class="diff-counts">+{{ hunk.addedCount }} / -{{ hunk.removedCount }}</em>
+                  </span>
+                  <div class="diff-hunk-actions">
+                    <button
+                      type="button"
+                      class="hunk-btn reject"
+                      [class.active]="hunkDecisions()[hunk.id] === 'reject'"
+                      [disabled]="disabled() || resolvedConfig().readOnly"
+                      (click)="setHunkDecision(hunk, 'reject')"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      type="button"
+                      class="hunk-btn accept"
+                      [class.active]="hunkDecisions()[hunk.id] === 'accept'"
+                      [disabled]="disabled() || resolvedConfig().readOnly"
+                      (click)="setHunkDecision(hunk, 'accept')"
+                    >
+                      Accept
+                    </button>
+                  </div>
+                </div>
+                <div class="diff-hunk-lines">
+                  @for (dl of hunk.lines; track $index) {
+                    <div class="diff-line" [class.added]="dl.kind === 'added'" [class.removed]="dl.kind === 'removed'">
+                      <span class="dl-num">{{ dl.originalLine ?? '' }}</span>
+                      <span class="dl-num">{{ dl.proposedLine ?? '' }}</span>
+                      <span class="dl-sign">{{ dl.kind === 'added' ? '+' : dl.kind === 'removed' ? '-' : ' ' }}</span>
+                      <code class="dl-text">{{ dl.text }}</code>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
         </div>
       }
 
@@ -514,6 +574,140 @@ import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
         padding: 1px 2px;
         font-weight: 600;
       }
+      .readonly-pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #475569;
+      }
+      .diff-hunks-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        background: #f8fafc;
+        max-height: 360px;
+        overflow-y: auto;
+      }
+      .diff-hunks-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+      }
+      .diff-empty {
+        padding: 20px;
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+      }
+      .diff-hunk-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      .diff-hunk-card[data-decision='accept'] {
+        border-color: #10b981;
+      }
+      .diff-hunk-card[data-decision='reject'] {
+        border-color: #94a3b8;
+        opacity: 0.78;
+      }
+      .diff-hunk-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 10px;
+        background: #f1f5f9;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 11px;
+        font-family: monospace;
+        color: #334155;
+      }
+      .diff-counts {
+        margin-left: 8px;
+        font-style: normal;
+        color: #64748b;
+      }
+      .diff-hunk-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .hunk-btn {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #334155;
+        cursor: pointer;
+      }
+      .hunk-btn.accept.active {
+        background: #10b981;
+        border-color: #059669;
+        color: #fff;
+      }
+      .hunk-btn.reject.active {
+        background: #64748b;
+        border-color: #475569;
+        color: #fff;
+      }
+      .diff-hunk-lines {
+        font-family: 'Cascadia Code', Consolas, monospace;
+        font-size: 12px;
+      }
+      .diff-line {
+        display: grid;
+        grid-template-columns: 36px 36px 16px 1fr;
+        gap: 4px;
+        padding: 1px 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .diff-line.added {
+        background: #ecfdf5;
+        color: #065f46;
+      }
+      .diff-line.removed {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+      .dl-num {
+        color: #94a3b8;
+        text-align: right;
+        user-select: none;
+      }
+      .dl-sign {
+        text-align: center;
+        font-weight: 700;
+        user-select: none;
+      }
+      .code-editor-wrapper.dark .diff-hunks-container {
+        background: #0f172a;
+      }
+      .code-editor-wrapper.dark .diff-hunk-card {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .code-editor-wrapper.dark .diff-hunk-header {
+        background: #0f172a;
+        border-color: #334155;
+        color: #cbd5e1;
+      }
+      .code-editor-wrapper.dark .diff-line.added {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+      }
+      .code-editor-wrapper.dark .diff-line.removed {
+        background: rgba(239, 68, 68, 0.16);
+        color: #fca5a5;
+      }
 
       /* Suggestions Navigator */
       .suggestions-navigator {
@@ -687,16 +881,31 @@ export class AICodeEditorComponent {
   code = input<string>('');
   suggestion = input<string>('');
   suggestions = input<string[]>([]);
+  /** Optional full proposed file content for real LCS hunk-by-hunk diffing. */
+  proposedCode = input<string | null>(null);
   language = input<string>('typescript');
   theme = input<'light' | 'dark'>('light');
   disabled = input<boolean>(false);
+  readOnly = input<boolean | undefined>(undefined);
   explanation = input<string>('');
+  config = input<Partial<AICodeEditorConfig>>({});
+
+  resolvedConfig = computed<Required<AICodeEditorConfig>>(() => {
+    const cfg = this.config();
+    return {
+      readOnly: this.readOnly() ?? cfg.readOnly ?? false,
+      showLineNumbers: cfg.showLineNumbers ?? true,
+      showCopy: cfg.showCopy ?? true,
+      showDiffToggle: cfg.showDiffToggle ?? true,
+    };
+  });
 
   // Outputs
   codeChange = output<string>();
   acceptSuggestion = output<void>();
   declineSuggestion = output<void>();
   regenerate = output<void>();
+  hunkApplied = output<{ code: string; decisions: Record<string, 'accept' | 'reject'> }>();
 
   // State
   isFocused = signal<boolean>(false);
@@ -704,6 +913,7 @@ export class AICodeEditorComponent {
   showExplanation = signal<boolean>(false);
   copyText = signal<string>('Copy');
   copyTooltip = signal<string>('Copy code to clipboard');
+  hunkDecisions = signal<Record<string, 'accept' | 'reject'>>({});
 
   activeSuggestionIndex = signal<number>(0);
   diffMode = signal<boolean>(false);
@@ -719,6 +929,20 @@ export class AICodeEditorComponent {
   });
 
   hasSuggestion = computed(() => !!this.currentSuggestion());
+  hasDiffProposal = computed(
+    () =>
+      (this.proposedCode() !== null && this.proposedCode() !== undefined) ||
+      (this.hasSuggestion() && !this.suggestionAccepted())
+  );
+
+  effectiveProposedCode = computed(() => {
+    const proposed = this.proposedCode();
+    if (proposed !== null && proposed !== undefined) return proposed;
+    return this.code() + this.currentSuggestion();
+  });
+
+  diffLines = computed(() => computeLineDiff(this.code() || '', this.effectiveProposedCode() || ''));
+  diffHunks = computed(() => groupDiffHunks(this.diffLines(), 1));
 
   // Lines computed property for line numbers
   lines = () => {
@@ -972,6 +1196,7 @@ export class AICodeEditorComponent {
   }
 
   onCodeChange(newVal: string) {
+    if (this.disabled() || this.resolvedConfig().readOnly) return;
     this.codeChange.emit(newVal);
     // If the suggestion is pending and user edits, we reset the acceptance signal
     if (this.suggestionAccepted()) {
@@ -980,7 +1205,7 @@ export class AICodeEditorComponent {
   }
 
   handleKeydown(event: KeyboardEvent) {
-    if (this.disabled()) return;
+    if (this.disabled() || this.resolvedConfig().readOnly) return;
 
     // Tab accepts suggestion if available
     if (event.key === 'Tab' && this.hasSuggestion() && !this.suggestionAccepted()) {
@@ -1028,9 +1253,26 @@ export class AICodeEditorComponent {
     this.diffMode.update(d => !d);
   }
 
-  accept() {
+  setHunkDecision(hunk: DiffHunk, decision: 'accept' | 'reject'): void {
+    if (this.disabled() || this.resolvedConfig().readOnly) return;
+    this.hunkDecisions.update(map => ({ ...map, [hunk.id]: decision }));
+  }
+
+  applyHunkSelections(): void {
+    if (this.disabled() || this.resolvedConfig().readOnly) return;
+    const decisions = { ...this.hunkDecisions() };
+    const nextCode = applyDiffHunks(this.diffLines(), this.diffHunks(), decisions, 'accept');
+    this.codeChange.emit(nextCode);
+    this.hunkApplied.emit({ code: nextCode, decisions });
     this.suggestionAccepted.set(true);
-    const fullCode = this.code() + this.currentSuggestion();
+    this.hunkDecisions.set({});
+    this.diffMode.set(false);
+  }
+
+  accept() {
+    if (this.disabled() || this.resolvedConfig().readOnly) return;
+    this.suggestionAccepted.set(true);
+    const fullCode = this.effectiveProposedCode();
     this.codeChange.emit(fullCode);
     this.acceptSuggestion.emit();
     this.diffMode.set(false); // Reset diff mode when suggestion is accepted

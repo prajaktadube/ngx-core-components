@@ -95,4 +95,38 @@ describe('AIPromptEditorComponent', () => {
     component.triggerRun();
     expect(runSpy).toHaveBeenCalledWith(jasmine.objectContaining({ model: 'custom-llm', prompt: 'Audit API' }));
   });
+
+  it('compares two snapshots A/B and validates JSON outputs against responseSchema', () => {
+    const fixture = TestBed.createComponent(AIPromptEditorComponent);
+    const component = fixture.componentInstance;
+
+    component.onTemplateChange('Hello {{name}}');
+    component.saveSnapshot();
+    component.onTemplateChange('Hello {{name}}\nBe concise.');
+    component.saveSnapshot();
+    component.toggleSnapshotDiff();
+    fixture.detectChanges();
+
+    expect(component.showSnapshotDiff()).toBeTrue();
+    expect(component.snapshotDiffLines().some(l => l.kind === 'added')).toBeTrue();
+
+    fixture.componentRef.setInput('responseSchema', {
+      type: 'object',
+      required: ['summary', 'confidence'],
+      properties: { summary: { type: 'string' }, confidence: { type: 'number', minimum: 0, maximum: 1 } },
+    });
+    component.responseFormat.set('json');
+
+    fixture.componentRef.setInput('externalResponse', '{"summary":"Great"}');
+    fixture.detectChanges();
+    expect(component.schemaValidationState()?.valid).toBeFalse();
+
+    fixture.componentRef.setInput('externalResponse', '{"summary":"Great","confidence":0.95}');
+    fixture.detectChanges();
+    expect(component.schemaValidationState()?.valid).toBeTrue();
+
+    fixture.componentRef.setInput('externalResponse', 'not-json');
+    fixture.detectChanges();
+    expect(component.schemaValidationState()?.valid).toBeFalse();
+  });
 });
