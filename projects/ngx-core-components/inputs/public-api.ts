@@ -16,6 +16,14 @@ export type { RadioOption } from './radio/radio-group.component';
 export { DropdownComponent } from './dropdown/dropdown.component';
 export type { DropdownOption } from './dropdown/dropdown.component';
 
+// DropDownTree (Hierarchical Select)
+export { DropDownTreeComponent } from './dropdown-tree/dropdown-tree.component';
+export type { DropDownTreeNode } from './dropdown-tree/dropdown-tree.component';
+
+// Multi-Column ComboBox
+export { MultiColumnComboBoxComponent } from './multi-column-combobox/multi-column-combobox.component';
+export type { ComboBoxColumn } from './multi-column-combobox/multi-column-combobox.component';
+
 // Multi-select with chips/tags
 export { MultiSelectComponent } from './multi-select/multi-select.component';
 

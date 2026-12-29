@@ -17,6 +17,10 @@ export { RadioGroupComponent } from 'ngx-core-components/inputs';
 export type { RadioOption } from 'ngx-core-components/inputs';
 export { DropdownComponent } from 'ngx-core-components/inputs';
 export type { DropdownOption } from 'ngx-core-components/inputs';
+export { DropDownTreeComponent } from 'ngx-core-components/inputs';
+export type { DropDownTreeNode } from 'ngx-core-components/inputs';
+export { MultiColumnComboBoxComponent } from 'ngx-core-components/inputs';
+export type { ComboBoxColumn } from 'ngx-core-components/inputs';
 export { MultiSelectComponent } from 'ngx-core-components/inputs';
 export { AutocompleteComponent } from 'ngx-core-components/inputs';
 export { DatePickerComponent } from 'ngx-core-components/inputs';
@@ -242,6 +246,7 @@ export type { OrgNode } from 'ngx-core-components/charts';
 export {
   DataGridComponent,
   PivotGridComponent,
+  TreeListComponent,
   NgxGridCellTemplateDirective,
   NgxGridEditCellTemplateDirective,
   NgxGridHeaderTemplateDirective,

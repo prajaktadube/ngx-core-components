@@ -156,6 +156,8 @@ export interface DatePreset {
                   [class.other-month]="!cell.inMonth"
                   [class.selected]="isSelected(cell.date)"
                   [class.today]="isToday(cell.date)"
+                  [class.disabled]="cell.disabled"
+                  [disabled]="cell.disabled"
                   (click)="selectDate(cell.date)"
                 >
                   {{ cell.date.getDate() }}
@@ -430,6 +432,11 @@ export interface DatePreset {
       .day-cell.other-month {
         color: var(--ngx-color-text-disabled, #cbd5e1);
       }
+      .day-cell.disabled {
+        color: var(--ngx-color-text-disabled, #cbd5e1);
+        cursor: not-allowed;
+        text-decoration: line-through;
+      }
       .day-cell.today:not(.selected) {
         font-weight: 700;
         color: var(--ngx-color-primary, #4f46e5);
@@ -502,6 +509,8 @@ export class DatePickerComponent implements ControlValueAccessor {
   hint = input<string>('');
   clearable = input<boolean>(true);
   showPresets = input<boolean>(true);
+  min = input<Date | string | null>(null);
+  max = input<Date | string | null>(null);
 
   valueChange = output<any>();
 
@@ -544,7 +553,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   activePresets = computed<DatePreset[]>(() => [
     { label: this.i18n.datePicker.today, getValue: () => new Date() },
     {
-      label: 'Yesterday',
+      label: this.i18n.datePicker.yesterday ?? 'Yesterday',
       getValue: () => {
         const d = new Date();
         d.setDate(d.getDate() - 1);
@@ -552,14 +561,17 @@ export class DatePickerComponent implements ControlValueAccessor {
       },
     },
     {
-      label: 'Last 7 Days',
+      label: this.i18n.datePicker.last7Days ?? 'Last 7 Days',
       getValue: () => {
         const d = new Date();
         d.setDate(d.getDate() - 7);
         return d;
       },
     },
-    { label: '1st of Month', getValue: () => new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
+    {
+      label: this.i18n.datePicker.firstOfMonth ?? '1st of Month',
+      getValue: () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    },
   ]);
 
   displayValue = computed(() => {
@@ -593,19 +605,41 @@ export class DatePickerComponent implements ControlValueAccessor {
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const daysInPrevMonth = new Date(y, m, 0).getDate();
 
-    const cells: { date: Date; inMonth: boolean }[] = [];
+    const cells: { date: Date; inMonth: boolean; disabled: boolean }[] = [];
     for (let i = firstDay - 1; i >= 0; i--) {
-      cells.push({ date: new Date(y, m - 1, daysInPrevMonth - i), inMonth: false });
+      const date = new Date(y, m - 1, daysInPrevMonth - i);
+      cells.push({ date, inMonth: false, disabled: this.isDateDisabled(date) });
     }
     for (let i = 1; i <= daysInMonth; i++) {
-      cells.push({ date: new Date(y, m, i), inMonth: true });
+      const date = new Date(y, m, i);
+      cells.push({ date, inMonth: true, disabled: this.isDateDisabled(date) });
     }
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) {
-      cells.push({ date: new Date(y, m + 1, i), inMonth: false });
+      const date = new Date(y, m + 1, i);
+      cells.push({ date, inMonth: false, disabled: this.isDateDisabled(date) });
     }
     return cells;
   });
+
+  isDateDisabled(d: Date): boolean {
+    const dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const minVal = this.toValidDate(this.min());
+    const maxVal = this.toValidDate(this.max());
+    if (minVal && dayStart < new Date(minVal.getFullYear(), minVal.getMonth(), minVal.getDate()).getTime()) {
+      return true;
+    }
+    if (maxVal && dayStart > new Date(maxVal.getFullYear(), maxVal.getMonth(), maxVal.getDate()).getTime()) {
+      return true;
+    }
+    return false;
+  }
+
+  private toValidDate(raw: Date | string | null): Date | null {
+    if (!raw) return null;
+    const d = raw instanceof Date ? raw : new Date(raw);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
 
   private onChange: (val: Date | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -683,6 +717,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   selectDate(d: Date): void {
+    if (this.isDateDisabled(d)) return;
     this._cvaActive.set(true);
     this._cvaValue.set(d);
     this.onChange(d);

@@ -91,6 +91,18 @@ export interface NgxCoreI18n {
     clear: string;
     cancel: string;
     ok: string;
+    set?: string;
+    dateTab?: string;
+    timeTab?: string;
+    hour?: string;
+    minute?: string;
+    now?: string;
+    quickRange?: string;
+    pickEndDate?: string;
+    yesterday?: string;
+    last7Days?: string;
+    firstOfMonth?: string;
+    thisMonth?: string;
   };
   dialog: {
     close: string;
@@ -516,6 +528,18 @@ export const DEFAULT_EN_I18N: NgxCoreI18n = {
     clear: 'Clear',
     cancel: 'Cancel',
     ok: 'OK',
+    set: 'Set',
+    dateTab: 'Date',
+    timeTab: 'Time',
+    hour: 'Hour',
+    minute: 'Min',
+    now: 'Now',
+    quickRange: 'Quick Range',
+    pickEndDate: 'Pick end date',
+    yesterday: 'Yesterday',
+    last7Days: 'Last 7 Days',
+    firstOfMonth: '1st of Month',
+    thisMonth: 'This month',
   },
   dialog: {
     close: 'Close',

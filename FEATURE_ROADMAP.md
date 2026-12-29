@@ -8,11 +8,12 @@
   `OnPush` change detection, 14 secondary entry points (including
   `ngx-core-components/i18n/locales` for smaller initial bundles), and zero
   runtime dependencies beyond Angular peer packages and `tslib`.
-- **CI Quality Gates:** Automated library + demo unit tests (581 library / 176
-  demo specs passing), production builds, per-entrypoint bundle-size budgets,
-  Storybook builds, SSR module/server-DI smoke checks (`npm run ssr:check`),
-  package metadata validation (`npm run metadata:check`), and packed-consumer
-  verification (`npm run test:consumer`).
+- **CI Quality Gates:** Automated library + demo unit tests (604+ library /
+  176 demo specs passing), production builds, per-entrypoint bundle-size
+  budgets, Storybook builds, SSR module/server-DI smoke checks
+  (`npm run ssr:check`), package metadata validation (`npm run metadata:check`),
+  packed-consumer verification (`npm run test:consumer`), and Playwright E2E
+  smoke tests (`npm run test:e2e`).
 - **Developer Experience & Distribution:** CSS design tokens, Tailwind v4 & JSON
   tokens, theme playground, `web-types.json`, `vscode-html-custom-data.json`,
   `llms.txt`, `ng-add`/`ng-update` schematics, public testing harnesses
@@ -24,12 +25,32 @@
 
 ### Flagship Components & Upgrades
 
-- **Data Grid & Pivot Grid (`ngx-core-components/grid`):** Remote data source
-  contract (paging, sorting, filtering, cancellation, loading/error states),
-  saved views with schema validation, column pinning/order/visibility, internal
-  grid scroll with grouped pagination, nested detail views, inline editing,
-  `valueGetter`, `sizeColumnsToFit`, virtualization, isolated iframe print,
-  keyboard/RTL navigation, dedicated stylesheets, and O(N)-indexed Pivot Grid.
+- **Data Grid, Pivot Grid & TreeList (`ngx-core-components/grid`):** Remote data
+  source contract (paging, sorting, filtering, cancellation, loading/error
+  states), saved views with schema validation, column pinning/order/visibility,
+  internal grid scroll with grouped pagination, nested detail views, inline
+  editing, `valueGetter`, `sizeColumnsToFit`, virtualization, isolated iframe
+  print, keyboard/RTL navigation, dedicated stylesheets, O(N)-indexed Pivot
+  Grid, and a multi-column hierarchical **`TreeListComponent`** (`ngx-tree-list`)
+  with sibling sorting, ancestor-preserving search, cascading tri-state
+  checkboxes, and keyboard navigation.
+- **Kendo-Grade Inputs & Pickers (`ngx-core-components/inputs`):**
+  - **`DateTimePickerComponent`** (`ngx-datetime-picker`) with segmented
+    `Date | Time` tabs, Day → Month → Year drill-down, `use12h`, `minuteStep`,
+    `min`/`max` bounds, centered active-row auto-scroll, `Cancel` / `Set` draft
+    semantics, and `NGX_CORE_I18N`.
+  - Upgraded **`DatePicker`** (drill-down + `min`/`max`), **`DateRangePicker`**
+    (dual side-by-side months + live hover preview), **`TimePicker`**
+    (`minuteStep`, `ControlValueAccessor`, `Cancel` / `Set`, arrow stepping),
+    and **`Slider`** (single & dual-thumb overlaid track + pill badges).
+  - **`DropDownTreeComponent`** (`ngx-dropdown-tree`) and
+    **`MultiColumnComboBoxComponent`** (`ngx-multi-column-combobox`) with
+    filtering, keyboard navigation, and `ControlValueAccessor`.
+- **ThemeBuilder, Design Tokens & Demo UX:** W3C DTCG `design-tokens.json` +
+  Tokens Studio for Figma import docs, live WCAG contrast checker, density and
+  radius controls, `theme.css` / `tailwind-v4.css` / DTCG JSON export, and
+  Kendo-style categorized demo explorers with instant search and `?tab=` URL
+  sync for Inputs and Charts.
 - **Gantt Chart Enterprise Suite (`ngx-core-components/charts`):**
   - Auto-Schedule engine (`FS`/`SS`/`FF`/`SF`, `lagDays`, `ASAP`/`SNET`/`FNLT`/`MSO`/`MFO` constraints, custom `workingDays`/`holidays` calendars, cycle detection with `cycleDetected`, working-day duration preservation across weekends).
   - Summary roll-up (`autoRollupSummary`), hierarchical WBS column (`showWbs`), split-task `segments`, vertical dashed `deadline` flags, and assignee avatars.
@@ -75,8 +96,9 @@
 - [ ] Run repository-wide Prettier cleanup so CI can enforce formatting globally
       instead of changed files only, and resolve remaining pre-existing ESLint
       warnings (e.g., `@angular-eslint/no-output-native` on Gantt `scroll`).
-- [ ] Continue raising library test coverage (currently 64.57% statements /
-      42.29% branches) with deeper interaction tests for complex workflows.
+- [ ] Continue raising library test coverage (currently 66.54%+ statements /
+      46.16%+ branches; demo 60.96% statements / 41.63% branches) with deeper
+      interaction tests for complex workflows.
 
 ### Component & Architecture Roadmap
 
