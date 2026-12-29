@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import StackBlitzSDK from '@stackblitz/sdk';
 import { SandboxRecipe } from './sandbox-recipes.config';
 
-export const SANDBOX_LIBRARY_VERSION = '^0.4.0';
+export const SANDBOX_LIBRARY_VERSION = '^0.5.0';
 
 export const SANDBOX_THEME_CSS = `:root {
   --ngx-color-primary: #4f46e5;
