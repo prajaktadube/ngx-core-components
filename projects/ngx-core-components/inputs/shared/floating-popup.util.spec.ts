@@ -103,4 +103,31 @@ describe('Floating popup viewport positioning', () => {
     expect(acPanel).toBeTruthy();
     expect(getComputedStyle(acPanel).position).toBe('fixed');
   });
+
+  it('compensates coordinates when an ancestor creates a fixed containing block via transform', () => {
+    const cb = document.createElement('div');
+    cb.style.position = 'fixed';
+    cb.style.top = '40px';
+    cb.style.left = '200px';
+    cb.style.transform = 'translateY(-4px)';
+    cb.style.width = '300px';
+    cb.style.height = '100px';
+
+    const anchor = document.createElement('div');
+    anchor.style.width = '200px';
+    anchor.style.height = '40px';
+    cb.appendChild(anchor);
+    document.body.appendChild(cb);
+
+    try {
+      const cbRect = cb.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      const pos = computeFloatingPopupPosition(anchor, { anchorSelector: '.trigger', preferredWidth: 200 }, 1000);
+      expect(pos.placement).toBe('bottom');
+      expect(parseFloat(pos.top ?? '0')).toBeCloseTo(anchorRect.bottom + 4 - cbRect.top, 0);
+      expect(parseFloat(pos.left)).toBeCloseTo(anchorRect.left - cbRect.left, 0);
+    } finally {
+      cb.remove();
+    }
+  });
 });

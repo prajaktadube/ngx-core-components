@@ -168,8 +168,6 @@ import { useFloatingPopup } from '../shared/floating-popup.util';
       }
       .ngx-ac-panel {
         position: fixed;
-        top: 0;
-        left: 0;
         z-index: 1000;
         background: var(--ngx-input-bg, #fff);
         border: 1px solid var(--ngx-input-border, #ced4da);

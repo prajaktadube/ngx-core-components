@@ -20,6 +20,7 @@ export type { DropdownOption } from 'ngx-core-components/inputs';
 export { MultiSelectComponent } from 'ngx-core-components/inputs';
 export { AutocompleteComponent } from 'ngx-core-components/inputs';
 export { DatePickerComponent } from 'ngx-core-components/inputs';
+export { DateTimePickerComponent } from 'ngx-core-components/inputs';
 
 // ===== Charts & Gantt (also available via ngx-core-components/charts) =====
 export { BarChartComponent } from 'ngx-core-components/charts';

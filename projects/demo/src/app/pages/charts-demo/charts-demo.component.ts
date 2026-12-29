@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CatalogExplorerItem, DemoCatalogExplorerComponent } from '../../shared/demo-catalog-explorer.component';
 import { SandboxLauncherService } from '../../core/sandbox-launcher.service';
 import {
   BarChartComponent,
@@ -158,6 +159,7 @@ const SANDBOX_LIBRARY_VERSION = '^0.4.0';
   imports: [
     CommonModule,
     FormsModule,
+    DemoCatalogExplorerComponent,
     BarChartComponent,
     LineChartComponent,
     PieChartComponent,
@@ -247,77 +249,14 @@ const SANDBOX_LIBRARY_VERSION = '^0.4.0';
         </div>
       </div>
 
-      <div class="chart-picker">
-        <div class="chart-picker-heading">
-          <label for="chart-picker-input">Load a chart</label>
-          <span class="chart-picker-count">{{ tabs.length }} charts</span>
-        </div>
-        <div class="chart-picker-control">
-          <div class="chart-picker-field">
-            <input
-              #chartPickerInput
-              id="chart-picker-input"
-              type="text"
-              autocomplete="off"
-              placeholder="Search charts by name..."
-              aria-autocomplete="list"
-              aria-controls="chart-picker-options"
-              aria-describedby="chart-picker-hint"
-              [attr.aria-expanded]="chartPickerOpen()"
-              [attr.aria-activedescendant]="activePickerOptionId()"
-              [ngModel]="chartPickerOpen() ? chartPickerQuery() : chartPickerValue()"
-              (ngModelChange)="onChartPickerInput($event)"
-              (focus)="openChartPicker()"
-              (blur)="closeChartPicker()"
-              (keydown)="onChartPickerKeydown($event)"
-              role="combobox"
-            />
-            <button
-              class="chart-picker-toggle"
-              type="button"
-              [attr.aria-label]="chartPickerOpen() ? 'Close chart suggestions' : 'Show chart suggestions'"
-              [attr.aria-expanded]="chartPickerOpen()"
-              (pointerdown)="$event.preventDefault()"
-              (click)="toggleChartPicker()"
-            >
-              <span aria-hidden="true">{{ chartPickerOpen() ? '⌃' : '⌄' }}</span>
-            </button>
-          </div>
-          @if (chartPickerOpen()) {
-            <div class="chart-picker-options" id="chart-picker-options" role="listbox" aria-label="Charts">
-              @if (filteredChartOptions().length) {
-                @for (chart of filteredChartOptions(); track chart; let i = $index) {
-                  <button
-                    class="chart-picker-option"
-                    [class.highlighted]="activePickerIndex() === i"
-                    [class.selected]="activeTab() === chart"
-                    [id]="'chart-picker-option-' + i"
-                    type="button"
-                    role="option"
-                    [attr.aria-selected]="activeTab() === chart"
-                    (pointerdown)="$event.preventDefault()"
-                    (mouseenter)="activePickerIndex.set(i)"
-                    (click)="selectChartFromPicker(chart)"
-                  >
-                    <span class="chart-picker-option-mark" aria-hidden="true">
-                      {{ activeTab() === chart ? '✓' : ' ' }}
-                    </span>
-                    <span>{{ chart }}</span>
-                    @if (activeTab() === chart) {
-                      <span class="chart-picker-current">Current</span>
-                    }
-                  </button>
-                }
-              } @else {
-                <div class="chart-picker-empty" role="status">No charts match “{{ chartPickerQuery() }}”</div>
-              }
-            </div>
-          }
-        </div>
-        <span id="chart-picker-hint" class="chart-picker-hint">
-          Select a chart to load its live preview and configuration.
-        </span>
-      </div>
+      <app-demo-catalog-explorer
+        title="Chart & Visualization Gallery"
+        placeholder="Search 68 native SVG charts..."
+        [items]="chartCatalog"
+        [activeId]="activeTab()"
+        [collapsible]="true"
+        (activeChange)="selectChartFromPicker($event)"
+      />
 
       <!-- Playground Layout Grid -->
       <div class="playground-layout">
@@ -2071,8 +2010,6 @@ const SANDBOX_LIBRARY_VERSION = '^0.4.0';
       :host {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        overflow-y: auto;
         background: var(--ngx-chart-bg-site, #f8fafc);
       }
       .demo-page {
@@ -3399,6 +3336,86 @@ export class ChartsDemoComponent implements OnInit, OnDestroy {
     'Agent Cognitive Topology',
     'Attention Heatmap',
   ];
+
+  readonly chartCatalog: CatalogExplorerItem[] = this.buildChartCatalog();
+
+  private buildChartCatalog(): CatalogExplorerItem[] {
+    const map: Record<string, string> = {
+      'Bar Chart': 'Core & Comparison',
+      'Line Chart': 'Core & Comparison',
+      'Area Chart': 'Core & Comparison',
+      'Pie / Donut': 'Part-to-Whole & Hierarchy',
+      'Combo Chart': 'Core & Comparison',
+      'Step Line Chart': 'Core & Comparison',
+      Sparkline: 'Core & Comparison',
+      'Radar Chart': 'Core & Comparison',
+      'Bullet Chart': 'Core & Comparison',
+      'Dumbbell Chart': 'Core & Comparison',
+      'Lollipop Chart': 'Core & Comparison',
+      'Slope Chart': 'Core & Comparison',
+      'Range Bar': 'Core & Comparison',
+      'Column Range': 'Core & Comparison',
+      Variwide: 'Core & Comparison',
+      'Area Range': 'Trends & Ranges',
+      'Area Spline Range': 'Trends & Ranges',
+      Streamgraph: 'Trends & Ranges',
+      'Timeline Chart': 'Trends & Ranges',
+      'Calendar Heatmap': 'Trends & Ranges',
+      Flags: 'Trends & Ranges',
+      'Nested Donut': 'Part-to-Whole & Hierarchy',
+      'Pyramid Chart': 'Part-to-Whole & Hierarchy',
+      'Column Pyramid': 'Part-to-Whole & Hierarchy',
+      'Funnel / Pyramid Chart': 'Part-to-Whole & Hierarchy',
+      'Treemap Chart': 'Part-to-Whole & Hierarchy',
+      'Sunburst Chart': 'Part-to-Whole & Hierarchy',
+      'Variable Pie': 'Part-to-Whole & Hierarchy',
+      'Polar Area Chart': 'Part-to-Whole & Hierarchy',
+      'Marimekko Chart': 'Part-to-Whole & Hierarchy',
+      'Radial Bar Chart': 'Part-to-Whole & Hierarchy',
+      'Packed Bubble': 'Part-to-Whole & Hierarchy',
+      'Venn Diagram': 'Part-to-Whole & Hierarchy',
+      'Org Chart': 'Part-to-Whole & Hierarchy',
+      Treegraph: 'Part-to-Whole & Hierarchy',
+      'Scatter Plot': 'Statistical & Distribution',
+      'Bubble Chart': 'Statistical & Distribution',
+      'Box Plot Chart': 'Statistical & Distribution',
+      'Violin Plot': 'Statistical & Distribution',
+      'Ridgeline Chart': 'Statistical & Distribution',
+      'Bell Curve': 'Statistical & Distribution',
+      Histogram: 'Statistical & Distribution',
+      'Error Bar': 'Statistical & Distribution',
+      'Pareto Chart': 'Statistical & Distribution',
+      'Biplot / PCA Plot': 'Statistical & Distribution',
+      'Heatmap Chart': 'Statistical & Distribution',
+      'Waterfall Chart': 'Financial & Trading',
+      'Candlestick Chart': 'Financial & Trading',
+      'Renko Chart': 'Financial & Trading',
+      'Kagi Chart': 'Financial & Trading',
+      'Point & Figure Chart': 'Financial & Trading',
+      'Gauge Chart': 'Gauges & KPIs',
+      'Multi-Needle Gauge': 'Gauges & KPIs',
+      'Sankey Chart': 'Network & Flow',
+      'Chord Diagram': 'Network & Flow',
+      'Dependency Wheel': 'Network & Flow',
+      'Adjacency Matrix': 'Network & Flow',
+      'Network Graph': 'Network & Flow',
+      'Arc Diagram': 'Network & Flow',
+      'Map Choropleth': 'Geospatial & Maps',
+      Flowmap: 'Geospatial & Maps',
+      Tilemap: 'Geospatial & Maps',
+      'Wind Rose': 'Geospatial & Maps',
+      'Word Cloud': 'AI / ML & Specialized',
+      'Token Streaming': 'AI / ML & Specialized',
+      'Embedding Projection': 'AI / ML & Specialized',
+      'Agent Cognitive Topology': 'AI / ML & Specialized',
+      'Attention Heatmap': 'AI / ML & Specialized',
+    };
+    return this.tabs.map(name => ({
+      id: name,
+      label: name,
+      category: map[name] ?? 'Core & Comparison',
+    }));
+  }
 
   chartPickerValue = signal('Bar Chart');
   chartPickerQuery = signal('');
