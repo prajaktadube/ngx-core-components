@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';
 
 @Component({
@@ -13,8 +13,8 @@ import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components
           <p>
             Excel-like multi-sheet workbook with a safe zero-<code>eval</code> formula engine (<code>SUM</code>,
             <code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>MEDIAN</code>, <code>IF</code>,
-            <code>ROUND</code>, <code>CONCAT</code>), cell ranges, live stats bar, formatting, undo/redo, and CSV/JSON
-            export.
+            <code>ROUND</code>, <code>CONCAT</code>), Copy/Cut/Paste with relative formula shifting, drag fill handle,
+            resizable columns, Find &amp; Replace, right-click menu, undo/redo, and CSV/JSON/Print.
           </p>
         </div>
         <div class="header-badges">
@@ -24,16 +24,270 @@ import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components
         </div>
       </div>
 
-      <ngx-spreadsheet [sheets]="workbook" [height]="460" />
+      <div class="tab-nav">
+        @for (tab of tabs; track tab) {
+          <button type="button" class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set(tab)">
+            {{ tab }}
+          </button>
+        }
+      </div>
 
-      <div class="section-label" style="margin-top: 24px;">Supported Formulas</div>
-      <pre class="code-block">
-=SUM(B2:B4)  ·  =AVG(B2:B4)  ·  =MIN(B2:B4)  ·  =MAX(B2:B4)  ·  =MEDIAN(B2:B4)
-=IF(D2&gt;1500, "Watch", "OK")  ·  =ROUND(B6/3, 2)  ·  =CONCAT(A2, " - ", E2)  ·  =COUNT(B2:B4)</pre>
+      @if (activeTab() === 'Live Demo') {
+        <div class="tab-content">
+          <ngx-spreadsheet [sheets]="workbook" [height]="460" />
+        </div>
+      }
+
+      @if (activeTab() === 'How to Use') {
+        <div class="tab-content">
+          <div class="section-label">Usage</div>
+          <pre class="code-block">{{ usageCode }}</pre>
+          <div class="section-label">Supported Formulas &amp; Shortcuts</div>
+          <pre class="code-block">{{ formulaRef }}</pre>
+        </div>
+      }
+
+      @if (activeTab() === 'API Reference') {
+        <div class="tab-content">
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of apiRows; track row.name) {
+                  <tr>
+                    <td>
+                      <code>{{ row.name }}</code>
+                    </td>
+                    <td>
+                      <code>{{ row.type }}</code>
+                    </td>
+                    <td>
+                      <code>{{ row.default }}</code>
+                    </td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
   `,
+  styles: [
+    `
+      .demo-page {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 24px;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 0 14px;
+        border-bottom: 1px solid #e9ecef;
+      }
+      .page-header-text {
+        flex: 1;
+        min-width: 280px;
+      }
+      .page-header-text h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #1a1a2e;
+        letter-spacing: -0.3px;
+      }
+      .page-header-text p {
+        margin: 0;
+        font-size: 13px;
+        color: #6c757d;
+        line-height: 1.6;
+        max-width: 760px;
+      }
+      .header-badges {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tab-nav {
+        display: flex;
+        gap: 4px;
+        border-bottom: 2px solid #e9ecef;
+      }
+      .tab-btn {
+        padding: 8px 18px;
+        background: none;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6c757d;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition:
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .tab-btn:hover {
+        color: #1a1a2e;
+      }
+      .tab-btn.active {
+        color: #1a73e8;
+        border-bottom-color: #1a73e8;
+        font-weight: 600;
+      }
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #6c757d;
+        border-bottom: 1px solid #f1f3f5;
+        padding-bottom: 6px;
+      }
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 18px 20px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.55;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 0;
+      }
+      .api-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background: #fff;
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: #f8f9fa;
+      }
+      .api-table th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #6c757d;
+        border-bottom: 1px solid #e9ecef;
+        white-space: nowrap;
+      }
+      .api-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f3f5;
+        color: #495057;
+        vertical-align: top;
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-table tbody tr:hover td {
+        background: #f8f9fa;
+      }
+      .api-table td:first-child code {
+        color: #1a73e8;
+        font-weight: 600;
+      }
+      .api-table td:nth-child(2) code {
+        color: #7c3aed;
+      }
+    `,
+  ],
 })
 export class SpreadsheetDemoComponent {
+  activeTab = signal('Live Demo');
+  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+
+  usageCode = `import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';
+
+@Component({
+  standalone: true,
+  imports: [SpreadsheetComponent],
+  template: \`<ngx-spreadsheet [sheets]="workbook" [height]="460" (workbookChange)="onSave($event)" />\`,
+})
+export class BudgetComponent {
+  workbook: SpreadsheetSheet[] = [
+    {
+      id: 'q4',
+      name: 'Q4 Budget',
+      rows: 20,
+      cols: 10,
+      cells: {
+        A1: { raw: 'Item', style: { bold: true } },
+        B1: { raw: 'Cost', style: { bold: true } },
+        A2: { raw: 'Cloud' },
+        B2: { raw: '12400', style: { format: 'currency' } },
+        B3: { raw: '=SUM(B2:B2)', style: { bold: true, format: 'currency' } },
+      },
+    },
+  ];
+}`;
+
+  formulaRef = `Formulas:
+  =SUM(B2:B5)   =AVG(B2:B5)   =MIN(B2:B5)   =MAX(B2:B5)   =MEDIAN(B2:B5)
+  =COUNT(B2:B5) =COUNTA(A2:A5) =ROUND(B7/3, 2) =ABS(D3) =SQRT(16)
+  =IF(D2>1500, "Watch", "OK")  =CONCAT(A2, " - ", E2)
+
+Shortcuts:
+  Ctrl+C / Ctrl+X / Ctrl+V  Copy / Cut / Paste (shifts relative refs, keeps $)
+  Ctrl+Z / Ctrl+Y           Undo / Redo
+  Ctrl+F                    Find & Replace
+  Ctrl+A                    Select All
+  Shift+Arrow               Extend Selection
+  Drag bottom-right square  Auto-Fill values, series, and formulas`;
+
+  apiRows = [
+    {
+      name: 'sheets',
+      type: 'SpreadsheetSheet[]',
+      default: '1 blank sheet',
+      description: 'Initial multi-sheet workbook state.',
+    },
+    { name: 'height', type: 'number', default: '440', description: 'Grid viewport height in pixels.' },
+    {
+      name: 'workbookChange',
+      type: 'output<SpreadsheetSheet[]>',
+      default: '—',
+      description: 'Emitted after edits, formatting, paste, or sheet changes.',
+    },
+    {
+      name: 'csvExport',
+      type: 'output<string>',
+      default: '—',
+      description: 'Emitted with evaluated CSV text when exporting.',
+    },
+  ];
+
   workbook: SpreadsheetSheet[] = [
     {
       id: 'budget',

@@ -57,6 +57,11 @@ const meta: Meta<DateRangePickerComponent> = {
       options: [0, 1, 2, 3, 4, 5, 6],
       description: 'Day of week starting column (0 = Sunday)',
     },
+    calendars: {
+      control: 'select',
+      options: [1, 2],
+      description: 'Number of side-by-side months shown in the popover (default 2)',
+    },
     disabled: { control: 'boolean', description: 'Disables the input click and edit actions' },
   },
 };
@@ -69,6 +74,15 @@ export const Default: Story = {
     label: 'Select Date Range',
     disabled: false,
     weekStartsOn: 0,
+    calendars: 2,
+  },
+};
+
+export const SingleMonth: Story = {
+  args: {
+    ...Default.args,
+    label: 'Compact Single-Month Range',
+    calendars: 1,
   },
 };
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';
 
 @Component({
@@ -11,9 +11,9 @@ import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/vi
         <div class="page-header-text">
           <h1>PDF Viewer</h1>
           <p>
-            Zero-dependency PDF &amp; document viewer with local PDF upload (native browser preview + header metadata
-            inspection), zoom, rotate, full-text search with match navigation, interactive annotations (highlight, note,
-            text callout, freehand draw), thumbnail strip, isolated print, and JSON export.
+            Zero-dependency PDF &amp; document viewer with local PDF upload (full-height native browser preview + byte
+            header metadata inspection), zoom, rotate, full-text search with match navigation, interactive annotations
+            (highlight, note, text callout, freehand draw), thumbnail strip, isolated print, and JSON export.
           </p>
         </div>
         <div class="header-badges">
@@ -23,11 +23,253 @@ import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/vi
         </div>
       </div>
 
-      <ngx-pdf-viewer title="Architecture Review.pdf" [pages]="samplePages" [height]="560" />
+      <div class="tab-nav">
+        @for (tab of tabs; track tab) {
+          <button type="button" class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set(tab)">
+            {{ tab }}
+          </button>
+        }
+      </div>
+
+      @if (activeTab() === 'Live Demo') {
+        <div class="tab-content">
+          <ngx-pdf-viewer title="Architecture Review.pdf" [pages]="samplePages" [height]="560" />
+        </div>
+      }
+
+      @if (activeTab() === 'How to Use') {
+        <div class="tab-content">
+          <div class="section-label">Usage</div>
+          <pre class="code-block">{{ usageCode }}</pre>
+        </div>
+      }
+
+      @if (activeTab() === 'API Reference') {
+        <div class="tab-content">
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of apiRows; track row.name) {
+                  <tr>
+                    <td>
+                      <code>{{ row.name }}</code>
+                    </td>
+                    <td>
+                      <code>{{ row.type }}</code>
+                    </td>
+                    <td>
+                      <code>{{ row.default }}</code>
+                    </td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
   `,
+  styles: [
+    `
+      .demo-page {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-bottom: 24px;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 0 14px;
+        border-bottom: 1px solid #e9ecef;
+      }
+      .page-header-text {
+        flex: 1;
+        min-width: 280px;
+      }
+      .page-header-text h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        font-weight: 800;
+        color: #1a1a2e;
+        letter-spacing: -0.3px;
+      }
+      .page-header-text p {
+        margin: 0;
+        font-size: 13px;
+        color: #6c757d;
+        line-height: 1.6;
+        max-width: 760px;
+      }
+      .header-badges {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .tab-nav {
+        display: flex;
+        gap: 4px;
+        border-bottom: 2px solid #e9ecef;
+      }
+      .tab-btn {
+        padding: 8px 18px;
+        background: none;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6c757d;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        font-family: inherit;
+        transition:
+          color 0.12s,
+          border-color 0.12s;
+      }
+      .tab-btn:hover {
+        color: #1a1a2e;
+      }
+      .tab-btn.active {
+        color: #1a73e8;
+        border-bottom-color: #1a73e8;
+        font-weight: 600;
+      }
+      .tab-content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #6c757d;
+        border-bottom: 1px solid #f1f3f5;
+        padding-bottom: 6px;
+      }
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        padding: 18px 20px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.55;
+        font-family: 'Cascadia Code', Consolas, monospace;
+        overflow-x: auto;
+        white-space: pre;
+        margin: 0;
+      }
+      .api-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background: #fff;
+      }
+      .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .api-table thead tr {
+        background: #f8f9fa;
+      }
+      .api-table th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #6c757d;
+        border-bottom: 1px solid #e9ecef;
+        white-space: nowrap;
+      }
+      .api-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f3f5;
+        color: #495057;
+        vertical-align: top;
+      }
+      .api-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .api-table tbody tr:hover td {
+        background: #f8f9fa;
+      }
+      .api-table td:first-child code {
+        color: #1a73e8;
+        font-weight: 600;
+      }
+      .api-table td:nth-child(2) code {
+        color: #7c3aed;
+      }
+    `,
+  ],
 })
 export class PdfViewerDemoComponent {
+  activeTab = signal('Live Demo');
+  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+
+  usageCode = `import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';
+
+@Component({
+  standalone: true,
+  imports: [PdfViewerComponent],
+  template: \`
+    <ngx-pdf-viewer
+      title="Contract.pdf"
+      [pages]="pages"
+      [height]="560"
+      [allowAnnotations]="true"
+      (annotationsChange)="saveAnnotations($event)"
+    />
+  \`,
+})
+export class ContractViewerComponent {
+  pages: PdfDocumentPage[] = [
+    {
+      pageNumber: 1,
+      heading: 'Service Agreement',
+      paragraphs: ['Click Open PDF to preview any local .pdf file natively.'],
+    },
+  ];
+}`;
+
+  apiRows = [
+    { name: 'title', type: 'string', default: "'Document.pdf'", description: 'Fallback document title.' },
+    { name: 'src', type: 'string | null', default: 'null', description: 'Optional PDF URL for native preview.' },
+    {
+      name: 'pages',
+      type: 'PdfDocumentPage[]',
+      default: '[]',
+      description: 'Structured pages for search & annotations.',
+    },
+    { name: 'height', type: 'number', default: '540', description: 'Viewer body height in pixels.' },
+    { name: 'allowAnnotations', type: 'boolean', default: 'true', description: 'Show/hide annotation toolbar.' },
+    { name: 'pageChange', type: 'output<number>', default: '—', description: 'Emitted when the active page changes.' },
+    {
+      name: 'annotationsChange',
+      type: 'output<PdfAnnotation[]>',
+      default: '—',
+      description: 'Emitted after adding, removing, or clearing annotations.',
+    },
+  ];
+
   samplePages: PdfDocumentPage[] = [
     {
       pageNumber: 1,

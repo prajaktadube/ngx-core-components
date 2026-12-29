@@ -45,3 +45,13 @@ export const WithStatus: Story = {
     hint: 'Date looks good!',
   },
 };
+
+export const WithMinMaxBounds: Story = {
+  args: {
+    label: 'Booking Date',
+    value: new Date(2026, 11, 15),
+    min: new Date(2026, 11, 10),
+    max: new Date(2026, 11, 25),
+    hint: 'Click the month title to drill up to Month or Year decade views.',
+  },
+};
