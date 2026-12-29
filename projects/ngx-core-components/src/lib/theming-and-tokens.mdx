@@ -49,12 +49,20 @@ theme.setDensity('compact');
 theme.setHighContrast(true);
 ```
 
-## 3. Internationalization & RTL
+## 3. Figma & Design Token Import (W3C DTCG)
 
-Provide partial overrides or built-in locale presets (`es`, `fr`, `de`, `ja`, `ar` with RTL direction) from `ngx-core-components/i18n`:
+`ngx-core-components/themes/design-tokens.json` follows the **W3C Design Tokens (DTCG)** specification (`$type`, `$value`, `$description`, and alias references such as `{ngx.color.primary}`) covering brand colors, dark mode, spacing, radius, typography, and component groups (`input`, `grid`, `chart`, `gantt`):
+
+1. Install **Tokens Studio for Figma** (free tier).
+2. Import `node_modules/ngx-core-components/themes/design-tokens.json` (or the custom JSON downloaded from the demo's **ThemeBuilder** page).
+3. Sync the `ngx.*` token sets to **Figma Variables** for Light and Dark modes.
+
+## 4. Internationalization & RTL
+
+Provide partial overrides or built-in locale presets (`es`, `fr`, `de`, `ja`, `ar` with RTL direction) from `ngx-core-components/i18n/locales`:
 
 ```typescript
-import { provideNgxLocale } from 'ngx-core-components/i18n';
+import { provideNgxLocale } from 'ngx-core-components/i18n/locales';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideNgxLocale('ar')],

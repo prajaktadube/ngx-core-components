@@ -1,4 +1,5 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import {
   BarChartComponent,
   LineChartComponent,
@@ -20,6 +21,8 @@ import {
   GanttConfig,
   ZoomLevel,
   GanttTaskChangeEvent,
+  NgxDensityMode,
+  NgxThemeService,
 } from 'ngx-core-components';
 import { getSampleTasks, getSampleDependencies } from '../../data/sample-tasks';
 
@@ -40,6 +43,14 @@ interface ApiRow {
   default: string;
   description: string;
 }
+interface ContrastCheck {
+  label: string;
+  fg: string;
+  bg: string;
+  ratio: number;
+  grade: 'AAA' | 'AA' | 'AA Large' | 'Fail';
+}
+type ExportFormat = 'css' | 'tailwind' | 'dtcg';
 
 @Component({
   selector: 'app-theming-demo',
@@ -61,15 +72,16 @@ interface ApiRow {
       <!-- Page Header -->
       <div class="page-header">
         <div class="page-header-text">
-          <h1>Theming</h1>
+          <h1>ThemeBuilder</h1>
           <p>
-            Every component exposes CSS custom properties (<code>--ngx-*</code>) for full visual control. Select a
-            global preset below, or switch tabs to customise each component individually.
+            Every component exposes CSS custom properties (<code>--ngx-*</code>) for full visual control. Pick a preset,
+            tune density &amp; radius, check <strong>WCAG AA/AAA</strong> contrast live, and export CSS, Tailwind v4, or
+            <strong>W3C DTCG JSON</strong> for Figma Tokens Studio.
           </p>
         </div>
         <div class="header-badges">
-          <span class="badge badge-purple">CSS Variables</span>
-          <span class="badge badge-blue">No overrides</span>
+          <span class="badge badge-purple">W3C DTCG</span>
+          <span class="badge badge-blue">WCAG AA/AAA</span>
         </div>
       </div>
 
@@ -88,6 +100,68 @@ interface ApiRow {
             {{ p.name }}
           </button>
         }
+        <button type="button" class="reset-btn" (click)="resetTheme()">↺ Reset</button>
+      </div>
+
+      <!-- Density, Radius & Contrast Checker -->
+      <div class="builder-controls-grid">
+        <div class="control-card">
+          <div class="control-card-title">Layout Density &amp; Corner Radius</div>
+          <div class="control-row">
+            <span class="control-label">Density</span>
+            <div class="density-group" role="group" aria-label="Layout density">
+              @for (d of densityModes; track d) {
+                <button
+                  type="button"
+                  class="density-btn"
+                  [class.active]="activeDensity() === d"
+                  (click)="setDensity(d)"
+                >
+                  {{ d }}
+                </button>
+              }
+            </div>
+          </div>
+          <div class="control-row">
+            <label class="control-label" for="tb-radius-slider">Radius ({{ radiusPx() }}px)</label>
+            <input
+              id="tb-radius-slider"
+              type="range"
+              min="0"
+              max="16"
+              step="1"
+              [value]="radiusPx()"
+              (input)="setRadius(+$any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="control-card">
+          <div class="control-card-title">Live WCAG Contrast Check</div>
+          <div class="contrast-grid">
+            @for (c of contrastChecks(); track c.label) {
+              <div class="contrast-item">
+                <span class="contrast-swatches" aria-hidden="true">
+                  <span class="contrast-dot" [style.background]="c.bg">
+                    <span [style.color]="c.fg">Aa</span>
+                  </span>
+                </span>
+                <div class="contrast-meta">
+                  <span class="contrast-label">{{ c.label }}</span>
+                  <span class="contrast-ratio">{{ c.ratio.toFixed(2) }}:1</span>
+                </div>
+                <span
+                  class="contrast-badge"
+                  [class.grade-aaa]="c.grade === 'AAA'"
+                  [class.grade-aa]="c.grade === 'AA'"
+                  [class.grade-large]="c.grade === 'AA Large'"
+                  [class.grade-fail]="c.grade === 'Fail'"
+                  >{{ c.grade }}</span
+                >
+              </div>
+            }
+          </div>
+        </div>
       </div>
 
       <!-- Tab nav -->
@@ -278,12 +352,21 @@ ngx-autocomplete &#123;
             @for (v of gridVars(); track v.name) {
               <div class="var-row">
                 <label class="var-name" [title]="v.name">{{ v.name }}</label>
-                <input
-                  type="color"
-                  class="color-swatch"
-                  [value]="v.value"
-                  (input)="updateVar('grid', v.name, $any($event.target).value)"
-                />
+                @if (v.type === 'color') {
+                  <input
+                    type="color"
+                    class="color-swatch"
+                    [value]="v.value"
+                    (input)="updateVar('grid', v.name, $any($event.target).value)"
+                  />
+                } @else {
+                  <input
+                    type="text"
+                    class="text-swatch"
+                    [value]="v.value"
+                    (change)="updateVar('grid', v.name, $any($event.target).value)"
+                  />
+                }
                 <span class="var-val">{{ v.value }}</span>
               </div>
             }
@@ -320,12 +403,21 @@ ngx-data-grid &#123;
             @for (v of treeVars(); track v.name) {
               <div class="var-row">
                 <label class="var-name" [title]="v.name">{{ v.name }}</label>
-                <input
-                  type="color"
-                  class="color-swatch"
-                  [value]="v.value"
-                  (input)="updateVar('tree', v.name, $any($event.target).value)"
-                />
+                @if (v.type === 'color') {
+                  <input
+                    type="color"
+                    class="color-swatch"
+                    [value]="v.value"
+                    (input)="updateVar('tree', v.name, $any($event.target).value)"
+                  />
+                } @else {
+                  <input
+                    type="text"
+                    class="text-swatch"
+                    [value]="v.value"
+                    (change)="updateVar('tree', v.name, $any($event.target).value)"
+                  />
+                }
                 <span class="var-val">{{ v.value }}</span>
               </div>
             }
@@ -376,12 +468,21 @@ ngx-list-view &#123;
             @for (v of tooltipVars(); track v.name) {
               <div class="var-row">
                 <label class="var-name" [title]="v.name">{{ v.name }}</label>
-                <input
-                  type="color"
-                  class="color-swatch"
-                  [value]="v.value"
-                  (input)="updateVar('tooltip', v.name, $any($event.target).value)"
-                />
+                @if (v.type === 'color') {
+                  <input
+                    type="color"
+                    class="color-swatch"
+                    [value]="v.value"
+                    (input)="updateVar('tooltip', v.name, $any($event.target).value)"
+                  />
+                } @else {
+                  <input
+                    type="text"
+                    class="text-swatch"
+                    [value]="v.value"
+                    (change)="updateVar('tooltip', v.name, $any($event.target).value)"
+                  />
+                }
                 <span class="var-val">{{ v.value }}</span>
               </div>
             }
@@ -422,12 +523,21 @@ ngx-list-view &#123;
             @for (v of ganttVars(); track v.name) {
               <div class="var-row">
                 <label class="var-name" [title]="v.name">{{ v.name }}</label>
-                <input
-                  type="color"
-                  class="color-swatch"
-                  [value]="v.value"
-                  (input)="updateVar('gantt', v.name, $any($event.target).value)"
-                />
+                @if (v.type === 'color') {
+                  <input
+                    type="color"
+                    class="color-swatch"
+                    [value]="v.value"
+                    (input)="updateVar('gantt', v.name, $any($event.target).value)"
+                  />
+                } @else {
+                  <input
+                    type="text"
+                    class="text-swatch"
+                    [value]="v.value"
+                    (change)="updateVar('gantt', v.name, $any($event.target).value)"
+                  />
+                }
                 <span class="var-val">{{ v.value }}</span>
               </div>
             }
@@ -481,22 +591,66 @@ ngx-list-view &#123;
         </div>
       </div>
 
-      <!-- ===== GENERATED CSS OUTPUT ===== -->
+      <!-- ===== GENERATED EXPORT OUTPUT ===== -->
       <div class="css-output-panel">
         <div class="css-output-header">
           <div>
-            <div class="css-output-title">Generated CSS</div>
-            <div class="css-output-subtitle">Copy this into your <code>styles.scss</code> or a theme file.</div>
+            <div class="css-output-title">Export Theme &amp; Design Tokens</div>
+            <div class="css-output-subtitle">
+              Copy or download <code>theme.css</code>, <code>tailwind-v4.css</code>, or W3C DTCG JSON for
+              <strong>Figma Tokens Studio</strong>.
+            </div>
           </div>
-          <button class="copy-btn" [class.copied]="copied()" (click)="copyGeneratedCss()">
-            @if (copied()) {
-              ✅ Copied!
-            } @else {
-              📋 Copy CSS
-            }
-          </button>
+          <div class="export-actions">
+            <div class="export-tabs" role="tablist" aria-label="Export format">
+              <button
+                type="button"
+                role="tab"
+                class="export-tab"
+                [class.active]="exportFormat() === 'css'"
+                [attr.aria-selected]="exportFormat() === 'css'"
+                (click)="exportFormat.set('css')"
+              >
+                theme.css
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="export-tab"
+                [class.active]="exportFormat() === 'tailwind'"
+                [attr.aria-selected]="exportFormat() === 'tailwind'"
+                (click)="exportFormat.set('tailwind')"
+              >
+                tailwind-v4.css
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="export-tab"
+                [class.active]="exportFormat() === 'dtcg'"
+                [attr.aria-selected]="exportFormat() === 'dtcg'"
+                (click)="exportFormat.set('dtcg')"
+              >
+                Figma JSON
+              </button>
+            </div>
+            <button type="button" class="download-btn" (click)="downloadExport()">⬇ Download</button>
+            <button type="button" class="copy-btn" [class.copied]="copied()" (click)="copyGeneratedCss()">
+              @if (copied()) {
+                ✅ Copied!
+              } @else {
+                📋 Copy
+              }
+            </button>
+          </div>
         </div>
-        <pre class="css-output-code">{{ generatedCss() }}</pre>
+        <pre class="css-output-code">{{ activeExportCode() }}</pre>
+        @if (exportFormat() === 'dtcg') {
+          <div class="figma-hint">
+            <strong>Figma import (Tokens Studio):</strong> 1) Open Tokens Studio (free tier) → 2) Settings → Local JSON
+            → Import <code>design-tokens.json</code> → 3) Sync sets to Figma Variables.
+          </div>
+        }
       </div>
     </div>
   `,
@@ -570,9 +724,9 @@ ngx-list-view &#123;
       .preset-bar {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 6px;
         flex-wrap: wrap;
-        padding: 12px 16px;
+        padding: 10px 14px;
         background: #f8f9fa;
         border: 1px solid #e9ecef;
         border-radius: 8px;
@@ -582,21 +736,23 @@ ngx-list-view &#123;
         font-weight: 600;
         color: #6c757d;
         flex-shrink: 0;
+        margin-right: 2px;
       }
       .preset-btn {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
+        gap: 5px;
+        padding: 5px 10px;
         background: #fff;
         border: 1px solid #dee2e6;
         border-radius: 20px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 600;
         cursor: pointer;
         font-family: inherit;
         color: #495057;
         transition: all 0.12s;
+        white-space: nowrap;
       }
       .preset-btn:hover {
         border-color: #adb5bd;
@@ -610,6 +766,209 @@ ngx-list-view &#123;
         height: 8px;
         border-radius: 50%;
         flex-shrink: 0;
+      }
+      .reset-btn {
+        margin-left: auto;
+        padding: 6px 12px;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #495057;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .reset-btn:hover {
+        background: #e9ecef;
+      }
+
+      /* ThemeBuilder controls + WCAG checker */
+      .builder-controls-grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 16px;
+      }
+      .control-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .control-card-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #6c757d;
+      }
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .control-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #334155;
+      }
+      .density-group {
+        display: inline-flex;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .density-btn {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: capitalize;
+        border: none;
+        background: #fff;
+        color: #495057;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .density-btn + .density-btn {
+        border-left: 1px solid #dee2e6;
+      }
+      .density-btn.active {
+        background: #4f46e5;
+        color: #fff;
+      }
+      .contrast-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .contrast-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid #f1f3f5;
+        border-radius: 6px;
+        background: #fafbfc;
+      }
+      .contrast-dot {
+        width: 28px;
+        height: 24px;
+        border-radius: 4px;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .contrast-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+      .contrast-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .contrast-ratio {
+        font-size: 11px;
+        font-family: monospace;
+        color: #64748b;
+      }
+      .contrast-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .grade-aaa {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .grade-aa {
+        background: #e0f2fe;
+        color: #075985;
+      }
+      .grade-large {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .grade-fail {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .export-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .export-tabs {
+        display: inline-flex;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .export-tab {
+        padding: 6px 10px;
+        border: none;
+        background: #fff;
+        color: #495057;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .export-tab + .export-tab {
+        border-left: 1px solid #dee2e6;
+      }
+      .export-tab.active {
+        background: #4f46e5;
+        color: #fff;
+      }
+      .download-btn {
+        padding: 7px 12px;
+        background: #fff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .download-btn:hover {
+        background: #f1f5f9;
+      }
+      .figma-hint {
+        padding: 10px 16px;
+        background: #eef2ff;
+        color: #312e81;
+        font-size: 12px;
+        border-top: 1px solid #c7d2fe;
+      }
+      .figma-hint code {
+        background: rgba(255, 255, 255, 0.7);
+        padding: 1px 5px;
+        border-radius: 3px;
+      }
+      @media (max-width: 900px) {
+        .builder-controls-grid,
+        .contrast-grid,
+        .tab-content {
+          grid-template-columns: 1fr;
+        }
       }
 
       /* Tabs */
@@ -643,12 +1002,12 @@ ngx-list-view &#123;
       /* Tab content layout */
       .tab-content {
         display: grid;
-        grid-template-columns: 1fr 280px;
+        grid-template-columns: 1fr 316px;
         gap: 16px;
         align-items: start;
       }
       .tab-content.gantt-tab {
-        grid-template-columns: 1fr 280px;
+        grid-template-columns: 1fr 316px;
       }
 
       /* Preview panel */
@@ -754,6 +1113,7 @@ ngx-list-view &#123;
         color: #6c757d;
         flex: 1;
         min-width: 0;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         cursor: help;
@@ -930,9 +1290,16 @@ ngx-list-view &#123;
   ],
 })
 export class ThemingDemoComponent {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly themeService = inject(NgxThemeService, { optional: true });
+
   activeTab = signal('charts');
   activePreset = signal('Light');
+  activeDensity = signal<NgxDensityMode>('comfortable');
+  radiusPx = signal(6);
+  exportFormat = signal<ExportFormat>('css');
   copied = signal(false);
+  readonly densityModes: NgxDensityMode[] = ['compact', 'comfortable', 'spacious'];
 
   themeGroupApi: ApiRow[] = [
     {
@@ -986,26 +1353,33 @@ export class ThemingDemoComponent {
   presets: ThemePreset[] = [
     {
       name: 'Light',
-      accent: '#1a73e8',
+      accent: '#2563eb',
       vars: {
         '--ngx-chart-bg': '#ffffff',
         '--ngx-chart-grid': '#e9ecef',
+        '--ngx-chart-axis': '#ced4da',
         '--ngx-chart-axis-text': '#6c757d',
         '--ngx-chart-tooltip-bg': '#1e1e1e',
         '--ngx-input-border': '#ced4da',
-        '--ngx-input-focus': '#1a73e8',
-        '--ngx-input-error': '#e74c3c',
+        '--ngx-input-focus': '#2563eb',
+        '--ngx-input-error': '#dc2626',
         '--ngx-input-bg': '#ffffff',
-        '--ngx-input-label': '#495057',
-        '--ngx-input-hint': '#6c757d',
+        '--ngx-input-text': '#0f172a',
+        '--ngx-input-label': '#334155',
+        '--ngx-input-hint': '#64748b',
+        '--ngx-grid-bg': '#ffffff',
+        '--ngx-grid-text': '#0f172a',
+        '--ngx-grid-text-secondary': '#64748b',
         '--ngx-grid-header-bg': '#f8f9fa',
         '--ngx-grid-border': '#dee2e6',
         '--ngx-grid-hover-bg': '#f1f3f5',
         '--ngx-grid-selected-bg': '#e8f0fe',
         '--ngx-grid-stripe-bg': '#f8f9fa',
+        '--ngx-tree-bg': '#ffffff',
+        '--ngx-tree-text': '#0f172a',
         '--ngx-tree-hover-bg': '#f1f3f5',
         '--ngx-tree-selected-bg': '#e8f0fe',
-        '--ngx-tree-selected-color': '#1a73e8',
+        '--ngx-tree-selected-color': '#2563eb',
         '--ngx-tree-border': '#e9ecef',
         '--ngx-tooltip-bg': '#1e1e1e',
         '--ngx-tooltip-color': '#ffffff',
@@ -1014,35 +1388,42 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#f8f9fa',
         '--ngx-gantt-bg': '#ffffff',
         '--ngx-gantt-border': '#dee2e6',
-        '--ngx-gantt-bar-bg': '#4a90d9',
-        '--ngx-gantt-bar-progress-bg': '#2d6cb4',
+        '--ngx-gantt-bar-bg': '#2563eb',
+        '--ngx-gantt-bar-progress-bg': '#1d4ed8',
         '--ngx-gantt-header-bg': '#f1f3f5',
-        '--ngx-gantt-today-color': '#ff6358',
-        '--ngx-gantt-text': '#212529',
+        '--ngx-gantt-today-color': '#dc2626',
+        '--ngx-gantt-text': '#0f172a',
       },
     },
     {
       name: 'Crimson Coral',
-      accent: '#ff6358',
+      accent: '#dc2626',
       vars: {
         '--ngx-chart-bg': '#ffffff',
         '--ngx-chart-grid': '#e4e7eb',
+        '--ngx-chart-axis': '#cbd5e1',
         '--ngx-chart-axis-text': '#656565',
         '--ngx-chart-tooltip-bg': '#2b2b2b',
         '--ngx-input-border': '#e4e7eb',
-        '--ngx-input-focus': '#ff6358',
-        '--ngx-input-error': '#f3122e',
+        '--ngx-input-focus': '#dc2626',
+        '--ngx-input-error': '#b91c1c',
         '--ngx-input-bg': '#ffffff',
+        '--ngx-input-text': '#1f2937',
         '--ngx-input-label': '#424242',
         '--ngx-input-hint': '#656565',
+        '--ngx-grid-bg': '#ffffff',
+        '--ngx-grid-text': '#1f2937',
+        '--ngx-grid-text-secondary': '#656565',
         '--ngx-grid-header-bg': '#f4f5f7',
         '--ngx-grid-border': '#e4e7eb',
         '--ngx-grid-hover-bg': '#ebebeb',
-        '--ngx-grid-selected-bg': '#ff63581a',
+        '--ngx-grid-selected-bg': '#ffeae8',
         '--ngx-grid-stripe-bg': '#fafafa',
+        '--ngx-tree-bg': '#ffffff',
+        '--ngx-tree-text': '#1f2937',
         '--ngx-tree-hover-bg': '#ebebeb',
-        '--ngx-tree-selected-bg': '#ff63581a',
-        '--ngx-tree-selected-color': '#ff6358',
+        '--ngx-tree-selected-bg': '#ffeae8',
+        '--ngx-tree-selected-color': '#dc2626',
         '--ngx-tree-border': '#e4e7eb',
         '--ngx-tooltip-bg': '#2b2b2b',
         '--ngx-tooltip-color': '#ffffff',
@@ -1051,36 +1432,43 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#f4f5f7',
         '--ngx-gantt-bg': '#ffffff',
         '--ngx-gantt-border': '#e4e7eb',
-        '--ngx-gantt-bar-bg': '#ff6358',
-        '--ngx-gantt-bar-progress-bg': '#d83a30',
+        '--ngx-gantt-bar-bg': '#dc2626',
+        '--ngx-gantt-bar-progress-bg': '#b91c1c',
         '--ngx-gantt-header-bg': '#f4f5f7',
-        '--ngx-gantt-today-color': '#ff6358',
+        '--ngx-gantt-today-color': '#dc2626',
         '--ngx-gantt-text': '#424242',
       },
     },
     {
       name: 'Bootstrap Blue',
-      accent: '#0275d8',
+      accent: '#0369a1',
       vars: {
         '--ngx-chart-bg': '#ffffff',
         '--ngx-chart-grid': '#eceeef',
+        '--ngx-chart-axis': '#cccccc',
         '--ngx-chart-axis-text': '#55595c',
         '--ngx-chart-tooltip-bg': '#373a3c',
-        '--ngx-input-border': '#ccc',
-        '--ngx-input-focus': '#0275d8',
-        '--ngx-input-error': '#d9534f',
+        '--ngx-input-border': '#cccccc',
+        '--ngx-input-focus': '#0369a1',
+        '--ngx-input-error': '#b91c1c',
         '--ngx-input-bg': '#ffffff',
+        '--ngx-input-text': '#212529',
         '--ngx-input-label': '#373a3c',
         '--ngx-input-hint': '#55595c',
+        '--ngx-grid-bg': '#ffffff',
+        '--ngx-grid-text': '#212529',
+        '--ngx-grid-text-secondary': '#55595c',
         '--ngx-grid-header-bg': '#eceeef',
         '--ngx-grid-border': '#eceeef',
         '--ngx-grid-hover-bg': '#f7f7f9',
-        '--ngx-grid-selected-bg': '#0275d81a',
+        '--ngx-grid-selected-bg': '#e6f2fc',
         '--ngx-grid-stripe-bg': '#f7f7f9',
+        '--ngx-tree-bg': '#ffffff',
+        '--ngx-tree-text': '#212529',
         '--ngx-tree-hover-bg': '#f7f7f9',
-        '--ngx-tree-selected-bg': '#0275d81a',
-        '--ngx-tree-selected-color': '#0275d8',
-        '--ngx-tree-border': '#ccc',
+        '--ngx-tree-selected-bg': '#e6f2fc',
+        '--ngx-tree-selected-color': '#0369a1',
+        '--ngx-tree-border': '#cccccc',
         '--ngx-tooltip-bg': '#373a3c',
         '--ngx-tooltip-color': '#ffffff',
         '--ngx-popover-bg': '#ffffff',
@@ -1088,10 +1476,10 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#eceeef',
         '--ngx-gantt-bg': '#ffffff',
         '--ngx-gantt-border': '#eceeef',
-        '--ngx-gantt-bar-bg': '#0275d8',
-        '--ngx-gantt-bar-progress-bg': '#014c8c',
+        '--ngx-gantt-bar-bg': '#0369a1',
+        '--ngx-gantt-bar-progress-bg': '#075985',
         '--ngx-gantt-header-bg': '#eceeef',
-        '--ngx-gantt-today-color': '#0275d8',
+        '--ngx-gantt-today-color': '#0369a1',
         '--ngx-gantt-text': '#373a3c',
       },
     },
@@ -1101,21 +1489,28 @@ export class ThemingDemoComponent {
       vars: {
         '--ngx-chart-bg': '#ffffff',
         '--ngx-chart-grid': '#e0e0e0',
-        '--ngx-chart-axis-text': '#757575',
+        '--ngx-chart-axis': '#bdbdbd',
+        '--ngx-chart-axis-text': '#616161',
         '--ngx-chart-tooltip-bg': '#212121',
         '--ngx-input-border': '#e0e0e0',
         '--ngx-input-focus': '#3f51b5',
-        '--ngx-input-error': '#f44336',
+        '--ngx-input-error': '#dc2626',
         '--ngx-input-bg': '#ffffff',
+        '--ngx-input-text': '#212121',
         '--ngx-input-label': '#212121',
-        '--ngx-input-hint': '#757575',
+        '--ngx-input-hint': '#616161',
+        '--ngx-grid-bg': '#ffffff',
+        '--ngx-grid-text': '#212121',
+        '--ngx-grid-text-secondary': '#616161',
         '--ngx-grid-header-bg': '#fafafa',
         '--ngx-grid-border': '#e0e0e0',
         '--ngx-grid-hover-bg': '#f5f5f5',
-        '--ngx-grid-selected-bg': '#3f51b51a',
+        '--ngx-grid-selected-bg': '#e8eaf6',
         '--ngx-grid-stripe-bg': '#fafafa',
+        '--ngx-tree-bg': '#ffffff',
+        '--ngx-tree-text': '#212121',
         '--ngx-tree-hover-bg': '#f5f5f5',
-        '--ngx-tree-selected-bg': '#3f51b51a',
+        '--ngx-tree-selected-bg': '#e8eaf6',
         '--ngx-tree-selected-color': '#3f51b5',
         '--ngx-tree-border': '#e0e0e0',
         '--ngx-tooltip-bg': '#212121',
@@ -1134,63 +1529,77 @@ export class ThemingDemoComponent {
     },
     {
       name: 'Dark',
-      accent: '#5a9fd4',
+      accent: '#2563eb',
       vars: {
         '--ngx-chart-bg': '#1e2330',
         '--ngx-chart-grid': '#2a3547',
-        '--ngx-chart-axis-text': '#8899aa',
+        '--ngx-chart-axis': '#475569',
+        '--ngx-chart-axis-text': '#94a3b8',
         '--ngx-chart-tooltip-bg': '#0f1520',
-        '--ngx-input-border': '#2a3a5c',
-        '--ngx-input-focus': '#5a9fd4',
-        '--ngx-input-error': '#e94560',
-        '--ngx-input-bg': '#16213e',
-        '--ngx-input-label': '#a0b0c4',
-        '--ngx-input-hint': '#6c7a8e',
+        '--ngx-input-border': '#334155',
+        '--ngx-input-focus': '#60a5fa',
+        '--ngx-input-error': '#f87171',
+        '--ngx-input-bg': '#0f172a',
+        '--ngx-input-text': '#f8fafc',
+        '--ngx-input-label': '#cbd5e1',
+        '--ngx-input-hint': '#94a3b8',
+        '--ngx-grid-bg': '#16213e',
+        '--ngx-grid-text': '#f1f5f9',
+        '--ngx-grid-text-secondary': '#94a3b8',
         '--ngx-grid-header-bg': '#0f3460',
         '--ngx-grid-border': '#2a3a5c',
         '--ngx-grid-hover-bg': '#1f3460',
         '--ngx-grid-selected-bg': '#253d6e',
         '--ngx-grid-stripe-bg': '#1a2744',
+        '--ngx-tree-bg': '#16213e',
+        '--ngx-tree-text': '#f1f5f9',
         '--ngx-tree-hover-bg': '#1f3460',
         '--ngx-tree-selected-bg': '#253d6e',
-        '--ngx-tree-selected-color': '#5a9fd4',
+        '--ngx-tree-selected-color': '#60a5fa',
         '--ngx-tree-border': '#2a3a5c',
         '--ngx-tooltip-bg': '#0f1520',
-        '--ngx-tooltip-color': '#e0e0e0',
+        '--ngx-tooltip-color': '#f8fafc',
         '--ngx-popover-bg': '#16213e',
         '--ngx-popover-border': '#2a3a5c',
         '--ngx-popover-header-bg': '#0f3460',
         '--ngx-gantt-bg': '#16213e',
         '--ngx-gantt-border': '#2a3a5c',
-        '--ngx-gantt-bar-bg': '#5a9fd4',
-        '--ngx-gantt-bar-progress-bg': '#3a7fc4',
+        '--ngx-gantt-bar-bg': '#2563eb',
+        '--ngx-gantt-bar-progress-bg': '#1d4ed8',
         '--ngx-gantt-header-bg': '#0f3460',
-        '--ngx-gantt-today-color': '#e94560',
-        '--ngx-gantt-text': '#e0e0e0',
+        '--ngx-gantt-today-color': '#f87171',
+        '--ngx-gantt-text': '#f1f5f9',
       },
     },
     {
       name: 'Ocean',
-      accent: '#0077cc',
+      accent: '#0369a1',
       vars: {
         '--ngx-chart-bg': '#f0f7ff',
         '--ngx-chart-grid': '#b3d4f0',
+        '--ngx-chart-axis': '#93c5fd',
         '--ngx-chart-axis-text': '#1a3a5c',
         '--ngx-chart-tooltip-bg': '#003d7a',
         '--ngx-input-border': '#b3d4f0',
-        '--ngx-input-focus': '#0077cc',
-        '--ngx-input-error': '#cc4400',
+        '--ngx-input-focus': '#0369a1',
+        '--ngx-input-error': '#c2410c',
         '--ngx-input-bg': '#f0f7ff',
+        '--ngx-input-text': '#0f2942',
         '--ngx-input-label': '#1a3a5c',
-        '--ngx-input-hint': '#4a7a9b',
+        '--ngx-input-hint': '#3b6a94',
+        '--ngx-grid-bg': '#f0f7ff',
+        '--ngx-grid-text': '#0f2942',
+        '--ngx-grid-text-secondary': '#3b6a94',
         '--ngx-grid-header-bg': '#d6eaf8',
         '--ngx-grid-border': '#b3d4f0',
         '--ngx-grid-hover-bg': '#e6f0fa',
         '--ngx-grid-selected-bg': '#cce5ff',
         '--ngx-grid-stripe-bg': '#e6f0fa',
+        '--ngx-tree-bg': '#f0f7ff',
+        '--ngx-tree-text': '#0f2942',
         '--ngx-tree-hover-bg': '#e6f0fa',
         '--ngx-tree-selected-bg': '#cce5ff',
-        '--ngx-tree-selected-color': '#0077cc',
+        '--ngx-tree-selected-color': '#0369a1',
         '--ngx-tree-border': '#b3d4f0',
         '--ngx-tooltip-bg': '#003d7a',
         '--ngx-tooltip-color': '#ffffff',
@@ -1199,35 +1608,42 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#d6eaf8',
         '--ngx-gantt-bg': '#f0f7ff',
         '--ngx-gantt-border': '#b3d4f0',
-        '--ngx-gantt-bar-bg': '#0077cc',
-        '--ngx-gantt-bar-progress-bg': '#005fa3',
+        '--ngx-gantt-bar-bg': '#0369a1',
+        '--ngx-gantt-bar-progress-bg': '#075985',
         '--ngx-gantt-header-bg': '#d6eaf8',
-        '--ngx-gantt-today-color': '#0077cc',
+        '--ngx-gantt-today-color': '#0369a1',
         '--ngx-gantt-text': '#1a3a5c',
       },
     },
     {
       name: 'Forest',
-      accent: '#27ae60',
+      accent: '#15803d',
       vars: {
         '--ngx-chart-bg': '#f0f7f0',
         '--ngx-chart-grid': '#b3d4b3',
+        '--ngx-chart-axis': '#86efac',
         '--ngx-chart-axis-text': '#1a3c2a',
         '--ngx-chart-tooltip-bg': '#1a3c2a',
         '--ngx-input-border': '#b3d4b3',
-        '--ngx-input-focus': '#27ae60',
-        '--ngx-input-error': '#c0392b',
+        '--ngx-input-focus': '#15803d',
+        '--ngx-input-error': '#b91c1c',
         '--ngx-input-bg': '#f0f7f0',
+        '--ngx-input-text': '#143322',
         '--ngx-input-label': '#1a3c2a',
-        '--ngx-input-hint': '#4a7a5a',
+        '--ngx-input-hint': '#3f6b50',
+        '--ngx-grid-bg': '#f0f7f0',
+        '--ngx-grid-text': '#143322',
+        '--ngx-grid-text-secondary': '#3f6b50',
         '--ngx-grid-header-bg': '#d4efdf',
         '--ngx-grid-border': '#b3d4b3',
         '--ngx-grid-hover-bg': '#e6f0e6',
         '--ngx-grid-selected-bg': '#c3e6cb',
         '--ngx-grid-stripe-bg': '#e6f0e6',
+        '--ngx-tree-bg': '#f0f7f0',
+        '--ngx-tree-text': '#143322',
         '--ngx-tree-hover-bg': '#e6f0e6',
         '--ngx-tree-selected-bg': '#c3e6cb',
-        '--ngx-tree-selected-color': '#27ae60',
+        '--ngx-tree-selected-color': '#15803d',
         '--ngx-tree-border': '#b3d4b3',
         '--ngx-tooltip-bg': '#1a3c2a',
         '--ngx-tooltip-color': '#ffffff',
@@ -1236,35 +1652,42 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#d4efdf',
         '--ngx-gantt-bg': '#f0f7f0',
         '--ngx-gantt-border': '#b3d4b3',
-        '--ngx-gantt-bar-bg': '#27ae60',
-        '--ngx-gantt-bar-progress-bg': '#1e8449',
+        '--ngx-gantt-bar-bg': '#15803d',
+        '--ngx-gantt-bar-progress-bg': '#166534',
         '--ngx-gantt-header-bg': '#d4efdf',
-        '--ngx-gantt-today-color': '#27ae60',
+        '--ngx-gantt-today-color': '#15803d',
         '--ngx-gantt-text': '#1a3c2a',
       },
     },
     {
       name: 'Coral',
-      accent: '#e74c3c',
+      accent: '#dc2626',
       vars: {
         '--ngx-chart-bg': '#fff5f5',
         '--ngx-chart-grid': '#f5c6cb',
+        '--ngx-chart-axis': '#fca5a5',
         '--ngx-chart-axis-text': '#6c1020',
         '--ngx-chart-tooltip-bg': '#6c1020',
         '--ngx-input-border': '#f5c6cb',
-        '--ngx-input-focus': '#e74c3c',
-        '--ngx-input-error': '#c0392b',
+        '--ngx-input-focus': '#dc2626',
+        '--ngx-input-error': '#b91c1c',
         '--ngx-input-bg': '#fff5f5',
+        '--ngx-input-text': '#4c0d19',
         '--ngx-input-label': '#6c1020',
         '--ngx-input-hint': '#9a3040',
+        '--ngx-grid-bg': '#fff5f5',
+        '--ngx-grid-text': '#4c0d19',
+        '--ngx-grid-text-secondary': '#9a3040',
         '--ngx-grid-header-bg': '#fde8e8',
         '--ngx-grid-border': '#f5c6cb',
         '--ngx-grid-hover-bg': '#fff0f0',
         '--ngx-grid-selected-bg': '#ffd5d5',
         '--ngx-grid-stripe-bg': '#fff5f5',
+        '--ngx-tree-bg': '#fff5f5',
+        '--ngx-tree-text': '#4c0d19',
         '--ngx-tree-hover-bg': '#fff0f0',
         '--ngx-tree-selected-bg': '#ffd5d5',
-        '--ngx-tree-selected-color': '#e74c3c',
+        '--ngx-tree-selected-color': '#dc2626',
         '--ngx-tree-border': '#f5c6cb',
         '--ngx-tooltip-bg': '#6c1020',
         '--ngx-tooltip-color': '#ffffff',
@@ -1273,10 +1696,10 @@ export class ThemingDemoComponent {
         '--ngx-popover-header-bg': '#fde8e8',
         '--ngx-gantt-bg': '#fff5f5',
         '--ngx-gantt-border': '#f5c6cb',
-        '--ngx-gantt-bar-bg': '#e74c3c',
-        '--ngx-gantt-bar-progress-bg': '#c0392b',
+        '--ngx-gantt-bar-bg': '#dc2626',
+        '--ngx-gantt-bar-progress-bg': '#b91c1c',
         '--ngx-gantt-header-bg': '#fde8e8',
-        '--ngx-gantt-today-color': '#e74c3c',
+        '--ngx-gantt-today-color': '#dc2626',
         '--ngx-gantt-text': '#6c1020',
       },
     },
@@ -1286,19 +1709,26 @@ export class ThemingDemoComponent {
       vars: {
         '--ngx-chart-bg': '#faf5ff',
         '--ngx-chart-grid': '#ddd6fe',
+        '--ngx-chart-axis': '#c4b5fd',
         '--ngx-chart-axis-text': '#4c1d95',
         '--ngx-chart-tooltip-bg': '#4c1d95',
         '--ngx-input-border': '#ddd6fe',
         '--ngx-input-focus': '#7c3aed',
         '--ngx-input-error': '#dc2626',
         '--ngx-input-bg': '#faf5ff',
+        '--ngx-input-text': '#2e1065',
         '--ngx-input-label': '#4c1d95',
-        '--ngx-input-hint': '#7e22ce',
+        '--ngx-input-hint': '#6d28d9',
+        '--ngx-grid-bg': '#faf5ff',
+        '--ngx-grid-text': '#2e1065',
+        '--ngx-grid-text-secondary': '#6d28d9',
         '--ngx-grid-header-bg': '#ede9fe',
         '--ngx-grid-border': '#ddd6fe',
         '--ngx-grid-hover-bg': '#f5f3ff',
         '--ngx-grid-selected-bg': '#ede9fe',
         '--ngx-grid-stripe-bg': '#faf5ff',
+        '--ngx-tree-bg': '#faf5ff',
+        '--ngx-tree-text': '#2e1065',
         '--ngx-tree-hover-bg': '#f5f3ff',
         '--ngx-tree-selected-bg': '#ede9fe',
         '--ngx-tree-selected-color': '#7c3aed',
@@ -1323,22 +1753,29 @@ export class ThemingDemoComponent {
       vars: {
         '--ngx-chart-bg': '#f8fafc',
         '--ngx-chart-grid': '#cbd5e1',
+        '--ngx-chart-axis': '#94a3b8',
         '--ngx-chart-axis-text': '#475569',
         '--ngx-chart-tooltip-bg': '#1e293b',
         '--ngx-input-border': '#cbd5e1',
         '--ngx-input-focus': '#475569',
-        '--ngx-input-error': '#ef4444',
+        '--ngx-input-error': '#dc2626',
         '--ngx-input-bg': '#f8fafc',
+        '--ngx-input-text': '#0f172a',
         '--ngx-input-label': '#334155',
-        '--ngx-input-hint': '#64748b',
+        '--ngx-input-hint': '#475569',
+        '--ngx-grid-bg': '#f8fafc',
+        '--ngx-grid-text': '#0f172a',
+        '--ngx-grid-text-secondary': '#475569',
         '--ngx-grid-header-bg': '#e2e8f0',
         '--ngx-grid-border': '#cbd5e1',
         '--ngx-grid-hover-bg': '#f1f5f9',
         '--ngx-grid-selected-bg': '#dbeafe',
         '--ngx-grid-stripe-bg': '#f8fafc',
+        '--ngx-tree-bg': '#f8fafc',
+        '--ngx-tree-text': '#0f172a',
         '--ngx-tree-hover-bg': '#f1f5f9',
         '--ngx-tree-selected-bg': '#dbeafe',
-        '--ngx-tree-selected-color': '#3b82f6',
+        '--ngx-tree-selected-color': '#1d4ed8',
         '--ngx-tree-border': '#cbd5e1',
         '--ngx-tooltip-bg': '#1e293b',
         '--ngx-tooltip-color': '#f8fafc',
@@ -1350,7 +1787,7 @@ export class ThemingDemoComponent {
         '--ngx-gantt-bar-bg': '#475569',
         '--ngx-gantt-bar-progress-bg': '#334155',
         '--ngx-gantt-header-bg': '#e2e8f0',
-        '--ngx-gantt-today-color': '#3b82f6',
+        '--ngx-gantt-today-color': '#2563eb',
         '--ngx-gantt-text': '#1e293b',
       },
     },
@@ -1383,6 +1820,8 @@ export class ThemingDemoComponent {
   gridVars = computed(() =>
     this.getVarGroup([
       '--ngx-grid-bg',
+      '--ngx-grid-text',
+      '--ngx-grid-text-secondary',
       '--ngx-grid-header-bg',
       '--ngx-grid-border',
       '--ngx-grid-hover-bg',
@@ -1425,14 +1864,88 @@ export class ThemingDemoComponent {
 
   generatedCss = computed(() => {
     const vars = this.flatVars();
+    const selector = this.activePreset() === 'Dark' ? '[data-ngx-theme="dark"]' : ':root';
     const lines = [
-      ':root {',
+      `${selector} {`,
       ...Object.entries(vars)
         .filter(([, v]) => v)
         .map(([k, v]) => `  ${k}: ${v};`),
+      `  --ngx-radius-lg: ${this.radiusPx()}px;`,
+      `  --ngx-btn-radius: ${this.radiusPx()}px;`,
       '}',
     ];
     return lines.join('\n');
+  });
+
+  generatedTailwind = computed(() => {
+    const vars = this.flatVars();
+    const lines = [
+      '@theme {',
+      ...Object.entries(vars)
+        .filter(([, v]) => v)
+        .map(([k, v]) => {
+          const twKey = k.replace(/^--ngx-/, '');
+          const prefix = this.isColorValue(v) ? '--color-ngx-' : '--radius-ngx-';
+          return `  ${prefix}${twKey}: ${v};`;
+        }),
+      `  --radius-ngx-control: ${this.radiusPx()}px;`,
+      '}',
+    ];
+    return lines.join('\n');
+  });
+
+  generatedDtcg = computed(() => {
+    const vars = this.flatVars();
+    const tokens: Record<string, Record<string, { $type: string; $value: string; $description: string }>> = {};
+    for (const [k, v] of Object.entries(vars)) {
+      if (!v) continue;
+      const parts = k.replace(/^--ngx-/, '').split('-');
+      const group = parts[0] || 'misc';
+      const tokenName = parts.slice(1).join('-') || group;
+      tokens[group] ??= {};
+      tokens[group][tokenName] = {
+        $type: this.isColorValue(v) ? 'color' : 'dimension',
+        $value: v,
+        $description: `CSS variable ${k}`,
+      };
+    }
+    return JSON.stringify(
+      {
+        $schema: 'https://tr.designtokens.org/format/',
+        ngx: {
+          ...tokens,
+          meta: {
+            preset: { $type: 'string', $value: this.activePreset(), $description: 'Active ThemeBuilder preset' },
+            density: { $type: 'string', $value: this.activeDensity(), $description: 'Active layout density' },
+            radius: { $type: 'dimension', $value: `${this.radiusPx()}px`, $description: 'Base control border radius' },
+          },
+        },
+      },
+      null,
+      2
+    );
+  });
+
+  activeExportCode = computed(() => {
+    const fmt = this.exportFormat();
+    if (fmt === 'tailwind') return this.generatedTailwind();
+    if (fmt === 'dtcg') return this.generatedDtcg();
+    return this.generatedCss();
+  });
+
+  contrastChecks = computed<ContrastCheck[]>(() => {
+    const vars = this.flatVars();
+    const pairs: [string, string, string][] = [
+      ['Gantt Bar', '#ffffff', vars['--ngx-gantt-bar-bg'] || '#4a90d9'],
+      ['Input Text', vars['--ngx-input-text'] || '#212529', vars['--ngx-input-bg'] || '#ffffff'],
+      ['Input Label', vars['--ngx-input-label'] || '#495057', vars['--ngx-input-bg'] || '#ffffff'],
+      ['Tooltip Text', vars['--ngx-tooltip-color'] || '#ffffff', vars['--ngx-tooltip-bg'] || '#1e1e1e'],
+    ];
+    return pairs.map(([label, fg, bg]) => {
+      const ratio = this.computeContrastRatio(fg, bg);
+      const grade: ContrastCheck['grade'] = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA Large' : 'Fail';
+      return { label, fg, bg, ratio, grade };
+    });
   });
 
   // ===== DEMO DATA =====
@@ -1526,14 +2039,64 @@ export class ThemingDemoComponent {
   }
 
   copyGeneratedCss(): void {
-    navigator.clipboard.writeText(this.generatedCss()).then(() => {
+    if (!isPlatformBrowser(this.platformId)) return;
+    navigator.clipboard.writeText(this.activeExportCode()).then(() => {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     });
   }
 
+  downloadExport(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const fmt = this.exportFormat();
+    const filename = fmt === 'tailwind' ? 'tailwind-v4.css' : fmt === 'dtcg' ? 'design-tokens.json' : 'theme.css';
+    const mime = fmt === 'dtcg' ? 'application/json' : 'text/css';
+    const blob = new Blob([this.activeExportCode()], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  setDensity(density: NgxDensityMode): void {
+    this.activeDensity.set(density);
+    this.themeService?.setDensity(density);
+  }
+
+  setRadius(px: number): void {
+    this.radiusPx.set(px);
+    const value = `${px}px`;
+    this.updateVar('inputs', '--ngx-input-radius', value);
+    this.updateVar('tooltip', '--ngx-popover-radius', value);
+    if (isPlatformBrowser(this.platformId)) {
+      document.documentElement.style.setProperty('--ngx-radius-lg', value);
+      document.documentElement.style.setProperty('--ngx-btn-radius', value);
+    }
+  }
+
+  resetTheme(): void {
+    const defaultPreset = this.presets[0];
+    this.activePreset.set(defaultPreset.name);
+    this.activeDensity.set('comfortable');
+    this.radiusPx.set(6);
+    this.themeService?.setTheme('light');
+    this.themeService?.setDensity('comfortable');
+    if (isPlatformBrowser(this.platformId)) {
+      const flat = this.flatVars();
+      for (const k of Object.keys(flat)) {
+        document.documentElement.style.removeProperty(k);
+      }
+      document.documentElement.style.removeProperty('--ngx-radius-lg');
+      document.documentElement.style.removeProperty('--ngx-btn-radius');
+    }
+    this.varsState.set(this.buildInitialVars(defaultPreset.vars));
+  }
+
   applyPreset(preset: ThemePreset): void {
     this.activePreset.set(preset.name);
+    this.themeService?.setTheme(preset.name === 'Dark' ? 'dark' : 'light');
     this.varsState.set(this.buildInitialVars(preset.vars));
     this.applyAllVars(preset.vars);
   }
@@ -1546,7 +2109,9 @@ export class ThemingDemoComponent {
     }
     flat[name] = value;
     this.varsState.set(this.buildInitialVars(flat));
-    document.documentElement.style.setProperty(name, value);
+    if (isPlatformBrowser(this.platformId)) {
+      document.documentElement.style.setProperty(name, value);
+    }
   }
 
   private getVarGroup(names: string[]): CssVar[] {
@@ -1578,6 +2143,9 @@ export class ThemingDemoComponent {
       '--ngx-input-hint',
     ];
     const gridKeys = [
+      '--ngx-grid-bg',
+      '--ngx-grid-text',
+      '--ngx-grid-text-secondary',
       '--ngx-grid-header-bg',
       '--ngx-grid-border',
       '--ngx-grid-hover-bg',
@@ -1611,6 +2179,8 @@ export class ThemingDemoComponent {
       '--ngx-input-text': vars['--ngx-input-text'] ?? '#212529',
       '--ngx-input-radius': vars['--ngx-input-radius'] ?? '4px',
       '--ngx-grid-bg': vars['--ngx-grid-bg'] ?? vars['--ngx-chart-bg'] ?? '#ffffff',
+      '--ngx-grid-text': vars['--ngx-grid-text'] ?? '#0f172a',
+      '--ngx-grid-text-secondary': vars['--ngx-grid-text-secondary'] ?? '#64748b',
       '--ngx-tree-bg': vars['--ngx-tree-bg'] ?? vars['--ngx-chart-bg'] ?? '#ffffff',
       '--ngx-tree-text': vars['--ngx-tree-text'] ?? '#212529',
       '--ngx-popover-radius': vars['--ngx-popover-radius'] ?? '6px',
@@ -1621,7 +2191,7 @@ export class ThemingDemoComponent {
     return {
       charts: pick([...chartKeys, '--ngx-chart-axis']),
       inputs: pick([...inputKeys, '--ngx-input-text', '--ngx-input-radius']),
-      grid: pick([...gridKeys, '--ngx-grid-bg']),
+      grid: pick(gridKeys),
       tree: pick([...treeKeys, '--ngx-tree-bg', '--ngx-tree-text']),
       tooltip: pick([...ttKeys, '--ngx-popover-radius']),
       gantt: pick([...ganttKeys, '--ngx-gantt-grid-line']),
@@ -1629,13 +2199,50 @@ export class ThemingDemoComponent {
   }
 
   private applyAllVars(vars: Record<string, string>): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     for (const [k, v] of Object.entries(vars)) {
       if (v) document.documentElement.style.setProperty(k, v);
     }
   }
 
+  private computeContrastRatio(fg: string, bg: string): number {
+    const l1 = this.relativeLuminance(fg);
+    const l2 = this.relativeLuminance(bg);
+    const lighter = Math.max(l1, l2);
+    const darker = Math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  private relativeLuminance(color: string): number {
+    const rgb = this.parseHexColor(color);
+    if (!rgb) return 1;
+    const channel = (c: number) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  }
+
+  private parseHexColor(color: string): [number, number, number] | null {
+    const trimmed = color.trim();
+    if (!trimmed.startsWith('#')) return null;
+    const hex = trimmed.slice(1);
+    if (hex.length === 3) {
+      return [parseInt(hex[0] + hex[0], 16), parseInt(hex[1] + hex[1], 16), parseInt(hex[2] + hex[2], 16)];
+    }
+    if (hex.length >= 6) {
+      return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+    }
+    return null;
+  }
+
   private isColor(val: string): boolean {
-    return val.startsWith('#') || val.startsWith('rgb');
+    return /^#[0-9a-fA-F]{6}$/.test(val.trim());
+  }
+
+  private isColorValue(val: string): boolean {
+    const trimmed = val.trim();
+    return trimmed.startsWith('#') || trimmed.startsWith('rgb') || trimmed.startsWith('hsl');
   }
 
   private prettyLabel(name: string): string {
