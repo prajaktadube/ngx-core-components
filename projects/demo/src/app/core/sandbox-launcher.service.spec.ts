@@ -15,7 +15,7 @@ describe('SandboxLauncherService', () => {
     for (const recipe of DEMO_SANDBOX_RECIPES) {
       const files = service.buildProjectFiles(recipe);
       expect(files['.stackblitzrc']).toContain('"startCommand": "npm start"');
-      expect(files['package.json']).toContain('"ngx-core-components": "^0.5.0"');
+      expect(files['package.json']).toContain('"ngx-core-components": "^0.5.1"');
       expect(files['package.json']).toContain('"startCommand": "npm start"');
       expect(files['angular.json']).toContain('"analytics": false');
       expect(files['tsconfig.json']).toContain('"strictTemplates": true');
@@ -64,6 +64,71 @@ describe('SandboxLauncherService', () => {
     expect(getRecipesForRoute('/navigation').map(r => r.id)).toContain('paginator');
     expect(getRecipesForRoute('/feedback').map(r => r.id)).toContain('tour');
     expect(getRecipesForRoute('/tag-input')[0]?.componentName).toBe('TagInputComponent');
+    expect(getRecipesForRoute('/spreadsheet')[0]?.componentName).toBe('SpreadsheetComponent');
+    expect(getRecipesForRoute('/pdf-viewer')[0]?.componentName).toBe('PdfViewerComponent');
+    expect(getRecipesForRoute('/rich-text-editor')[0]?.componentName).toBe('RichTextEditorComponent');
+    expect(getRecipesForRoute('/grid').map(r => r.id)).toContain('tree-list-grid');
+    expect(getRecipesForRoute('/inputs').map(r => r.id)).toContain('date-time-picker');
+    expect(getRecipesForRoute('/inputs').map(r => r.id)).toContain('dropdown-tree');
+    expect(getRecipesForRoute('/inputs').map(r => r.id)).toContain('multi-column-combobox');
+    expect(getRecipesForRoute('/ai').map(r => r.id)).toContain('ai-code-editor-diff');
+    expect(getRecipesForRoute('/ai').map(r => r.id)).toContain('ai-rag-inspector-budget');
+    expect(getRecipesForRoute('/ai').map(r => r.id)).toContain('ai-prompt-editor-schema');
+  });
+
+  it('supports Angular 19/20/21, dark theme, locale/RTL, zoneless, router/http, and view options', () => {
+    const recipe = getRecipesForRoute('/spreadsheet')[0];
+
+    const files19 = service.buildProjectFiles(recipe, {
+      angularVersion: 19,
+      theme: 'dark',
+      locale: 'ar',
+      zoneless: true,
+      includeRouter: true,
+      includeHttp: true,
+      view: 'preview',
+    });
+    expect(files19['package.json']).toContain('"@angular/core": "^19.2.0"');
+    expect(files19['package.json']).not.toContain('"zone.js"');
+    expect(files19['angular.json']).toContain('"polyfills": []');
+    expect(files19['src/index.html']).toContain('lang="ar" dir="rtl" data-theme="dark"');
+    expect(files19['src/theme.css']).toContain("[data-theme='dark']");
+    expect(files19['src/main.ts']).toContain('provideExperimentalZonelessChangeDetection()');
+    expect(files19['src/main.ts']).toContain("provideNgxLocale('ar')");
+    expect(files19['src/main.ts']).toContain('provideRouter([])');
+    expect(files19['src/main.ts']).toContain('provideHttpClient()');
+    expect(files19['src/app/app.component.ts']).toContain('sb-shell sb-dark');
+    expect(files19['src/app/app.component.ts']).toContain('dir="rtl"');
+
+    const files21 = service.buildProjectFiles(recipe, { angularVersion: 21, zoneless: true });
+    expect(files21['package.json']).toContain('"@angular/core": "^21.0.0"');
+    expect(files21['package.json']).toContain('"typescript": "~5.9.0"');
+    expect(files21['src/main.ts']).toContain('provideZonelessChangeDetection()');
+
+    const openProjectSpy = spyOn(StackBlitzSDK, 'openProject');
+    service.openInStackBlitz(recipe, { view: 'editor' });
+    expect(openProjectSpy).toHaveBeenCalledWith(jasmine.any(Object), jasmine.objectContaining({ view: 'editor' }));
+  });
+
+  it('imports Pipes cleanly and ignores type-only imports', () => {
+    const source = service.buildAppComponentSource({
+      id: 'pipe-test',
+      route: '/inputs',
+      title: 'Pipe Test',
+      componentName: 'SampleComponent',
+      packageImport: 'ngx-core-components/inputs',
+      description: 'Verifies Pipe import extraction.',
+      imports: [
+        "import { Component } from '@angular/core';",
+        "import type { SomeType } from 'ngx-core-components/inputs';",
+        "import { SampleComponent, HighlightPipe, type OtherType } from 'ngx-core-components/inputs';",
+      ],
+      templateCode: '<div />',
+      tsCode: '',
+    });
+    expect(source).toContain('imports: [SampleComponent, HighlightPipe],');
+    expect(source).not.toContain('SomeType,');
+    expect(source).not.toContain('OtherType,');
   });
 });
 
@@ -71,16 +136,19 @@ describe('SandboxBarComponent', () => {
   let fixture: ComponentFixture<SandboxBarComponent>;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [SandboxBarComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(SandboxBarComponent);
     fixture.componentRef.setInput('routePath', '/inputs');
+    await fixture.componentInstance.loadRecipes();
     fixture.detectChanges();
   });
 
-  it('renders StackBlitz, Copy, How-to-Use, and Export actions', () => {
+  it('renders Configure, StackBlitz, Copy, How-to-Use, and Export actions', () => {
     const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Configure');
     expect(text).toContain('StackBlitz');
     expect(text).not.toContain('CodeSandbox');
     expect(text).not.toContain('CodePen');
@@ -89,9 +157,21 @@ describe('SandboxBarComponent', () => {
     expect(text).toContain('Export');
   });
 
-  it('toggles inline usage drawer and opens the StackBlitz example', () => {
+  it('toggles inline usage drawer and opens StackBlitz with selected configuration', () => {
     const launcher = TestBed.inject(SandboxLauncherService);
     const openSpy = spyOn(launcher, 'openInStackBlitz');
+    const comp = fixture.componentInstance;
+
+    comp.toggleConfig();
+    comp.setAngularVersion(20);
+    comp.setTheme('dark');
+    comp.setLocale('ar');
+    comp.zoneless.set(true);
+    comp.setView('preview');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.sandbox-config-panel')).not.toBeNull();
+    expect(comp.rtl()).toBeTrue();
 
     const toggleBtn = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
@@ -104,6 +184,21 @@ describe('SandboxBarComponent', () => {
 
     const stackBlitzButton = fixture.nativeElement.querySelector('.sb-blitz') as HTMLButtonElement;
     stackBlitzButton.click();
-    expect(openSpy).toHaveBeenCalledWith(jasmine.any(Object));
+    expect(openSpy).toHaveBeenCalledWith(
+      jasmine.any(Object),
+      jasmine.objectContaining({
+        angularVersion: 20,
+        theme: 'dark',
+        locale: 'ar',
+        rtl: true,
+        zoneless: true,
+        view: 'preview',
+      })
+    );
+
+    comp.resetOptions();
+    expect(comp.angularVersion()).toBe(19);
+    expect(comp.theme()).toBe('light');
+    expect(comp.rtl()).toBeFalse();
   });
 });

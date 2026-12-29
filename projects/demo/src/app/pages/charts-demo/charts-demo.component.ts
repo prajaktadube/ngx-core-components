@@ -143,6 +143,7 @@ import type { ChoroplethDataPoint, ChoroplethLocation } from 'ngx-core-component
 
 // Import source codes for StackBlitz programmatic compiler
 import * as Sources from './chart-sources';
+import { SANDBOX_LIBRARY_VERSION } from '../../core/sandbox-launcher.service';
 
 interface ApiRow {
   name: string;
@@ -150,8 +151,6 @@ interface ApiRow {
   default: string;
   description: string;
 }
-
-const SANDBOX_LIBRARY_VERSION = '^0.5.0';
 
 @Component({
   selector: 'app-charts-demo',
