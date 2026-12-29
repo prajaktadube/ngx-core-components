@@ -27,6 +27,8 @@ interface FlatTreeOption {
   level: number;
   hasChildren: boolean;
   expanded: boolean;
+  checked: boolean;
+  indeterminate: boolean;
 }
 
 @Component({
@@ -139,10 +141,11 @@ interface FlatTreeOption {
                   class="ddt-row"
                   role="treeitem"
                   tabindex="0"
-                  [class.selected]="isSelected(opt.node.id)"
+                  [class.selected]="opt.checked"
+                  [class.indeterminate]="opt.indeterminate"
                   [class.disabled]="opt.node.disabled"
                   [attr.aria-level]="opt.level + 1"
-                  [attr.aria-selected]="isSelected(opt.node.id)"
+                  [attr.aria-selected]="opt.checked"
                   [style.padding-inline-start.px]="8 + opt.level * 18"
                   (click)="onSelect(opt.node)"
                   (keydown.enter)="onSelect(opt.node)"
@@ -157,12 +160,12 @@ interface FlatTreeOption {
                       (click)="toggleExpand(opt.node.id, $event)"
                     >
                       <svg
-                        width="12"
-                        height="12"
+                        width="14"
+                        height="14"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
-                        stroke-width="2.4"
+                        stroke-width="2.2"
                       >
                         <path [attr.d]="isRtl() ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'" />
                       </svg>
@@ -174,7 +177,8 @@ interface FlatTreeOption {
                     <input
                       type="checkbox"
                       class="ddt-check"
-                      [checked]="isSelected(opt.node.id)"
+                      [checked]="opt.checked"
+                      [indeterminate]="opt.indeterminate"
                       [disabled]="opt.node.disabled"
                       (click)="$event.stopPropagation()"
                       (change)="onSelect(opt.node)"
@@ -333,9 +337,14 @@ interface FlatTreeOption {
         border-color: var(--ngx-color-primary, #4f46e5);
       }
       .ddt-list {
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
-        max-height: 260px;
+        max-height: 280px;
         padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
       }
       .ddt-row {
         display: flex;
@@ -353,6 +362,10 @@ interface FlatTreeOption {
       }
       .ddt-row.selected {
         background: var(--ngx-color-primary-light, #eef2ff);
+        color: var(--ngx-color-primary, #4f46e5);
+        font-weight: 600;
+      }
+      .ddt-row.indeterminate {
         color: var(--ngx-color-primary, #4f46e5);
         font-weight: 600;
       }
@@ -407,6 +420,7 @@ export class DropDownTreeComponent implements ControlValueAccessor {
   label = input('');
   placeholder = input('');
   multiple = input(false);
+  cascadeCheck = input(true);
   filterable = input(true);
   clearable = input(true);
   disabled = input(false);
@@ -455,10 +469,33 @@ export class DropDownTreeComponent implements ControlValueAccessor {
   flatOptions = computed<FlatTreeOption[]>(() => {
     const q = this.searchQuery().trim().toLowerCase();
     const overrides = this.expandedOverrides();
+    const selectedSet = new Set(this.selectedIds());
     const out: FlatTreeOption[] = [];
 
     const hasMatch = (n: DropDownTreeNode): boolean =>
       n.label.toLowerCase().includes(q) || (n.children?.some(hasMatch) ?? false);
+
+    const getCheckState = (node: DropDownTreeNode): { checked: boolean; indeterminate: boolean } => {
+      if (!this.multiple() || !this.cascadeCheck() || !node.children?.length) {
+        return { checked: selectedSet.has(node.id), indeterminate: false };
+      }
+      const leaves: string[] = [];
+      const collect = (n: DropDownTreeNode) => {
+        if (n.children?.length) {
+          for (const c of n.children) collect(c);
+        } else if (!n.disabled) {
+          leaves.push(n.id);
+        }
+      };
+      collect(node);
+      if (leaves.length === 0) {
+        return { checked: selectedSet.has(node.id), indeterminate: false };
+      }
+      const count = leaves.filter(id => selectedSet.has(id)).length;
+      if (count === leaves.length) return { checked: true, indeterminate: false };
+      if (count > 0) return { checked: false, indeterminate: true };
+      return { checked: selectedSet.has(node.id), indeterminate: false };
+    };
 
     const walk = (list: DropDownTreeNode[], level: number) => {
       for (const node of list) {
@@ -466,7 +503,8 @@ export class DropDownTreeComponent implements ControlValueAccessor {
         const hasChildren = Boolean(node.children?.length);
         const childMatches = q ? Boolean(node.children?.some(hasMatch)) : false;
         const expanded = q && childMatches ? true : (overrides.get(node.id) ?? node.expanded ?? true);
-        out.push({ node, level, hasChildren, expanded });
+        const state = getCheckState(node);
+        out.push({ node, level, hasChildren, expanded, checked: state.checked, indeterminate: state.indeterminate });
         if (hasChildren && expanded) walk(node.children!, level + 1);
       }
     };
@@ -522,10 +560,22 @@ export class DropDownTreeComponent implements ControlValueAccessor {
     if (node.disabled) return;
     if (this.multiple()) {
       const set = new Set(this.selectedIds());
-      if (set.has(node.id)) set.delete(node.id);
-      else set.add(node.id);
-      const next = Array.from(set);
-      this.emitValue(next);
+      if (this.cascadeCheck() && node.children?.length) {
+        const opt = this.flatOptions().find(o => o.node.id === node.id);
+        const shouldCheck = !(opt?.checked ?? false);
+        const applySubtree = (n: DropDownTreeNode) => {
+          if (n.disabled) return;
+          if (shouldCheck) set.add(n.id);
+          else set.delete(n.id);
+          for (const c of n.children ?? []) applySubtree(c);
+        };
+        applySubtree(node);
+      } else {
+        if (set.has(node.id)) set.delete(node.id);
+        else set.add(node.id);
+        this.syncParentCheckStates(this.nodes(), set);
+      }
+      this.emitValue(Array.from(set));
     } else {
       this.emitValue(node.id);
       this.isOpen.set(false);
@@ -534,7 +584,48 @@ export class DropDownTreeComponent implements ControlValueAccessor {
 
   removeChip(id: string, e: Event): void {
     e.stopPropagation();
-    this.emitValue(this.selectedIds().filter(x => x !== id));
+    const set = new Set(this.selectedIds());
+    if (this.cascadeCheck()) {
+      const target = this.findNode(this.nodes(), id);
+      if (target) {
+        const clearSubtree = (n: DropDownTreeNode) => {
+          set.delete(n.id);
+          for (const c of n.children ?? []) clearSubtree(c);
+        };
+        clearSubtree(target);
+      } else {
+        set.delete(id);
+      }
+      this.syncParentCheckStates(this.nodes(), set);
+    } else {
+      set.delete(id);
+    }
+    this.emitValue(Array.from(set));
+  }
+
+  private findNode(list: DropDownTreeNode[], id: string): DropDownTreeNode | null {
+    for (const n of list) {
+      if (n.id === id) return n;
+      if (n.children?.length) {
+        const found = this.findNode(n.children, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  private syncParentCheckStates(list: DropDownTreeNode[], set: Set<string>): void {
+    if (!this.cascadeCheck()) return;
+    const visit = (n: DropDownTreeNode): boolean => {
+      if (!n.children?.length) return set.has(n.id);
+      const enabledChildren = n.children.filter(c => !c.disabled);
+      const results = enabledChildren.map(visit);
+      const allChecked = results.length > 0 && results.every(Boolean);
+      if (allChecked) set.add(n.id);
+      else set.delete(n.id);
+      return allChecked;
+    };
+    for (const n of list) visit(n);
   }
 
   clear(e: Event): void {

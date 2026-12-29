@@ -43,6 +43,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tree-list-demo/tree-list-demo.component').then(m => m.TreeListDemoComponent),
   },
   {
+    path: 'spreadsheet',
+    loadComponent: () =>
+      import('./pages/spreadsheet-demo/spreadsheet-demo.component').then(m => m.SpreadsheetDemoComponent),
+  },
+  {
+    path: 'pdf-viewer',
+    loadComponent: () =>
+      import('./pages/pdf-viewer-demo/pdf-viewer-demo.component').then(m => m.PdfViewerDemoComponent),
+  },
+  {
     path: 'tooltip',
     loadComponent: () => import('./pages/tooltip-demo/tooltip-demo.component').then(m => m.TooltipDemoComponent),
   },

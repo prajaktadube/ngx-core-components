@@ -146,3 +146,26 @@ export type {
   TreeListSortState,
   FlatTreeListRow,
 } from './tree-list/tree-list.component';
+
+// ─── Spreadsheet (Excel-like Grid & Formula Engine) ───────────────────────
+export { SpreadsheetComponent } from './spreadsheet/spreadsheet.component';
+export {
+  colIndexToLabel,
+  labelToColIndex,
+  makeCellKey,
+  parseCellRef,
+  expandCellRange,
+  evaluateSheetCell,
+  computeRangeStats,
+  formatCellValue,
+  sheetToCsv,
+  shiftFormulaRefs,
+  rangeToTsv,
+  parseTsv,
+} from './spreadsheet/spreadsheet-formula.util';
+export type {
+  SpreadsheetCell,
+  SpreadsheetCellStyle,
+  SpreadsheetSheet,
+  SpreadsheetRangeStats,
+} from './spreadsheet/spreadsheet-formula.util';

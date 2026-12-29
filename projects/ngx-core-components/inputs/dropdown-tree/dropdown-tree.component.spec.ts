@@ -60,8 +60,41 @@ describe('DropDownTreeComponent', () => {
     component.onSelect(TREE[0].children![1]);
     fixture.detectChanges();
 
-    expect(component.selectedIds()).toEqual(['tables', 'chairs']);
+    expect(component.selectedIds()).toEqual(['tables', 'chairs', 'furniture']);
     component.clear(new MouseEvent('click'));
     expect(component.selectedIds()).toEqual([]);
+  });
+
+  it('cascades parent checks to descendants and shows indeterminate state on partial selection', () => {
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('cascadeCheck', true);
+    fixture.detectChanges();
+
+    // Check only one child of Furniture -> Furniture becomes indeterminate, NOT checked
+    component.onSelect(TREE[0].children![0]);
+    fixture.detectChanges();
+    const furniturePartial = component.flatOptions().find(o => o.node.id === 'furniture')!;
+    expect(furniturePartial.indeterminate).toBeTrue();
+    expect(furniturePartial.checked).toBeFalse();
+    expect(component.selectedIds()).toEqual(['tables']);
+
+    // Check second child -> Furniture becomes checked automatically
+    component.onSelect(TREE[0].children![1]);
+    fixture.detectChanges();
+    const furnitureFull = component.flatOptions().find(o => o.node.id === 'furniture')!;
+    expect(furnitureFull.checked).toBeTrue();
+    expect(furnitureFull.indeterminate).toBeFalse();
+
+    // Unchecking parent clears entire subtree
+    component.onSelect(TREE[0]);
+    fixture.detectChanges();
+    expect(component.selectedIds()).toEqual([]);
+
+    // Checking parent checks entire subtree
+    component.onSelect(TREE[0]);
+    fixture.detectChanges();
+    expect(component.selectedIds()).toContain('furniture');
+    expect(component.selectedIds()).toContain('tables');
+    expect(component.selectedIds()).toContain('chairs');
   });
 });
