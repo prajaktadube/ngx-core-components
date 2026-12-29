@@ -1,6 +1,7 @@
-import { Component, input, output, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 import { NgxWebLlmService, WebLlmMessage } from '../ngx-web-llm.service';
 import { FormBuilderField, FormBuilderComponent } from 'ngx-core-components/inputs';
 
@@ -23,7 +24,7 @@ import { FormBuilderField, FormBuilderComponent } from 'ngx-core-components/inpu
         <textarea
           [(ngModel)]="promptText"
           [disabled]="loading()"
-          placeholder="e.g. My name is Alice, email is alice@gmail.com, and I am a Developer..."
+          [placeholder]="i18n().promptPlaceholder"
           class="copilot-textarea"
           rows="3"
         ></textarea>
@@ -194,6 +195,9 @@ import { FormBuilderField, FormBuilderComponent } from 'ngx-core-components/inpu
   ],
 })
 export class AIFormCopilotComponent {
+  private readonly i18nService = inject(NgxCoreI18nService);
+  protected readonly i18n = computed(() => this.i18nService.translations().ai ?? DEFAULT_EN_I18N.ai!);
+
   fields = input<FormBuilderField[]>([]);
   formBuilder = input<FormBuilderComponent | null>(null);
   theme = input<'light' | 'dark'>('light');

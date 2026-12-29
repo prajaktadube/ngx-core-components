@@ -23,4 +23,8 @@ export interface RAGInspectorConfig {
   showViewToggle?: boolean;
   allowExclude?: boolean;
   allowCopy?: boolean;
+  /** Optional context window budget in approximate tokens (0 hides the meter). */
+  maxContextTokens?: number;
+  /** Shows Markdown / APA / JSON formatted citation export controls. */
+  showCitationExport?: boolean;
 }

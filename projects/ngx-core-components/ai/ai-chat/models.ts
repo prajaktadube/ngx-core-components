@@ -98,6 +98,10 @@ export interface AIChatConfig {
   maxLength?: number;
   autoScroll?: boolean;
   allowArtifactPane?: boolean;
+  /** Enables client-side PII / secret detection before sending prompts. */
+  enablePiiGuard?: boolean;
+  /** Action taken when PII is detected: warn (default), auto-redact, or block sending. */
+  piiGuardMode?: 'warn' | 'redact' | 'block';
 }
 
 export interface AIMessage {
@@ -117,6 +121,10 @@ export interface AIMessage {
   cards?: AICard[];
   contextTags?: AIContextOption[];
   attachments?: { name: string; url: string; type: string; size?: number }[];
+  /** Optional alternate generated/edited variants for message branching (< 1 / 2 >). */
+  variants?: string[];
+  /** Currently active variant index when `variants` has multiple entries. */
+  activeVariantIndex?: number;
 }
 
 export interface QuickReply {

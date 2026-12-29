@@ -28,6 +28,9 @@ import {
   AIChatConfig,
 } from './models';
 import { AIChatMessageExtrasComponent } from './components/ai-chat-message-extras.component';
+import { AIChatPiiBannerComponent } from './components/ai-chat-pii-banner.component';
+import { AIChatVariantSwitcherComponent } from './components/ai-chat-variant-switcher.component';
+import { detectPii, redactPii, type PiiMatch } from '../shared/ai-pii.util';
 import { AIChatArtifactPaneComponent } from './components/ai-chat-artifact-pane.component';
 import { DEFAULT_EN_I18N, NgxCoreI18nService } from 'ngx-core-components/i18n';
 
@@ -65,7 +68,14 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
 @Component({
   selector: 'ngx-ai-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, AIChatMessageExtrasComponent, AIChatArtifactPaneComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    AIChatMessageExtrasComponent,
+    AIChatArtifactPaneComponent,
+    AIChatPiiBannerComponent,
+    AIChatVariantSwitcherComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -254,11 +264,18 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
                       } @else {
                         <!-- Text Content -->
                         <div class="msg-text">
-                          <span [innerHTML]="formatMessage(msg.content)"></span>
+                          <span [innerHTML]="formatMessage(getDisplayedContent(msg))"></span>
                           @if (isStreaming() && isLast && msg.role === 'assistant') {
                             <span class="streaming-cursor"></span>
                           }
                         </div>
+                        @if (msg.variants && msg.variants.length > 1) {
+                          <ngx-ai-chat-variant-switcher
+                            [activeIndex]="getActiveVariantIndex(msg)"
+                            [total]="msg.variants.length"
+                            (step)="stepVariant(msg, $event)"
+                          />
+                        }
                       }
 
                       <!-- Agent Steps (Accordion) -->
@@ -500,6 +517,14 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
                 <span>{{ attachmentError() }}</span>
                 <button type="button" class="remove-attachment-btn" (click)="attachmentError.set('')">✕</button>
               </div>
+            }
+
+            @if (piiGuardMatches().length > 0) {
+              <ngx-ai-chat-pii-banner
+                [summary]="piiGuardSummary()"
+                [mode]="resolvedConfig().piiGuardMode"
+                (redactClick)="redactComposerPii()"
+              />
             }
 
             <!-- Attachment Previews -->
@@ -1441,14 +1466,18 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
         font-size: 11px;
         color: #64748b;
       }
-      .msg-sender-row {
+      .msg-sender-row,
+      .msg-meta-left {
         display: flex;
         align-items: center;
         gap: 6px;
       }
+      .msg-model-badge,
+      .context-chip {
+        font-weight: 600;
+      }
       .msg-model-badge {
         font-size: 10px;
-        font-weight: 600;
         padding: 1px 6px;
         border-radius: 999px;
         background: rgba(99, 102, 241, 0.12);
@@ -1461,16 +1490,10 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
       }
       .context-chip {
         font-size: 10.5px;
-        font-weight: 600;
         padding: 2px 7px;
         border-radius: 6px;
         background: rgba(59, 130, 246, 0.12);
         color: #2563eb;
-      }
-      .msg-meta-left {
-        display: flex;
-        align-items: center;
-        gap: 6px;
       }
       .msg-telemetry {
         font-size: 10px;
@@ -1554,10 +1577,23 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
       }
 
       /* Dark Mode specific overrides */
+      .dark-mode .header-model-select,
+      .dark-mode .suggested-prompt-card,
+      .dark-mode .slash-menu-popover {
+        border-color: #334155;
+      }
+      .dark-mode .header-model-select,
+      .dark-mode .slash-menu-popover,
+      .dark-mode .attachment-name,
+      .dark-mode .attach-btn:hover:not(:disabled) {
+        color: #f8fafc;
+      }
       .dark-mode .header-model-select {
         background: #1e293b;
-        border-color: #334155;
-        color: #f8fafc;
+      }
+      .dark-mode .suggested-prompt-card,
+      .dark-mode .slash-menu-popover {
+        background: #0f172a;
       }
       .dark-mode .msg-model-badge,
       .dark-mode .slash-cmd {
@@ -1566,25 +1602,13 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
       .dark-mode .context-chip {
         color: #93c5fd;
       }
-      .dark-mode .suggested-prompt-card {
-        background: #0f172a;
-        border-color: #334155;
-      }
-      .dark-mode .slash-menu-popover {
-        background: #0f172a;
-        border-color: #334155;
-        color: #f8fafc;
-      }
       .dark-mode .attachments-preview-bar {
-        border-bottom-color: var(--ngx-ai-chat-border, #334155);
-        background: var(--ngx-ai-chat-bg, #1e293b);
+        border-bottom-color: #334155;
+        background: #1e293b;
       }
       .dark-mode .attachment-preview-tag {
         background: #334155;
         border-color: #475569;
-      }
-      .dark-mode .attachment-name {
-        color: #f8fafc;
       }
       .dark-mode .msg-attachment-item {
         background: rgba(15, 23, 42, 0.4);
@@ -1598,7 +1622,6 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
       }
       .dark-mode .attach-btn:hover:not(:disabled) {
         background: rgba(255, 255, 255, 0.05);
-        color: #f8fafc;
       }
       .dark-mode .feedback-tiny-btn:hover {
         background: rgba(255, 255, 255, 0.08);
@@ -1630,9 +1653,9 @@ const DEFAULT_SLASH_COMMANDS: AISlashCommand[] = [
       }
       .attachment-error-banner {
         justify-content: space-between;
+        font-size: 11.5px;
         background: rgba(239, 68, 68, 0.08);
         color: #dc2626;
-        font-size: 11.5px;
       }
       .inline-edit-box {
         display: flex;
@@ -1718,6 +1741,8 @@ export class AIChatComponent {
   maxLength = input<number | undefined>(undefined);
   autoScroll = input<boolean | undefined>(undefined);
   allowArtifactPane = input<boolean | undefined>(undefined);
+  enablePiiGuard = input<boolean | undefined>(undefined);
+  piiGuardMode = input<'warn' | 'redact' | 'block' | undefined>(undefined);
 
   resolvedConfig = computed<Required<AIChatConfig>>(() => {
     const cfg = this.config();
@@ -1742,6 +1767,8 @@ export class AIChatComponent {
       maxLength: this.maxLength() ?? cfg.maxLength ?? 4000,
       autoScroll: this.autoScroll() ?? cfg.autoScroll ?? true,
       allowArtifactPane: this.allowArtifactPane() ?? cfg.allowArtifactPane ?? true,
+      enablePiiGuard: this.enablePiiGuard() ?? cfg.enablePiiGuard ?? false,
+      piiGuardMode: this.piiGuardMode() ?? cfg.piiGuardMode ?? 'warn',
     };
   });
 
@@ -1763,11 +1790,16 @@ export class AIChatComponent {
   citationClick = output<AICitation>();
   artifactOpen = output<AIArtifact>();
   voiceInputClick = output<void>();
+  variantChange = output<{ messageId: string; index: number }>();
+  piiDetected = output<{ text: string; matches: PiiMatch[]; action: 'warned' | 'redacted' | 'blocked' }>();
 
   chatBody = viewChild<ElementRef>('chatBody');
 
   inputText = '';
   composerQuery = signal('');
+  localVariantMap = signal<Record<string, number>>({});
+  piiGuardMatches = computed(() => (this.resolvedConfig().enablePiiGuard ? detectPii(this.composerQuery()) : []));
+  piiGuardSummary = computed(() => [...new Set(this.piiGuardMatches().map(m => m.label))].join(', '));
   slashActiveIndex = signal(0);
   mentionActiveIndex = signal(0);
   activeArtifact = signal<AIArtifact | null>(null);
@@ -1915,10 +1947,28 @@ export class AIChatComponent {
   }
 
   onSubmit(): void {
-    const text = this.inputText.trim();
+    let text = this.inputText.trim();
     const tags = this.selectedContextTags();
     if (!text && this.attachedFiles().length === 0 && tags.length === 0) return;
     if (this.disabled()) return;
+
+    if (this.resolvedConfig().enablePiiGuard && text) {
+      const matches = detectPii(text);
+      if (matches.length > 0) {
+        const mode = this.resolvedConfig().piiGuardMode;
+        if (mode === 'block') {
+          this.piiDetected.emit({ text, matches, action: 'blocked' });
+          return;
+        }
+        if (mode === 'redact') {
+          const { redacted } = redactPii(text);
+          this.piiDetected.emit({ text, matches, action: 'redacted' });
+          text = redacted;
+        } else {
+          this.piiDetected.emit({ text, matches, action: 'warned' });
+        }
+      }
+    }
 
     const attachmentsData = this.attachedFiles().map(f => ({
       name: f.name,
@@ -1936,6 +1986,36 @@ export class AIChatComponent {
     this.inputText = '';
     this.composerQuery.set('');
     this.scrollToBottom(true);
+  }
+
+  redactComposerPii(): void {
+    const { redacted, matches } = redactPii(this.inputText);
+    if (matches.length === 0) return;
+    this.inputText = redacted;
+    this.composerQuery.set(redacted);
+    this.piiDetected.emit({ text: redacted, matches, action: 'redacted' });
+  }
+
+  getActiveVariantIndex(msg: AIMessage): number {
+    const variants = msg.variants ?? [];
+    if (variants.length === 0) return 0;
+    const raw = this.localVariantMap()[msg.id] ?? msg.activeVariantIndex ?? 0;
+    return Math.min(variants.length - 1, Math.max(0, raw));
+  }
+
+  getDisplayedContent(msg: AIMessage): string {
+    if (msg.variants && msg.variants.length > 0) {
+      return msg.variants[this.getActiveVariantIndex(msg)] ?? msg.content;
+    }
+    return msg.content;
+  }
+
+  stepVariant(msg: AIMessage, delta: number): void {
+    const len = msg.variants?.length ?? 0;
+    if (len <= 1) return;
+    const nextIdx = (this.getActiveVariantIndex(msg) + delta + len) % len;
+    this.localVariantMap.update(map => ({ ...map, [msg.id]: nextIdx }));
+    this.variantChange.emit({ messageId: msg.id, index: nextIdx });
   }
 
   onComposerChange(value: string): void {

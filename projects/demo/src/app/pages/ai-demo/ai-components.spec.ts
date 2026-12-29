@@ -169,7 +169,7 @@ describe('AI Components Tests', () => {
       fixture.detectChanges();
       expect(editor.diffMode()).toBeTrue();
 
-      const diffCanvas = fixture.debugElement.query(By.css('.diff-canvas'));
+      const diffCanvas = fixture.debugElement.query(By.css('.diff-hunks-container'));
       expect(diffCanvas).toBeTruthy();
     });
 
