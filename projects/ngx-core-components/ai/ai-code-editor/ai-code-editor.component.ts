@@ -100,7 +100,8 @@ export interface AICodeEditorConfig {
               <div class="diff-hunk-card" [attr.data-decision]="hunkDecisions()[hunk.id] || 'pending'">
                 <div class="diff-hunk-header">
                   <span class="diff-hunk-range">
-                    &#64;&#64; -{{ hunk.origStart }},{{ hunk.origEnd }} +{{ hunk.propStart }},{{ hunk.propEnd }} &#64;&#64;
+                    &#64;&#64; -{{ hunk.origStart }},{{ hunk.origEnd }} +{{ hunk.propStart }},{{ hunk.propEnd }}
+                    &#64;&#64;
                     <em class="diff-counts">+{{ hunk.addedCount }} / -{{ hunk.removedCount }}</em>
                   </span>
                   <div class="diff-hunk-actions">

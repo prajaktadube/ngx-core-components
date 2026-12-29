@@ -6,9 +6,7 @@ describe('AIChatWidgetComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AIChatWidgetComponent],
-      providers: [
-        provideNgxI18n({ ai: { sendMessage: 'Enviar', stopGenerating: 'Parar', typing: 'Pensando...' } }),
-      ],
+      providers: [provideNgxI18n({ ai: { sendMessage: 'Enviar', stopGenerating: 'Parar', typing: 'Pensando...' } })],
     }).compileComponents();
   });
 
