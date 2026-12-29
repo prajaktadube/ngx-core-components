@@ -30,9 +30,52 @@ export interface FloatingPopupOptions {
   onClose?: () => void;
 }
 
+function findFixedContainingBlockRect(
+  anchorEl: HTMLElement
+): { top: number; left: number; width: number; height: number } | null {
+  if (typeof window === 'undefined' || typeof getComputedStyle !== 'function') {
+    return null;
+  }
+  let node = anchorEl.parentElement;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const style = getComputedStyle(node);
+    const hasTransform = style.transform && style.transform !== 'none';
+    const hasPerspective = style.perspective && style.perspective !== 'none';
+    const hasFilter = style.filter && style.filter !== 'none';
+    const hasBackdrop =
+      (style.backdropFilter && style.backdropFilter !== 'none') ||
+      (style.getPropertyValue('-webkit-backdrop-filter') &&
+        style.getPropertyValue('-webkit-backdrop-filter') !== 'none');
+    const contain = style.contain || '';
+    const hasContain = /\b(paint|layout|strict|content)\b/.test(contain);
+    const willChange = style.willChange || '';
+    const hasWillChange = /\b(transform|perspective|filter)\b/.test(willChange);
+
+    if (hasTransform || hasPerspective || hasFilter || hasBackdrop || hasContain || hasWillChange) {
+      const r = node.getBoundingClientRect();
+      return { top: r.top, left: r.left, width: r.width, height: r.height };
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function samePosition(a: FloatingPopupPosition, b: FloatingPopupPosition): boolean {
+  return (
+    a.placement === b.placement &&
+    a.top === b.top &&
+    a.bottom === b.bottom &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.maxHeight === b.maxHeight &&
+    a.zIndex === b.zIndex
+  );
+}
+
 /**
  * Computes viewport-clamped `position: fixed` coordinates for an input popup so it escapes
  * `overflow: hidden` ancestors and automatically flips above the trigger near the bottom edge.
+ * Compensates for transformed/filtered containing blocks so the popup stays anchored in modals or cards.
  */
 export function computeFloatingPopupPosition(
   anchorEl: HTMLElement,
@@ -46,6 +89,10 @@ export function computeFloatingPopupPosition(
   const vw = typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : 1024;
   const vh = typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : 768;
   const rect = anchorEl.getBoundingClientRect();
+  const cb = findFixedContainingBlockRect(anchorEl);
+  const offsetTop = cb ? cb.top : 0;
+  const offsetLeft = cb ? cb.left : 0;
+  const cbHeight = cb ? cb.height : vh;
 
   const spaceBelow = vh - rect.bottom - margin;
   const spaceAbove = rect.top - margin;
@@ -76,8 +123,8 @@ export function computeFloatingPopupPosition(
     return {
       placement: 'top',
       top: null,
-      bottom: `${Math.max(margin, vh - rect.top + gap)}px`,
-      left: `${clampedLeft}px`,
+      bottom: `${cb ? cbHeight - (rect.top - offsetTop) + gap : Math.max(margin, vh - rect.top + gap)}px`,
+      left: `${clampedLeft - offsetLeft}px`,
       width,
       maxHeight: `${clampedHeight}px`,
       zIndex,
@@ -86,9 +133,9 @@ export function computeFloatingPopupPosition(
 
   return {
     placement: 'bottom',
-    top: `${Math.max(margin, rect.bottom + gap)}px`,
+    top: `${Math.max(margin, rect.bottom + gap) - offsetTop}px`,
     bottom: null,
-    left: `${clampedLeft}px`,
+    left: `${clampedLeft - offsetLeft}px`,
     width,
     maxHeight: `${clampedHeight}px`,
     zIndex,
@@ -130,7 +177,8 @@ export function useFloatingPopup(
 
     const update = () => {
       const anchor = hostEl.nativeElement.querySelector<HTMLElement>(options.anchorSelector) ?? hostEl.nativeElement;
-      position.set(computeFloatingPopupPosition(anchor, options, zIndex));
+      const next = computeFloatingPopupPosition(anchor, options, zIndex);
+      position.update(prev => (samePosition(prev, next) ? prev : next));
     };
 
     update();

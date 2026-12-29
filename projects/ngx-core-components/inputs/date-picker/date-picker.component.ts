@@ -1,14 +1,14 @@
 import {
-  Component,
   ChangeDetectionStrategy,
+  Component,
   ElementRef,
   HostListener,
-  input,
-  output,
-  signal,
   computed,
   forwardRef,
   inject,
+  input,
+  output,
+  signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -39,6 +39,8 @@ export interface DatePreset {
       }
       <div
         class="ngx-date-wrap"
+        [class.open]="isOpen()"
+        [class.disabled]="disabled()"
         role="button"
         tabindex="0"
         (click)="toggleCalendar()"
@@ -46,7 +48,6 @@ export interface DatePreset {
         (keydown.space)="toggleCalendar(); $event.preventDefault()"
         (keydown.escape)="isOpen.set(false)"
       >
-        <span class="ngx-date-icon" aria-hidden="true">📅</span>
         <input
           class="ngx-date-input"
           [id]="inputId"
@@ -61,13 +62,32 @@ export interface DatePreset {
         @if (clearable() && _resolvedValue() && !disabled()) {
           <button
             type="button"
-            class="ngx-date-clear"
+            class="ngx-date-icon-btn"
             [attr.aria-label]="i18n.datePicker.clear"
             (click)="clearValue($event)"
           >
-            ✕
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         }
+        <span class="ngx-date-icon" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </span>
       </div>
 
       @if (isOpen()) {
@@ -87,7 +107,6 @@ export interface DatePreset {
         >
           @if (showPresets()) {
             <div class="ngx-date-presets">
-              <span class="presets-title">Presets:</span>
               @for (preset of activePresets(); track preset.label) {
                 <button type="button" class="preset-chip" (click)="selectPreset(preset)">{{ preset.label }}</button>
               }
@@ -99,37 +118,86 @@ export interface DatePreset {
               type="button"
               class="cal-nav"
               [attr.aria-label]="i18n.views?.previousMonth ?? 'Previous Month'"
-              (click)="prevMonth()"
+              (click)="navigate(-1)"
             >
-              {{ isRtl() ? '›' : '‹' }}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path [attr.d]="isRtl() ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'" />
+              </svg>
             </button>
-            <span class="cal-title">{{ monthName() }} {{ currentYear() }}</span>
+            <button type="button" class="cal-title cal-title-btn" (click)="drillUp()">
+              {{ headerTitle() }}
+              @if (view() !== 'year') {
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              }
+            </button>
             <button
               type="button"
               class="cal-nav"
               [attr.aria-label]="i18n.views?.nextMonth ?? 'Next Month'"
-              (click)="nextMonth()"
+              (click)="navigate(1)"
             >
-              {{ isRtl() ? '‹' : '›' }}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path [attr.d]="isRtl() ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'" />
+              </svg>
             </button>
           </div>
 
-          <div class="calendar-grid">
-            @for (d of shortWeekdays(); track $index) {
-              <span class="day-header">{{ d }}</span>
-            }
-            @for (cell of calendarDays(); track $index) {
-              <button
-                type="button"
-                class="day-cell"
-                [class.other-month]="!cell.inMonth"
-                [class.selected]="isSelected(cell.date)"
-                [class.today]="isToday(cell.date)"
-                (click)="selectDate(cell.date)"
-              >
-                {{ cell.date.getDate() }}
-              </button>
-            }
+          @if (view() === 'day') {
+            <div class="calendar-grid">
+              @for (d of shortWeekdays(); track $index) {
+                <span class="day-header">{{ d }}</span>
+              }
+              @for (cell of calendarDays(); track $index) {
+                <button
+                  type="button"
+                  class="day-cell"
+                  [class.other-month]="!cell.inMonth"
+                  [class.selected]="isSelected(cell.date)"
+                  [class.today]="isToday(cell.date)"
+                  (click)="selectDate(cell.date)"
+                >
+                  {{ cell.date.getDate() }}
+                </button>
+              }
+            </div>
+          } @else if (view() === 'month') {
+            <div class="period-grid">
+              @for (m of monthsShort(); track m.index) {
+                <button
+                  type="button"
+                  class="period-cell"
+                  [class.selected]="isSelectedMonth(m.index)"
+                  (click)="selectMonth(m.index)"
+                >
+                  {{ m.label }}
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="period-grid">
+              @for (y of decadeYears(); track y) {
+                <button
+                  type="button"
+                  class="period-cell"
+                  [class.selected]="isSelectedYear(y)"
+                  [class.other-month]="y < decadeStart() || y > decadeStart() + 9"
+                  (click)="selectYear(y)"
+                >
+                  {{ y }}
+                </button>
+              }
+            </div>
+          }
+
+          <div class="calendar-footer">
+            <button type="button" class="footer-btn ghost" (click)="clearValue($event)">
+              {{ i18n.datePicker.clear }}
+            </button>
+            <button type="button" class="footer-btn primary" (click)="selectDate(todayDate())">
+              {{ i18n.datePicker.today }}
+            </button>
           </div>
         </div>
       }
@@ -153,86 +221,112 @@ export interface DatePreset {
       .ngx-date-label {
         display: block;
         font-size: 12px;
-        font-weight: 700;
-        color: #475569;
-        margin-bottom: 4px;
+        font-weight: 600;
+        color: var(--ngx-input-label, var(--ngx-color-text, #334155));
+        margin-bottom: 6px;
       }
       .ngx-date-wrap {
         display: flex;
         align-items: center;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        background: #ffffff;
-        padding: 8px 12px;
+        height: var(--ngx-input-height, 38px);
+        border: 1px solid var(--ngx-input-border, var(--ngx-color-border, #cbd5e1));
+        border-radius: var(--ngx-input-radius, 8px);
+        background: var(--ngx-input-bg, var(--ngx-color-surface, #ffffff));
+        padding-inline: 12px 6px;
         cursor: pointer;
-        gap: 8px;
+        gap: 4px;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .ngx-date-wrap:hover:not(.disabled) {
+        border-color: var(--ngx-input-focus, var(--ngx-color-primary, #4f46e5));
+      }
+      .ngx-date-wrap.open,
+      .ngx-date-wrap:focus-visible {
+        outline: none;
+        border-color: var(--ngx-input-focus, var(--ngx-color-primary, #4f46e5));
+        box-shadow: 0 0 0 3px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.16));
+      }
+      .ngx-date-wrap.disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+        background: var(--ngx-color-surface-alt, #f8fafc);
+      }
+      .has-error .ngx-date-wrap {
+        border-color: var(--ngx-color-danger, #ef4444);
       }
       .ngx-date-input {
         border: none;
         background: transparent;
         outline: none;
         flex: 1;
+        min-width: 0;
         font-size: 13px;
-        color: #0f172a;
-        cursor: pointer;
+        font-weight: 500;
+        color: var(--ngx-input-text, var(--ngx-color-text, #0f172a));
+        cursor: inherit;
+        font-family: inherit;
       }
-      .ngx-date-icon {
-        font-size: 14px;
+      .ngx-date-input::placeholder {
+        color: var(--ngx-color-text-disabled, #94a3b8);
       }
-      .ngx-date-clear {
+      .ngx-date-icon,
+      .ngx-date-icon-btn {
+        width: 28px;
+        height: 28px;
         border: none;
         background: transparent;
-        cursor: pointer;
-        color: #94a3b8;
-        font-size: 12px;
-        min-width: 28px;
-        min-height: 28px;
         border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ngx-color-text-secondary, #64748b);
+        flex-shrink: 0;
+      }
+      .ngx-date-icon-btn {
+        cursor: pointer;
+      }
+      .ngx-date-icon-btn:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
       }
       .ngx-date-popover {
         position: fixed;
-        top: 0;
-        left: 0;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--ngx-color-surface, #ffffff);
+        border: 1px solid var(--ngx-color-border, #e2e8f0);
         border-radius: 12px;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
         padding: 14px;
-        z-index: 1000;
-        width: min(280px, calc(100vw - 16px));
+        z-index: 1100;
+        width: min(296px, calc(100vw - 16px));
         overflow-y: auto;
       }
       .ngx-date-presets {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 6px;
         margin-bottom: 12px;
         padding-bottom: 10px;
-        border-bottom: 1px solid #f1f5f9;
-        align-items: center;
-      }
-      .presets-title {
-        font-size: 10px;
-        font-weight: 700;
-        color: #94a3b8;
-        text-transform: uppercase;
-        margin-inline-end: 4px;
+        border-bottom: 1px solid var(--ngx-color-border, #f1f5f9);
       }
       .preset-chip {
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        border-radius: 6px;
-        padding: 4px 8px;
-        min-height: 28px;
+        border: 1px solid var(--ngx-color-border, #e2e8f0);
+        background: var(--ngx-color-surface-alt, #f8fafc);
+        border-radius: 999px;
+        padding: 3px 10px;
+        min-height: 24px;
         font-size: 11px;
+        font-weight: 600;
         cursor: pointer;
-        color: #334155;
-        transition: all 0.15s;
+        color: var(--ngx-color-text-secondary, #475569);
+        font-family: inherit;
+        transition: all 0.12s;
       }
       .preset-chip:hover {
-        border-color: #4f46e5;
-        color: #4f46e5;
-        background: #eef2ff;
+        border-color: var(--ngx-color-primary, #4f46e5);
+        color: var(--ngx-color-primary, #4f46e5);
+        background: var(--ngx-color-primary-light, #eef2ff);
       }
       .calendar-header {
         display: flex;
@@ -240,19 +334,66 @@ export interface DatePreset {
         align-items: center;
         margin-bottom: 10px;
       }
-      .cal-title {
+      .cal-title-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        padding: 4px 10px;
         font-weight: 700;
         font-size: 13px;
-        color: #0f172a;
+        color: var(--ngx-color-text, #0f172a);
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .cal-title-btn:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+      }
+      .period-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 4px 0;
+      }
+      .period-cell {
+        height: 44px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ngx-color-text, #0f172a);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .period-cell:hover:not(.selected) {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+      }
+      .period-cell.other-month {
+        color: var(--ngx-color-text-disabled, #cbd5e1);
+      }
+      .period-cell.selected {
+        background: var(--ngx-color-primary, #4f46e5);
+        color: #ffffff;
       }
       .cal-nav {
-        border: none;
-        background: #f8fafc;
-        border-radius: 6px;
-        min-width: 32px;
-        min-height: 32px;
+        border: 1px solid var(--ngx-color-border, #e2e8f0);
+        background: var(--ngx-color-surface, #ffffff);
+        color: var(--ngx-color-text-secondary, #475569);
+        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        font-size: 14px;
+        transition: all 0.12s;
+      }
+      .cal-nav:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
       }
       .calendar-grid {
         display: grid;
@@ -263,42 +404,84 @@ export interface DatePreset {
       .day-header {
         font-size: 10px;
         font-weight: 700;
-        color: #94a3b8;
-        padding: 4px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--ngx-color-text-secondary, #94a3b8);
+        padding: 4px 0 6px;
       }
       .day-cell {
-        border: none;
+        border: 1px solid transparent;
         background: transparent;
-        padding: 6px 0;
+        height: 34px;
         font-size: 12px;
-        border-radius: 6px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        border-radius: 8px;
         cursor: pointer;
-        color: #0f172a;
+        color: var(--ngx-color-text, #0f172a);
+        font-family: inherit;
+        transition:
+          background 0.1s,
+          color 0.1s;
       }
-      .day-cell:hover {
-        background: #f1f5f9;
+      .day-cell:hover:not(.selected) {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
       }
       .day-cell.other-month {
-        color: #cbd5e1;
+        color: var(--ngx-color-text-disabled, #cbd5e1);
+      }
+      .day-cell.today:not(.selected) {
+        font-weight: 700;
+        color: var(--ngx-color-primary, #4f46e5);
+        border-color: var(--ngx-color-primary, #4f46e5);
       }
       .day-cell.selected {
-        background: #4f46e5 !important;
-        color: #ffffff !important;
+        background: var(--ngx-color-primary, #4f46e5);
+        color: #ffffff;
         font-weight: 700;
       }
-      .day-cell.today {
-        font-weight: 700;
-        color: #4f46e5;
-        text-decoration: underline;
+      .calendar-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--ngx-color-border, #f1f5f9);
+      }
+      .footer-btn {
+        height: 28px;
+        padding: 0 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        border: 1px solid transparent;
+      }
+      .footer-btn.ghost {
+        background: transparent;
+        color: var(--ngx-color-text-secondary, #64748b);
+      }
+      .footer-btn.ghost:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
+      }
+      .footer-btn.primary {
+        background: var(--ngx-color-primary-light, #e0e7ff);
+        color: var(--ngx-color-primary, #4f46e5);
+      }
+      .footer-btn.primary:hover {
+        background: var(--ngx-color-primary, #4f46e5);
+        color: #ffffff;
       }
       .ngx-date-error {
         font-size: 11px;
-        color: #ef4444;
+        color: var(--ngx-color-danger, #ef4444);
         margin-top: 4px;
       }
       .ngx-date-hint {
         font-size: 11px;
-        color: #64748b;
+        color: var(--ngx-color-text-secondary, #64748b);
         margin-top: 4px;
       }
     `,
@@ -325,16 +508,29 @@ export class DatePickerComponent implements ControlValueAccessor {
   isOpen = signal<boolean>(false);
   readonly floatingStyle = useFloatingPopup(this.hostEl, this.isOpen, {
     anchorSelector: '.ngx-date-wrap',
-    preferredWidth: 280,
-    estimatedHeight: 330,
+    preferredWidth: 296,
+    estimatedHeight: 380,
+    maxHeightCap: 460,
     onClose: () => {
       if (!this.isOpen()) return;
       this.isOpen.set(false);
       (this.hostEl.nativeElement.querySelector('.ngx-date-wrap') as HTMLElement | null)?.focus();
     },
   });
+  view = signal<'day' | 'month' | 'year'>('day');
   currentMonth = signal<number>(new Date().getMonth());
   currentYear = signal<number>(new Date().getFullYear());
+  monthsShort = computed(() => this.i18n.datePicker.months.map((m, index) => ({ index, label: m.slice(0, 3) })));
+  decadeStart = computed(() => Math.floor(this.currentYear() / 10) * 10);
+  decadeYears = computed(() => {
+    const start = this.decadeStart() - 1;
+    return Array.from({ length: 12 }, (_, i) => start + i);
+  });
+  headerTitle = computed(() => {
+    if (this.view() === 'year') return `${this.decadeStart()} – ${this.decadeStart() + 9}`;
+    if (this.view() === 'month') return `${this.currentYear()}`;
+    return `${this.monthName()} ${this.currentYear()}`;
+  });
 
   private _cvaValue = signal<Date | null>(null);
   private _cvaActive = signal(false);
@@ -363,7 +559,7 @@ export class DatePickerComponent implements ControlValueAccessor {
         return d;
       },
     },
-    { label: 'First of Month', getValue: () => new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
+    { label: '1st of Month', getValue: () => new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
   ]);
 
   displayValue = computed(() => {
@@ -373,13 +569,14 @@ export class DatePickerComponent implements ControlValueAccessor {
   });
 
   shortWeekdays = computed(() => this.i18n.datePicker.shortWeekdays.map(day => day.slice(0, 2)));
-
-  monthName = computed(() => {
-    return this.i18n.datePicker.months[this.currentMonth()] ?? '';
-  });
+  monthName = computed(() => this.i18n.datePicker.months[this.currentMonth()] ?? '');
 
   isRtl(): boolean {
     return isElementRtl(this.hostEl.nativeElement, this.i18n);
+  }
+
+  todayDate(): Date {
+    return new Date();
   }
 
   @HostListener('keydown.escape')
@@ -397,21 +594,16 @@ export class DatePickerComponent implements ControlValueAccessor {
     const daysInPrevMonth = new Date(y, m, 0).getDate();
 
     const cells: { date: Date; inMonth: boolean }[] = [];
-
-    // Prev month padding
     for (let i = firstDay - 1; i >= 0; i--) {
       cells.push({ date: new Date(y, m - 1, daysInPrevMonth - i), inMonth: false });
     }
-    // Current month days
     for (let i = 1; i <= daysInMonth; i++) {
       cells.push({ date: new Date(y, m, i), inMonth: true });
     }
-    // Next month padding
     const remaining = 42 - cells.length;
     for (let i = 1; i <= remaining; i++) {
       cells.push({ date: new Date(y, m + 1, i), inMonth: false });
     }
-
     return cells;
   });
 
@@ -433,7 +625,54 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   toggleCalendar(): void {
     if (this.disabled()) return;
-    this.isOpen.update(v => !v);
+    const next = !this.isOpen();
+    if (next) {
+      this.view.set('day');
+      const selected = this._resolvedValue();
+      if (selected) {
+        this.currentMonth.set(selected.getMonth());
+        this.currentYear.set(selected.getFullYear());
+      }
+    }
+    this.isOpen.set(next);
+  }
+
+  drillUp(): void {
+    if (this.view() === 'day') this.view.set('month');
+    else if (this.view() === 'month') this.view.set('year');
+  }
+
+  navigate(dir: -1 | 1): void {
+    if (this.view() === 'year') {
+      this.currentYear.update(y => y + dir * 10);
+      return;
+    }
+    if (this.view() === 'month') {
+      this.currentYear.update(y => y + dir);
+      return;
+    }
+    if (dir < 0) this.prevMonth();
+    else this.nextMonth();
+  }
+
+  selectMonth(month: number): void {
+    this.currentMonth.set(month);
+    this.view.set('day');
+  }
+
+  selectYear(year: number): void {
+    this.currentYear.set(year);
+    this.view.set('month');
+  }
+
+  isSelectedMonth(month: number): boolean {
+    const val = this._resolvedValue();
+    return !!val && val.getFullYear() === this.currentYear() && val.getMonth() === month;
+  }
+
+  isSelectedYear(year: number): boolean {
+    const val = this._resolvedValue();
+    return !!val && val.getFullYear() === year;
   }
 
   @HostListener('document:click', ['$event'])
@@ -464,6 +703,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this._cvaValue.set(null);
     this.onChange(null);
     this.valueChange.emit(null);
+    this.isOpen.set(false);
   }
 
   prevMonth(): void {
@@ -486,8 +726,7 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   isSelected(d: Date): boolean {
     const val = this._resolvedValue();
-    if (!val) return false;
-    return val.toDateString() === d.toDateString();
+    return val ? val.toDateString() === d.toDateString() : false;
   }
 
   isToday(d: Date): boolean {

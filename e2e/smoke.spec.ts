@@ -59,6 +59,21 @@ test.describe('ngx-core-components flagship E2E smoke suite', () => {
     }
   });
 
+  test('Inputs and Charts demos render Kendo-style categorized explorer with URL sync', async ({ page }) => {
+    await page.goto('/inputs');
+    await expect(page.locator('app-demo-catalog-explorer')).toBeVisible();
+    await page.getByRole('tab', { name: /Text & Formatted/i }).click();
+    await page.getByRole('button', { name: 'CurrencyInput', exact: true }).click();
+    await expect(page).toHaveURL(/tab=CurrencyInput/);
+    await expect(page.locator('code.active-selector')).toContainText('<ngx-currency-input>');
+
+    await page.goto('/charts');
+    await expect(page.locator('app-demo-catalog-explorer')).toBeVisible();
+    await page.getByRole('tab', { name: /Network & Flow/i }).click();
+    await page.getByRole('button', { name: 'Sankey Chart', exact: true }).click();
+    await expect(page).toHaveURL(/tab=Sankey/);
+  });
+
   test('ThemeBuilder switches density, shows WCAG contrast grades, and exports W3C DTCG JSON', async ({ page }) => {
     await page.goto('/theming');
     await expect(page.getByRole('heading', { name: 'ThemeBuilder' })).toBeVisible();

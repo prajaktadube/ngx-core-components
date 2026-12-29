@@ -659,8 +659,6 @@ ngx-list-view &#123;
       :host {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        overflow-y: auto;
       }
       .theming-page {
         padding: 24px 28px;

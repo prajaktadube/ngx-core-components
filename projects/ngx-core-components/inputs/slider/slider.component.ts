@@ -1,21 +1,28 @@
-import { Component, OnInit, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, input, output, signal } from '@angular/core';
 
 @Component({
   selector: 'ngx-slider',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="ngx-slider">
-      @if (label()) {
-        <label class="slider-label" [attr.for]="!range() ? sliderId : null"
-          >{{ label() }}
-          @if (showValue()) {
-            <span class="slider-value">{{ range() ? low() + ' – ' + high() : value() }}</span>
+    <div class="ngx-slider" [class.disabled]="disabled()">
+      @if (label() || showValue()) {
+        <div class="slider-header">
+          @if (label()) {
+            <label class="slider-label" [attr.for]="!range() ? sliderId : null">{{ label() }}</label>
+          } @else {
+            <span></span>
           }
-        </label>
+          @if (showValue()) {
+            <span class="slider-value-pill">{{ range() ? low() + ' – ' + high() : value() }}</span>
+          }
+        </div>
       }
+
       <div class="slider-track-wrap">
+        <div class="slider-rail" aria-hidden="true"></div>
         @if (!range()) {
+          <div class="slider-fill" [style.width.%]="pct()" aria-hidden="true"></div>
           <input
             type="range"
             class="slider-input"
@@ -25,39 +32,41 @@ import { Component, OnInit, input, output, signal, computed, ChangeDetectionStra
             [step]="step()"
             [value]="value()"
             [disabled]="disabled()"
+            [attr.aria-label]="label() || 'Slider value'"
             (input)="onInput($event)"
           />
-          <div class="slider-fill" [style.width.%]="pct()"></div>
         } @else {
-          <div class="slider-range-container">
-            <input
-              type="range"
-              class="slider-input slider-low"
-              [min]="min()"
-              [max]="max()"
-              [step]="step()"
-              [value]="low()"
-              [disabled]="disabled()"
-              (input)="onLow($event)"
-            />
-            <input
-              type="range"
-              class="slider-input slider-high"
-              [min]="min()"
-              [max]="max()"
-              [step]="step()"
-              [value]="high()"
-              [disabled]="disabled()"
-              (input)="onHigh($event)"
-            />
-            <div class="slider-fill-range" [style.left.%]="lowPct()" [style.right.%]="highPct()"></div>
-          </div>
+          <div class="slider-fill-range" [style.left.%]="lowPct()" [style.right.%]="highPct()" aria-hidden="true"></div>
+          <input
+            type="range"
+            class="slider-input slider-thumb-only slider-low"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="low()"
+            [disabled]="disabled()"
+            [attr.aria-label]="(label() || 'Range') + ' minimum'"
+            (input)="onLow($event)"
+          />
+          <input
+            type="range"
+            class="slider-input slider-thumb-only slider-high"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="high()"
+            [disabled]="disabled()"
+            [attr.aria-label]="(label() || 'Range') + ' maximum'"
+            (input)="onHigh($event)"
+          />
         }
       </div>
+
       @if (showTicks()) {
-        <div class="slider-ticks">
-          <span>{{ min() }}</span
-          ><span>{{ max() }}</span>
+        <div class="slider-ticks" aria-hidden="true">
+          <span>{{ min() }}</span>
+          <span>{{ midpoint() }}</span>
+          <span>{{ max() }}</span>
         </div>
       }
     </div>
@@ -69,136 +78,164 @@ import { Component, OnInit, input, output, signal, computed, ChangeDetectionStra
       }
       .ngx-slider {
         width: 100%;
+        font-family: var(--ngx-font-family, inherit);
+      }
+      .ngx-slider.disabled {
+        opacity: 0.55;
+      }
+      .slider-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
       }
       .slider-label {
-        display: flex;
-        justify-content: space-between;
         font-size: 12px;
         font-weight: 600;
-        color: var(--ngx-input-label, #495057);
-        margin-bottom: 8px;
+        color: var(--ngx-input-label, var(--ngx-color-text, #334155));
       }
-      .slider-value {
-        font-weight: 400;
-        color: var(--ngx-input-text, #212529);
+      .slider-value-pill {
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--ngx-color-primary-light, #e0e7ff);
+        color: var(--ngx-slider-thumb, var(--ngx-color-primary, #4f46e5));
       }
       .slider-track-wrap {
         position: relative;
-        padding: 10px 0;
+        height: 28px;
+        display: flex;
+        align-items: center;
       }
-      .slider-input {
-        width: 100%;
-        -webkit-appearance: none;
-        appearance: none;
-        height: 5px;
-        background: transparent;
-        border-radius: 4px;
-        outline: none;
-        cursor: pointer;
-        position: relative;
-        z-index: 5;
-      }
-      .slider-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--ngx-slider-thumb, #1a73e8);
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
-        border: 2px solid #fff;
-        transition: all 0.2s ease;
-      }
-      .slider-input::-webkit-slider-thumb:hover {
-        box-shadow: 0 3px 10px rgba(26, 115, 232, 0.4);
-        transform: scale(1.1);
-      }
-      .slider-input::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--ngx-slider-thumb, #1a73e8);
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(26, 115, 232, 0.3);
-        border: 2px solid #fff;
-        transition: all 0.2s ease;
-      }
-      .slider-input::-moz-range-thumb:hover {
-        box-shadow: 0 3px 10px rgba(26, 115, 232, 0.4);
-        transform: scale(1.1);
-      }
-      .slider-input::-moz-range-track {
-        background: transparent;
-        border: none;
-      }
-      .slider-input:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      .slider-range-container {
-        position: relative;
-        height: 20px;
-        margin: 8px 0;
-      }
-      .slider-range-container::before {
-        content: '';
+      .slider-rail {
         position: absolute;
-        height: 5px;
-        background: var(--ngx-slider-track, #dee2e6);
-        border-radius: 4px;
-        width: 100%;
-        top: 50%;
         left: 0;
+        right: 0;
+        top: 50%;
         transform: translateY(-50%);
+        height: 6px;
+        border-radius: 999px;
+        background: var(--ngx-slider-track, var(--ngx-color-border, #e2e8f0));
+        pointer-events: none;
         z-index: 1;
-      }
-      .slider-range-container .slider-input {
-        position: absolute;
-        top: 50%;
-        left: 0;
-        transform: translateY(-50%);
-        margin: 0;
-      }
-      .slider-range-container .slider-input::-webkit-slider-runnable-track {
-        height: 5px;
-        background: transparent;
-        border: none;
       }
       .slider-fill {
         position: absolute;
-        height: 5px;
-        background: linear-gradient(90deg, var(--ngx-slider-thumb, #1a73e8), var(--ngx-slider-thumb, #1a73e8));
-        border-radius: 4px;
-        bottom: 10px;
         left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 6px;
+        border-radius: 999px;
+        background: var(--ngx-slider-thumb, var(--ngx-color-primary, #4f46e5));
         pointer-events: none;
         z-index: 2;
       }
       .slider-fill-range {
         position: absolute;
-        height: 5px;
-        background: linear-gradient(90deg, var(--ngx-slider-thumb, #1a73e8), var(--ngx-slider-thumb, #1a73e8));
-        border-radius: 4px;
         top: 50%;
         transform: translateY(-50%);
+        height: 6px;
+        border-radius: 999px;
+        background: var(--ngx-slider-thumb, var(--ngx-color-primary, #4f46e5));
         pointer-events: none;
-        z-index: 3;
+        z-index: 2;
+      }
+      .slider-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 28px;
+        margin: 0;
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        outline: none;
+        cursor: pointer;
+        z-index: 4;
+      }
+      .slider-thumb-only {
+        pointer-events: none;
+      }
+      .slider-input::-webkit-slider-runnable-track {
+        height: 6px;
+        background: transparent;
+        border: none;
+      }
+      .slider-input::-moz-range-track {
+        height: 6px;
+        background: transparent;
+        border: none;
+      }
+      .slider-input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        margin-top: -6px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2.5px solid var(--ngx-slider-thumb, var(--ngx-color-primary, #4f46e5));
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        cursor: grab;
+        pointer-events: auto;
+        transition:
+          transform 0.14s ease,
+          box-shadow 0.14s ease;
+      }
+      .slider-input::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 5px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.18));
+      }
+      .slider-input:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 6px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.25));
+      }
+      .slider-input::-webkit-slider-thumb:active {
+        cursor: grabbing;
+        transform: scale(1.06);
+      }
+      .slider-input::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 2.5px solid var(--ngx-slider-thumb, var(--ngx-color-primary, #4f46e5));
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        cursor: grab;
+        pointer-events: auto;
+        transition:
+          transform 0.14s ease,
+          box-shadow 0.14s ease;
+      }
+      .slider-input::-moz-range-thumb:hover {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 5px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.18));
+      }
+      .slider-input:focus-visible::-moz-range-thumb {
+        box-shadow: 0 0 0 6px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.25));
+      }
+      .slider-input:disabled {
+        cursor: not-allowed;
+      }
+      .slider-input:disabled::-webkit-slider-thumb {
+        cursor: not-allowed;
+        box-shadow: none;
       }
       .slider-input.slider-low {
-        position: relative;
         z-index: 5;
       }
       .slider-input.slider-high {
-        position: relative;
         z-index: 4;
       }
       .slider-ticks {
         display: flex;
         justify-content: space-between;
         font-size: 10px;
-        color: #adb5bd;
-        margin-top: 4px;
-        padding: 0 5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ngx-color-text-secondary, #94a3b8);
+        margin-top: 2px;
       }
     `,
   ],
@@ -233,6 +270,8 @@ export class SliderComponent implements OnInit {
     this.low.set(this.clamp(this.initialLow(), this.min(), this.max()));
     this.high.set(this.clamp(this.initialHigh(), this.min(), this.max()));
   }
+
+  midpoint = computed(() => Math.round((this.min() + this.max()) / 2));
 
   pct = computed(() => {
     const min = this.min();

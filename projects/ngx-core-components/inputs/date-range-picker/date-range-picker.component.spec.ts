@@ -62,4 +62,22 @@ describe('DateRangePickerComponent', () => {
     expect(component.viewYear()).toBe(2023);
     expect(event.preventDefault).toHaveBeenCalled();
   });
+
+  it('renders dual side-by-side months by default and updates hover preview while picking end date', () => {
+    const fixture = TestBed.createComponent(DateRangePickerComponent);
+    const component = fixture.componentInstance;
+    component.viewYear.set(2026);
+    component.viewMonth.set(5);
+    fixture.detectChanges();
+
+    expect(component.calendarPanels().length).toBe(2);
+    expect(component.calendarPanels()[1].month).toBe(6);
+
+    component.selectDay(new Date(2026, 5, 10));
+    component.hoverDate.set('2026-06-15');
+    fixture.detectChanges();
+
+    const previewDays = component.calendarPanels()[0].days.filter(d => d.inPreview);
+    expect(previewDays.length).toBe(6);
+  });
 });

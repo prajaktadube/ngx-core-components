@@ -25,6 +25,9 @@ export { AutocompleteComponent } from './autocomplete/autocomplete.component';
 // Date Picker
 export { DatePickerComponent } from './date-picker/date-picker.component';
 
+// DateTime Picker
+export { DateTimePickerComponent } from './date-time-picker/date-time-picker.component';
+
 // Slider
 export { SliderComponent } from './slider/slider.component';
 

@@ -1,8 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CatalogExplorerItem, DemoCatalogExplorerComponent } from '../../shared/demo-catalog-explorer.component';
 import {
   TextBoxComponent,
   DropdownComponent,
   DatePickerComponent,
+  DateTimePickerComponent,
   MultiSelectComponent,
   CheckboxComponent,
   RadioGroupComponent,
@@ -48,6 +51,7 @@ interface ApiRow {
     TextBoxComponent,
     DropdownComponent,
     DatePickerComponent,
+    DateTimePickerComponent,
     MultiSelectComponent,
     CheckboxComponent,
     RadioGroupComponent,
@@ -71,6 +75,7 @@ interface ApiRow {
     PhoneInputComponent,
     InlineEditComponent,
     AIFormCopilotComponent,
+    DemoCatalogExplorerComponent,
   ],
   template: `
     <div class="demo-page">
@@ -90,17 +95,14 @@ interface ApiRow {
         </div>
       </div>
 
-      <!-- COMPONENT SELECTOR GRID -->
-      <div class="component-selector">
-        <div class="selector-label">Select Input Component</div>
-        <div class="selector-grid">
-          @for (tab of tabs; track tab) {
-            <button class="selector-btn" [class.active]="activeTab() === tab" (click)="activeTab.set(tab)">
-              <span class="btn-label">{{ tab }}</span>
-            </button>
-          }
-        </div>
-      </div>
+      <!-- KENDO-STYLE CATEGORIZED INPUT EXPLORER -->
+      <app-demo-catalog-explorer
+        title="Input Components"
+        placeholder="Search 24+ inputs or selectors..."
+        [items]="inputCatalog"
+        [activeId]="activeTab()"
+        (activeChange)="selectTab($event)"
+      />
 
       <!-- ===== TEXTBOX ===== -->
       @if (activeTab() === 'TextBox') {
@@ -592,6 +594,7 @@ interface ApiRow {
                 [min]="0"
                 [max]="100"
                 [step]="1"
+                [initialValue]="40"
                 [showTicks]="true"
                 (valueChange)="sliderValue.set($event)"
               />
@@ -605,7 +608,10 @@ interface ApiRow {
                 [max]="1000"
                 [step]="10"
                 [range]="true"
+                [initialLow]="200"
+                [initialHigh]="750"
                 [showValue]="true"
+                [showTicks]="true"
                 (rangeChange)="priceRange.set($event)"
               />
               <div class="value-display">Range: {{ priceRange()[0] }} - {{ priceRange()[1] }}</div>
@@ -906,6 +912,78 @@ interface ApiRow {
               </thead>
               <tbody>
                 @for (row of colorPickerApi; track row.name) {
+                  <tr>
+                    <td class="api-name">{{ row.name }}</td>
+                    <td class="api-type">{{ row.type }}</td>
+                    <td class="api-default">{{ row.default }}</td>
+                    <td>{{ row.description }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- ===== DATE TIME PICKER ===== -->
+      @if (activeTab() === 'DateTimePicker') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">24h Scheduling</div>
+              <div class="input-stack">
+                <ngx-datetime-picker
+                  label="Meeting Start"
+                  [value]="meetingDateTime()"
+                  hint="Click Date or Time tabs — changes commit on Set."
+                  (valueChange)="meetingDateTime.set($event)"
+                />
+                <ngx-datetime-picker label="Disabled" [value]="meetingDateTime()" [disabled]="true" />
+              </div>
+              <div class="value-display">
+                Selected: {{ meetingDateTime() ? meetingDateTime()!.toLocaleString() : '—' }}
+              </div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-title">12h Format &amp; 15-Minute Step</div>
+              <div class="input-stack">
+                <ngx-datetime-picker
+                  label="Appointment"
+                  [value]="appointmentDateTime()"
+                  [use12h]="true"
+                  [minuteStep]="15"
+                  (valueChange)="appointmentDateTime.set($event)"
+                />
+                <ngx-datetime-picker
+                  label="Validation Error"
+                  [value]="null"
+                  status="error"
+                  error="Date and time are required"
+                />
+              </div>
+              <div class="value-display">
+                Appointment: {{ appointmentDateTime() ? appointmentDateTime()!.toLocaleString() : '—' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ dateTimePickerCode }}</pre>
+
+          <div class="section-label">API Reference</div>
+          <div class="api-table-wrap">
+            <table class="api-table">
+              <thead>
+                <tr>
+                  <th>Input / Output</th>
+                  <th>Type</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of dateTimePickerApi; track row.name) {
                   <tr>
                     <td class="api-name">{{ row.name }}</td>
                     <td class="api-type">{{ row.type }}</td>
@@ -1466,8 +1544,6 @@ interface ApiRow {
       :host {
         display: flex;
         flex-direction: column;
-        height: 100%;
-        overflow-y: auto;
       }
       .demo-page {
         padding: 32px 40px;
@@ -1656,10 +1732,12 @@ interface ApiRow {
         border: 1px solid var(--border-color);
         border-radius: 12px;
         padding: 24px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
         box-shadow: var(--shadow-sm);
         position: relative;
-        overflow: hidden;
+        overflow: visible;
       }
       .demo-card::before {
         content: '';
@@ -1668,14 +1746,14 @@ interface ApiRow {
         left: 0;
         right: 0;
         height: 3px;
+        border-radius: 12px 12px 0 0;
         background: var(--primary-gradient, linear-gradient(90deg, #4f46e5, #7c3aed));
         opacity: 0;
-        transition: opacity 0.3s ease;
+        transition: opacity 0.2s ease;
       }
       .demo-card:hover {
         border-color: var(--primary-color);
         box-shadow: var(--shadow-md);
-        transform: translateY(-4px);
       }
       .demo-card:hover::before {
         opacity: 1;
@@ -1838,12 +1916,78 @@ interface ApiRow {
     `,
   ],
 })
-export class InputsDemoComponent {
+export class InputsDemoComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
   activeTab = signal('TextBox');
+  readonly inputCatalog: CatalogExplorerItem[] = [
+    // Text & Formatted
+    { id: 'TextBox', label: 'TextBox', category: 'Text & Formatted', selector: 'ngx-textbox' },
+    { id: 'Textarea', label: 'Textarea', category: 'Text & Formatted', selector: 'ngx-textarea' },
+    { id: 'NumericTextBox', label: 'NumericTextBox', category: 'Text & Formatted', selector: 'ngx-numeric-textbox' },
+    { id: 'CurrencyInput', label: 'CurrencyInput', category: 'Text & Formatted', selector: 'ngx-currency-input' },
+    { id: 'PhoneInput', label: 'PhoneInput', category: 'Text & Formatted', selector: 'ngx-phone-input' },
+    { id: 'MaskedInput', label: 'MaskedInput', category: 'Text & Formatted', selector: 'ngx-masked-input' },
+    { id: 'OtpInput', label: 'OtpInput', category: 'Text & Formatted', selector: 'ngx-otp-input' },
+    { id: 'InlineEdit', label: 'InlineEdit', category: 'Text & Formatted', selector: 'ngx-inline-edit' },
+    // Selection & Lists
+    { id: 'Dropdown', label: 'Dropdown', category: 'Selection & Lists', selector: 'ngx-dropdown' },
+    { id: 'MultiSelect', label: 'MultiSelect', category: 'Selection & Lists', selector: 'ngx-multi-select' },
+    { id: 'Autocomplete', label: 'Autocomplete', category: 'Selection & Lists', selector: 'ngx-autocomplete' },
+    { id: 'TransferList', label: 'TransferList', category: 'Selection & Lists', selector: 'ngx-transfer-list' },
+    { id: 'Checkbox', label: 'Checkbox', category: 'Selection & Lists', selector: 'ngx-checkbox' },
+    { id: 'Radio', label: 'Radio Group', category: 'Selection & Lists', selector: 'ngx-radio-group' },
+    { id: 'Switch', label: 'Switch', category: 'Selection & Lists', selector: 'ngx-switch' },
+    // Date, Time & Color
+    { id: 'DatePicker', label: 'DatePicker', category: 'Date, Time & Color', selector: 'ngx-date-picker' },
+    {
+      id: 'DateTimePicker',
+      label: 'DateTimePicker',
+      category: 'Date, Time & Color',
+      selector: 'ngx-datetime-picker',
+      badge: 'New',
+    },
+    {
+      id: 'DateRangePicker',
+      label: 'DateRangePicker',
+      category: 'Date, Time & Color',
+      selector: 'ngx-date-range-picker',
+    },
+    { id: 'TimePicker', label: 'TimePicker', category: 'Date, Time & Color', selector: 'ngx-time-picker' },
+    { id: 'ColorPicker', label: 'ColorPicker', category: 'Date, Time & Color', selector: 'ngx-color-picker' },
+    // Sliders, Rating & Files
+    { id: 'Slider', label: 'Slider', category: 'Sliders, Rating & Files', selector: 'ngx-slider' },
+    { id: 'Rating', label: 'Rating', category: 'Sliders, Rating & Files', selector: 'ngx-rating' },
+    { id: 'FileUpload', label: 'FileUpload', category: 'Sliders, Rating & Files', selector: 'ngx-file-upload' },
+    // Editors & Builders
+    {
+      id: 'MarkdownEditor',
+      label: 'MarkdownEditor',
+      category: 'Editors & Builders',
+      selector: 'ngx-markdown-editor',
+    },
+    {
+      id: 'FormDesigner',
+      label: 'FormDesigner',
+      category: 'Editors & Builders',
+      selector: 'ngx-form-designer',
+      badge: 'Pro',
+    },
+    {
+      id: 'RichTextEditorLink',
+      label: 'Rich Text Editor',
+      category: 'Editors & Builders',
+      selector: 'ngx-rich-text-editor',
+      badge: 'New',
+      route: '/rich-text-editor',
+    },
+  ];
   tabs = [
     'TextBox',
     'Dropdown',
     'DatePicker',
+    'DateTimePicker',
     'MultiSelect',
     'Checkbox',
     'Radio',
@@ -1866,6 +2010,24 @@ export class InputsDemoComponent {
     'PhoneInput',
     'InlineEdit',
   ];
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      const tab = params.get('tab');
+      if (tab && this.tabs.includes(tab)) {
+        this.activeTab.set(tab);
+      }
+    });
+  }
+
+  selectTab(tab: string): void {
+    this.activeTab.set(tab);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+    });
+  }
 
   currencyUsd = signal<number | null>(12500.5);
   currencyEur = signal<number | null>(-420.75);
@@ -1927,8 +2089,8 @@ export class InputsDemoComponent {
   selectedFramework = signal('');
   selectedAcCountry = signal('');
 
-  sliderValue = signal(0);
-  priceRange = signal<[number, number]>([20, 80]);
+  sliderValue = signal(40);
+  priceRange = signal<[number, number]>([200, 750]);
   switchSmall = signal(false);
   switchMedium = signal(false);
   switchLarge = signal(false);
@@ -1939,7 +2101,49 @@ export class InputsDemoComponent {
   accentColor = signal('#1a73e8');
   time24 = signal('14:30');
   time12 = signal('14:30');
+  meetingDateTime = signal<Date | null>(new Date(2026, 11, 29, 14, 30));
+  appointmentDateTime = signal<Date | null>(new Date(2026, 11, 30, 10, 15));
   selectedRange = signal<{ start: string; end: string }>({ start: '', end: '' });
+
+  dateTimePickerCode = `import { DateTimePickerComponent } from 'ngx-core-components/inputs';
+
+@Component({
+  standalone: true,
+  imports: [DateTimePickerComponent],
+  template: \`
+    <ngx-datetime-picker
+      label="Meeting Start"
+      [value]="meeting()"
+      [use12h]="true"
+      [minuteStep]="15"
+      (valueChange)="meeting.set($event)"
+    />
+  \`,
+})
+export class DemoComponent {
+  meeting = signal<Date | null>(new Date());
+}`;
+
+  dateTimePickerApi: ApiRow[] = [
+    { name: 'value', type: 'Date | string | null', default: 'null', description: 'Bound date and time value.' },
+    { name: 'label', type: 'string', default: "''", description: 'Field label displayed above the input.' },
+    { name: 'use12h', type: 'boolean', default: 'false', description: 'Toggle 12-hour AM/PM clock mode.' },
+    { name: 'minuteStep', type: 'number', default: '1', description: 'Interval between minute options.' },
+    { name: 'clearable', type: 'boolean', default: 'true', description: 'Show clear button when a value is set.' },
+    {
+      name: 'min / max',
+      type: 'Date | string | null',
+      default: 'null',
+      description: 'Optional selectable date bounds.',
+    },
+    { name: 'showNow', type: 'boolean', default: 'true', description: 'Show Now shortcut inside Time tab.' },
+    {
+      name: 'valueChange',
+      type: 'output<Date | null>',
+      default: '—',
+      description: 'Emitted when user clicks Set or clears.',
+    },
+  ];
 
   countries: DropdownOption[] = [
     { label: 'United States', value: 'us' },

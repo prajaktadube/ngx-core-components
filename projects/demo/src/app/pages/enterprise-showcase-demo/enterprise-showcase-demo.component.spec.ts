@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { EnterpriseShowcaseDemoComponent } from './enterprise-showcase-demo.component';
 import { InputsDemoComponent } from '../inputs-demo/inputs-demo.component';
 import { NavigationDemoComponent } from '../navigation-demo/navigation-demo.component';
@@ -20,6 +21,7 @@ describe('New & Updated Demo Pages', () => {
   });
 
   it('switches through MaskedInput, OtpInput, MarkdownEditor, and TransferList tabs in InputsDemoComponent', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(InputsDemoComponent);
     fixture.detectChanges();
 

@@ -1,4 +1,16 @@
-import { Component, computed, effect, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { useFloatingPopup } from '../shared/floating-popup.util';
 
 export interface DateRangePreset {
   label: string;
@@ -14,6 +26,7 @@ interface CalendarDay {
   isStart: boolean;
   isEnd: boolean;
   inRange: boolean;
+  inPreview: boolean;
   disabled: boolean;
 }
 
@@ -28,6 +41,7 @@ interface CalendarDay {
       }
       <div
         class="drp-inputs"
+        [class.open]="open()"
         [class.disabled]="disabled()"
         role="button"
         tabindex="0"
@@ -46,7 +60,11 @@ interface CalendarDay {
           placeholder="Start date"
           [disabled]="disabled()"
         />
-        <span class="drp-sep">&#8594;</span>
+        <span class="drp-sep" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14m-4-4 4 4-4 4" />
+          </svg>
+        </span>
         <input
           class="drp-input"
           type="text"
@@ -55,18 +73,46 @@ interface CalendarDay {
           placeholder="End date"
           [disabled]="disabled()"
         />
-        <span class="drp-icon">&#128197;</span>
+        @if ((startDate() || endDate()) && !disabled()) {
+          <button type="button" class="drp-icon-btn" aria-label="Clear range" (click)="clearRange($event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        }
+        <span class="drp-icon" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </span>
       </div>
       @if (open()) {
         <div
           class="drp-calendar-wrap"
           role="dialog"
           tabindex="-1"
+          [style.top]="floatingStyle().top"
+          [style.bottom]="floatingStyle().bottom"
+          [style.left]="floatingStyle().left"
+          [style.z-index]="floatingStyle().zIndex"
           (click)="$event.stopPropagation()"
           (keydown.escape)="open.set(false); openChange.emit(false)"
         >
           @if (presets().length > 0) {
             <div class="drp-presets">
+              <span class="presets-heading">Quick Range</span>
               @for (preset of presets(); track preset.label) {
                 <button class="preset-btn" type="button" (click)="applyPreset(preset)">
                   {{ preset.label }}
@@ -76,37 +122,84 @@ interface CalendarDay {
           }
 
           <div class="drp-calendar">
-            <div class="cal-header">
-              <button class="cal-nav" type="button" (click)="prevMonth($event)" aria-label="Previous month">
-                &#8249;
-              </button>
-              <span class="cal-title">{{ monthName(viewMonth()) }} {{ viewYear() }}</span>
-              <button class="cal-nav" type="button" (click)="nextMonth($event)" aria-label="Next month">&#8250;</button>
+            <div class="drp-months" [class.dual]="calendars() === 2" (mouseleave)="hoverDate.set('')">
+              @for (panel of calendarPanels(); track panel.id; let idx = $index) {
+                <div class="drp-month-panel">
+                  <div class="cal-header">
+                    @if (idx === 0) {
+                      <button class="cal-nav" type="button" (click)="prevMonth($event)" aria-label="Previous month">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                        >
+                          <path d="m15 18-6-6 6-6" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <span class="cal-nav-spacer"></span>
+                    }
+                    <span class="cal-title">{{ monthName(panel.month) }} {{ panel.year }}</span>
+                    @if (idx === calendarPanels().length - 1) {
+                      <button class="cal-nav" type="button" (click)="nextMonth($event)" aria-label="Next month">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                        >
+                          <path d="m9 18 6-6-6-6" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <span class="cal-nav-spacer"></span>
+                    }
+                  </div>
+                  <div class="cal-grid" role="grid">
+                    @for (day of weekDays(); track day) {
+                      <div class="cal-weekday">{{ day }}</div>
+                    }
+                    @for (cell of panel.days; track cell.key) {
+                      <button
+                        type="button"
+                        class="cal-day"
+                        role="gridcell"
+                        [class.other-month]="!cell.inMonth"
+                        [class.in-range]="cell.inRange"
+                        [class.in-preview]="cell.inPreview"
+                        [class.range-start]="cell.isStart"
+                        [class.range-end]="cell.isEnd"
+                        [class.range-single]="cell.isStart && cell.isEnd"
+                        [class.today]="cell.isToday"
+                        [class.disabled]="cell.disabled"
+                        [attr.data-date]="cell.key"
+                        [attr.aria-selected]="cell.isStart || cell.isEnd"
+                        [disabled]="cell.disabled"
+                        (mouseenter)="onDayHover(cell)"
+                        (click)="selectDay(cell.date, $event)"
+                        (keydown)="onDayKeydown($event, cell.date)"
+                      >
+                        {{ cell.date.getDate() }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
             </div>
-            <div class="cal-grid" role="grid">
-              @for (day of weekDays(); track day) {
-                <div class="cal-weekday">{{ day }}</div>
-              }
-              @for (cell of calendarDays(); track cell.key) {
-                <button
-                  type="button"
-                  class="cal-day"
-                  role="gridcell"
-                  [class.other-month]="!cell.inMonth"
-                  [class.in-range]="cell.inRange"
-                  [class.range-start]="cell.isStart"
-                  [class.range-end]="cell.isEnd"
-                  [class.today]="cell.isToday"
-                  [class.disabled]="cell.disabled"
-                  [attr.data-date]="cell.key"
-                  [attr.aria-selected]="cell.isStart || cell.isEnd"
-                  [disabled]="cell.disabled"
-                  (click)="selectDay(cell.date, $event)"
-                  (keydown)="onDayKeydown($event, cell.date)"
-                >
-                  {{ cell.date.getDate() }}
-                </button>
-              }
+            <div class="drp-footer">
+              <button type="button" class="footer-btn ghost" (click)="clearRange($event)">Clear</button>
+              <span class="footer-status">
+                @if (startDate() && !endDate()) {
+                  Pick end date
+                } @else if (startDate() && endDate()) {
+                  {{ startDate() }} → {{ endDate() }}
+                }
+              </span>
             </div>
           </div>
         </div>
@@ -118,200 +211,302 @@ interface CalendarDay {
       :host {
         display: block;
         position: relative;
+        font-family: var(--ngx-font-family, inherit);
       }
       .drp-label {
         display: block;
         font-size: 12px;
         font-weight: 600;
-        color: var(--ngx-input-label, #475569);
+        color: var(--ngx-input-label, var(--ngx-color-text, #334155));
         margin-bottom: 6px;
       }
       .drp-inputs {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 9px 12px;
-        border: 1px solid var(--ngx-input-border, #cbd5e1);
+        height: var(--ngx-input-height, 38px);
+        gap: 6px;
+        padding-inline: 12px 6px;
+        border: 1px solid var(--ngx-input-border, var(--ngx-color-border, #cbd5e1));
         border-radius: var(--ngx-input-radius, 8px);
         cursor: pointer;
-        background: var(--ngx-input-bg, #fff);
-        transition: all 0.2s;
+        background: var(--ngx-input-bg, var(--ngx-color-surface, #fff));
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
       }
-      .drp-inputs:hover,
+      .drp-inputs:hover:not(.disabled) {
+        border-color: var(--ngx-input-focus, var(--ngx-color-primary, #4f46e5));
+      }
+      .drp-inputs.open,
       .drp-inputs:focus-visible {
-        border-color: var(--primary-color, #4f46e5);
+        border-color: var(--ngx-input-focus, var(--ngx-color-primary, #4f46e5));
         outline: none;
-        box-shadow: 0 0 0 3px var(--primary-glow, rgba(79, 70, 229, 0.12));
+        box-shadow: 0 0 0 3px var(--ngx-color-primary-light, rgba(79, 70, 229, 0.16));
       }
       .drp-inputs.disabled {
         cursor: not-allowed;
         opacity: 0.6;
-        background: var(--ngx-input-disabled-bg, #f8fafc);
+        background: var(--ngx-color-surface-alt, #f8fafc);
       }
       .drp-input {
         border: none;
         background: transparent;
         font-size: 13px;
-        color: var(--ngx-input-text, #0f172a);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--ngx-input-text, var(--ngx-color-text, #0f172a));
         outline: none;
-        cursor: pointer;
-        width: 85px;
+        cursor: inherit;
+        width: 96px;
         font-family: inherit;
       }
-      .drp-input:disabled {
-        cursor: not-allowed;
-        color: var(--text-secondary, #64748b);
+      .drp-input::placeholder {
+        color: var(--ngx-color-text-disabled, #94a3b8);
       }
       .drp-sep {
-        color: #94a3b8;
-        font-weight: 650;
+        display: inline-flex;
+        color: var(--ngx-color-text-secondary, #94a3b8);
+        flex-shrink: 0;
+      }
+      .drp-icon,
+      .drp-icon-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: transparent;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ngx-color-text-secondary, #64748b);
+        flex-shrink: 0;
       }
       .drp-icon {
-        font-size: 14px;
-        color: #64748b;
-        margin-left: auto;
+        margin-inline-start: auto;
+      }
+      .drp-icon-btn {
+        cursor: pointer;
+        margin-inline-start: auto;
+      }
+      .drp-icon-btn + .drp-icon {
+        margin-inline-start: 0;
+      }
+      .drp-icon-btn:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
       }
       .drp-calendar-wrap {
-        position: absolute;
-        top: calc(100% + 6px);
-        left: 0;
+        position: fixed;
         display: flex;
-        gap: 12px;
-        background: var(--bg-secondary, #fff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: var(--ngx-input-radius, 12px);
-        box-shadow: var(--shadow-lg, 0 10px 25px rgba(0, 0, 0, 0.08));
-        z-index: 1000;
+        gap: 14px;
+        background: var(--ngx-color-surface, #fff);
+        border: 1px solid var(--ngx-color-border, #e2e8f0);
+        border-radius: 12px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+        z-index: 1100;
         padding: 14px;
       }
       .drp-presets {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        min-width: 112px;
-        padding-right: 12px;
-        border-right: 1px solid var(--border-color, #e2e8f0);
+        gap: 4px;
+        min-width: 122px;
+        padding-inline-end: 12px;
+        border-inline-end: 1px solid var(--ngx-color-border, #e2e8f0);
+      }
+      .presets-heading {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--ngx-color-text-secondary, #94a3b8);
+        padding: 2px 8px 6px;
       }
       .preset-btn {
-        border: 1px solid transparent;
-        border-radius: 6px;
+        border: none;
+        border-radius: 7px;
         background: transparent;
-        color: var(--text-secondary, #64748b);
+        color: var(--ngx-color-text-secondary, #475569);
         cursor: pointer;
         font: inherit;
         font-size: 12px;
-        font-weight: 650;
-        padding: 7px 9px;
-        text-align: left;
+        font-weight: 600;
+        padding: 7px 10px;
+        text-align: start;
+        transition: all 0.12s;
       }
       .preset-btn:hover,
       .preset-btn:focus-visible {
-        background: var(--border-light, #f1f5f9);
-        color: var(--text-primary, #0f172a);
+        background: var(--ngx-color-primary-light, #e0e7ff);
+        color: var(--ngx-color-primary, #4f46e5);
         outline: none;
+      }
+      .drp-months {
+        display: flex;
+        gap: 18px;
+      }
+      .drp-month-panel {
+        flex-shrink: 0;
+      }
+      .cal-nav-spacer {
+        width: 30px;
+        height: 30px;
+        display: inline-block;
       }
       .cal-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       .cal-nav {
-        background: none;
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 6px;
+        background: var(--ngx-color-surface, #fff);
+        border: 1px solid var(--ngx-color-border, #e2e8f0);
+        border-radius: 8px;
         cursor: pointer;
-        padding: 3px 8px;
-        font-size: 14px;
-        color: #64748b;
-        transition: all 0.15s;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ngx-color-text-secondary, #475569);
+        transition: all 0.12s;
       }
       .cal-nav:hover,
       .cal-nav:focus-visible {
-        background: var(--border-light, #f1f5f9);
-        color: var(--text-primary, #0f172a);
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
         outline: none;
       }
       .cal-title {
-        font-weight: 750;
+        font-weight: 700;
         font-size: 13px;
-        color: var(--text-primary, #0f172a);
-        font-family: var(--ngx-heading-font-family, inherit);
+        color: var(--ngx-color-text, #0f172a);
       }
       .cal-grid {
         display: grid;
-        grid-template-columns: repeat(7, 34px);
-        gap: 3px;
+        grid-template-columns: repeat(7, 36px);
+        row-gap: 3px;
+        column-gap: 0;
       }
       .cal-weekday {
         text-align: center;
         font-size: 10px;
         font-weight: 700;
-        color: #94a3b8;
-        padding: 4px 0;
+        color: var(--ngx-color-text-secondary, #94a3b8);
+        padding: 4px 0 6px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
       }
       .cal-day {
-        width: 34px;
+        width: 36px;
         height: 34px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 12px;
-        font-weight: 550;
-        border-radius: 6px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        border-radius: 8px;
         cursor: pointer;
-        transition: all 0.15s;
-        color: var(--text-primary, #0f172a);
-        border: 0;
+        transition:
+          background 0.1s,
+          color 0.1s;
+        color: var(--ngx-color-text, #0f172a);
+        border: 1px solid transparent;
         background: transparent;
         font-family: inherit;
       }
       .cal-day:hover:not(.range-start):not(.range-end):not(.disabled),
       .cal-day:focus-visible:not(.range-start):not(.range-end):not(.disabled) {
-        background: var(--border-light, #f1f5f9);
+        background: var(--ngx-color-surface-alt, #f1f5f9);
         outline: none;
       }
       .cal-day.other-month {
-        color: #cbd5e1;
+        color: var(--ngx-color-text-disabled, #cbd5e1);
       }
       .cal-day.disabled {
-        color: #cbd5e1;
+        color: var(--ngx-color-text-disabled, #cbd5e1);
         cursor: not-allowed;
         text-decoration: line-through;
       }
       .cal-day.in-range {
-        background: var(--primary-glow, rgba(79, 70, 229, 0.08));
-        color: var(--primary-color, #4f46e5);
+        background: var(--ngx-color-primary-light, #e0e7ff);
+        color: var(--ngx-color-primary, #4f46e5);
+        border-radius: 0;
+      }
+      .cal-day.in-preview:not(.range-start):not(.range-end) {
+        background: var(--ngx-color-primary-light, rgba(79, 70, 229, 0.12));
+        color: var(--ngx-color-primary, #4f46e5);
         border-radius: 0;
       }
       .cal-day.range-start,
       .cal-day.range-end {
-        background: var(--primary-gradient, linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%));
+        background: var(--ngx-color-primary, #4f46e5);
         color: #fff;
         font-weight: 700;
-        border-radius: 50%;
-        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+      }
+      .cal-day.range-start {
+        border-radius: 8px 0 0 8px;
+      }
+      .cal-day.range-end {
+        border-radius: 0 8px 8px 0;
+      }
+      .cal-day.range-single {
+        border-radius: 8px;
       }
       .cal-day.today:not(.range-start):not(.range-end) {
         font-weight: 700;
-        border: 1.5px solid var(--primary-color, #4f46e5);
-        color: var(--primary-color, #4f46e5);
+        border-color: var(--ngx-color-primary, #4f46e5);
+        color: var(--ngx-color-primary, #4f46e5);
       }
-      @media (max-width: 520px) {
+      .drp-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--ngx-color-border, #f1f5f9);
+        gap: 8px;
+      }
+      .footer-btn {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        border: none;
+        background: transparent;
+        color: var(--ngx-color-text-secondary, #64748b);
+      }
+      .footer-btn:hover {
+        background: var(--ngx-color-surface-alt, #f1f5f9);
+        color: var(--ngx-color-text, #0f172a);
+      }
+      .footer-status {
+        font-size: 11px;
+        color: var(--ngx-color-text-secondary, #64748b);
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 720px) {
         .drp-calendar-wrap {
           flex-direction: column;
           width: max-content;
-          max-width: calc(100vw - 32px);
+          max-width: calc(100vw - 24px);
+        }
+        .drp-months.dual {
+          flex-direction: column;
+          gap: 12px;
         }
         .drp-presets {
           flex-direction: row;
           flex-wrap: wrap;
           min-width: 0;
           padding: 0 0 10px;
-          border-right: 0;
-          border-bottom: 1px solid var(--border-color, #e2e8f0);
+          border-inline-end: 0;
+          border-bottom: 1px solid var(--ngx-color-border, #e2e8f0);
         }
       }
     `,
@@ -320,6 +515,8 @@ interface CalendarDay {
 export class DateRangePickerComponent {
   private static nextId = 0;
   readonly labelId = `ngx-drp-label-${DateRangePickerComponent.nextId++}`;
+  private readonly hostEl = inject(ElementRef<HTMLElement>);
+
   label = input('');
   start = input<Date | string | null>(null);
   end = input<Date | string | null>(null);
@@ -328,10 +525,12 @@ export class DateRangePickerComponent {
   disabledDates = input<(Date | string)[]>([]);
   presets = input<DateRangePreset[]>(DateRangePickerComponent.createDefaultPresets());
   weekStartsOn = input<0 | 1 | 2 | 3 | 4 | 5 | 6>(0);
+  calendars = input<1 | 2>(2);
   disabled = input(false);
 
   startDate = signal<string>('');
   endDate = signal<string>('');
+  hoverDate = signal<string>('');
   open = signal(false);
   private picking = signal<'start' | 'end'>('start');
   viewMonth = signal(new Date().getMonth());
@@ -339,6 +538,17 @@ export class DateRangePickerComponent {
 
   rangeChange = output<{ start: string; end: string }>();
   openChange = output<boolean>();
+
+  readonly floatingStyle = useFloatingPopup(this.hostEl, this.open, {
+    anchorSelector: '.drp-inputs',
+    preferredWidth: 690,
+    estimatedHeight: 360,
+    onClose: () => {
+      this.open.set(false);
+      this.hoverDate.set('');
+      this.openChange.emit(false);
+    },
+  });
 
   private monthNames = [
     'January',
@@ -373,15 +583,30 @@ export class DateRangePickerComponent {
     return [...this.baseWeekDays.slice(start), ...this.baseWeekDays.slice(0, start)];
   });
 
-  calendarDays = computed<CalendarDay[]>(() => {
+  calendarDays = computed<CalendarDay[]>(() => this.buildMonthDays(this.viewYear(), this.viewMonth()));
+
+  calendarPanels = computed(() => {
     const y = this.viewYear();
     const m = this.viewMonth();
+    const panels = [{ id: `${y}-${m}`, year: y, month: m, days: this.buildMonthDays(y, m) }];
+    if (this.calendars() === 2) {
+      const ny = m === 11 ? y + 1 : y;
+      const nm = m === 11 ? 0 : m + 1;
+      panels.push({ id: `${ny}-${nm}`, year: ny, month: nm, days: this.buildMonthDays(ny, nm) });
+    }
+    return panels;
+  });
+
+  private buildMonthDays(y: number, m: number): CalendarDay[] {
     const firstDay = new Date(y, m, 1).getDay();
     const offset = (firstDay - this.weekStartsOn() + 7) % 7;
     const days: CalendarDay[] = [];
     const today = this.startOfDay(new Date());
     const s = this.parseLocalDate(this.startDate());
     const e = this.parseLocalDate(this.endDate());
+    const h = this.picking() === 'end' && s && !e ? this.parseLocalDate(this.hoverDate()) : null;
+    const pStart = h && s ? (h < s ? h : s) : null;
+    const pEnd = h && s ? (h < s ? s : h) : null;
 
     for (let i = 0; i < 42; i++) {
       const date = this.startOfDay(new Date(y, m, i - offset + 1));
@@ -394,11 +619,26 @@ export class DateRangePickerComponent {
         isStart: s ? date.getTime() === s.getTime() : false,
         isEnd: e ? date.getTime() === e.getTime() : false,
         inRange: !!(s && e && date > s && date < e),
+        inPreview: !!(pStart && pEnd && date >= pStart && date <= pEnd),
         disabled: this.isDateDisabled(date),
       });
     }
     return days;
-  });
+  }
+
+  onDayHover(cell: CalendarDay): void {
+    if (this.picking() === 'end' && this.startDate() && !cell.disabled) {
+      this.hoverDate.set(cell.key);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.open() && !this.hostEl.nativeElement.contains(event.target as Node)) {
+      this.open.set(false);
+      this.openChange.emit(false);
+    }
+  }
 
   monthName(m: number): string {
     return this.monthNames[m] ?? '';
@@ -411,6 +651,14 @@ export class DateRangePickerComponent {
       this.openChange.emit(next);
       return next;
     });
+  }
+
+  clearRange(event: Event): void {
+    event.stopPropagation();
+    this.startDate.set('');
+    this.endDate.set('');
+    this.picking.set('start');
+    this.rangeChange.emit({ start: '', end: '' });
   }
 
   prevMonth(e: Event): void {
@@ -447,6 +695,7 @@ export class DateRangePickerComponent {
 
     if (ds >= this.startDate()) {
       this.endDate.set(ds);
+      this.hoverDate.set('');
       this.picking.set('start');
       this.emitRange(ds);
       this.open.set(false);
@@ -454,6 +703,7 @@ export class DateRangePickerComponent {
     } else {
       this.startDate.set(ds);
       this.endDate.set('');
+      this.hoverDate.set('');
     }
   }
 
