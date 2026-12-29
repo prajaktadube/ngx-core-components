@@ -248,8 +248,7 @@ html {
 .demo-page {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
+  min-height: 100%;
   position: relative;
 }
 

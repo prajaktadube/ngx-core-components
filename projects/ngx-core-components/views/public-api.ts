@@ -89,3 +89,21 @@ export { JsonViewerComponent } from './json-viewer/json-viewer.component';
 // Calendar View — interactive month calendar with event indicators
 export { CalendarComponent } from './calendar/calendar.component';
 export type { CalendarEvent, CalendarCell } from './calendar/calendar.component';
+
+// PDF Viewer — zero-dep PDF preview, zoom, search, annotate, print
+export { PdfViewerComponent } from './pdf-viewer/pdf-viewer.component';
+export {
+  inspectPdfBytes,
+  searchDocumentPages,
+  highlightTextParts,
+  pointsToSvgPath,
+  escapePrintHtml,
+} from './pdf-viewer/pdf-viewer.util';
+export type {
+  PdfAnnotation,
+  PdfAnnotationTool,
+  PdfDocumentPage,
+  PdfSearchMatch,
+  PdfMetadata,
+  TextHighlightPart,
+} from './pdf-viewer/pdf-viewer.util';

@@ -247,6 +247,7 @@ export {
   DataGridComponent,
   PivotGridComponent,
   TreeListComponent,
+  SpreadsheetComponent,
   NgxGridCellTemplateDirective,
   NgxGridEditCellTemplateDirective,
   NgxGridHeaderTemplateDirective,
@@ -365,7 +366,7 @@ export type { VirtualListItem, VirtualListItemClickEvent } from 'ngx-core-compon
 export { ImageCompareComponent } from 'ngx-core-components/views';
 export { KeyValueListComponent } from 'ngx-core-components/views';
 export type { KeyValueItem } from 'ngx-core-components/views';
-export { JsonViewerComponent, CalendarComponent } from 'ngx-core-components/views';
+export { JsonViewerComponent, CalendarComponent, PdfViewerComponent } from 'ngx-core-components/views';
 export type { OrgChartNode, CalendarEvent, CalendarCell } from 'ngx-core-components/views';
 
 // ===== Dialog (also available via ngx-core-components/dialog) =====

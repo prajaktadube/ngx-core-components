@@ -530,7 +530,7 @@ export class TreeListComponent<T = Record<string, unknown>> {
       if (count > 0) {
         return { checked: false, indeterminate: true };
       }
-      return { checked: checked.has(node.id), indeterminate: false };
+      return { checked: false, indeterminate: false };
     };
 
     const walk = (list: TreeListNode<T>[], level: number, parentId: string | null) => {
@@ -646,6 +646,17 @@ export class TreeListComponent<T = Record<string, unknown>> {
         }
       };
       updateSubtree(node);
+      if (this.cascadeCheck()) {
+        const syncParents = (n: TreeListNode<T>): boolean => {
+          if (!n.children?.length) return next.has(n.id);
+          const allChildren = n.children.filter(c => !c.disabled).map(syncParents);
+          const allChecked = allChildren.length > 0 && allChildren.every(Boolean);
+          if (allChecked) next.add(n.id);
+          else next.delete(n.id);
+          return allChecked;
+        };
+        for (const root of this.nodes()) syncParents(root);
+      }
       return next;
     });
     this.selectionChange.emit(Array.from(this.checkedSet()));
