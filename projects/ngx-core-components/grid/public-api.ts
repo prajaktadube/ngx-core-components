@@ -137,3 +137,12 @@ export type {
   PivotSortMode,
   PivotValueDef,
 } from './pivot-grid/pivot-grid.util';
+
+// ─── Tree List (Hierarchical TreeGrid) ────────────────────────────────────
+export { TreeListComponent } from './tree-list/tree-list.component';
+export type {
+  TreeListNode,
+  TreeListColumnDef,
+  TreeListSortState,
+  FlatTreeListRow,
+} from './tree-list/tree-list.component';

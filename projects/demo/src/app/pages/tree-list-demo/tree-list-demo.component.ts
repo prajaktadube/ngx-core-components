@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { TreeViewComponent, ListViewComponent, TextBoxComponent, TreeNode, TreeNodeEvent } from 'ngx-core-components';
+import { TreeListComponent, type TreeListColumnDef, type TreeListNode } from 'ngx-core-components/grid';
 import { SparklineComponent } from 'ngx-core-components';
 
 interface Employee {
@@ -19,13 +20,13 @@ interface ApiRow {
 @Component({
   selector: 'app-tree-list-demo',
   standalone: true,
-  imports: [TreeViewComponent, ListViewComponent, TextBoxComponent, SparklineComponent],
+  imports: [TreeViewComponent, ListViewComponent, TextBoxComponent, SparklineComponent, TreeListComponent],
   template: `
     <div class="demo-page">
       <!-- Page Header -->
       <div class="page-header">
         <div class="page-header-text">
-          <h1>Tree View & List View</h1>
+          <h1>Tree View, TreeList &amp; List View</h1>
           <p>
             TreeView renders hierarchical data with collapsible nodes, icons, and checkboxes. ListView renders a
             scrollable list with search, header slots, single or multi-selection, and custom item templates.
@@ -44,6 +45,23 @@ interface ApiRow {
           <button class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set(tab)">{{ tab }}</button>
         }
       </div>
+
+      <!-- ===== TREELIST ===== -->
+      @if (activeTab() === 'TreeList (TreeGrid)') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo — Multi-Column Hierarchical TreeGrid</div>
+          <ngx-tree-list
+            [nodes]="orgTreeListNodes"
+            [columns]="orgTreeListColumns"
+            [checkable]="true"
+            [cascadeCheck]="true"
+            (selectionChange)="treeListChecked.set($event)"
+          />
+          @if (treeListChecked().length > 0) {
+            <div class="panel-info" style="margin-top: 10px;">Checked IDs: {{ treeListChecked().join(', ') }}</div>
+          }
+        </div>
+      }
 
       <!-- ===== DEMO ===== -->
       @if (activeTab() === 'Demo') {
@@ -538,8 +556,39 @@ interface ApiRow {
   ],
 })
 export class TreeListDemoComponent {
-  activeTab = signal('Demo');
-  tabs = ['Demo', 'How to Use', 'API Reference'];
+  activeTab = signal('TreeList (TreeGrid)');
+  tabs = ['TreeList (TreeGrid)', 'Demo', 'How to Use', 'API Reference'];
+  treeListChecked = signal<string[]>([]);
+  orgTreeListNodes: TreeListNode<{ name: string; role: string; headcount: number; status: string }>[] = [
+    {
+      id: 'product-eng',
+      expanded: true,
+      data: { name: 'Product & Engineering', role: 'Organization', headcount: 42, status: 'Active' },
+      children: [
+        {
+          id: 'eng-div',
+          expanded: true,
+          data: { name: 'Engineering', role: 'Department', headcount: 30, status: 'Active' },
+          children: [
+            { id: 'ui-team', data: { name: 'UI Platform', role: 'Team', headcount: 12, status: 'Active' } },
+            { id: 'api-team', data: { name: 'Core APIs', role: 'Team', headcount: 18, status: 'In Progress' } },
+          ],
+        },
+        {
+          id: 'design-div',
+          expanded: false,
+          data: { name: 'Design Systems', role: 'Department', headcount: 12, status: 'Active' },
+          children: [{ id: 'ux-team', data: { name: 'UX Research', role: 'Team', headcount: 4, status: 'Pending' } }],
+        },
+      ],
+    },
+  ];
+  orgTreeListColumns: TreeListColumnDef<{ name: string; role: string; headcount: number; status: string }>[] = [
+    { field: 'name', title: 'Unit', width: '40%' },
+    { field: 'role', title: 'Type', width: '20%' },
+    { field: 'headcount', title: 'Headcount', align: 'right', width: '15%' },
+    { field: 'status', title: 'Status', badge: true, width: '25%' },
+  ];
   checkable = signal(false);
   listMultiselect = signal(false);
   employeeSearch = signal('');

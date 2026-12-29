@@ -4,6 +4,8 @@ import { CatalogExplorerItem, DemoCatalogExplorerComponent } from '../../shared/
 import {
   TextBoxComponent,
   DropdownComponent,
+  DropDownTreeComponent,
+  MultiColumnComboBoxComponent,
   DatePickerComponent,
   DateTimePickerComponent,
   MultiSelectComponent,
@@ -11,6 +13,8 @@ import {
   RadioGroupComponent,
   AutocompleteComponent,
   DropdownOption,
+  DropDownTreeNode,
+  ComboBoxColumn,
   RadioOption,
 } from 'ngx-core-components';
 import {
@@ -50,6 +54,8 @@ interface ApiRow {
   imports: [
     TextBoxComponent,
     DropdownComponent,
+    DropDownTreeComponent,
+    MultiColumnComboBoxComponent,
     DatePickerComponent,
     DateTimePickerComponent,
     MultiSelectComponent,
@@ -197,6 +203,65 @@ interface ApiRow {
               </tbody>
             </table>
           </div>
+        </div>
+      }
+
+      <!-- ===== DROPDOWN TREE ===== -->
+      @if (activeTab() === 'DropDownTree') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">Single Select</div>
+              <ngx-dropdown-tree
+                label="Category"
+                placeholder="Select a category..."
+                [nodes]="categoryTree"
+                [value]="selectedTreeCategory()"
+                (valueChange)="selectedTreeCategory.set($event)"
+              />
+              <div class="value-display">Selected ID: {{ selectedTreeCategory() || '—' }}</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-card-title">Multi-Select Chips</div>
+              <ngx-dropdown-tree
+                label="Categories"
+                placeholder="Pick categories..."
+                [nodes]="categoryTree"
+                [multiple]="true"
+                [value]="selectedTreeCategories()"
+                (valueChange)="onTreeCategoriesChange($event)"
+              />
+              <div class="value-display">Selected: {{ selectedTreeCategories().join(', ') || '—' }}</div>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ dropDownTreeCode }}</pre>
+        </div>
+      }
+
+      <!-- ===== MULTI-COLUMN COMBOBOX ===== -->
+      @if (activeTab() === 'MultiColumnComboBox') {
+        <div class="tab-content">
+          <div class="section-label">Live Demo</div>
+          <div class="demo-cards-grid">
+            <div class="demo-card">
+              <div class="demo-card-title">Tabular Contact Lookup</div>
+              <ngx-multi-column-combobox
+                label="Account Owner"
+                placeholder="Search name, role, or city..."
+                [data]="comboContacts"
+                [columns]="comboColumns"
+                textField="name"
+                valueField="id"
+                [value]="selectedComboContact()"
+                (valueChange)="selectedComboContact.set($event)"
+              />
+              <div class="value-display">Selected ID: {{ selectedComboContact() || '—' }}</div>
+            </div>
+          </div>
+          <div class="section-label">How to Use</div>
+          <pre class="code-block">{{ multiColumnComboCode }}</pre>
         </div>
       }
 
@@ -1933,6 +1998,20 @@ export class InputsDemoComponent implements OnInit {
     { id: 'InlineEdit', label: 'InlineEdit', category: 'Text & Formatted', selector: 'ngx-inline-edit' },
     // Selection & Lists
     { id: 'Dropdown', label: 'Dropdown', category: 'Selection & Lists', selector: 'ngx-dropdown' },
+    {
+      id: 'DropDownTree',
+      label: 'DropDownTree',
+      category: 'Selection & Lists',
+      selector: 'ngx-dropdown-tree',
+      badge: 'New',
+    },
+    {
+      id: 'MultiColumnComboBox',
+      label: 'MultiColumnComboBox',
+      category: 'Selection & Lists',
+      selector: 'ngx-multi-column-combobox',
+      badge: 'New',
+    },
     { id: 'MultiSelect', label: 'MultiSelect', category: 'Selection & Lists', selector: 'ngx-multi-select' },
     { id: 'Autocomplete', label: 'Autocomplete', category: 'Selection & Lists', selector: 'ngx-autocomplete' },
     { id: 'TransferList', label: 'TransferList', category: 'Selection & Lists', selector: 'ngx-transfer-list' },
@@ -1986,6 +2065,8 @@ export class InputsDemoComponent implements OnInit {
   tabs = [
     'TextBox',
     'Dropdown',
+    'DropDownTree',
+    'MultiColumnComboBox',
     'DatePicker',
     'DateTimePicker',
     'MultiSelect',
@@ -2099,6 +2180,69 @@ export class InputsDemoComponent implements OnInit {
   price = signal(249.5);
   description = signal('');
   accentColor = signal('#1a73e8');
+  selectedTreeCategory = signal<string | string[] | null>('chairs');
+  selectedTreeCategories = signal<string[]>(['tables', 'chairs']);
+  selectedComboContact = signal<unknown>('c1');
+
+  onTreeCategoriesChange(val: string | string[] | null): void {
+    this.selectedTreeCategories.set(Array.isArray(val) ? val : val ? [val] : []);
+  }
+
+  categoryTree: DropDownTreeNode[] = [
+    {
+      id: 'furniture',
+      label: 'Furniture',
+      expanded: true,
+      children: [
+        { id: 'tables', label: 'Tables' },
+        { id: 'chairs', label: 'Chairs' },
+        { id: 'sofas', label: 'Sofas' },
+      ],
+    },
+    {
+      id: 'decor',
+      label: 'Decor',
+      expanded: false,
+      children: [
+        { id: 'lamps', label: 'Floor Lamps' },
+        { id: 'rugs', label: 'Woven Rugs' },
+      ],
+    },
+  ];
+
+  comboContacts: Record<string, unknown>[] = [
+    { id: 'c1', name: 'Alice Chen', role: 'Architect', city: 'Seattle' },
+    { id: 'c2', name: 'Bob Patel', role: 'Lead Engineer', city: 'London' },
+    { id: 'c3', name: 'Clara Diaz', role: 'Product Manager', city: 'Madrid' },
+    { id: 'c4', name: 'David Kim', role: 'Staff Designer', city: 'Seoul' },
+  ];
+
+  comboColumns: ComboBoxColumn[] = [
+    { field: 'name', title: 'Name', width: '40%' },
+    { field: 'role', title: 'Role', width: '35%' },
+    { field: 'city', title: 'City', width: '25%' },
+  ];
+
+  dropDownTreeCode = `import { DropDownTreeComponent } from 'ngx-core-components/inputs';
+
+<ngx-dropdown-tree
+  label="Category"
+  [nodes]="categoryTree"
+  [multiple]="true"
+  (valueChange)="selected.set($event)"
+/>`;
+
+  multiColumnComboCode = `import { MultiColumnComboBoxComponent } from 'ngx-core-components/inputs';
+
+<ngx-multi-column-combobox
+  label="Account Owner"
+  [data]="contacts"
+  [columns]="columns"
+  textField="name"
+  valueField="id"
+  (valueChange)="selectedId.set($event)"
+/>`;
+
   time24 = signal('14:30');
   time12 = signal('14:30');
   meetingDateTime = signal<Date | null>(new Date(2026, 11, 29, 14, 30));

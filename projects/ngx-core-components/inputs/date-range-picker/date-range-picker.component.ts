@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { DEFAULT_EN_I18N, NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { useFloatingPopup } from '../shared/floating-popup.util';
 
 export interface DateRangePreset {
@@ -112,7 +113,7 @@ interface CalendarDay {
         >
           @if (presets().length > 0) {
             <div class="drp-presets">
-              <span class="presets-heading">Quick Range</span>
+              <span class="presets-heading">{{ i18n.datePicker.quickRange ?? 'Quick Range' }}</span>
               @for (preset of presets(); track preset.label) {
                 <button class="preset-btn" type="button" (click)="applyPreset(preset)">
                   {{ preset.label }}
@@ -192,10 +193,12 @@ interface CalendarDay {
               }
             </div>
             <div class="drp-footer">
-              <button type="button" class="footer-btn ghost" (click)="clearRange($event)">Clear</button>
+              <button type="button" class="footer-btn ghost" (click)="clearRange($event)">
+                {{ i18n.datePicker.clear }}
+              </button>
               <span class="footer-status">
                 @if (startDate() && !endDate()) {
-                  Pick end date
+                  {{ i18n.datePicker.pickEndDate ?? 'Pick end date' }}
                 } @else if (startDate() && endDate()) {
                   {{ startDate() }} → {{ endDate() }}
                 }
@@ -515,6 +518,7 @@ interface CalendarDay {
 export class DateRangePickerComponent {
   private static nextId = 0;
   readonly labelId = `ngx-drp-label-${DateRangePickerComponent.nextId++}`;
+  readonly i18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
   private readonly hostEl = inject(ElementRef<HTMLElement>);
 
   label = input('');

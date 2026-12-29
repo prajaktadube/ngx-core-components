@@ -122,7 +122,7 @@ type PickerTab = 'date' | 'time';
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              <span>Date</span>
+              <span>{{ i18n.datePicker.dateTab ?? 'Date' }}</span>
             </button>
             <button
               type="button"
@@ -136,7 +136,7 @@ type PickerTab = 'date' | 'time';
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
               </svg>
-              <span>Time</span>
+              <span>{{ i18n.datePicker.timeTab ?? 'Time' }}</span>
             </button>
           </div>
 
@@ -241,12 +241,14 @@ type PickerTab = 'date' | 'time';
               <div class="dtp-time-meta">
                 <span class="dtp-time-preview">{{ formattedDraftTime() }}</span>
                 @if (showNow()) {
-                  <button type="button" class="dtp-today-link" (click)="setDraftNow()">Now</button>
+                  <button type="button" class="dtp-today-link" (click)="setDraftNow()">
+                    {{ i18n.datePicker.now ?? 'Now' }}
+                  </button>
                 }
               </div>
               <div class="dtp-time-cols" [class.has-ampm]="use12h()">
                 <div class="dtp-col">
-                  <div class="dtp-col-head">Hour</div>
+                  <div class="dtp-col-head">{{ i18n.datePicker.hour ?? 'Hour' }}</div>
                   <div class="dtp-col-list" role="listbox" aria-label="Hours">
                     @for (h of hours(); track h) {
                       <button
@@ -263,7 +265,7 @@ type PickerTab = 'date' | 'time';
                   </div>
                 </div>
                 <div class="dtp-col">
-                  <div class="dtp-col-head">Min</div>
+                  <div class="dtp-col-head">{{ i18n.datePicker.minute ?? 'Min' }}</div>
                   <div class="dtp-col-list" role="listbox" aria-label="Minutes">
                     @for (m of minutes(); track m) {
                       <button
@@ -311,8 +313,12 @@ type PickerTab = 'date' | 'time';
           </div>
 
           <div class="dtp-footer">
-            <button type="button" class="dtp-footer-btn ghost" (click)="cancelPopup()">Cancel</button>
-            <button type="button" class="dtp-footer-btn primary" (click)="commitDraft()">Set</button>
+            <button type="button" class="dtp-footer-btn ghost" (click)="cancelPopup()">
+              {{ i18n.datePicker.cancel }}
+            </button>
+            <button type="button" class="dtp-footer-btn primary" (click)="commitDraft()">
+              {{ i18n.datePicker.set ?? 'Set' }}
+            </button>
           </div>
         </div>
       }

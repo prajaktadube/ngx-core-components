@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { DEFAULT_EN_I18N, NGX_CORE_I18N } from 'ngx-core-components/i18n';
 import { useFloatingPopup } from '../shared/floating-popup.util';
 
 @Component({
@@ -86,7 +87,7 @@ import { useFloatingPopup } from '../shared/floating-popup.util';
         >
           <div class="tp-columns" [class.has-ampm]="use12h()">
             <div class="tp-col">
-              <div class="tp-col-header">Hour</div>
+              <div class="tp-col-header">{{ i18n.datePicker.hour ?? 'Hour' }}</div>
               <div class="tp-col-list" role="listbox" aria-label="Hours">
                 @for (h of hours(); track h) {
                   <button
@@ -104,7 +105,7 @@ import { useFloatingPopup } from '../shared/floating-popup.util';
             </div>
 
             <div class="tp-col">
-              <div class="tp-col-header">Min</div>
+              <div class="tp-col-header">{{ i18n.datePicker.minute ?? 'Min' }}</div>
               <div class="tp-col-list" role="listbox" aria-label="Minutes">
                 @for (m of minutes(); track m) {
                   <button
@@ -151,10 +152,16 @@ import { useFloatingPopup } from '../shared/floating-popup.util';
           </div>
 
           <div class="tp-footer">
-            <button type="button" class="tp-footer-btn ghost" (click)="setNow()">Now</button>
+            <button type="button" class="tp-footer-btn ghost" (click)="setNow()">
+              {{ i18n.datePicker.now ?? 'Now' }}
+            </button>
             <div class="tp-footer-actions">
-              <button type="button" class="tp-footer-btn cancel" (click)="cancelPopup()">Cancel</button>
-              <button type="button" class="tp-footer-btn primary" (click)="commitDraft()">Set</button>
+              <button type="button" class="tp-footer-btn cancel" (click)="cancelPopup()">
+                {{ i18n.datePicker.cancel }}
+              </button>
+              <button type="button" class="tp-footer-btn primary" (click)="commitDraft()">
+                {{ i18n.datePicker.set ?? 'Set' }}
+              </button>
             </div>
           </div>
         </div>
@@ -345,6 +352,7 @@ import { useFloatingPopup } from '../shared/floating-popup.util';
 export class TimePickerComponent implements ControlValueAccessor {
   private static nextId = 0;
   readonly inputId = `ngx-tp-input-${TimePickerComponent.nextId++}`;
+  readonly i18n = inject(NGX_CORE_I18N, { optional: true }) ?? DEFAULT_EN_I18N;
   private readonly hostEl = inject(ElementRef<HTMLElement>);
 
   label = input('');
