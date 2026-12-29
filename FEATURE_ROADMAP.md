@@ -8,7 +8,7 @@
   `OnPush` change detection, 14 secondary entry points (including
   `ngx-core-components/i18n/locales` for smaller initial bundles), and zero
   runtime dependencies beyond Angular peer packages and `tslib`.
-- **CI Quality Gates:** Automated library + demo unit tests (604+ library /
+- **CI Quality Gates:** Automated library + demo unit tests (622 library /
   176 demo specs passing), production builds, per-entrypoint bundle-size
   budgets, Storybook builds, SSR module/server-DI smoke checks
   (`npm run ssr:check`), package metadata validation (`npm run metadata:check`),
@@ -25,15 +25,27 @@
 
 ### Flagship Components & Upgrades
 
-- **Data Grid, Pivot Grid & TreeList (`ngx-core-components/grid`):** Remote data
-  source contract (paging, sorting, filtering, cancellation, loading/error
-  states), saved views with schema validation, column pinning/order/visibility,
-  internal grid scroll with grouped pagination, nested detail views, inline
-  editing, `valueGetter`, `sizeColumnsToFit`, virtualization, isolated iframe
-  print, keyboard/RTL navigation, dedicated stylesheets, O(N)-indexed Pivot
-  Grid, and a multi-column hierarchical **`TreeListComponent`** (`ngx-tree-list`)
-  with sibling sorting, ancestor-preserving search, cascading tri-state
-  checkboxes, and keyboard navigation.
+- **Data Grid, Pivot Grid, TreeList & Spreadsheet (`ngx-core-components/grid`):**
+  Remote data source contract (paging, sorting, filtering, cancellation,
+  loading/error states), saved views with schema validation, column
+  pinning/order/visibility, internal grid scroll with grouped pagination, nested
+  detail views, inline editing, `valueGetter`, `sizeColumnsToFit`,
+  virtualization, isolated iframe print, keyboard/RTL navigation, O(N)-indexed
+  Pivot Grid, multi-column hierarchical **`TreeListComponent`** (`ngx-tree-list`)
+  with sibling sorting, ancestor-preserving search, and cascading tri-state
+  checkboxes, plus Excel-like **`SpreadsheetComponent`** (`ngx-spreadsheet`)
+  with a zero-`eval` formula engine (`SUM`, `AVG`, `MIN`, `MAX`, `MEDIAN`, `IF`,
+  `ROUND`, `CONCAT`, `#CYCLE!`), multi-sheet tabs with inline rename,
+  Copy/Cut/Paste (internal + system TSV clipboard + relative formula shifting),
+  drag fill handle, resizable columns, Find & Replace, right-click context menu,
+  paste auto-expansion with sticky-aware scrolling, CSV/JSON export, and print.
+- **PDF Viewer & Views (`ngx-core-components/views`):** Enterprise & agentic
+  SDLC Kanban workflows, polished Calendar, accessible Org Chart / Timeline /
+  Tree View, and zero-dep **`PdfViewerComponent`** (`ngx-pdf-viewer`) with local
+  PDF upload (full-height native browser preview + byte-level metadata
+  inspection), zoom, rotate, full-text search with highlights, interactive
+  annotations (highlight, note, text callout, freehand draw, undo, JSON export),
+  thumbnail strip, fullscreen, and isolated print.
 - **Kendo-Grade Inputs & Pickers (`ngx-core-components/inputs`):**
   - **`DateTimePickerComponent`** (`ngx-datetime-picker`) with segmented
     `Date | Time` tabs, Day → Month → Year drill-down, `use12h`, `minuteStep`,
@@ -43,7 +55,8 @@
     (dual side-by-side months + live hover preview), **`TimePicker`**
     (`minuteStep`, `ControlValueAccessor`, `Cancel` / `Set`, arrow stepping),
     and **`Slider`** (single & dual-thumb overlaid track + pill badges).
-  - **`DropDownTreeComponent`** (`ngx-dropdown-tree`) and
+  - **`DropDownTreeComponent`** (`ngx-dropdown-tree`) with cascading
+    tri-state parent/child checkboxes + indeterminate states and
     **`MultiColumnComboBoxComponent`** (`ngx-multi-column-combobox`) with
     filtering, keyboard navigation, and `ControlValueAccessor`.
 - **ThemeBuilder, Design Tokens & Demo UX:** W3C DTCG `design-tokens.json` +
@@ -96,8 +109,8 @@
 - [ ] Run repository-wide Prettier cleanup so CI can enforce formatting globally
       instead of changed files only, and resolve remaining pre-existing ESLint
       warnings (e.g., `@angular-eslint/no-output-native` on Gantt `scroll`).
-- [ ] Continue raising library test coverage (currently 66.54%+ statements /
-      46.16%+ branches; demo 60.96% statements / 41.63% branches) with deeper
+- [ ] Continue raising library test coverage (currently 66.17%+ statements /
+      46.00%+ branches; demo 60.97% statements / 40.99% branches) with deeper
       interaction tests for complex workflows.
 
 ### Component & Architecture Roadmap

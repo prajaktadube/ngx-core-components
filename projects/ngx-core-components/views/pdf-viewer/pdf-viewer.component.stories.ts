@@ -42,3 +42,12 @@ export const AnnotatedDocument: Story = {
     allowAnnotations: true,
   },
 };
+
+export const ReadOnlyPreview: Story = {
+  args: {
+    title: 'Architecture Review.pdf',
+    pages: samplePages,
+    height: 480,
+    allowAnnotations: false,
+  },
+};

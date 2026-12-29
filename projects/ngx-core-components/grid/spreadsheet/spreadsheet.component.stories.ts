@@ -61,6 +61,12 @@ type Story = StoryObj<SpreadsheetComponent>;
 export const BudgetWorkbook: Story = {
   args: {
     sheets: budgetWorkbook,
-    height: 420,
+    height: 440,
+  },
+};
+
+export const BlankWorkbook: Story = {
+  args: {
+    height: 380,
   },
 };
