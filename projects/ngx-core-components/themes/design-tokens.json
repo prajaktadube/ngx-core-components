@@ -2,36 +2,168 @@
   "$schema": "https://tr.designtokens.org/format/",
   "ngx": {
     "color": {
-      "primary": { "$type": "color", "$value": "#4f46e5" },
-      "primaryHover": { "$type": "color", "$value": "#4338ca" },
-      "primaryLight": { "$type": "color", "$value": "#e0e7ff" },
-      "secondary": { "$type": "color", "$value": "#64748b" },
-      "success": { "$type": "color", "$value": "#10b981" },
-      "warning": { "$type": "color", "$value": "#f59e0b" },
-      "danger": { "$type": "color", "$value": "#ef4444" },
-      "info": { "$type": "color", "$value": "#06b6d4" },
-      "surface": { "$type": "color", "$value": "#ffffff" },
-      "surfaceAlt": { "$type": "color", "$value": "#f8fafc" },
-      "border": { "$type": "color", "$value": "#e2e8f0" },
-      "text": { "$type": "color", "$value": "#0f172a" },
-      "textSecondary": { "$type": "color", "$value": "#64748b" },
-      "textDisabled": { "$type": "color", "$value": "#94a3b8" },
-      "textInverse": { "$type": "color", "$value": "#ffffff" }
+      "primary": {
+        "$type": "color",
+        "$value": "#4f46e5",
+        "$description": "Primary brand accent color (--ngx-color-primary)"
+      },
+      "primaryHover": {
+        "$type": "color",
+        "$value": "#4338ca",
+        "$description": "Primary hover and active accent (--ngx-color-primary-hover)"
+      },
+      "primaryLight": {
+        "$type": "color",
+        "$value": "#e0e7ff",
+        "$description": "Subtle brand tint for highlights and focus rings (--ngx-color-primary-light)"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "#64748b",
+        "$description": "Secondary neutral accent (--ngx-color-secondary)"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#10b981",
+        "$description": "Positive/completed semantic state (--ngx-color-success)"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#f59e0b",
+        "$description": "Caution/near-capacity semantic state (--ngx-color-warning)"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "#ef4444",
+        "$description": "Error/critical/over-allocated state (--ngx-color-danger)"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#06b6d4",
+        "$description": "Informational semantic state (--ngx-color-info)"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "Primary component surface background (--ngx-color-surface)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#f8fafc",
+        "$description": "Secondary/header/striped surface (--ngx-color-surface-alt)"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#e2e8f0",
+        "$description": "Default hairline border color (--ngx-color-border)"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#0f172a",
+        "$description": "Primary body and heading text (--ngx-color-text)"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#64748b",
+        "$description": "Muted captions, axis labels, and hints (--ngx-color-text-secondary)"
+      },
+      "textDisabled": {
+        "$type": "color",
+        "$value": "#94a3b8",
+        "$description": "Disabled controls and placeholders (--ngx-color-text-disabled)"
+      },
+      "textInverse": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "Text on dark or primary-filled surfaces (--ngx-color-text-inverse)"
+      }
+    },
+    "dark": {
+      "surface": {
+        "$type": "color",
+        "$value": "#0f172a",
+        "$description": "Dark mode primary surface (--ngx-color-surface)"
+      },
+      "surfaceAlt": {
+        "$type": "color",
+        "$value": "#1e293b",
+        "$description": "Dark mode elevated/header surface (--ngx-color-surface-alt)"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#334155",
+        "$description": "Dark mode border color (--ngx-color-border)"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#f8fafc",
+        "$description": "Dark mode primary text (--ngx-color-text)"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#94a3b8",
+        "$description": "Dark mode secondary text (--ngx-color-text-secondary)"
+      }
     },
     "spacing": {
-      "xs": { "$type": "dimension", "$value": "0.25rem" },
-      "sm": { "$type": "dimension", "$value": "0.5rem" },
-      "md": { "$type": "dimension", "$value": "0.75rem" },
-      "lg": { "$type": "dimension", "$value": "1rem" },
-      "xl": { "$type": "dimension", "$value": "1.5rem" },
-      "2xl": { "$type": "dimension", "$value": "2rem" }
+      "xs": { "$type": "dimension", "$value": "0.25rem", "$description": "4px extra-small spacing (--ngx-space-xs)" },
+      "sm": { "$type": "dimension", "$value": "0.5rem", "$description": "8px small spacing (--ngx-space-sm)" },
+      "md": { "$type": "dimension", "$value": "0.75rem", "$description": "12px medium spacing (--ngx-space-md)" },
+      "lg": { "$type": "dimension", "$value": "1rem", "$description": "16px large spacing (--ngx-space-lg)" },
+      "xl": { "$type": "dimension", "$value": "1.5rem", "$description": "24px extra-large spacing (--ngx-space-xl)" },
+      "2xl": { "$type": "dimension", "$value": "2rem", "$description": "32px section spacing (--ngx-space-2xl)" }
     },
     "radius": {
-      "sm": { "$type": "dimension", "$value": "0.125rem" },
-      "md": { "$type": "dimension", "$value": "0.25rem" },
-      "lg": { "$type": "dimension", "$value": "0.375rem" },
-      "xl": { "$type": "dimension", "$value": "0.5rem" },
-      "full": { "$type": "dimension", "$value": "9999px" }
+      "sm": { "$type": "dimension", "$value": "0.125rem", "$description": "2px subtle rounding (--ngx-radius-sm)" },
+      "md": { "$type": "dimension", "$value": "0.25rem", "$description": "4px compact rounding (--ngx-radius-md)" },
+      "lg": { "$type": "dimension", "$value": "0.375rem", "$description": "6px default control rounding (--ngx-radius-lg)" },
+      "xl": { "$type": "dimension", "$value": "0.5rem", "$description": "8px card/dialog rounding (--ngx-radius-xl)" },
+      "full": { "$type": "dimension", "$value": "9999px", "$description": "Pill / circle rounding (--ngx-radius-full)" }
+    },
+    "typography": {
+      "fontFamily": {
+        "$type": "fontFamily",
+        "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+        "$description": "Base UI font stack (--ngx-font-family)"
+      },
+      "sizeXs": { "$type": "dimension", "$value": "0.75rem", "$description": "12px micro/badge text (--ngx-font-size-xs)" },
+      "sizeSm": { "$type": "dimension", "$value": "0.875rem", "$description": "14px secondary text (--ngx-font-size-sm)" },
+      "sizeMd": { "$type": "dimension", "$value": "1rem", "$description": "16px body text (--ngx-font-size-md)" },
+      "sizeLg": { "$type": "dimension", "$value": "1.125rem", "$description": "18px card title (--ngx-font-size-lg)" },
+      "sizeXl": { "$type": "dimension", "$value": "1.25rem", "$description": "20px section heading (--ngx-font-size-xl)" },
+      "weightNormal": { "$type": "fontWeight", "$value": 400, "$description": "Regular weight (--ngx-font-weight-normal)" },
+      "weightMedium": { "$type": "fontWeight", "$value": 500, "$description": "Medium weight (--ngx-font-weight-medium)" },
+      "weightBold": { "$type": "fontWeight", "$value": 600, "$description": "Semibold emphasis (--ngx-font-weight-bold)" }
+    },
+    "component": {
+      "input": {
+        "bg": { "$type": "color", "$value": "{ngx.color.surface}", "$description": "Input background (--ngx-input-bg)" },
+        "border": { "$type": "color", "$value": "{ngx.color.border}", "$description": "Input border (--ngx-input-border)" },
+        "focus": { "$type": "color", "$value": "{ngx.color.primary}", "$description": "Input focus border (--ngx-input-focus)" },
+        "radius": { "$type": "dimension", "$value": "{ngx.radius.lg}", "$description": "Input radius (--ngx-input-radius)" },
+        "height": { "$type": "dimension", "$value": "2.5rem", "$description": "Input height (--ngx-input-height)" }
+      },
+      "grid": {
+        "headerBg": { "$type": "color", "$value": "{ngx.color.surfaceAlt}", "$description": "Grid header background (--ngx-grid-header-bg)" },
+        "border": { "$type": "color", "$value": "{ngx.color.border}", "$description": "Grid cell border (--ngx-grid-border)" },
+        "rowHover": { "$type": "color", "$value": "{ngx.color.surfaceAlt}", "$description": "Grid hovered row (--ngx-grid-row-hover)" }
+      },
+      "chart": {
+        "bg": { "$type": "color", "$value": "{ngx.color.surface}", "$description": "Chart background (--ngx-chart-bg)" },
+        "grid": { "$type": "color", "$value": "#ebedf0", "$description": "Chart gridlines (--ngx-chart-grid)" },
+        "axis": { "$type": "color", "$value": "#ced4da", "$description": "Chart axis lines (--ngx-chart-axis)" },
+        "axisText": { "$type": "color", "$value": "{ngx.color.textSecondary}", "$description": "Chart axis labels (--ngx-chart-axis-text)" },
+        "tooltipBg": { "$type": "color", "$value": "#0f172a", "$description": "Chart tooltip surface (--ngx-chart-tooltip-bg)" },
+        "tooltipColor": { "$type": "color", "$value": "#f8fafc", "$description": "Chart tooltip text (--ngx-chart-tooltip-color)" }
+      },
+      "gantt": {
+        "bg": { "$type": "color", "$value": "{ngx.color.surface}", "$description": "Gantt surface (--ngx-gantt-bg)" },
+        "headerBg": { "$type": "color", "$value": "{ngx.color.surfaceAlt}", "$description": "Gantt timeline header (--ngx-gantt-header-bg)" },
+        "border": { "$type": "color", "$value": "{ngx.color.border}", "$description": "Gantt border (--ngx-gantt-border)" },
+        "barBg": { "$type": "color", "$value": "{ngx.color.primary}", "$description": "Gantt bar fill (--ngx-gantt-bar-bg)" },
+        "barProgressBg": { "$type": "color", "$value": "{ngx.color.primaryHover}", "$description": "Gantt progress fill (--ngx-gantt-bar-progress-bg)" },
+        "todayColor": { "$type": "color", "$value": "{ngx.color.danger}", "$description": "Gantt today indicator (--ngx-gantt-today-color)" }
+      }
     }
   }
 }

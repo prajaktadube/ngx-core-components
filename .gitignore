@@ -46,3 +46,7 @@ nohup.out
 
 # Local graph artifacts
 /graphify-out
+
+# Playwright artifacts
+/playwright-report
+/test-results

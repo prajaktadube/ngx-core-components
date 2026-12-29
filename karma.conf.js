@@ -28,10 +28,10 @@ module.exports = function (config) {
       reporters: [{ type: 'html' }, { type: 'text-summary' }, { type: 'lcovonly' }],
       check: {
         global: {
-          statements: 50,
-          branches: 30,
-          functions: 28,
-          lines: 55,
+          statements: 55,
+          branches: 36,
+          functions: 30,
+          lines: 58,
         },
       },
     },

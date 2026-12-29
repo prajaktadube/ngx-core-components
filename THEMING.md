@@ -154,3 +154,15 @@ export const appConfig: ApplicationConfig = {
 For Tailwind v4 CSS-first apps or Figma / Style Dictionary token pipelines:
 - Tailwind v4 CSS bridge: `@import 'ngx-core-components/themes/tailwind-v4.css';`
 - W3C Design Tokens JSON: `ngx-core-components/themes/design-tokens.json`
+
+---
+
+## 🎨 7. Using Design Tokens in Figma (Tokens Studio)
+
+`node_modules/ngx-core-components/themes/design-tokens.json` follows the **W3C Design Tokens Community Group (DTCG)** format (`$type`, `$value`, `$description`, plus semantic alias references like `{ngx.color.primary}`):
+
+1. Open your Figma file and launch **Tokens Studio for Figma** (free tier works).
+2. Go to **Settings → Sync / Local JSON → Import** and load `design-tokens.json` (or paste the JSON exported from the demo's **Theming** page).
+3. Map the imported `ngx.*` sets to **Figma Variables** (Light / Dark modes), then export any designer tweaks back into `styles.scss` or `tailwind-v4.css`.
+
+> Tip: Use the interactive **ThemeBuilder** (`/theming` in the live demo) to preview preset changes, verify **WCAG AA/AAA** contrast ratios, tweak density & border radius, and download `theme.css`, `tailwind-v4.css`, or Tokens Studio JSON in one click.

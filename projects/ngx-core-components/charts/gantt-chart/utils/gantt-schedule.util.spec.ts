@@ -172,4 +172,46 @@ describe('gantt-schedule.util', () => {
     expect(b.segments?.[0].start.getTime()).toBe(new Date(2026, 0, 6).getTime() + shiftMs);
     expect(b.segments?.[1].end.getTime()).toBe(new Date(2026, 0, 10).getTime() + shiftMs);
   });
+
+  it('handles SS, FF, SF dependencies and FNLT, MSO, MFO constraints', () => {
+    const tasks: GanttTask[] = [
+      task({ id: 'p', name: 'Pred', start: new Date(2026, 0, 8), end: new Date(2026, 0, 12) }),
+      task({ id: 'ss', name: 'SS', start: new Date(2026, 0, 6), end: new Date(2026, 0, 8) }),
+      task({ id: 'ff', name: 'FF', start: new Date(2026, 0, 6), end: new Date(2026, 0, 7) }),
+      task({
+        id: 'fnlt',
+        name: 'FNLT',
+        start: new Date(2026, 0, 15),
+        end: new Date(2026, 0, 20),
+        constraintType: 'FNLT',
+        constraintDate: new Date(2026, 0, 16),
+      }),
+      task({
+        id: 'mso',
+        name: 'MSO',
+        start: new Date(2026, 0, 6),
+        end: new Date(2026, 0, 8),
+        constraintType: 'MSO',
+        constraintDate: new Date(2026, 0, 14),
+      }),
+      task({
+        id: 'mfo',
+        name: 'MFO',
+        start: new Date(2026, 0, 6),
+        end: new Date(2026, 0, 8),
+        constraintType: 'MFO',
+        constraintDate: new Date(2026, 0, 22),
+      }),
+    ];
+    const deps: GanttDependency[] = [
+      { fromId: 'p', toId: 'ss', type: DependencyType.StartToStart },
+      { fromId: 'p', toId: 'ff', type: DependencyType.FinishToFinish },
+    ];
+    const res = applyAutoSchedule(tasks, deps, calendar, true);
+    expect(res.find(t => t.id === 'ss')!.start.getDate()).toBe(8);
+    expect(res.find(t => t.id === 'ff')!.end.getDate()).toBe(12);
+    expect(res.find(t => t.id === 'fnlt')!.end.getDate()).toBe(16);
+    expect(res.find(t => t.id === 'mso')!.start.getDate()).toBe(14);
+    expect(res.find(t => t.id === 'mfo')!.end.getDate()).toBe(22);
+  });
 });
