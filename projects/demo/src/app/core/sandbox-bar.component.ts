@@ -1,7 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SandboxLauncherService } from './sandbox-launcher.service';
-import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-recipes.config';
+import {
+  DEFAULT_SANDBOX_OPTIONS,
+  SandboxAngularVersion,
+  SandboxLauncherService,
+  SandboxLaunchOptions,
+  SandboxLocale,
+  SandboxThemeMode,
+  SandboxViewMode,
+} from './sandbox-launcher.service';
+import type { SandboxRecipe } from './sandbox-recipes.config';
+
+const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
 
 @Component({
   selector: 'app-sandbox-bar',
@@ -31,6 +41,15 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
         </div>
 
         <div class="sandbox-actions">
+          <button
+            type="button"
+            class="sb-btn"
+            (click)="toggleConfig()"
+            [attr.aria-expanded]="showConfig()"
+            title="Configure Angular version, theme, locale, RTL, zoneless, and view mode"
+          >
+            ⚙ Configure
+          </button>
           <button type="button" class="sb-btn sb-blitz" (click)="launch(recipe)">⚡ Open in StackBlitz</button>
           <button type="button" class="sb-btn" (click)="copyCode(recipe)">
             {{ copied() ? 'Copied ✓' : '📋 Copy Code' }}
@@ -41,13 +60,69 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
           <button
             type="button"
             class="sb-btn"
-            (click)="sandbox.downloadBundle(recipe)"
+            (click)="sandbox.downloadBundle(recipe, launchOptions())"
             title="Download sandbox files JSON"
           >
             ⬇ Export
           </button>
         </div>
       </aside>
+
+      @if (showConfig()) {
+        <section class="sandbox-config-panel" aria-label="Sandbox launch configuration">
+          <label class="cfg-field">
+            <span>Angular</span>
+            <select
+              class="sandbox-select cfg-select"
+              [value]="angularVersion()"
+              (change)="setAngularVersion(+$any($event.target).value)"
+            >
+              <option [value]="19">Angular 19</option>
+              <option [value]="20">Angular 20</option>
+              <option [value]="21">Angular 21</option>
+            </select>
+          </label>
+          <label class="cfg-field">
+            <span>Theme</span>
+            <select class="sandbox-select cfg-select" [value]="theme()" (change)="setTheme($any($event.target).value)">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <label class="cfg-field">
+            <span>Locale</span>
+            <select
+              class="sandbox-select cfg-select"
+              [value]="locale()"
+              (change)="setLocale($any($event.target).value)"
+            >
+              <option value="en">EN · English</option>
+              <option value="es">ES · Español</option>
+              <option value="fr">FR · Français</option>
+              <option value="de">DE · Deutsch</option>
+              <option value="ja">JA · 日本語</option>
+              <option value="ar">AR · العربية</option>
+            </select>
+          </label>
+          <label class="cfg-field">
+            <span>View</span>
+            <select class="sandbox-select cfg-select" [value]="view()" (change)="setView($any($event.target).value)">
+              <option value="default">Split</option>
+              <option value="editor">Editor</option>
+              <option value="preview">Preview</option>
+            </select>
+          </label>
+          <label class="cfg-check">
+            <input type="checkbox" [checked]="rtl()" (change)="rtl.set($any($event.target).checked)" />
+            <span>RTL</span>
+          </label>
+          <label class="cfg-check">
+            <input type="checkbox" [checked]="zoneless()" (change)="zoneless.set($any($event.target).checked)" />
+            <span>Zoneless</span>
+          </label>
+          <button type="button" class="sb-btn cfg-reset" (click)="resetOptions()">Reset</button>
+        </section>
+      }
 
       @if (showUsage()) {
         <section class="sandbox-code-drawer" aria-label="Standalone usage instructions">
@@ -167,13 +242,56 @@ import { SandboxRecipe, getRecipeById, getRecipesForRoute } from './sandbox-reci
         font-size: 12px;
         line-height: 1.5;
       }
+      .sandbox-config-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px 14px;
+        margin: -8px 0 16px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--ngx-border, #e2e8f0);
+        background: var(--ngx-surface, #f8fafc);
+        font-size: 12px;
+      }
+      .cfg-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-weight: 600;
+        color: #475569;
+      }
+      .cfg-select {
+        min-height: 30px;
+        font-size: 12px;
+        padding: 2px 8px;
+      }
+      .cfg-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 30px;
+        font-weight: 600;
+        color: #334155;
+        cursor: pointer;
+      }
+      .cfg-reset {
+        margin-left: auto;
+        min-height: 30px;
+        padding: 3px 10px;
+      }
       :host-context(body.dark),
       :host-context([data-theme='dark']),
       :host-context(.dark) {
-        .sandbox-bar {
+        .sandbox-bar,
+        .sandbox-config-panel {
           background: #111827;
           border-color: #374151;
           color: #f3f4f6;
+        }
+        .cfg-field,
+        .cfg-check {
+          color: #cbd5e1;
         }
       }
     `,
@@ -188,15 +306,36 @@ export class SandboxBarComponent {
 
   readonly selectedRecipeId = signal<string | null>(null);
   readonly showUsage = signal(false);
+  readonly showConfig = signal(false);
   readonly copied = signal(false);
 
+  readonly angularVersion = signal<SandboxAngularVersion>(DEFAULT_SANDBOX_OPTIONS.angularVersion);
+  readonly theme = signal<SandboxThemeMode>(DEFAULT_SANDBOX_OPTIONS.theme);
+  readonly locale = signal<SandboxLocale>(DEFAULT_SANDBOX_OPTIONS.locale);
+  readonly rtl = signal<boolean>(DEFAULT_SANDBOX_OPTIONS.rtl);
+  readonly zoneless = signal<boolean>(DEFAULT_SANDBOX_OPTIONS.zoneless);
+  readonly view = signal<SandboxViewMode>(DEFAULT_SANDBOX_OPTIONS.view);
+
+  readonly launchOptions = computed<SandboxLaunchOptions>(() => ({
+    angularVersion: this.angularVersion(),
+    theme: this.theme(),
+    locale: this.locale(),
+    rtl: this.rtl(),
+    zoneless: this.zoneless(),
+    view: this.view(),
+  }));
+
+  private readonly recipesApi = signal<typeof import('./sandbox-recipes.config') | null>(null);
+
   readonly recipes = computed<SandboxRecipe[]>(() => {
+    const api = this.recipesApi();
+    if (!api) return [];
     const explicit = this.recipeId();
     if (explicit) {
-      const found = getRecipeById(explicit);
-      return found ? [found] : getRecipesForRoute(this.routePath());
+      const found = api.getRecipeById(explicit);
+      return found ? [found] : api.getRecipesForRoute(this.routePath());
     }
-    return getRecipesForRoute(this.routePath());
+    return api.getRecipesForRoute(this.routePath());
   });
 
   readonly activeRecipe = computed<SandboxRecipe | null>(() => {
@@ -208,20 +347,67 @@ export class SandboxBarComponent {
 
   readonly generatedSource = computed(() => {
     const recipe = this.activeRecipe();
-    return recipe ? this.sandbox.buildAppComponentSource(recipe) : '';
+    return recipe ? this.sandbox.buildAppComponentSource(recipe, this.launchOptions()) : '';
   });
 
   constructor() {
+    this.restoreOptions();
+    void this.loadRecipes();
     effect(() => {
       this.routePath();
       this.recipeId();
       this.selectedRecipeId.set(null);
       this.showUsage.set(false);
     });
+    effect(() => {
+      this.persistOptions(this.launchOptions());
+    });
+  }
+
+  async loadRecipes(): Promise<void> {
+    if (this.recipesApi()) return;
+    const mod = await import('./sandbox-recipes.config');
+    this.recipesApi.set(mod);
+  }
+
+  setAngularVersion(v: number): void {
+    if (v === 19 || v === 20 || v === 21) {
+      this.angularVersion.set(v);
+    }
+  }
+
+  setTheme(v: string): void {
+    this.theme.set(v === 'dark' ? 'dark' : 'light');
+  }
+
+  setLocale(v: string): void {
+    if (v === 'en' || v === 'es' || v === 'fr' || v === 'de' || v === 'ja' || v === 'ar') {
+      this.locale.set(v);
+      this.rtl.set(v === 'ar');
+    }
+  }
+
+  setView(v: string): void {
+    if (v === 'default' || v === 'editor' || v === 'preview') {
+      this.view.set(v);
+    }
+  }
+
+  resetOptions(): void {
+    this.angularVersion.set(DEFAULT_SANDBOX_OPTIONS.angularVersion);
+    this.theme.set(DEFAULT_SANDBOX_OPTIONS.theme);
+    this.locale.set(DEFAULT_SANDBOX_OPTIONS.locale);
+    this.rtl.set(DEFAULT_SANDBOX_OPTIONS.rtl);
+    this.zoneless.set(DEFAULT_SANDBOX_OPTIONS.zoneless);
+    this.view.set(DEFAULT_SANDBOX_OPTIONS.view);
+  }
+
+  toggleConfig(): void {
+    this.showConfig.update(v => !v);
   }
 
   launch(recipe: SandboxRecipe): void {
-    this.sandbox.openInStackBlitz(recipe);
+    this.sandbox.openInStackBlitz(recipe, this.launchOptions());
   }
 
   toggleUsage(): void {
@@ -229,7 +415,7 @@ export class SandboxBarComponent {
   }
 
   async copyCode(recipe: SandboxRecipe): Promise<void> {
-    const text = this.sandbox.buildAppComponentSource(recipe);
+    const text = this.sandbox.buildAppComponentSource(recipe, this.launchOptions());
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
@@ -262,6 +448,32 @@ export class SandboxBarComponent {
     document.body.removeChild(field);
     if (!ok) {
       throw new Error('Clipboard copy failed');
+    }
+  }
+
+  private restoreOptions(): void {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as SandboxLaunchOptions;
+      if (saved.angularVersion) this.setAngularVersion(saved.angularVersion);
+      if (saved.theme) this.setTheme(saved.theme);
+      if (saved.locale) this.setLocale(saved.locale);
+      if (typeof saved.rtl === 'boolean') this.rtl.set(saved.rtl);
+      if (typeof saved.zoneless === 'boolean') this.zoneless.set(saved.zoneless);
+      if (saved.view) this.setView(saved.view);
+    } catch {
+      // Ignore storage errors in private browsing or SSR contexts
+    }
+  }
+
+  private persistOptions(options: SandboxLaunchOptions): void {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(options));
+    } catch {
+      // Ignore storage errors in private browsing or SSR contexts
     }
   }
 }

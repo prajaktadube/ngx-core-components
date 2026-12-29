@@ -1,8 +1,61 @@
 import { Injectable } from '@angular/core';
 import StackBlitzSDK from '@stackblitz/sdk';
-import { SandboxRecipe } from './sandbox-recipes.config';
+import type { SandboxRecipe } from './sandbox-recipes.config';
 
-export const SANDBOX_LIBRARY_VERSION = '^0.5.0';
+export const SANDBOX_LIBRARY_VERSION = '^0.5.1';
+
+export type SandboxAngularVersion = 19 | 20 | 21;
+export type SandboxThemeMode = 'light' | 'dark';
+export type SandboxLocale = 'en' | 'es' | 'fr' | 'de' | 'ja' | 'ar';
+export type SandboxViewMode = 'default' | 'editor' | 'preview';
+
+export interface SandboxLaunchOptions {
+  angularVersion?: SandboxAngularVersion;
+  theme?: SandboxThemeMode;
+  locale?: SandboxLocale;
+  rtl?: boolean;
+  zoneless?: boolean;
+  view?: SandboxViewMode;
+  /** Optional provider expressions appended to `bootstrapApplication` (e.g. `provideRouter([])`). */
+  includeRouter?: boolean;
+  includeHttp?: boolean;
+}
+
+export const DEFAULT_SANDBOX_OPTIONS: Required<Omit<SandboxLaunchOptions, 'includeRouter' | 'includeHttp'>> & {
+  includeRouter: boolean;
+  includeHttp: boolean;
+} = {
+  angularVersion: 19,
+  theme: 'light',
+  locale: 'en',
+  rtl: false,
+  zoneless: false,
+  view: 'default',
+  includeRouter: false,
+  includeHttp: false,
+};
+
+const ANGULAR_VERSION_MATRIX: Record<SandboxAngularVersion, { core: string; cli: string; ts: string }> = {
+  19: { core: '^19.2.0', cli: '^19.2.23', ts: '~5.7.2' },
+  20: { core: '^20.0.0', cli: '^20.0.0', ts: '~5.8.0' },
+  21: { core: '^21.0.0', cli: '^21.0.0', ts: '~5.9.0' },
+};
+
+const SANDBOX_DARK_THEME_OVERRIDES = `
+[data-theme='dark'],
+body.sb-dark-body {
+  --ngx-color-surface: #0f172a;
+  --ngx-color-surface-alt: #1e293b;
+  --ngx-color-surface-overlay: rgba(255, 255, 255, 0.06);
+  --ngx-color-border: #334155;
+  --ngx-color-text: #f8fafc;
+  --ngx-color-text-secondary: #94a3b8;
+  --ngx-color-text-disabled: #64748b;
+  --ngx-chart-grid: #1e293b;
+  --ngx-chart-axis: #475569;
+  --ngx-grid-stripe: rgba(255, 255, 255, 0.03);
+}
+`;
 
 export const SANDBOX_THEME_CSS = `:root {
   --ngx-color-primary: #4f46e5;
@@ -81,12 +134,37 @@ export const SANDBOX_THEME_CSS = `:root {
 @Injectable({ providedIn: 'root' })
 export class SandboxLauncherService {
   readonly themeCss = SANDBOX_THEME_CSS;
-  buildAppComponentSource(recipe: SandboxRecipe): string {
+
+  resolveOptions(options?: SandboxLaunchOptions): typeof DEFAULT_SANDBOX_OPTIONS {
+    const locale = options?.locale ?? DEFAULT_SANDBOX_OPTIONS.locale;
+    return {
+      angularVersion: options?.angularVersion ?? DEFAULT_SANDBOX_OPTIONS.angularVersion,
+      theme: options?.theme ?? DEFAULT_SANDBOX_OPTIONS.theme,
+      locale,
+      rtl: options?.rtl ?? locale === 'ar',
+      zoneless: options?.zoneless ?? DEFAULT_SANDBOX_OPTIONS.zoneless,
+      view: options?.view ?? DEFAULT_SANDBOX_OPTIONS.view,
+      includeRouter: options?.includeRouter ?? DEFAULT_SANDBOX_OPTIONS.includeRouter,
+      includeHttp: options?.includeHttp ?? DEFAULT_SANDBOX_OPTIONS.includeHttp,
+    };
+  }
+
+  buildAppComponentSource(recipe: SandboxRecipe, options?: SandboxLaunchOptions): string {
+    const resolved = this.resolveOptions(options);
     const classNames = this.extractImportedSymbols(recipe.imports);
     const importList = this.mergeImports(recipe.imports).join('\n');
     const classBody = recipe.tsCode ? `\n${recipe.tsCode}\n` : '';
     const providersBlock = recipe.providersCode ? `  providers: [${recipe.providersCode}],\n` : '';
     const customStyles = recipe.stylesCode ? `\n${recipe.stylesCode}` : '';
+    const shellClass = resolved.theme === 'dark' ? 'sb-shell sb-dark' : 'sb-shell';
+    const dirAttr = resolved.rtl ? ' dir="rtl"' : '';
+    const configMeta = [
+      `Angular ${resolved.angularVersion}`,
+      resolved.theme === 'dark' ? 'Dark' : 'Light',
+      resolved.locale.toUpperCase(),
+      resolved.rtl ? 'RTL' : 'LTR',
+      resolved.zoneless ? 'Zoneless' : 'Zone.js',
+    ].join(' · ');
     const stylesBlock = `  styles: [\`
       .sb-shell { max-width: 1080px; margin: 20px auto; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; background: #ffffff; box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12); font-family: var(--ngx-font-family, system-ui, -apple-system, sans-serif); }
       .sb-shell.sb-dark { background: #0f172a; border-color: #1e293b; color: #f1f5f9; }
@@ -98,6 +176,8 @@ export class SandboxLauncherService {
       .sb-dark .sb-desc { color: #94a3b8; }
       .sb-pkg { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(15, 23, 42, 0.05); color: #334155; }
       .sb-dark .sb-pkg { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+      .sb-config-pill { display: inline-block; margin-top: 6px; font-size: 11px; color: #64748b; }
+      .sb-dark .sb-config-pill { color: #94a3b8; }
       .demo-stack { display: flex; flex-direction: column; gap: 14px; }
       .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
       .demo-card { padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(148, 163, 184, 0.06); }
@@ -113,12 +193,13 @@ export class SandboxLauncherService {
   standalone: true,
   imports: [${classNames.join(', ')}],
 ${providersBlock}  template: \`
-    <main class="sb-shell">
+    <main class="${shellClass}"${dirAttr}>
       <header class="sb-head">
         <div>
           <span class="sb-eyebrow">ngx-core-components Sandbox</span>
           <h1 class="sb-title">${this.escapeTemplateText(recipe.title)}</h1>
           <p class="sb-desc">${this.escapeTemplateText(recipe.description)}</p>
+          <span class="sb-config-pill">${configMeta}</span>
         </div>
         <code class="sb-pkg">${this.escapeTemplateText(recipe.packageImport)}</code>
       </header>
@@ -130,31 +211,70 @@ export class AppComponent {${classBody}}
 `;
   }
 
-  buildProjectFiles(recipe: SandboxRecipe): Record<string, string> {
+  buildMainTs(options?: SandboxLaunchOptions): string {
+    const resolved = this.resolveOptions(options);
+    const imports: string[] = ["import { bootstrapApplication } from '@angular/platform-browser';"];
+    const providers: string[] = [];
+
+    if (resolved.zoneless) {
+      const zonelessFn =
+        resolved.angularVersion === 19
+          ? 'provideExperimentalZonelessChangeDetection'
+          : 'provideZonelessChangeDetection';
+      imports.push(`import { ${zonelessFn} } from '@angular/core';`);
+      providers.push(`${zonelessFn}()`);
+    }
+    if (resolved.locale !== 'en') {
+      imports.push("import { provideNgxLocale } from 'ngx-core-components/i18n/locales';");
+      providers.push(`provideNgxLocale('${resolved.locale}')`);
+    }
+    if (resolved.includeRouter) {
+      imports.push("import { provideRouter } from '@angular/router';");
+      providers.push('provideRouter([])');
+    }
+    if (resolved.includeHttp) {
+      imports.push("import { provideHttpClient } from '@angular/common/http';");
+      providers.push('provideHttpClient()');
+    }
+    imports.push("import { AppComponent } from './app/app.component';");
+
+    const configArg = providers.length > 0 ? `, {\n  providers: [${providers.join(', ')}],\n}` : '';
+    return `${imports.join('\n')}\n\nbootstrapApplication(AppComponent${configArg}).catch(err => console.error(err));\n`;
+  }
+
+  buildProjectFiles(recipe: SandboxRecipe, options?: SandboxLaunchOptions): Record<string, string> {
+    const resolved = this.resolveOptions(options);
+    const versions = ANGULAR_VERSION_MATRIX[resolved.angularVersion];
+    const isDark = resolved.theme === 'dark';
+
+    const deps: Record<string, string> = {
+      '@angular/common': versions.core,
+      '@angular/compiler': versions.core,
+      '@angular/core': versions.core,
+      '@angular/forms': versions.core,
+      '@angular/platform-browser': versions.core,
+      '@angular/platform-browser-dynamic': versions.core,
+      '@angular/router': versions.core,
+      'ngx-core-components': SANDBOX_LIBRARY_VERSION,
+      rxjs: '~7.8.0',
+      tslib: '^2.3.0',
+    };
+    if (!resolved.zoneless) {
+      deps['zone.js'] = '~0.15.0';
+    }
+
     const pkg = {
       name: `ngx-core-demo-${recipe.id}`,
       private: true,
       version: '0.0.0',
       scripts: { start: 'ng serve --host 0.0.0.0', build: 'ng build' },
       stackblitz: { installDependencies: true, startCommand: 'npm start' },
-      dependencies: {
-        '@angular/common': '^19.2.0',
-        '@angular/compiler': '^19.2.0',
-        '@angular/core': '^19.2.0',
-        '@angular/forms': '^19.2.0',
-        '@angular/platform-browser': '^19.2.0',
-        '@angular/platform-browser-dynamic': '^19.2.0',
-        '@angular/router': '^19.2.0',
-        'ngx-core-components': SANDBOX_LIBRARY_VERSION,
-        rxjs: '~7.8.0',
-        tslib: '^2.3.0',
-        'zone.js': '~0.15.0',
-      },
+      dependencies: deps,
       devDependencies: {
-        '@angular-devkit/build-angular': '^19.2.23',
-        '@angular/cli': '^19.2.23',
-        '@angular/compiler-cli': '^19.2.0',
-        typescript: '~5.7.2',
+        '@angular-devkit/build-angular': versions.cli,
+        '@angular/cli': versions.cli,
+        '@angular/compiler-cli': versions.core,
+        typescript: versions.ts,
       },
     };
 
@@ -176,7 +296,7 @@ export class AppComponent {${classBody}}
                 outputPath: 'dist/demo',
                 index: 'src/index.html',
                 browser: 'src/main.ts',
-                polyfills: ['zone.js'],
+                polyfills: resolved.zoneless ? [] : ['zone.js'],
                 tsConfig: 'tsconfig.app.json',
                 styles: ['src/styles.css'],
               },
@@ -217,6 +337,11 @@ export class AppComponent {${classBody}}
       },
     };
 
+    const dir = resolved.rtl ? 'rtl' : 'ltr';
+    const bodyBg = isDark ? '#020617' : '#f1f5f9';
+    const bodyColor = isDark ? '#f8fafc' : '#0f172a';
+    const bodyClass = isDark ? ' class="sb-dark-body"' : '';
+
     return {
       '.stackblitzrc': JSON.stringify({ installDependencies: true, startCommand: 'npm start' }, null, 2),
       'package.json': JSON.stringify(pkg, null, 2),
@@ -228,18 +353,18 @@ export class AppComponent {${classBody}}
         2
       ),
       'src/index.html': `<!doctype html>
-<html lang="en">
+<html lang="${resolved.locale}" dir="${dir}"${isDark ? ' data-theme="dark"' : ''}>
   <head>
     <meta charset="utf-8" />
     <title>${recipe.title} — ngx-core-components</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
   </head>
-  <body>
+  <body${bodyClass}>
     <app-root></app-root>
   </body>
 </html>`,
-      'src/theme.css': this.themeCss,
+      'src/theme.css': isDark ? `${this.themeCss}\n${SANDBOX_DARK_THEME_OVERRIDES}` : this.themeCss,
       'src/styles.css': `@import './theme.css';
 
 * {
@@ -250,29 +375,33 @@ body {
   margin: 0;
   padding: 16px;
   font-family: var(--ngx-font-family, system-ui, -apple-system, sans-serif);
-  background: #f1f5f9;
-  color: #0f172a;
+  background: ${bodyBg};
+  color: ${bodyColor};
 }`,
-      'src/main.ts': `import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
-
-bootstrapApplication(AppComponent).catch(err => console.error(err));
-`,
-      'src/app/app.component.ts': this.buildAppComponentSource(recipe),
-      'README.md': `# ${recipe.title}\n\n${recipe.description}\n\nPackage: \`${recipe.packageImport}\`\n`,
+      'src/main.ts': this.buildMainTs(resolved),
+      'src/app/app.component.ts': this.buildAppComponentSource(recipe, resolved),
+      'README.md': `# ${recipe.title}\n\n${recipe.description}\n\nPackage: \`${recipe.packageImport}\`\n\nConfiguration: Angular ${resolved.angularVersion} · ${resolved.theme} · ${resolved.locale} (${dir}) · ${resolved.zoneless ? 'Zoneless' : 'Zone.js'}\n`,
     };
   }
 
-  openInStackBlitz(recipe: SandboxRecipe): void {
+  openInStackBlitz(recipe: SandboxRecipe, options?: SandboxLaunchOptions): void {
+    const resolved = this.resolveOptions(options);
     this.openProjectInStackBlitz(
       `${recipe.title} — ngx-core-components`,
       recipe.description,
-      this.buildProjectFiles(recipe),
-      'src/app/app.component.ts'
+      this.buildProjectFiles(recipe, resolved),
+      'src/app/app.component.ts',
+      resolved.view
     );
   }
 
-  openProjectInStackBlitz(title: string, description: string, files: Record<string, string>, openFile: string): void {
+  openProjectInStackBlitz(
+    title: string,
+    description: string,
+    files: Record<string, string>,
+    openFile: string,
+    view: SandboxViewMode = 'default'
+  ): void {
     if (typeof window === 'undefined') return;
     StackBlitzSDK.openProject(
       {
@@ -282,14 +411,17 @@ bootstrapApplication(AppComponent).catch(err => console.error(err));
         files,
         settings: { compile: { trigger: 'auto' } },
       },
-      { newWindow: true, openFile, view: 'default' }
+      { newWindow: true, openFile, view }
     );
   }
 
-  downloadBundle(recipe: SandboxRecipe): void {
+  downloadBundle(recipe: SandboxRecipe, options?: SandboxLaunchOptions): void {
     if (typeof document === 'undefined') return;
-    const files = this.buildProjectFiles(recipe);
-    const blob = new Blob([JSON.stringify({ title: recipe.title, files }, null, 2)], { type: 'application/json' });
+    const resolved = this.resolveOptions(options);
+    const files = this.buildProjectFiles(recipe, resolved);
+    const blob = new Blob([JSON.stringify({ title: recipe.title, options: resolved, files }, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -333,12 +465,15 @@ bootstrapApplication(AppComponent).catch(err => console.error(err));
   private extractImportedSymbols(imports: string[]): string[] {
     const names = new Set<string>();
     for (const line of imports) {
+      if (/^\s*import\s+type\s+/.test(line)) continue;
       const match = line.match(/import\s+\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]/);
       if (!match || match[2] === '@angular/core') continue;
       for (const raw of match[1].split(',')) {
-        const parts = raw.trim().split(/\s+as\s+/);
+        const cleaned = raw.trim();
+        if (!cleaned || /^type\s+/.test(cleaned)) continue;
+        const parts = cleaned.split(/\s+as\s+/);
         const localName = (parts[1] ?? parts[0]).trim();
-        if (localName && /(Component|Directive|Module)$/.test(localName)) {
+        if (localName && /(Component|Directive|Module|Pipe)$/.test(localName)) {
           names.add(localName);
         }
       }

@@ -433,7 +433,7 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
     templateCode: `<div class="demo-stack">
   <ngx-alert variant="info" title="Heads up" message="Built-in i18n labels and WCAG 2.2 focus support." />
   <div class="demo-row">
-    <ngx-badge content="v0.4.0" variant="primary" />
+    <ngx-badge content="v0.5.0" variant="primary" />
     <button id="tour-anchor" type="button" class="demo-btn" (click)="startTour()">Start Tour</button>
     <button type="button" class="demo-btn" (click)="progress.set((progress() + 15) % 105)">Advance Progress</button>
   </div>
@@ -788,6 +788,258 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
     enableTaskEditor: true,
   };`,
   },
+  {
+    id: 'spreadsheet',
+    route: '/spreadsheet',
+    title: 'Spreadsheet (Formulas & Multi-Sheet)',
+    componentName: 'SpreadsheetComponent',
+    packageImport: 'ngx-core-components/grid',
+    description:
+      'Excel-like multi-sheet workbook with a zero-eval formula engine, copy/cut/paste, drag fill handle, and CSV/JSON/Print.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';",
+    ],
+    templateCode: `<ngx-spreadsheet [sheets]="sheets" [height]="420" />`,
+    tsCode: `  sheets: SpreadsheetSheet[] = [
+    {
+      id: 'budget',
+      name: 'Q4 Budget',
+      rows: 14,
+      cols: 6,
+      cells: {
+        A1: { raw: 'Item', style: { bold: true, bg: '#eef2ff' } },
+        B1: { raw: 'Q3', style: { bold: true, bg: '#eef2ff', align: 'right' } },
+        C1: { raw: 'Q4', style: { bold: true, bg: '#eef2ff', align: 'right' } },
+        D1: { raw: 'Variance', style: { bold: true, bg: '#eef2ff', align: 'right' } },
+        A2: { raw: 'Cloud' },
+        B2: { raw: '12400', style: { format: 'currency' } },
+        C2: { raw: '14200', style: { format: 'currency' } },
+        D2: { raw: '=C2-B2', style: { format: 'currency' } },
+        A3: { raw: 'Security' },
+        B3: { raw: '6500', style: { format: 'currency' } },
+        C3: { raw: '7200', style: { format: 'currency' } },
+        D3: { raw: '=C3-B3', style: { format: 'currency' } },
+        A5: { raw: 'Total', style: { bold: true } },
+        B5: { raw: '=SUM(B2:B3)', style: { bold: true, format: 'currency' } },
+        C5: { raw: '=SUM(C2:C3)', style: { bold: true, format: 'currency' } },
+        D5: { raw: '=SUM(D2:D3)', style: { bold: true, format: 'currency' } },
+      },
+    },
+  ];`,
+  },
+  {
+    id: 'pdf-viewer',
+    route: '/pdf-viewer',
+    title: 'PDF Viewer (Search & Annotations)',
+    componentName: 'PdfViewerComponent',
+    packageImport: 'ngx-core-components/views',
+    description:
+      'Zero-dependency PDF & document viewer with native local PDF upload, zoom, rotate, search, annotations, and isolated print.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';",
+    ],
+    templateCode: `<ngx-pdf-viewer title="Architecture Review.pdf" [pages]="pages" [height]="500" />`,
+    tsCode: `  pages: PdfDocumentPage[] = [
+    {
+      pageNumber: 1,
+      heading: '1. Executive Summary',
+      paragraphs: [
+        'ngx-core-components ships 200+ standalone, signal-based Angular 19–21 components with zero runtime dependencies beyond tslib.',
+        'Click Open PDF to preview any local .pdf file natively, or try Highlight / Note / Draw above.',
+      ],
+    },
+    {
+      pageNumber: 2,
+      heading: '2. Security & Performance',
+      paragraphs: [
+        'HTML exports and isolated print previews escape untrusted strings before rendering.',
+      ],
+    },
+  ];`,
+  },
+  {
+    id: 'rich-text-editor',
+    route: '/rich-text-editor',
+    title: 'Rich Text Editor (WYSIWYG)',
+    componentName: 'RichTextEditorComponent',
+    packageImport: 'ngx-core-components/inputs',
+    description:
+      'WYSIWYG editor with formatting toolbar, slash commands, @mentions, tables, checklists, code blocks, and HTML/Markdown/JSON output.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { RichTextEditorComponent } from 'ngx-core-components/inputs';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-rich-text-editor [value]="html()" (valueChange)="html.set($event)" placeholder="Type / for commands or @ to mention..." />
+  <p class="demo-status">Characters: <strong>{{ html().length }}</strong></p>
+</div>`,
+    tsCode: `  html = signal('<h2>Release Notes v0.5.0</h2><p>Zero runtime dependencies beyond <code>tslib</code>.</p>');`,
+  },
+  {
+    id: 'tree-list-grid',
+    route: '/grid',
+    title: 'TreeList (Hierarchical TreeGrid)',
+    componentName: 'TreeListComponent',
+    packageImport: 'ngx-core-components/grid',
+    description:
+      'Multi-column hierarchical TreeGrid with sibling sorting, ancestor-preserving search, and cascading tri-state checkboxes.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { TreeListComponent, type TreeListColumnDef, type TreeListNode } from 'ngx-core-components/grid';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-tree-list [nodes]="nodes" [columns]="columns" [checkable]="true" [cascadeCheck]="true" (selectionChange)="checked.set($event)" />
+  <p class="demo-status">Checked IDs: <strong>{{ checked().join(', ') || 'None' }}</strong></p>
+</div>`,
+    tsCode: `  checked = signal<string[]>([]);
+  columns: TreeListColumnDef<{ name: string; role: string; count: number; status: string }>[] = [
+    { field: 'name', title: 'Unit', width: '42%' },
+    { field: 'role', title: 'Type', width: '20%' },
+    { field: 'count', title: 'Members', align: 'right', width: '16%' },
+    { field: 'status', title: 'Status', badge: true, width: '22%' },
+  ];
+  nodes: TreeListNode<{ name: string; role: string; count: number; status: string }>[] = [
+    {
+      id: 'eng',
+      expanded: true,
+      data: { name: 'Engineering', role: 'Department', count: 30, status: 'Active' },
+      children: [
+        { id: 'ui', data: { name: 'UI Platform', role: 'Team', count: 12, status: 'Active' } },
+        { id: 'api', data: { name: 'Core APIs', role: 'Team', count: 18, status: 'In Progress' } },
+      ],
+    },
+  ];`,
+  },
+  {
+    id: 'date-time-picker',
+    route: '/inputs',
+    title: 'DateTime Picker (Kendo-Style)',
+    componentName: 'DateTimePickerComponent',
+    packageImport: 'ngx-core-components/inputs',
+    description:
+      'Segmented Date | Time tab popover with Day → Month → Year drill-down, min/max bounds, minute steps, and Cancel/Set drafts.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { DateTimePickerComponent } from 'ngx-core-components/inputs';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-datetime-picker label="Schedule Launch" [use12h]="true" [minuteStep]="15" (valueChange)="selected.set($event)" />
+  <p class="demo-status">Selected: <strong>{{ selected()?.toLocaleString() || 'None' }}</strong></p>
+</div>`,
+    tsCode: `  selected = signal<Date | null>(null);`,
+  },
+  {
+    id: 'dropdown-tree',
+    route: '/inputs',
+    title: 'DropDownTree (Cascading Checkboxes)',
+    componentName: 'DropDownTreeComponent',
+    packageImport: 'ngx-core-components/inputs',
+    description:
+      'Hierarchical single/multi-select tree dropdown with search, selection chips, and cascading tri-state checkboxes.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { DropDownTreeComponent, type DropDownTreeNode } from 'ngx-core-components/inputs';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-dropdown-tree label="Categories" [nodes]="nodes" [multiple]="true" [cascadeCheck]="true" (valueChange)="selected.set($event)" />
+  <p class="demo-status">Selected IDs: <strong>{{ selected() }}</strong></p>
+</div>`,
+    tsCode: `  selected = signal<unknown>([]);
+  nodes: DropDownTreeNode[] = [
+    { id: 'furniture', label: 'Furniture', children: [{ id: 'tables', label: 'Tables' }, { id: 'chairs', label: 'Chairs' }] },
+    { id: 'decor', label: 'Decor', children: [{ id: 'lamps', label: 'Floor Lamps' }, { id: 'rugs', label: 'Woven Rugs' }] },
+  ];`,
+  },
+  {
+    id: 'multi-column-combobox',
+    route: '/inputs',
+    title: 'Multi-Column ComboBox',
+    componentName: 'MultiColumnComboBoxComponent',
+    packageImport: 'ngx-core-components/inputs',
+    description:
+      'Tabular dropdown combobox with cross-column live filtering, keyboard navigation, and ControlValueAccessor support.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { MultiColumnComboBoxComponent, type MultiColumnDef } from 'ngx-core-components/inputs';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-multi-column-combobox label="Assignee" [data]="users" [columns]="columns" textField="name" valueField="id" (valueChange)="picked.set($event)" />
+  <p class="demo-status">Selected ID: <strong>{{ picked() || 'None' }}</strong></p>
+</div>`,
+    tsCode: `  picked = signal<unknown>(null);
+  columns: MultiColumnDef[] = [
+    { field: 'name', title: 'Name', width: '45%' },
+    { field: 'role', title: 'Role', width: '35%' },
+    { field: 'team', title: 'Team', width: '20%' },
+  ];
+  users = [
+    { id: 'u1', name: 'Alice Chen', role: 'Staff Engineer', team: 'UI' },
+    { id: 'u2', name: 'Bob Patel', role: 'Architect', team: 'API' },
+    { id: 'u3', name: 'Carol Diaz', role: 'QA Lead', team: 'Platform' },
+  ];`,
+  },
+  {
+    id: 'ai-code-editor-diff',
+    route: '/ai',
+    title: 'AI Code Editor (LCS Hunk Diff)',
+    componentName: 'AICodeEditorComponent',
+    packageImport: 'ngx-core-components/ai',
+    description:
+      'AI code editor featuring real line-by-line LCS diffing with per-hunk Accept/Reject, read-only mode, and ghost suggestions.',
+    imports: [
+      "import { Component, signal } from '@angular/core';",
+      "import { AICodeEditorComponent } from 'ngx-core-components/ai';",
+    ],
+    templateCode: `<div class="demo-stack">
+  <ngx-ai-code-editor [code]="code()" [proposedCode]="proposed" language="typescript" theme="dark" (codeChange)="code.set($event)" />
+  <p class="demo-status">Click <strong>Diff View</strong> above to accept or reject individual LCS hunks.</p>
+</div>`,
+    tsCode: `  code = signal('export interface User {\\n  id: string;\\n  role: string;\\n}\\n\\nexport function label(u: User) {\\n  return u.id;\\n}');
+  proposed = 'export interface User {\\n  id: string;\\n  role: \\'admin\\' | \\'member\\';\\n}\\n\\nexport function label(u: User) {\\n  return u.id + \\' (\\' + u.role + \\')\\';\\n}';`,
+  },
+  {
+    id: 'ai-rag-inspector-budget',
+    route: '/ai',
+    title: 'AI RAG Inspector (Budget & Citations)',
+    componentName: 'AIRagInspectorComponent',
+    packageImport: 'ngx-core-components/ai',
+    description:
+      'Retrieval inspector with external query highlighting, context token budget bar, XSS-safe rendering, and Markdown/APA/JSON citation export.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { AIRagInspectorComponent, type RAGSource } from 'ngx-core-components/ai';",
+    ],
+    templateCode: `<ngx-ai-rag-inspector [sources]="sources" query="Signals" [maxContextTokens]="120" title="Citations & Token Budget" />`,
+    tsCode: `  sources: RAGSource[] = [
+    { id: '1', title: 'Angular Signals Guide.pdf', sourceType: 'pdf', score: 0.94, snippet: 'Signals and OnPush keep zoneless Angular apps fast with minimal change-detection overhead.', metadata: { author: 'Core Team', publishDate: '2026', pageNumber: 4 } },
+    { id: '2', title: 'Security Policy.docx', sourceType: 'docx', score: 0.86, snippet: 'Always escape untrusted snippets before highlighting search terms.', metadata: { author: 'AppSec', publishDate: '2026', pageNumber: 2 } },
+  ];`,
+  },
+  {
+    id: 'ai-prompt-editor-schema',
+    route: '/ai',
+    title: 'AI Prompt Editor (A/B Diff & Schema)',
+    componentName: 'AIPromptEditorComponent',
+    packageImport: 'ngx-core-components/ai',
+    description:
+      'Prompt studio with variable parsing, cost/token metering, snapshot A/B comparison, and live JSON Schema validation.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { AIPromptEditorComponent } from 'ngx-core-components/ai';",
+    ],
+    templateCode: `<ngx-ai-prompt-editor responseFormat="json" [externalResponse]="sampleOutput" [responseSchema]="schema" />`,
+    tsCode: `  sampleOutput = '{"summary":"Checks passed","confidence":0.95}';
+  schema = {
+    type: 'object',
+    required: ['summary', 'confidence'],
+    properties: {
+      summary: { type: 'string', minLength: 5 },
+      confidence: { type: 'number', minimum: 0, maximum: 1 },
+    },
+  };`,
+  },
 ];
 
 const FALLBACK_ROUTE_METADATA: Record<
@@ -814,7 +1066,7 @@ const FALLBACK_ROUTE_METADATA: Record<
     ],
     templateCode: `<div class="demo-stack">
   <div class="demo-row">
-    <ngx-badge content="v0.4.0 Ready" variant="success" />
+    <ngx-badge content="v0.5.0 Ready" variant="success" />
     <ngx-badge content="Zero UI Deps" variant="primary" />
   </div>
   <ngx-textbox label="Workspace Name" [value]="workspace()" (valueChange)="workspace.set($event)" />
@@ -935,7 +1187,7 @@ const FALLBACK_ROUTE_METADATA: Record<
   <button type="button" class="demo-btn" style="align-self: flex-start;" (click)="open.set(true)">Open Inspector Drawer</button>
   <ngx-drawer [(isOpen)]="open" position="right" title="Deployment Details" size="380px" (close)="open.set(false)">
     <div class="demo-card">
-      <strong>Release v0.4.0</strong>
+      <strong>Release v0.5.0</strong>
       <p class="demo-status">Environment: Production · Region: us-east-1</p>
     </div>
   </ngx-drawer>
@@ -999,7 +1251,7 @@ const FALLBACK_ROUTE_METADATA: Record<
     { id: 'c1', columnId: 'backlog', title: 'Add OAuth2 PKCE login flow', priority: 'high', assignee: { name: 'Alice', initials: 'AL' }, tags: ['Auth', 'Security'] },
     { id: 'c2', columnId: 'in-progress', title: 'Optimize DataGrid virtual scroll', priority: 'high', assignee: { name: 'Bob', initials: 'BO' }, tags: ['Perf'] },
     { id: 'c3', columnId: 'review', title: 'Upgrade Scheduler timeline header', priority: 'medium', assignee: { name: 'Carol', initials: 'CA' }, tags: ['UI'] },
-    { id: 'c4', columnId: 'done', title: 'Publish v0.4.0 npm provenance', priority: 'low', assignee: { name: 'CI Bot', initials: 'CI' }, tags: ['Release'] },
+    { id: 'c4', columnId: 'done', title: 'Publish v0.5.0 npm provenance', priority: 'low', assignee: { name: 'CI Bot', initials: 'CI' }, tags: ['Release'] },
   ]);
   onMove(event: KanbanCardMoveEvent): void {
     this.cards.update(list => list.map(c => (c.id === event.cardId ? { ...c, columnId: event.toColumnId } : c)));
@@ -1014,7 +1266,7 @@ const FALLBACK_ROUTE_METADATA: Record<
     tsCode: `  items: TimelineItem[] = [
     { id: '1', title: 'Architecture Approved', subtitle: 'Platform Team', description: 'Zero-dependency standalone signal design signed off.', timestamp: '2026-12-01', status: 'success' },
     { id: '2', title: 'Security & SSR Audit', subtitle: 'CI Pipeline', description: 'Verified 15 FESM2022 bundles under Node SSR.', timestamp: '2026-12-10', status: 'info' },
-    { id: '3', title: 'v0.4.0 Release Published', subtitle: 'npm registry', description: 'Built and signed with Sigstore provenance.', timestamp: '2026-12-16', status: 'success', active: true },
+    { id: '3', title: 'v0.5.0 Release Published', subtitle: 'npm registry', description: 'Built and signed with Sigstore provenance.', timestamp: '2026-12-16', status: 'success', active: true },
   ];`,
   },
   '/calendar': {
@@ -1108,7 +1360,7 @@ const FALLBACK_ROUTE_METADATA: Record<
   async openConfirm(): Promise<void> {
     const ok = await this.dialog.confirm({
       title: 'Deploy to Production?',
-      message: 'This will promote build v0.4.0 to all edge regions.',
+      message: 'This will promote build v0.5.0 to all edge regions.',
       confirmText: 'Deploy Now',
     });
     this.result.set(ok ? 'Confirmed deployment' : 'Cancelled');
@@ -1226,7 +1478,7 @@ const FALLBACK_ROUTE_METADATA: Record<
   [beforeImage]="beforeImg"
   [afterImage]="afterImg"
   beforeLabel="Legacy UI"
-  afterLabel="ngx-core v0.4.0"
+  afterLabel="ngx-core v0.5.0"
   [startOffset]="50"
 />`,
     tsCode: `  beforeImg = "${SVG_BEFORE_IMAGE}";
@@ -1239,7 +1491,7 @@ const FALLBACK_ROUTE_METADATA: Record<
     imports: ["import { KeyValueListComponent, KeyValueItem } from 'ngx-core-components/views';"],
     templateCode: `<ngx-key-value-list [items]="items" [searchable]="true" [striped]="true" />`,
     tsCode: `  items: KeyValueItem[] = [
-    { key: 'version', label: 'Package Version', value: '0.4.0', group: 'Package', type: 'badge', badgeVariant: 'success', copyable: true },
+    { key: 'version', label: 'Package Version', value: '0.5.0', group: 'Package', type: 'badge', badgeVariant: 'success', copyable: true },
     { key: 'license', label: 'License', value: 'MIT', group: 'Package', type: 'text' },
     { key: 'entry', label: 'FESM Bundle', value: 'ngx-core-components/views', group: 'Build', type: 'code', copyable: true },
   ];`,
