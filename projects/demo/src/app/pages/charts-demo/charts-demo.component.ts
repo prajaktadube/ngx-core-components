@@ -151,7 +151,7 @@ interface ApiRow {
   description: string;
 }
 
-const SANDBOX_LIBRARY_VERSION = '^0.4.0';
+const SANDBOX_LIBRARY_VERSION = '^0.5.0';
 
 @Component({
   selector: 'app-charts-demo',
