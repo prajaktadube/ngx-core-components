@@ -7,7 +7,9 @@ export type DemoAnalyticsEventName =
   | 'sandbox_export'
   | 'sandbox_configure'
   | 'theme_export'
-  | 'outbound_click';
+  | 'outbound_click'
+  | 'feedback_rating'
+  | 'feedback_intent';
 
 export type DemoAnalyticsParams = Record<string, string | number | boolean | undefined>;
 
