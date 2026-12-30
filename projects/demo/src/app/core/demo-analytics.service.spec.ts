@@ -51,11 +51,16 @@ describe('DemoAnalyticsService', () => {
     const trackSpy = spyOn(service, 'track').and.returnValue(true);
     service.trackOutboundUrl('https://github.com/prajaktadube/ngx-core-components?ref=nav');
     service.trackOutboundUrl('https://www.npmjs.com/package/ngx-core-components');
+    service.trackOutboundUrl('https://stackblitz.com/edit/demo');
     service.trackOutboundUrl('https://prajaktadube.github.io/ngx-core-components/storybook/');
+    service.trackOutboundUrl('https://evil-github.com/spoof');
+    service.trackOutboundUrl('https://github.com.evil.org/spoof');
 
     expect(trackSpy).toHaveBeenCalledWith('outbound_click', { target: 'github' });
     expect(trackSpy).toHaveBeenCalledWith('outbound_click', { target: 'npm' });
+    expect(trackSpy).toHaveBeenCalledWith('outbound_click', { target: 'stackblitz' });
     expect(trackSpy).toHaveBeenCalledWith('outbound_click', { target: 'storybook' });
+    expect(trackSpy).toHaveBeenCalledWith('outbound_click', { target: 'other' });
   });
 
   it('persists explicit opt-out flag in localStorage', () => {
