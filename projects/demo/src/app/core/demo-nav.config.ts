@@ -73,6 +73,14 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         featured: true,
       },
       {
+        path: '/query-builder',
+        label: 'Query Builder',
+        icon: '🧮',
+        desc: 'Visual AND/OR/NOT rule builder with SQL, MongoDB, OData & JSON-Logic',
+        keywords: 'query builder rule filter sql mongodb odata json logic',
+        featured: true,
+      },
+      {
         path: '/segmented-control',
         label: 'Segmented Control',
         icon: '🎛️',
@@ -190,6 +198,14 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         icon: '📄',
         desc: 'PDF preview, zoom, search, annotate, and print',
         keywords: 'pdf viewer document zoom search annotate print',
+        featured: true,
+      },
+      {
+        path: '/flow-editor',
+        label: 'Flow Editor',
+        icon: '🔀',
+        desc: 'Interactive node-graph & AI agent workflow pipeline builder',
+        keywords: 'flow workflow diagram node graph ai agent pipeline bezier',
         featured: true,
       },
       {

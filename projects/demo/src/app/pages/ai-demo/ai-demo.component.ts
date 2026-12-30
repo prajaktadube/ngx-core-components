@@ -269,6 +269,7 @@ import {
               [initialVariables]="studioInitialVariables"
               [models]="studioModels"
               [presets]="studioPresets"
+              [responseSchema]="studioResponseSchema"
               [theme]="demoCodeTheme()"
             />
           </div>
@@ -478,6 +479,8 @@ import {
               [sources]="ragSources()"
               [theme]="demoCodeTheme()"
               [highConfidenceThreshold]="0.85"
+              [maxContextTokens]="320"
+              [query]="'signals'"
               [title]="'Retrieval Citations Inspector'"
             />
           </div>
@@ -1000,6 +1003,16 @@ export class AiDemoComponent {
   }
 
   // Code Completion Setup
+  studioResponseSchema: Record<string, unknown> = {
+    type: 'object',
+    required: ['model', 'summary', 'confidence'],
+    properties: {
+      model: { type: 'string' },
+      summary: { type: 'string', minLength: 5 },
+      confidence: { type: 'number', minimum: 0, maximum: 1 },
+    },
+  };
+
   demoCode = signal(`// Define a binary search function
 function binarySearch(arr: number[], target: number): number {
   let left = 0;
@@ -1301,6 +1314,8 @@ function binarySearch(arr: number[], target: number): number {
     showMetrics: this.showChatMetrics(),
     showCharCount: this.showChatCharCount(),
     submitOnEnter: this.submitOnEnter(),
+    enablePiiGuard: true,
+    piiGuardMode: 'warn',
     maxLength: 2000,
     maxAttachments: 5,
   }));

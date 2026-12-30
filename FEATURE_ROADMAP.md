@@ -88,8 +88,33 @@
 - **Dashboard Layout (`ngx-core-components/layout`):** Responsive breakpoints,
   auto-compact collision avoidance, layout preset persistence with undo/redo,
   widget palette drawer, and panel maximize/fullscreen.
-- **AI Suite (`ngx-core-components/ai`):** Modernized AI Chat, Prompt Editor,
-  Code Editor, and RAG Inspector with configurable enterprise controls.
+- **AI Suite (`ngx-core-components/ai`):** Modernized AI Chat (pre-send PII
+  guardrails + `< 1 / 2 >` message branching), Chat Widget (controlled
+  `messages`, `isStreaming`, dark theme, i18n), Prompt Editor (snapshot A/B diff
+  - JSON Schema validation), Code Editor (real LCS line-by-line hunk diff with
+    per-hunk accept/reject + `readOnly`), RAG Inspector (external `query`, context
+    token budget bar, Markdown/APA/JSON citation export, XSS-safe highlighting),
+    zero-dep **`NgxAiStreamService`** (OpenAI/Anthropic/Gemini/custom SSE
+    streaming), and `NGX_CORE_I18N` across all 8 AI components.
+- **Workflow & Query Builders:** Zero-dep **`FlowEditorComponent`**
+  (`ngx-flow-editor` in `ngx-core-components/views` — GPU-composited `rAF`
+  drag/pan/zoom, viewport virtualization, custom `nodeTemplate` &
+  `paletteItems`, resize/rotate handles, `AUTO` nearest-side connectors, edge
+  bend waypoints, smart obstacle-avoiding routing, auto-expanding parent
+  groups, swimlanes, sticky notes, magnetic snap guides, breakpoints +
+  `executeNode` branching runner, Mermaid/n8n/LangGraph/BPMN adapters, SVG/PNG
+  export, comments, locking, `localStorage` draft restore, live collaborator
+  cursors, spatial keyboard nav, and 4 flagship demo studios: **AI Model
+  Builder**, **Call Center IVR**, **AI Low-Code Platform**, and live **Circuit
+  Studio**) and **`QueryBuilderComponent`** (`ngx-query-builder` in
+  `ngx-core-components/inputs` — nested `AND`/`OR`/`NOT` groups, `in` lists,
+  `readonly`/`maxDepth`, duplicate rule, mobile grid layout, and live escaped
+  SQL `WHERE`, MongoDB, OData, and JSON-Logic exports).
+- **Demo Experience, StackBlitz & Analytics:** Full configurable StackBlitz
+  launcher (Angular 19/20/21, Light/Dark, 6 locales/RTL, Zoneless, view mode,
+  lazy-loaded recipe catalog), privacy-first GA4/GTM developer funnel tracking
+  (`DemoAnalyticsService`), and zero-backend **`FeedbackWidgetComponent`**
+  (1-click GA4 ratings + pre-filled GitHub Issue launcher).
 - **Charts & Barcodes (`ngx-core-components/charts`, `ngx-core-components/barcodes`):**
   Native SVG charts across core, statistical, relational, financial, AI/ML, and
   geospatial families with keyboard/screen-reader accessibility, shared localized

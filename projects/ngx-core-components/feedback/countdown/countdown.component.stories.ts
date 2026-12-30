@@ -1,7 +1,7 @@
 import { CountdownComponent } from './countdown.component';
 
 const meta = {
-  title: 'Feedback/Countdown Timer/Countdown',
+  title: 'Feedback & Notifications/Countdown Timer/Countdown',
   component: CountdownComponent,
   tags: ['autodocs'],
   argTypes: {

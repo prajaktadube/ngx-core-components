@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { AlertComponent } from './alert.component';
 
 const meta: Meta<AlertComponent> = {
-  title: 'Feedback/Feedback & Progress/Alert',
+  title: 'Feedback & Notifications/Feedback & Progress/Alert',
   component: AlertComponent,
   tags: ['autodocs'],
   argTypes: {

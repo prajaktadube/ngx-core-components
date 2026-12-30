@@ -41,7 +41,7 @@ const orgColumns: TreeListColumnDef<OrgRow>[] = [
 ];
 
 const meta: Meta<TreeListComponent<OrgRow>> = {
-  title: 'Data & Workflow/Grid/TreeList',
+  title: 'Data Presentation/Data Grid Enterprise/TreeList',
   component: TreeListComponent,
   tags: ['autodocs'],
 };

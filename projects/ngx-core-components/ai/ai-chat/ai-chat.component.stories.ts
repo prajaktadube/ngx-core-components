@@ -89,7 +89,7 @@ const carouselMessages: AIMessage[] = [
 ];
 
 const meta: Meta<AIChatComponent> = {
-  title: 'Intelligence/AI Chat & Agent Console/AIChat',
+  title: 'AI/AI Chat & Agent Console/AIChat',
   component: AIChatComponent,
   tags: ['autodocs'],
   argTypes: {

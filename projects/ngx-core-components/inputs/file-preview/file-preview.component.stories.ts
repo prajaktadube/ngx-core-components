@@ -1,7 +1,7 @@
 import { FilePreviewComponent } from './file-preview.component';
 
 const meta = {
-  title: 'Advanced Inputs/File Preview Board/FilePreview',
+  title: 'Inputs & Actions/Form Inputs/FilePreview',
   component: FilePreviewComponent,
   tags: ['autodocs'],
   argTypes: {

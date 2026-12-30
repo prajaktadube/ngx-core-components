@@ -128,3 +128,25 @@ export { CurrencyInputComponent } from './currency-input/currency-input.componen
 export { PhoneInputComponent, DEFAULT_PHONE_COUNTRIES } from './phone-input/phone-input.component';
 export type { PhoneCountryCode } from './phone-input/phone-input.component';
 export { InlineEditComponent } from './inline-edit/inline-edit.component';
+
+// Visual Query / Rule Builder — SQL, MongoDB, OData, and JSON-Logic
+export { QueryBuilderComponent } from './query-builder/query-builder.component';
+export type { QueryExportFormat } from './query-builder/query-builder.component';
+export {
+  QUERY_OPERATORS_BY_TYPE,
+  queryToSql,
+  queryToMongo,
+  queryToOData,
+  queryToJsonLogic,
+  createEmptyRule,
+  createEmptyGroup,
+} from './query-builder/query-builder.util';
+export type {
+  QueryFieldType,
+  QueryCombinator,
+  QueryOperator,
+  QueryFieldOption,
+  QueryFieldDef,
+  QueryRule,
+  QueryGroup,
+} from './query-builder/query-builder.util';

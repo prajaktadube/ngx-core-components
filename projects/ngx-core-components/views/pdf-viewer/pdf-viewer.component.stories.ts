@@ -26,7 +26,7 @@ const samplePages: PdfDocumentPage[] = [
 ];
 
 const meta: Meta<PdfViewerComponent> = {
-  title: 'Data & Workflow/Views/PdfViewer',
+  title: 'Data Presentation/PDF Viewer/PdfViewer',
   component: PdfViewerComponent,
   tags: ['autodocs'],
 };

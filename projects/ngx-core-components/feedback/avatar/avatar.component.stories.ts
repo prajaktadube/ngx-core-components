@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { AvatarComponent } from './avatar.component';
 
 const meta: Meta<AvatarComponent> = {
-  title: 'Feedback/Avatars/Avatar',
+  title: 'Feedback & Notifications/Avatars/Avatar',
   component: AvatarComponent,
   tags: ['autodocs'],
   argTypes: {

@@ -1,7 +1,7 @@
 import { EmptyStateComponent } from './empty-state.component';
 
 const meta = {
-  title: 'Feedback/Empty State Placeholders/EmptyState',
+  title: 'Feedback & Notifications/Empty State Placeholders/EmptyState',
   component: EmptyStateComponent,
   tags: ['autodocs'],
   argTypes: {

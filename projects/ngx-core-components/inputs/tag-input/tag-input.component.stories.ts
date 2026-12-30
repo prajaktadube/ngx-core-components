@@ -1,7 +1,7 @@
 import { TagInputComponent } from './tag-input.component';
 
 const meta = {
-  title: 'Advanced Inputs/Tag Input/TagInput',
+  title: 'Inputs & Actions/Form Inputs/TagInput',
   component: TagInputComponent,
   tags: ['autodocs'],
   argTypes: {
