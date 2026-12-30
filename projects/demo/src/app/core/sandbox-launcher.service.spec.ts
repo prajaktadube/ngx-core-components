@@ -108,6 +108,11 @@ describe('SandboxLauncherService', () => {
     const openProjectSpy = spyOn(StackBlitzSDK, 'openProject');
     service.openInStackBlitz(recipe, { view: 'editor' });
     expect(openProjectSpy).toHaveBeenCalledWith(jasmine.any(Object), jasmine.objectContaining({ view: 'editor' }));
+
+    const snippet = service.buildUsageSnippet(recipe);
+    expect(snippet).not.toContain('.sb-shell');
+    expect(snippet).not.toContain('.demo-card');
+    expect(snippet).toContain("selector: 'app-example'");
   });
 
   it('imports Pipes cleanly and ignores type-only imports', () => {

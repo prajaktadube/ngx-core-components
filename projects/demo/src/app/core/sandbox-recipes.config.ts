@@ -962,14 +962,14 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
       'Tabular dropdown combobox with cross-column live filtering, keyboard navigation, and ControlValueAccessor support.',
     imports: [
       "import { Component, signal } from '@angular/core';",
-      "import { MultiColumnComboBoxComponent, type MultiColumnDef } from 'ngx-core-components/inputs';",
+      "import { MultiColumnComboBoxComponent, type ComboBoxColumn } from 'ngx-core-components/inputs';",
     ],
     templateCode: `<div class="demo-stack">
   <ngx-multi-column-combobox label="Assignee" [data]="users" [columns]="columns" textField="name" valueField="id" (valueChange)="picked.set($event)" />
   <p class="demo-status">Selected ID: <strong>{{ picked() || 'None' }}</strong></p>
 </div>`,
     tsCode: `  picked = signal<unknown>(null);
-  columns: MultiColumnDef[] = [
+  columns: ComboBoxColumn[] = [
     { field: 'name', title: 'Name', width: '45%' },
     { field: 'role', title: 'Role', width: '35%' },
     { field: 'team', title: 'Team', width: '20%' },
@@ -1038,6 +1038,59 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
       summary: { type: 'string', minLength: 5 },
       confidence: { type: 'number', minimum: 0, maximum: 1 },
     },
+  };`,
+  },
+  {
+    id: 'flow-editor',
+    route: '/flow-editor',
+    title: 'Flow Editor (AI Workflow Canvas)',
+    componentName: 'FlowEditorComponent',
+    packageImport: 'ngx-core-components/views',
+    description:
+      'Zero-dependency interactive node-graph editor with typed nodes, port wiring, snap-to-grid, auto-layout, minimap, and undo/redo.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { FlowEditorComponent, type FlowGraph } from 'ngx-core-components/views';",
+    ],
+    templateCode: `<ngx-flow-editor [graph]="graph" [height]="460" />`,
+    tsCode: `  graph: FlowGraph = {
+    nodes: [
+      { id: 't1', type: 'trigger', label: 'Webhook', x: 40, y: 120 },
+      { id: 'a1', type: 'ai-agent', label: 'AI Triage', x: 300, y: 120 },
+      { id: 'o1', type: 'output', label: 'Notify Slack', x: 560, y: 120 },
+    ],
+    edges: [
+      { id: 'e1', sourceId: 't1', targetId: 'a1' },
+      { id: 'e2', sourceId: 'a1', targetId: 'o1' },
+    ],
+  };`,
+  },
+  {
+    id: 'query-builder',
+    route: '/query-builder',
+    title: 'Query Builder (SQL / Mongo / OData)',
+    componentName: 'QueryBuilderComponent',
+    packageImport: 'ngx-core-components/inputs',
+    description:
+      'Visual nested AND/OR/NOT rule builder with live escaped exports to SQL WHERE, MongoDB, OData, and JSON-Logic.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-core-components/inputs';",
+    ],
+    templateCode: `<ngx-query-builder [fields]="fields" [value]="query" />`,
+    tsCode: `  fields: QueryFieldDef[] = [
+    { field: 'company', label: 'Company', type: 'text' },
+    { field: 'arr', label: 'ARR ($)', type: 'number' },
+    { field: 'active', label: 'Active', type: 'boolean' },
+  ];
+  query: QueryGroup = {
+    id: 'root',
+    kind: 'group',
+    combinator: 'AND',
+    items: [
+      { id: 'r1', kind: 'rule', field: 'active', operator: 'equals', value: true },
+      { id: 'r2', kind: 'rule', field: 'arr', operator: 'gte', value: 25000 },
+    ],
   };`,
   },
 ];

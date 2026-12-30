@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { ProgressBarComponent } from './progress-bar.component';
 
 const meta: Meta<ProgressBarComponent> = {
-  title: 'Feedback/Feedback & Progress/ProgressBar',
+  title: 'Feedback & Notifications/Feedback & Progress/ProgressBar',
   component: ProgressBarComponent,
   tags: ['autodocs'],
   argTypes: {

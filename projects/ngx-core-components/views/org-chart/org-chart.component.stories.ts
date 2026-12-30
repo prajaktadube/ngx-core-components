@@ -1,7 +1,7 @@
 import { OrgChartComponent } from './org-chart.component';
 
 const meta = {
-  title: 'Components/OrgChart',
+  title: 'Data Presentation/Org Chart/OrgChart',
   component: OrgChartComponent,
   tags: ['autodocs'],
   argTypes: {

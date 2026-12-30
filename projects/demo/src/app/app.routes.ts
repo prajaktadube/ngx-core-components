@@ -53,6 +53,16 @@ export const routes: Routes = [
       import('./pages/pdf-viewer-demo/pdf-viewer-demo.component').then(m => m.PdfViewerDemoComponent),
   },
   {
+    path: 'flow-editor',
+    loadComponent: () =>
+      import('./pages/flow-editor-demo/flow-editor-demo.component').then(m => m.FlowEditorDemoComponent),
+  },
+  {
+    path: 'query-builder',
+    loadComponent: () =>
+      import('./pages/query-builder-demo/query-builder-demo.component').then(m => m.QueryBuilderDemoComponent),
+  },
+  {
     path: 'tooltip',
     loadComponent: () => import('./pages/tooltip-demo/tooltip-demo.component').then(m => m.TooltipDemoComponent),
   },

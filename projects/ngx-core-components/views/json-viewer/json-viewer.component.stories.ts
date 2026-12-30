@@ -1,7 +1,7 @@
 import { JsonViewerComponent } from './json-viewer.component';
 
 const meta = {
-  title: 'Components/JsonViewer',
+  title: 'Data Presentation/JSON Viewer/JsonViewer',
   component: JsonViewerComponent,
   tags: ['autodocs'],
   argTypes: {

@@ -1,19 +1,22 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EXAMPLE_CARDS, FEATURED_COMPONENTS } from './home.data';
+import { EXAMPLE_CARDS, FEATURED_COMPONENTS, NEW_COMPONENTS } from './home.data';
 import { HomeHeroArtComponent } from './home-hero-art.component';
+import { HomeNewPreviewComponent } from './home-new-preview.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, HomeHeroArtComponent],
+  imports: [RouterLink, HomeHeroArtComponent, HomeNewPreviewComponent],
   template: `
     <main class="home-page">
       <section class="hero-panel" aria-labelledby="home-heading">
         <div class="hero-copy">
-          <span class="hero-eyebrow">Angular 19–21 UI Library</span>
+          <span class="hero-eyebrow">Angular 19–21 · Zero Runtime Deps · 210 Selectors</span>
           <h1 id="home-heading">Build complex Angular applications faster</h1>
-          <p>Enterprise UI components, data grids, native SVG charts, and workflow building blocks.</p>
+          <p>
+            Enterprise UI components, data grids, flow editors, spreadsheets, native SVG charts, and AI building blocks.
+          </p>
 
           <div class="install-command">
             <span class="command-prompt" aria-hidden="true">&gt;_</span>
@@ -154,6 +157,40 @@ import { HomeHeroArtComponent } from './home-hero-art.component';
         </div>
       </section>
 
+      <section class="featured-section" id="whats-new" aria-labelledby="new-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="new-heading">New in v0.5</h2>
+            <p>Flagship workflow, rule-building, spreadsheet, and document components — still zero runtime deps.</p>
+          </div>
+          <a routerLink="/flow-editor" class="text-link"> Open Flow Studio <span aria-hidden="true">→</span> </a>
+        </div>
+
+        <div class="featured-grid">
+          @for (card of newComponents; track card.path) {
+            <a class="feature-card" [routerLink]="card.path">
+              <div class="feature-title">
+                <span class="feature-icon" aria-hidden="true">{{ card.icon }}</span>
+                <div>
+                  <h3>
+                    {{ card.title }}
+                    @if (card.badge) {
+                      <span class="new-badge">{{ card.badge }}</span>
+                    }
+                  </h3>
+                  <p>{{ card.description }}</p>
+                </div>
+                <span class="feature-arrow" aria-hidden="true">→</span>
+              </div>
+
+              <div class="component-preview" [class]="'preview-' + card.preview" aria-hidden="true">
+                <app-home-new-preview [kind]="card.preview" />
+              </div>
+            </a>
+          }
+        </div>
+      </section>
+
       <section class="examples-section" id="explore-examples" aria-label="Explore use cases">
         @for (card of exampleCards; track card.path) {
           <a class="example-card" [class]="'example-' + card.kind" [routerLink]="card.path">
@@ -186,10 +223,12 @@ import { HomeHeroArtComponent } from './home-hero-art.component';
       </section>
 
       <footer class="proof-strip" aria-label="Library highlights">
-        <div><span class="proof-angular" aria-hidden="true">A</span><span>Angular 19–21 Compatibility</span></div>
-        <div><span class="proof-standalone" aria-hidden="true">✦</span><span>Accessibility Ready</span></div>
-        <div><span class="proof-tree" aria-hidden="true">♧</span><span>Tree-Shaking Optimized</span></div>
-        <div><span class="proof-license" aria-hidden="true">⚖</span><span>MIT License</span></div>
+        <div><span class="proof-angular" aria-hidden="true">A</span><span>Angular 19–21 · 14 Entry Points</span></div>
+        <div>
+          <span class="proof-standalone" aria-hidden="true">✦</span><span>210 Selectors · Zero Runtime Deps</span>
+        </div>
+        <div><span class="proof-tree" aria-hidden="true">♧</span><span>444 Storybook Stories · A11y Ready</span></div>
+        <div><span class="proof-license" aria-hidden="true">⚖</span><span>MIT License · Tree-Shakable</span></div>
       </footer>
     </main>
   `,
@@ -496,10 +535,25 @@ import { HomeHeroArtComponent } from './home-hero-art.component';
       }
 
       .feature-title h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         margin: 0 0 3px;
         color: var(--home-ink);
         font-size: 14px;
         font-weight: 750;
+      }
+
+      .new-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 5px;
+        border-radius: 999px;
+        background: var(--home-chip-bg);
+        color: var(--home-chip-fg);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
       }
 
       .feature-title p {
@@ -1227,6 +1281,7 @@ import { HomeHeroArtComponent } from './home-hero-art.component';
 })
 export class HomeComponent {
   readonly featuredComponents = FEATURED_COMPONENTS;
+  readonly newComponents = NEW_COMPONENTS;
   readonly exampleCards = EXAMPLE_CARDS;
   readonly copyState = signal<'idle' | 'copied' | 'error'>('idle');
 

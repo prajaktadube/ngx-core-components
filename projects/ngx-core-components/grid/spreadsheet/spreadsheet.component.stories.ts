@@ -50,7 +50,7 @@ const budgetWorkbook: SpreadsheetSheet[] = [
 ];
 
 const meta: Meta<SpreadsheetComponent> = {
-  title: 'Data & Workflow/Grid/Spreadsheet',
+  title: 'Data Presentation/Data Grid Enterprise/Spreadsheet',
   component: SpreadsheetComponent,
   tags: ['autodocs'],
 };

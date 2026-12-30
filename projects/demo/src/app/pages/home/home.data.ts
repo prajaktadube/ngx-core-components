@@ -1,9 +1,20 @@
+import type { HomeNewPreviewKind } from './home-new-preview.component';
+
 export interface FeaturedComponent {
   path: string;
   title: string;
   description: string;
   icon: string;
   preview: 'grid' | 'timeline' | 'chart' | 'form';
+}
+
+export interface NewComponentCard {
+  path: string;
+  title: string;
+  description: string;
+  icon: string;
+  preview: HomeNewPreviewKind;
+  badge?: string;
 }
 
 export interface ExampleCard {
@@ -46,6 +57,41 @@ export const FEATURED_COMPONENTS: FeaturedComponent[] = [
   },
 ];
 
+export const NEW_COMPONENTS: NewComponentCard[] = [
+  {
+    path: '/flow-editor',
+    title: 'Flow Editor',
+    description: 'Node-graph studio for AI pipelines, circuits, custom icons & bridges.',
+    icon: '⬡',
+    preview: 'flow',
+    badge: 'NEW',
+  },
+  {
+    path: '/query-builder',
+    title: 'Query Builder',
+    description: 'Visual AND/OR/NOT rules exporting SQL, MongoDB, OData & JSON-Logic.',
+    icon: '⫰',
+    preview: 'query',
+    badge: 'NEW',
+  },
+  {
+    path: '/spreadsheet',
+    title: 'Spreadsheet',
+    description: 'Excel-like workbook with formulas, ranges, clipboard & sheet tabs.',
+    icon: '⊞',
+    preview: 'sheet',
+    badge: 'NEW',
+  },
+  {
+    path: '/pdf-viewer',
+    title: 'PDF Viewer',
+    description: 'Zero-dep PDF preview, zoom, search, annotations & print.',
+    icon: '◫',
+    preview: 'pdf',
+    badge: 'NEW',
+  },
+];
+
 export const EXAMPLE_CARDS: ExampleCard[] = [
   {
     path: '/dashboard-layout',
@@ -66,7 +112,7 @@ export const EXAMPLE_CARDS: ExampleCard[] = [
   {
     path: '/ai',
     title: 'AI-powered interfaces',
-    description: 'Integrate conversational UI and prompt studios into Angular.',
+    description: 'Build AI chat, RAG inspector, prompt studio & SSE streaming UI.',
     ctaLabel: 'Discover more',
     kind: 'ai',
     icon: '✦',

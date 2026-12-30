@@ -149,6 +149,35 @@ export class SandboxLauncherService {
     };
   }
 
+  /**
+   * Returns a clean, minimal standalone usage snippet without the StackBlitz
+   * shell header or boilerplate `.sb-shell` / `.demo-*` CSS.
+   */
+  buildUsageSnippet(recipe: SandboxRecipe): string {
+    const classNames = this.extractImportedSymbols(recipe.imports);
+    const importList = this.mergeImports(recipe.imports).join('\n');
+    const classBody = recipe.tsCode ? `\n${recipe.tsCode}\n` : '';
+    const providersBlock = recipe.providersCode ? `  providers: [${recipe.providersCode}],\n` : '';
+    const stylesBlock = recipe.stylesCode?.trim() ? `  styles: [\`\n${recipe.stylesCode}\n  \`],\n` : '';
+    const templateBody = recipe.templateCode
+      .split(/\r?\n/)
+      .map(line => line.replace(/^ {4}/, ''))
+      .join('\n');
+
+    return `${importList}
+
+@Component({
+  selector: 'app-example',
+  standalone: true,
+  imports: [${classNames.join(', ')}],
+${providersBlock}  template: \`
+${templateBody}
+  \`,
+${stylesBlock}})
+export class ExampleComponent {${classBody}}
+`;
+  }
+
   buildAppComponentSource(recipe: SandboxRecipe, options?: SandboxLaunchOptions): string {
     const resolved = this.resolveOptions(options);
     const classNames = this.extractImportedSymbols(recipe.imports);

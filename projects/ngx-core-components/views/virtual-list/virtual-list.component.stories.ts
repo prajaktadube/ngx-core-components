@@ -1,7 +1,7 @@
 import { VirtualListComponent } from './virtual-list.component';
 
 const meta = {
-  title: 'Advanced Inputs/Virtual List/VirtualList',
+  title: 'Data Presentation/Tree & List Views/VirtualList',
   component: VirtualListComponent,
   tags: ['autodocs'],
 };

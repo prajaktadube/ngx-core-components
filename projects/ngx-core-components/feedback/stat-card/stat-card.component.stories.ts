@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { StatCardComponent } from './stat-card.component';
 
 const meta: Meta<StatCardComponent> = {
-  title: 'Feedback/Stat Cards & KPI/StatCard',
+  title: 'Feedback & Notifications/Stat Cards & KPI/StatCard',
   component: StatCardComponent,
   tags: ['autodocs'],
   argTypes: {

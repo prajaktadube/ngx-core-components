@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { BadgeComponent } from './badge.component';
 
 const meta: Meta<BadgeComponent> = {
-  title: 'Feedback/Feedback & Progress/Badge',
+  title: 'Feedback & Notifications/Feedback & Progress/Badge',
   component: BadgeComponent,
   tags: ['autodocs'],
   argTypes: {

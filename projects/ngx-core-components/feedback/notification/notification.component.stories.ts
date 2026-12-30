@@ -52,7 +52,7 @@ class NotificationStoryWrapperComponent {
 }
 
 const meta: Meta<NotificationStoryWrapperComponent> = {
-  title: 'Feedback/Feedback & Progress/Notification',
+  title: 'Feedback & Notifications/Feedback & Progress/Notification',
   component: NotificationStoryWrapperComponent,
   decorators: [
     moduleMetadata({

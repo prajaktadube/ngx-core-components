@@ -344,7 +344,7 @@ export class SandboxBarComponent {
 
   readonly generatedSource = computed(() => {
     const recipe = this.activeRecipe();
-    return recipe ? this.sandbox.buildAppComponentSource(recipe, this.launchOptions()) : '';
+    return recipe ? this.sandbox.buildUsageSnippet(recipe) : '';
   });
 
   constructor() {
@@ -428,7 +428,7 @@ export class SandboxBarComponent {
   }
 
   async copyCode(recipe: SandboxRecipe): Promise<void> {
-    const text = this.sandbox.buildAppComponentSource(recipe, this.launchOptions());
+    const text = this.sandbox.buildUsageSnippet(recipe);
     this.analytics.track('copy_code', { recipe_id: recipe.id, route: recipe.route, source: 'sandbox_bar' });
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {

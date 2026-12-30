@@ -1,7 +1,7 @@
 import { SkeletonComponent } from './skeleton.component';
 
 const meta = {
-  title: 'Feedback/Feedback & Progress/Skeleton',
+  title: 'Feedback & Notifications/Feedback & Progress/Skeleton',
   component: SkeletonComponent,
   tags: ['autodocs'],
 };
