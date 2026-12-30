@@ -10,6 +10,7 @@ import {
   SandboxViewMode,
 } from './sandbox-launcher.service';
 import type { SandboxRecipe } from './sandbox-recipes.config';
+import { DemoAnalyticsService } from './demo-analytics.service';
 
 const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
 
@@ -57,12 +58,7 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
           <button type="button" class="sb-btn" (click)="toggleUsage()" [attr.aria-expanded]="showUsage()">
             {{ showUsage() ? 'Hide How to Use' : '📖 How to Use' }}
           </button>
-          <button
-            type="button"
-            class="sb-btn"
-            (click)="sandbox.downloadBundle(recipe, launchOptions())"
-            title="Download sandbox files JSON"
-          >
+          <button type="button" class="sb-btn" (click)="exportBundle(recipe)" title="Download sandbox files JSON">
             ⬇ Export
           </button>
         </div>
@@ -299,6 +295,7 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
 })
 export class SandboxBarComponent {
   readonly sandbox = inject(SandboxLauncherService);
+  private readonly analytics = inject(DemoAnalyticsService);
 
   readonly routePath = input<string>('/home');
   readonly recipeId = input<string | null>(null);
@@ -407,7 +404,23 @@ export class SandboxBarComponent {
   }
 
   launch(recipe: SandboxRecipe): void {
-    this.sandbox.openInStackBlitz(recipe, this.launchOptions());
+    const opts = this.launchOptions();
+    this.analytics.track('stackblitz_open', {
+      recipe_id: recipe.id,
+      route: recipe.route,
+      angular_version: opts.angularVersion,
+      theme: opts.theme,
+      locale: opts.locale,
+      rtl: opts.rtl,
+      zoneless: opts.zoneless,
+      view: opts.view,
+    });
+    this.sandbox.openInStackBlitz(recipe, opts);
+  }
+
+  exportBundle(recipe: SandboxRecipe): void {
+    this.analytics.track('sandbox_export', { recipe_id: recipe.id, route: recipe.route });
+    this.sandbox.downloadBundle(recipe, this.launchOptions());
   }
 
   toggleUsage(): void {
@@ -416,6 +429,7 @@ export class SandboxBarComponent {
 
   async copyCode(recipe: SandboxRecipe): Promise<void> {
     const text = this.sandbox.buildAppComponentSource(recipe, this.launchOptions());
+    this.analytics.track('copy_code', { recipe_id: recipe.id, route: recipe.route, source: 'sandbox_bar' });
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
