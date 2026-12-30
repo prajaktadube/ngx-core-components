@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
 import { CHART_CATALOG_CATEGORIES, getChartCategory } from './core/chart-catalog.config';
 import { SandboxBarComponent } from './core/sandbox-bar.component';
+import { FeedbackWidgetComponent } from './core/feedback-widget.component';
 import { DemoI18nService } from './core/demo-i18n.service';
 import { DemoAnalyticsService } from './core/demo-analytics.service';
 import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
@@ -11,7 +12,7 @@ import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, SandboxBarComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, SandboxBarComponent, FeedbackWidgetComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
