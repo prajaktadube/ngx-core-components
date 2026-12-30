@@ -72,11 +72,19 @@ export class DemoAnalyticsService {
   trackOutboundUrl(rawUrl: string): boolean {
     let target = 'other';
     try {
-      const host = new URL(rawUrl).hostname.toLowerCase();
-      if (host.includes('github.com')) target = 'github';
-      else if (host.includes('npmjs.com')) target = 'npm';
-      else if (rawUrl.includes('/storybook')) target = 'storybook';
-      else if (host.includes('stackblitz.com')) target = 'stackblitz';
+      const parsed = new URL(rawUrl);
+      const host = parsed.hostname.toLowerCase();
+      const matchesHost = (domain: string): boolean => host === domain || host.endsWith(`.${domain}`);
+
+      if (matchesHost('github.com')) target = 'github';
+      else if (matchesHost('npmjs.com')) target = 'npm';
+      else if (matchesHost('stackblitz.com')) target = 'stackblitz';
+      else if (
+        parsed.pathname.startsWith('/ngx-core-components/storybook') ||
+        parsed.pathname.startsWith('/storybook')
+      ) {
+        target = 'storybook';
+      }
     } catch {
       return false;
     }
