@@ -5,6 +5,7 @@ import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
 import { CHART_CATALOG_CATEGORIES, getChartCategory } from './core/chart-catalog.config';
 import { SandboxBarComponent } from './core/sandbox-bar.component';
 import { DemoI18nService } from './core/demo-i18n.service';
+import { DemoAnalyticsService } from './core/demo-analytics.service';
 import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
 
 @Component({
@@ -17,6 +18,7 @@ import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
 export class AppComponent {
   private readonly isBrowser = typeof window !== 'undefined';
   protected readonly demoI18n = inject(DemoI18nService);
+  private readonly analytics = inject(DemoAnalyticsService);
   readonly contentBody = viewChild<ElementRef<HTMLElement>>('contentBody');
   isDarkMode = signal(false);
   sidebarOpen = signal(true);
@@ -39,11 +41,25 @@ export class AppComponent {
     this.currentUrl.set(this.normalizePath(this.router.url));
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
-        this.currentUrl.set(this.normalizePath(event.urlAfterRedirects));
+        const cleanRoute = this.normalizePath(event.urlAfterRedirects);
+        this.currentUrl.set(cleanRoute);
         this.autoExpandActive();
         this.onRouteChanged(event.urlAfterRedirects);
+        this.analytics.track('demo_page_view', {
+          route: cleanRoute,
+          locale: this.demoI18n.locale(),
+        });
       }
     });
+
+    if (this.isBrowser) {
+      document.addEventListener('click', evt => {
+        const anchor = (evt.target as HTMLElement | null)?.closest?.('a[href^="http"]') as HTMLAnchorElement | null;
+        if (anchor?.href && !anchor.href.startsWith(window.location.origin)) {
+          this.analytics.trackOutboundUrl(anchor.href);
+        }
+      });
+    }
 
     if (this.isMobileView()) {
       this.sidebarOpen.set(false);

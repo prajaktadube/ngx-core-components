@@ -1,5 +1,6 @@
 import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { DemoAnalyticsService } from '../../core/demo-analytics.service';
 import {
   BarChartComponent,
   LineChartComponent,
@@ -1289,6 +1290,7 @@ ngx-list-view &#123;
 })
 export class ThemingDemoComponent {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly analytics = inject(DemoAnalyticsService);
   private readonly themeService = inject(NgxThemeService, { optional: true });
 
   activeTab = signal('charts');
@@ -2038,6 +2040,7 @@ export class ThemingDemoComponent {
 
   copyGeneratedCss(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    this.analytics.track('theme_export', { format: this.exportFormat(), action: 'copy' });
     navigator.clipboard.writeText(this.activeExportCode()).then(() => {
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
@@ -2047,6 +2050,7 @@ export class ThemingDemoComponent {
   downloadExport(): void {
     if (!isPlatformBrowser(this.platformId)) return;
     const fmt = this.exportFormat();
+    this.analytics.track('theme_export', { format: fmt, action: 'download' });
     const filename = fmt === 'tailwind' ? 'tailwind-v4.css' : fmt === 'dtcg' ? 'design-tokens.json' : 'theme.css';
     const mime = fmt === 'dtcg' ? 'application/json' : 'text/css';
     const blob = new Blob([this.activeExportCode()], { type: `${mime};charset=utf-8` });
