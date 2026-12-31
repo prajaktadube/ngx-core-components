@@ -45,7 +45,7 @@ describe('FeedbackWidgetComponent', () => {
     expect(url).toContain('https://github.com/prajaktadube/ngx-core-components/issues/new?');
     expect(url).toContain('labels=enhancement');
     expect(url).toContain('%2Fspreadsheet');
-    expect(url).toContain('v0.5.1');
+    expect(url).toContain('v0.5.2');
 
     comp.submitToGitHub();
     expect(openSpy).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
