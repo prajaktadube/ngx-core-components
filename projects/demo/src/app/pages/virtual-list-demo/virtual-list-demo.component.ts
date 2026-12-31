@@ -291,8 +291,8 @@ function genPeople(count: number): PersonRecord[] {
         background: rgba(26, 115, 232, 0.05);
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
         background: rgba(26, 115, 232, 0.04);
       }
@@ -538,7 +538,7 @@ function genPeople(count: number): PersonRecord[] {
         border-bottom: none;
       }
       .api-name {
-        color: #1a73e8 !important;
+        color: var(--primary-color, #0d9488) !important;
         font-family: monospace;
         font-weight: 700;
         white-space: nowrap;

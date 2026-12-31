@@ -716,7 +716,7 @@ ngx-list-view &#123;
       }
       .badge-blue {
         background: #e8f0fe;
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
       }
 
       /* Preset bar */
@@ -993,8 +993,8 @@ ngx-list-view &#123;
         color: #1a1a2e;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
 
@@ -1236,7 +1236,7 @@ ngx-list-view &#123;
         border-bottom: none;
       }
       .api-name {
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
         font-family: monospace;
         font-weight: 700;
         white-space: nowrap;
@@ -1254,7 +1254,7 @@ ngx-list-view &#123;
         align-items: center;
         gap: 6px;
         padding: 7px 14px;
-        background: #1a73e8;
+        background: var(--primary-color, #0d9488);
         color: #fff;
         border: none;
         border-radius: 6px;

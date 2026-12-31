@@ -659,8 +659,8 @@ interface ApiRow {
         color: #0f172a;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 700;
       }
 
@@ -735,10 +735,10 @@ interface ApiRow {
         border-color: #94a3b8;
       }
       .theme-btn.active {
-        border-color: #1a73e8;
+        border-color: var(--primary-color, #0d9488);
         background: #f0f7ff;
-        color: #1a73e8;
-        box-shadow: 0 0 0 1px #1a73e8;
+        color: var(--primary-color, #0d9488);
+        box-shadow: 0 0 0 1px var(--primary-color, #0d9488);
       }
 
       .card-demo-container {
@@ -793,9 +793,9 @@ interface ApiRow {
         border-color: #94a3b8;
       }
       .footer-btn.primary {
-        background: #1a73e8;
+        background: var(--primary-color, #0d9488);
         color: #fff;
-        border-color: #1a73e8;
+        border-color: var(--primary-color, #0d9488);
       }
       .footer-btn.primary:hover {
         background: #1557b0;
@@ -968,7 +968,7 @@ interface ApiRow {
         margin: 0 0 2px 0;
         font-size: 16px;
         font-weight: 700;
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
       }
       .stat-card p {
         margin: 0;
@@ -1062,7 +1062,7 @@ interface ApiRow {
         transition: border-color 0.15s;
       }
       .demo-input:focus {
-        border-color: #1a73e8;
+        border-color: var(--primary-color, #0d9488);
       }
       .demo-textarea {
         padding: 8px 12px;
@@ -1219,7 +1219,7 @@ interface ApiRow {
       .api-name {
         font-family: monospace;
         font-weight: 700;
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
       }
       .api-type {
         font-family: monospace;

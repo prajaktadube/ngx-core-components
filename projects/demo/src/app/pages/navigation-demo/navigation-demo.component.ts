@@ -699,8 +699,8 @@ interface ApiRow {
         background: rgba(26, 115, 232, 0.05);
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
         background: rgba(26, 115, 232, 0.04);
       }
@@ -763,7 +763,7 @@ interface ApiRow {
         font-size: 12px;
         font-family: monospace;
         color: #495057;
-        border-left: 3px solid #1a73e8;
+        border-left: 3px solid var(--primary-color, #0d9488);
         animation: fadeSlideIn 0.3s ease;
       }
       .nav-log-icon {
@@ -981,7 +981,7 @@ interface ApiRow {
         border-bottom: none;
       }
       .api-name {
-        color: #1a73e8 !important;
+        color: var(--primary-color, #0d9488) !important;
         font-family: monospace;
         font-weight: 700;
         white-space: nowrap;

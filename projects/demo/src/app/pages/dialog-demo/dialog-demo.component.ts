@@ -153,7 +153,7 @@ export class ConfirmDialogContentComponent {
       }
       .btn-primary {
         padding: 8px 24px;
-        background: #1a73e8;
+        background: var(--primary-color, #0d9488);
         color: #fff;
         border: none;
         border-radius: 6px;
@@ -358,7 +358,7 @@ export class InfoDialogContentComponent {
       }
       .badge-blue {
         background: linear-gradient(135deg, #e8f0fe 0%, #d1e3ff 100%);
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
         border: 1px solid rgba(26, 115, 232, 0.1);
       }
       .badge-purple {
@@ -393,8 +393,8 @@ export class InfoDialogContentComponent {
         background: rgba(26, 115, 232, 0.05);
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
         background: rgba(26, 115, 232, 0.04);
       }
@@ -450,7 +450,7 @@ export class InfoDialogContentComponent {
       }
       .btn-primary {
         padding: 9px 20px;
-        background: #1a73e8;
+        background: var(--primary-color, #0d9488);
         color: #fff;
         border: none;
         border-radius: 6px;
@@ -556,7 +556,7 @@ export class InfoDialogContentComponent {
         border-bottom: none;
       }
       .api-name {
-        color: #1a73e8 !important;
+        color: var(--primary-color, #0d9488) !important;
         font-family: monospace;
         font-weight: 700;
         white-space: nowrap;

@@ -330,8 +330,8 @@ interface ApiRow {
         color: #1a1a2e;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .tab-content {
@@ -559,7 +559,7 @@ interface ApiRow {
         background: #f8f9fa;
       }
       .api-name {
-        color: #1a73e8 !important;
+        color: var(--primary-color, #0d9488) !important;
         font-family: monospace;
         font-weight: 600;
         white-space: nowrap;
