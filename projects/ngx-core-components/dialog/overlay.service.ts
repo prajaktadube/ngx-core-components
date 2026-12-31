@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 
 export interface NgxOverlayEntry {
   id: string;
@@ -15,10 +15,15 @@ export interface NgxOverlayEntry {
 @Injectable({ providedIn: 'root' })
 export class NgxOverlayService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly stackSignal = signal<NgxOverlayEntry[]>([]);
   private nextId = 1;
   private nextZIndex = 1000;
-  private listenerAttached = false;
+  private keydownHandler: ((event: KeyboardEvent) => void) | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.detachGlobalKeyListener());
+  }
 
   readonly activeOverlays = this.stackSignal.asReadonly();
   readonly activeCount = computed(() => this.stackSignal().length);
@@ -40,6 +45,7 @@ export class NgxOverlayService {
     this.stackSignal.update(stack => stack.filter(entry => entry.id !== id));
     if (this.stackSignal().length === 0) {
       this.nextZIndex = 1000;
+      this.detachGlobalKeyListener();
     }
   }
 
@@ -49,11 +55,10 @@ export class NgxOverlayService {
   }
 
   private ensureGlobalKeyListener(): void {
-    if (this.listenerAttached || !isPlatformBrowser(this.platformId)) {
+    if (this.keydownHandler || !isPlatformBrowser(this.platformId)) {
       return;
     }
-    this.listenerAttached = true;
-    document.addEventListener('keydown', event => {
+    this.keydownHandler = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       const stack = this.stackSignal();
       const top = stack[stack.length - 1];
@@ -62,6 +67,15 @@ export class NgxOverlayService {
         event.preventDefault();
         top.close();
       }
-    });
+    };
+    document.addEventListener('keydown', this.keydownHandler);
+  }
+
+  private detachGlobalKeyListener(): void {
+    if (!this.keydownHandler || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    document.removeEventListener('keydown', this.keydownHandler);
+    this.keydownHandler = null;
   }
 }

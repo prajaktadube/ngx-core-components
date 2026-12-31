@@ -4,6 +4,7 @@ import {
   createComponent,
   EnvironmentInjector,
   inject,
+  reflectComponentType,
   signal,
   Type,
   PLATFORM_ID,
@@ -128,17 +129,16 @@ export class DialogService {
     instance['dialogData'] = cfg.data;
     instance['dialogRef'] = dialogRef;
 
-    // If the content uses Angular inputs, update them through setInput as well.
+    // Only call setInput when the component actually declares the input so Angular
+    // never logs noisy NG0303 console errors for plain class fields.
     if (typeof contentRef.setInput === 'function') {
-      try {
+      const mirror = reflectComponentType(component);
+      const declaredInputs = new Set(mirror?.inputs.map(i => i.templateName) ?? []);
+      if (declaredInputs.has('dialogData')) {
         contentRef.setInput('dialogData', cfg.data);
-      } catch {
-        // Ignored when dynamic content component has no matching @Input
       }
-      try {
+      if (declaredInputs.has('dialogRef')) {
         contentRef.setInput('dialogRef', dialogRef);
-      } catch {
-        // Ignored when dynamic content component has no matching @Input
       }
     }
 

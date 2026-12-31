@@ -20,6 +20,7 @@ import {
   highlightTextParts,
   inspectPdfBytes,
   pointsToSvgPath,
+  sanitizePdfResourceUrl,
   searchDocumentPages,
 } from './pdf-viewer.util';
 
@@ -758,9 +759,11 @@ export class PdfViewerComponent {
       }
     });
     effect(() => {
-      const incomingSrc = this.src();
+      const incomingSrc = sanitizePdfResourceUrl(this.src());
       if (incomingSrc) {
         this.nativePdfUrl.set(incomingSrc);
+      } else if (this.src()) {
+        this.nativePdfUrl.set(null);
       }
       this.metadata.update(m => ({ ...m, title: this.title(), pageCount: Math.max(1, this.resolvedPages().length) }));
     });
@@ -786,7 +789,7 @@ export class PdfViewerComponent {
   paperWidth = computed(() => Math.round(620 * (this.zoom() / 100)));
 
   safeNativeUrl = computed<SafeResourceUrl | null>(() => {
-    const url = this.nativePdfUrl();
+    const url = sanitizePdfResourceUrl(this.nativePdfUrl());
     if (!url) return null;
     const hash = `#page=${this.currentPage()}&zoom=${this.zoom()}`;
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${url}${url.includes('#') ? '' : hash}`);
