@@ -79,7 +79,7 @@ test.describe('ngx-core-components flagship E2E smoke suite', () => {
     await expect(page.getByRole('heading', { name: 'ThemeBuilder' })).toBeVisible();
     await expect(page.locator('.contrast-badge').first()).toBeVisible();
 
-    await page.getByRole('button', { name: 'compact' }).click();
+    await page.getByRole('button', { name: 'compact', exact: true }).click();
     await page.getByRole('tab', { name: 'Figma JSON' }).click();
     const code = page.locator('.css-output-code');
     await expect(code).toContainText('https://tr.designtokens.org/format/');
