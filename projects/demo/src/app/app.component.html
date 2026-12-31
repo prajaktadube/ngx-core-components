@@ -8,7 +8,19 @@
         [attr.aria-expanded]="sidebarOpen()"
         [attr.aria-label]="demoI18n.t().toggleNavigation"
       >
-        <span class="hamburger" aria-hidden="true">☰</span>
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
       </button>
       <a routerLink="/home" class="nav-brand-section" aria-label="ngx-core-components home">
         <span class="brand-mark" aria-hidden="true">
@@ -21,13 +33,24 @@
       </a>
     </div>
     <div class="navbar-actions">
-      <nav class="navbar-end" aria-label="Main navigation">
-        <a
-          routerLink="/home"
-          fragment="featured-components"
-          class="nav-link"
-          (click)="onFragmentLinkClick('featured-components')"
+      <button type="button" class="quick-jump-btn" aria-label="Open quick jump search" (click)="paletteOpen.set(true)">
+        <svg
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
         >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="quick-jump-label">Search...</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+      <nav class="navbar-end" aria-label="Main navigation">
+        <a routerLink="/components" class="nav-link" (click)="onNavClick()">
           {{ demoI18n.t().navComponents }}
         </a>
         <a
@@ -81,6 +104,48 @@
           <option [value]="loc.code">{{ loc.label }} · {{ loc.nativeLabel }}</option>
         }
       </select>
+      <div class="accent-swatches" role="group" aria-label="Accent color theme">
+        @for (opt of accentOptions; track opt.id) {
+          <button
+            type="button"
+            class="swatch-dot"
+            [style.background]="opt.color"
+            [class.active]="accent() === opt.id"
+            [attr.aria-label]="opt.label"
+            [attr.aria-pressed]="accent() === opt.id"
+            [title]="opt.label"
+            (click)="setAccent(opt.id)"
+          ></button>
+        }
+      </div>
+      <button
+        class="theme-toggle-btn density-btn"
+        type="button"
+        [attr.aria-label]="'Switch to ' + (density() === 'compact' ? 'comfortable' : 'compact') + ' density'"
+        [title]="density() === 'compact' ? 'Comfortable density' : 'Compact density'"
+        (click)="toggleDensity()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          @if (density() === 'compact') {
+            <line x1="3" y1="5" x2="21" y2="5" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="19" x2="21" y2="19" />
+          } @else {
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <line x1="3" y1="14" x2="21" y2="14" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          }
+        </svg>
+      </button>
       <button
         class="theme-toggle-btn"
         type="button"
@@ -89,9 +154,32 @@
         [attr.aria-label]="isDarkMode() ? demoI18n.t().switchToLight : demoI18n.t().switchToDark"
       >
         @if (isDarkMode()) {
-          <span class="theme-icon" aria-hidden="true">☀️</span>
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+            />
+          </svg>
         } @else {
-          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
         }
       </button>
     </div>
@@ -104,15 +192,6 @@
 
     <nav class="app-sidebar" [class.collapsed]="!sidebarOpen()">
       <div class="sidebar-search">
-        <div class="search-header">
-          <div>
-            <div class="search-label">{{ demoI18n.t().sidebarTitle }}</div>
-            <p class="search-caption">{{ searchSummary() }}</p>
-          </div>
-          @if (isSearching()) {
-            <button class="search-clear" (click)="clearSearch()" [attr.aria-label]="demoI18n.t().clearSearch">✕</button>
-          }
-        </div>
         <div class="search-input-wrap">
           <input
             type="text"
@@ -122,19 +201,29 @@
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
+          @if (isSearching()) {
+            <button class="search-clear" (click)="clearSearch()" [attr.aria-label]="demoI18n.t().clearSearch">✕</button>
+          }
         </div>
       </div>
 
       <div class="sidebar-content">
         @if (!isSearching()) {
-          <a
-            routerLink="/home"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="all-components-link"
-            (click)="onNavClick()"
-          >
-            <span class="all-components-icon" aria-hidden="true">⊞</span>
+          <a routerLink="/components" routerLinkActive="active" class="all-components-link" (click)="onNavClick()">
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
             <span>All Components</span>
           </a>
         }
@@ -198,13 +287,14 @@
                       [routerLink]="item.routePath"
                       [queryParams]="item.queryParams"
                       routerLinkActive="active"
+                      [title]="item.desc"
                       (click)="onNavClick()"
                     >
                       <span class="nav-icon">{{ item.icon }}</span>
-                      <div class="nav-label-section">
-                        <span class="nav-label">{{ item.label }}</span>
-                        <span class="nav-desc">{{ item.desc }}</span>
-                      </div>
+                      <span class="nav-label">{{ item.label }}</span>
+                      @if (isNewRoute(item.routePath)) {
+                        <span class="nav-new-pill">NEW</span>
+                      }
                     </a>
                   }
                 }
@@ -221,14 +311,7 @@
       </div>
 
       <div class="mobile-nav-links" aria-label="Quick resources">
-        <a
-          routerLink="/home"
-          fragment="featured-components"
-          class="mobile-resource-link"
-          (click)="onFragmentLinkClick('featured-components')"
-        >
-          Components
-        </a>
+        <a routerLink="/components" class="mobile-resource-link" (click)="onNavClick()"> Components </a>
         <a
           routerLink="/home"
           fragment="explore-examples"
@@ -263,14 +346,45 @@
 
     <main class="app-content">
       <section class="content-body" #contentBody [class.home-route]="currentUrl() === '/home'">
-        @if (currentUrl() !== '/home') {
-          <app-sandbox-bar [routePath]="currentUrl()" />
+        @if (currentUrl() !== '/home' && currentUrl() !== '/components') {
+          <div class="demo-top-bar">
+            @if (activeGroupTitle()) {
+              <nav class="route-breadcrumb" aria-label="Breadcrumb">
+                <a routerLink="/home">Home</a>
+                <span aria-hidden="true">/</span>
+                <a routerLink="/components">{{ activeGroupTitle() }}</a>
+                <span aria-hidden="true">/</span>
+                <strong>{{ currentTitle() }}</strong>
+              </nav>
+            }
+            <app-sandbox-bar [routePath]="currentUrl()" />
+          </div>
         }
         <router-outlet />
-        @if (currentUrl() !== '/home') {
+        @if (currentUrl() !== '/home' && currentUrl() !== '/components') {
+          @if (prevNavItem() || nextNavItem()) {
+            <nav class="demo-pager" aria-label="Component pagination">
+              @if (prevNavItem(); as prev) {
+                <a class="pager-card" [routerLink]="prev.routePath" [queryParams]="prev.queryParams">
+                  <span class="pager-dir">← Previous</span>
+                  <strong class="pager-name">{{ prev.icon }} {{ prev.label }}</strong>
+                </a>
+              } @else {
+                <span></span>
+              }
+              @if (nextNavItem(); as next) {
+                <a class="pager-card pager-next" [routerLink]="next.routePath" [queryParams]="next.queryParams">
+                  <span class="pager-dir">Next →</span>
+                  <strong class="pager-name">{{ next.icon }} {{ next.label }}</strong>
+                </a>
+              }
+            </nav>
+          }
           <app-feedback-widget [routePath]="currentUrl()" />
         }
       </section>
     </main>
   </div>
 </div>
+
+<app-demo-command-palette [open]="paletteOpen()" [dark]="isDarkMode()" (closed)="paletteOpen.set(false)" />

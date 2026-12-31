@@ -7,6 +7,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
   },
   {
+    path: 'components',
+    loadComponent: () =>
+      import('./pages/components-directory/components-directory.component').then(m => m.ComponentsDirectoryComponent),
+  },
+  {
     path: 'gantt',
     loadComponent: () => import('./pages/gantt-demo/gantt-demo.component').then(m => m.GanttDemoComponent),
   },
@@ -56,6 +61,11 @@ export const routes: Routes = [
     path: 'flow-editor',
     loadComponent: () =>
       import('./pages/flow-editor-demo/flow-editor-demo.component').then(m => m.FlowEditorDemoComponent),
+  },
+  {
+    path: 'diff-viewer',
+    loadComponent: () =>
+      import('./pages/diff-viewer-demo/diff-viewer-demo.component').then(m => m.DiffViewerDemoComponent),
   },
   {
     path: 'query-builder',

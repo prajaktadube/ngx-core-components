@@ -525,7 +525,7 @@ export class MyFileQueueComponent {
   }
 
   downloadFile(file: UploadFileItem) {
-    window.open(file.url);
+    window.open(file.url, '_blank', 'noopener,noreferrer');
   }
 }`;
 

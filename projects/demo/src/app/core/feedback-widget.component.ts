@@ -183,16 +183,16 @@ const KIND_META: Record<FeedbackKind, { label: string; issueLabel: string; prefi
           background 0.12s;
       }
       .fb-btn:hover {
-        border-color: #4f46e5;
-        background: rgba(79, 70, 229, 0.08);
+        border-color: var(--primary-color, #0d9488);
+        background: color-mix(in srgb, var(--primary-color, #0d9488) 8%, transparent);
       }
       .fb-primary {
-        background: #4f46e5;
-        border-color: #4f46e5;
+        background: var(--primary-color, #0d9488);
+        border-color: var(--primary-color, #0d9488);
         color: #ffffff;
       }
       .fb-primary:hover {
-        background: #4338ca;
+        background: var(--primary-hover, #0f766e);
       }
       .fb-backdrop {
         position: fixed;
@@ -259,9 +259,9 @@ const KIND_META: Record<FeedbackKind, { label: string; issueLabel: string; prefi
         cursor: pointer;
       }
       .fb-kind-pill.active {
-        background: rgba(79, 70, 229, 0.12);
-        border-color: #4f46e5;
-        color: #4f46e5;
+        background: color-mix(in srgb, var(--primary-color, #0d9488) 12%, transparent);
+        border-color: var(--primary-color, #0d9488);
+        color: var(--primary-color, #0d9488);
       }
       .fb-field {
         display: flex;

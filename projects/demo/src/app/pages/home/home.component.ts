@@ -9,10 +9,10 @@ import { HomeNewPreviewComponent } from './home-new-preview.component';
   standalone: true,
   imports: [RouterLink, HomeHeroArtComponent, HomeNewPreviewComponent],
   template: `
-    <main class="home-page">
+    <div class="home-page">
       <section class="hero-panel" aria-labelledby="home-heading">
         <div class="hero-copy">
-          <span class="hero-eyebrow">Angular 19–21 · Zero Runtime Deps · 210 Selectors</span>
+          <span class="hero-eyebrow">Angular 19–21 · Zero Runtime Deps · 211 Selectors</span>
           <h1 id="home-heading">Build complex Angular applications faster</h1>
           <p>
             Enterprise UI components, data grids, flow editors, spreadsheets, native SVG charts, and AI building blocks.
@@ -84,20 +84,20 @@ import { HomeNewPreviewComponent } from './home-new-preview.component';
                       <span>Name</span><span>Status</span><span>Priority</span><span>Date</span>
                     </div>
                     <div class="mini-grid-row">
-                      <span>Project Alpha</span>
+                      <span>Alpha</span>
                       <span><i class="status-dot dot-green"></i>Active</span>
                       <span>High</span>
                       <span>Apr 24</span>
                     </div>
                     <div class="mini-grid-row">
-                      <span>Project Beta</span>
-                      <span><i class="status-dot dot-blue"></i>In Progress</span>
-                      <span>Medium</span>
+                      <span>Beta</span>
+                      <span><i class="status-dot dot-blue"></i>Active</span>
+                      <span>Med</span>
                       <span>Apr 22</span>
                     </div>
                     <div class="mini-grid-row">
-                      <span>Project Gamma</span>
-                      <span><i class="status-dot dot-slate"></i>Completed</span>
+                      <span>Gamma</span>
+                      <span><i class="status-dot dot-slate"></i>Done</span>
                       <span>Low</span>
                       <span>Apr 20</span>
                     </div>
@@ -224,13 +224,11 @@ import { HomeNewPreviewComponent } from './home-new-preview.component';
 
       <footer class="proof-strip" aria-label="Library highlights">
         <div><span class="proof-angular" aria-hidden="true">A</span><span>Angular 19–21 · 14 Entry Points</span></div>
-        <div>
-          <span class="proof-standalone" aria-hidden="true">✦</span><span>210 Selectors · Zero Runtime Deps</span>
-        </div>
-        <div><span class="proof-tree" aria-hidden="true">♧</span><span>444 Storybook Stories · A11y Ready</span></div>
+        <div><span class="proof-standalone" aria-hidden="true">✦</span><span>211 Selectors · Zero Deps</span></div>
+        <div><span class="proof-tree" aria-hidden="true">♧</span><span>444 Stories · A11y Ready</span></div>
         <div><span class="proof-license" aria-hidden="true">⚖</span><span>MIT License · Tree-Shakable</span></div>
       </footer>
-    </main>
+    </div>
   `,
   styles: [
     `
@@ -540,8 +538,9 @@ import { HomeNewPreviewComponent } from './home-new-preview.component';
         gap: 6px;
         margin: 0 0 3px;
         color: var(--home-ink);
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 750;
+        white-space: nowrap;
       }
 
       .new-badge {

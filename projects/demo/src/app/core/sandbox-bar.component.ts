@@ -49,17 +49,66 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
             [attr.aria-expanded]="showConfig()"
             title="Configure Angular version, theme, locale, RTL, zoneless, and view mode"
           >
-            ⚙ Configure
+            <svg
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+              />
+            </svg>
+            Configure
           </button>
-          <button type="button" class="sb-btn sb-blitz" (click)="launch(recipe)">⚡ Open in StackBlitz</button>
+          <button type="button" class="sb-btn sb-blitz" (click)="launch(recipe)">
+            <svg
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+            Open in StackBlitz
+          </button>
           <button type="button" class="sb-btn" (click)="copyCode(recipe)">
-            {{ copied() ? 'Copied ✓' : '📋 Copy Code' }}
-          </button>
-          <button type="button" class="sb-btn" (click)="toggleUsage()" [attr.aria-expanded]="showUsage()">
-            {{ showUsage() ? 'Hide How to Use' : '📖 How to Use' }}
+            <svg
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            {{ copied() ? 'Copied' : 'Copy Code' }}
           </button>
           <button type="button" class="sb-btn" (click)="exportBundle(recipe)" title="Download sandbox files JSON">
-            ⬇ Export
+            <svg
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export
           </button>
         </div>
       </aside>
@@ -138,12 +187,12 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 10px 14px;
-        padding: 10px 16px;
-        margin-bottom: 16px;
-        border-radius: 12px;
-        border: 1px solid var(--ngx-border, #e2e8f0);
-        background: var(--ngx-surface, #ffffff);
+        gap: 8px 12px;
+        padding: 6px 12px;
+        margin-bottom: 0;
+        border-radius: 10px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        background: var(--bg-secondary, #ffffff);
       }
       .sandbox-bar.compact {
         padding: 8px 12px;
@@ -156,12 +205,14 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         gap: 8px;
       }
       .sandbox-badge {
-        padding: 3px 8px;
+        padding: 2px 7px;
         border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        background: rgba(79, 70, 229, 0.12);
-        color: #4f46e5;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: color-mix(in srgb, var(--primary-color, #0d9488) 14%, transparent);
+        color: var(--primary-color, #0d9488);
       }
       .sandbox-title {
         font-size: 13px;
@@ -171,8 +222,8 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         min-height: 34px;
         padding: 4px 10px;
         border-radius: 8px;
-        border: 1px solid var(--ngx-border, #cbd5e1);
-        background: transparent;
+        border: 1px solid var(--border-color, #cbd5e1);
+        background: var(--bg-secondary, #ffffff);
         color: inherit;
         font: inherit;
         font-size: 13px;
@@ -190,28 +241,31 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         gap: 6px;
       }
       .sb-btn {
-        min-height: 34px;
-        padding: 5px 11px;
-        border-radius: 8px;
-        border: 1px solid var(--ngx-border, #cbd5e1);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 28px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        border: 1px solid var(--border-color, #cbd5e1);
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         cursor: pointer;
       }
       .sb-btn:hover {
-        border-color: #4f46e5;
-        background: rgba(79, 70, 229, 0.08);
+        border-color: var(--primary-color, #0d9488);
+        background: color-mix(in srgb, var(--primary-color, #0d9488) 10%, transparent);
       }
       .sb-blitz {
-        background: #1389fd;
-        border-color: #1389fd;
+        background: var(--primary-color, #0d9488);
+        border-color: var(--primary-color, #0d9488);
         color: #ffffff;
       }
       .sb-blitz:hover {
-        background: #0b74de;
+        background: var(--primary-hover, #0f766e);
       }
       .sandbox-code-drawer {
         margin: -8px 0 16px;
@@ -246,8 +300,9 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         margin: -8px 0 16px;
         padding: 12px 16px;
         border-radius: 12px;
-        border: 1px solid var(--ngx-border, #e2e8f0);
-        background: var(--ngx-surface, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        background: var(--bg-secondary, #f8fafc);
+        color: var(--text-primary, #0f172a);
         font-size: 12px;
       }
       .cfg-field {
@@ -255,7 +310,7 @@ const STORAGE_KEY = 'ngx-core-sandbox-options-v1';
         flex-direction: column;
         gap: 4px;
         font-weight: 600;
-        color: #475569;
+        color: var(--text-secondary, #475569);
       }
       .cfg-select {
         min-height: 30px;

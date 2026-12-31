@@ -1,4 +1,5 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { DEMO_NAV_GROUPS } from './core/demo-nav.config';
@@ -7,32 +8,53 @@ import { SandboxBarComponent } from './core/sandbox-bar.component';
 import { FeedbackWidgetComponent } from './core/feedback-widget.component';
 import { DemoI18nService } from './core/demo-i18n.service';
 import { DemoAnalyticsService } from './core/demo-analytics.service';
+import { DemoThemeService } from './core/demo-theme.service';
+import { DemoCommandPaletteComponent, NEW_BADGE_ROUTES } from './shared/demo-command-palette.component';
 import type { NgxSupportedLocale } from 'ngx-core-components/i18n';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, SandboxBarComponent, FeedbackWidgetComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CommonModule,
+    SandboxBarComponent,
+    FeedbackWidgetComponent,
+    DemoCommandPaletteComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
   private readonly isBrowser = typeof window !== 'undefined';
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly demoI18n = inject(DemoI18nService);
   private readonly analytics = inject(DemoAnalyticsService);
+  private readonly demoTheme = inject(DemoThemeService);
   readonly contentBody = viewChild<ElementRef<HTMLElement>>('contentBody');
-  isDarkMode = signal(false);
+  readonly isDarkMode = this.demoTheme.isDark;
+  accent = signal<'teal' | 'indigo' | 'emerald' | 'rose'>('teal');
+  density = signal<'comfortable' | 'compact'>('comfortable');
+  readonly accentOptions: { id: 'teal' | 'indigo' | 'emerald' | 'rose'; color: string; label: string }[] = [
+    { id: 'teal', color: '#0d9488', label: 'Teal accent' },
+    { id: 'indigo', color: '#4f46e5', label: 'Indigo accent' },
+    { id: 'emerald', color: '#059669', label: 'Emerald accent' },
+    { id: 'rose', color: '#e11d48', label: 'Rose accent' },
+  ];
   sidebarOpen = signal(true);
+  paletteOpen = signal(false);
   searchQuery = signal('');
   currentUrl = signal('/home');
 
   expandedGroups = signal<Record<string, boolean>>({
     'Start Here': true,
-    'Inputs & Controls': false,
+    'Inputs & Controls': true,
     'Layout & Navigation': false,
-    'Data & Workflow': false,
+    'Data & Workflow': true,
     'Charts & Visualization': false,
-    'AI & Intelligence': false,
+    'AI & Intelligence': true,
     'Feedback & Utilities': false,
   });
   private router = inject(Router);
@@ -40,7 +62,7 @@ export class AppComponent {
 
   constructor() {
     this.currentUrl.set(this.normalizePath(this.router.url));
-    this.router.events.subscribe(event => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (event instanceof NavigationEnd) {
         const cleanRoute = this.normalizePath(event.urlAfterRedirects);
         this.currentUrl.set(cleanRoute);
@@ -54,11 +76,23 @@ export class AppComponent {
     });
 
     if (this.isBrowser) {
-      document.addEventListener('click', evt => {
+      const onClick = (evt: MouseEvent) => {
         const anchor = (evt.target as HTMLElement | null)?.closest?.('a[href^="http"]') as HTMLAnchorElement | null;
         if (anchor?.href && !anchor.href.startsWith(window.location.origin)) {
           this.analytics.trackOutboundUrl(anchor.href);
         }
+      };
+      const onKeydown = (evt: KeyboardEvent) => {
+        if ((evt.metaKey || evt.ctrlKey) && evt.key.toLowerCase() === 'k') {
+          evt.preventDefault();
+          this.paletteOpen.update(v => !v);
+        }
+      };
+      document.addEventListener('click', onClick);
+      document.addEventListener('keydown', onKeydown);
+      this.destroyRef.onDestroy(() => {
+        document.removeEventListener('click', onClick);
+        document.removeEventListener('keydown', onKeydown);
       });
     }
 
@@ -67,6 +101,7 @@ export class AppComponent {
     }
 
     this.initTheme();
+    this.initDemoPrefs();
     this.autoExpandActive();
   }
 
@@ -156,6 +191,62 @@ export class AppComponent {
     const currentBase = this.currentUrl().split('?')[0];
     return items.find(item => item.routePath === currentBase);
   });
+
+  readonly flatNavLeaves = computed(() => {
+    const out: {
+      group: string;
+      label: string;
+      icon: string;
+      routePath: string;
+      queryParams: Record<string, string>;
+    }[] = [];
+    const seen = new Set<string>();
+    const walk = (items: any[], group: string) => {
+      for (const item of items) {
+        if (item.children?.length) {
+          walk(item.children, group);
+        } else {
+          const parsed = this.parseItemPath(item);
+          if (parsed.routePath === '/home' || seen.has(parsed.routePath)) continue;
+          seen.add(parsed.routePath);
+          out.push({
+            group,
+            label: parsed.label,
+            icon: parsed.icon,
+            routePath: parsed.routePath,
+            queryParams: parsed.queryParams,
+          });
+        }
+      }
+    };
+    this.navGroups.forEach(g => walk(g.items, g.title));
+    return out;
+  });
+
+  readonly activeNavIndex = computed(() => {
+    const currentBase = this.currentUrl().split('?')[0];
+    return this.flatNavLeaves().findIndex(item => item.routePath === currentBase);
+  });
+
+  readonly activeGroupTitle = computed(() => {
+    const idx = this.activeNavIndex();
+    return idx >= 0 ? this.flatNavLeaves()[idx].group : '';
+  });
+
+  readonly prevNavItem = computed(() => {
+    const idx = this.activeNavIndex();
+    return idx > 0 ? this.flatNavLeaves()[idx - 1] : null;
+  });
+
+  readonly nextNavItem = computed(() => {
+    const idx = this.activeNavIndex();
+    const list = this.flatNavLeaves();
+    return idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
+  });
+
+  isNewRoute(routePath: string): boolean {
+    return NEW_BADGE_ROUTES.has(routePath);
+  }
 
   currentTitle = computed(() => this.activeItem()?.label ?? 'Component Demo');
   currentDescription = computed(() => this.activeItem()?.desc ?? 'Explore the component demo library.');
@@ -343,11 +434,42 @@ export class AppComponent {
 
   toggleTheme(): void {
     const nextDark = !this.isDarkMode();
-    this.isDarkMode.set(nextDark);
+    this.demoTheme.setDark(nextDark);
     if (this.isBrowser) {
       localStorage.setItem('ngx-demo-theme', nextDark ? 'dark' : 'light');
     }
     this.applyTheme(nextDark);
+  }
+
+  setAccent(next: 'teal' | 'indigo' | 'emerald' | 'rose'): void {
+    this.accent.set(next);
+    if (this.isBrowser) {
+      localStorage.setItem('ngx-demo-accent', next);
+      document.documentElement.setAttribute('data-demo-accent', next);
+    }
+  }
+
+  toggleDensity(): void {
+    const next = this.density() === 'comfortable' ? 'compact' : 'comfortable';
+    this.density.set(next);
+    if (this.isBrowser) {
+      localStorage.setItem('ngx-demo-density', next);
+      document.documentElement.setAttribute('data-demo-density', next);
+    }
+  }
+
+  private initDemoPrefs(): void {
+    if (!this.isBrowser) return;
+    const savedAccent = localStorage.getItem('ngx-demo-accent');
+    if (savedAccent === 'teal' || savedAccent === 'indigo' || savedAccent === 'emerald' || savedAccent === 'rose') {
+      this.accent.set(savedAccent);
+    }
+    document.documentElement.setAttribute('data-demo-accent', this.accent());
+    const savedDensity = localStorage.getItem('ngx-demo-density');
+    if (savedDensity === 'comfortable' || savedDensity === 'compact') {
+      this.density.set(savedDensity);
+    }
+    document.documentElement.setAttribute('data-demo-density', this.density());
   }
 
   private initTheme(): void {
@@ -355,7 +477,7 @@ export class AppComponent {
     const saved = localStorage.getItem('ngx-demo-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const isDark = saved ? saved === 'dark' : prefersDark;
-    this.isDarkMode.set(isDark);
+    this.demoTheme.setDark(isDark);
     this.applyTheme(isDark);
   }
 

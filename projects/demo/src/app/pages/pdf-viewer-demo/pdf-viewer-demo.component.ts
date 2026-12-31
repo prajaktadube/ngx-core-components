@@ -1,10 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';
+import {
+  DemoPlaygroundComponent,
+  type PlaygroundChangeEvent,
+  type PlaygroundControl,
+} from '../../shared/demo-playground.component';
 
 @Component({
   selector: 'app-pdf-viewer-demo',
   standalone: true,
-  imports: [PdfViewerComponent],
+  imports: [PdfViewerComponent, DemoPlaygroundComponent],
   template: `
     <div class="demo-page">
       <div class="page-header">
@@ -31,16 +36,27 @@ import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/vi
         }
       </div>
 
-      @if (activeTab() === 'Live Demo') {
+      @if (activeTab() === 'Demo') {
         <div class="tab-content">
-          <ngx-pdf-viewer title="Architecture Review.pdf" [pages]="samplePages" [height]="560" />
+          <app-demo-playground
+            title="PDF Viewer Playground — live options & copyable snippet"
+            [controls]="playgroundControls()"
+            [code]="usageCode()"
+            [controlChange]="onPlaygroundChange"
+          />
+          <ngx-pdf-viewer
+            title="Architecture Review.pdf"
+            [pages]="samplePages"
+            [height]="viewerHeight()"
+            [allowAnnotations]="allowAnnotations()"
+          />
         </div>
       }
 
       @if (activeTab() === 'How to Use') {
         <div class="tab-content">
-          <div class="section-label">Usage</div>
-          <pre class="code-block">{{ usageCode }}</pre>
+          <div class="section-label">Live Generated Usage</div>
+          <pre class="code-block">{{ usageCode() }}</pre>
         </div>
       }
 
@@ -144,8 +160,8 @@ import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/vi
         color: #1a1a2e;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .tab-content {
@@ -212,20 +228,72 @@ import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/vi
         background: #f8f9fa;
       }
       .api-table td:first-child code {
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .api-table td:nth-child(2) code {
         color: #7c3aed;
       }
+      :host-context(body.dark-theme) {
+        .page-header {
+          border-bottom-color: #23324a;
+        }
+        .page-header-text h1 {
+          color: #f1f5f9;
+        }
+        .page-header-text p,
+        .tab-btn,
+        .section-label {
+          color: #94a3b8;
+        }
+        .tab-nav {
+          border-bottom-color: #23324a;
+        }
+        .tab-btn.active {
+          color: #2dd4bf;
+          border-bottom-color: #2dd4bf;
+        }
+        .api-table-wrap,
+        .api-table th,
+        .api-table td {
+          border-color: #23324a;
+          color: #e2e8f0;
+        }
+        .api-table th {
+          background: #131f33;
+        }
+      }
     `,
   ],
 })
 export class PdfViewerDemoComponent {
-  activeTab = signal('Live Demo');
-  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+  activeTab = signal('Demo');
+  tabs = ['Demo', 'How to Use', 'API Reference'];
 
-  usageCode = `import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';
+  readonly viewerHeight = signal(560);
+  readonly allowAnnotations = signal(true);
+
+  readonly playgroundControls = computed<PlaygroundControl[]>(() => [
+    {
+      kind: 'range',
+      key: 'height',
+      label: 'Height',
+      value: this.viewerHeight(),
+      min: 360,
+      max: 760,
+      step: 20,
+      unit: 'px',
+    },
+    { kind: 'toggle', key: 'allowAnnotations', label: 'Allow Annotations', value: this.allowAnnotations() },
+  ]);
+
+  readonly onPlaygroundChange = (ev: PlaygroundChangeEvent): void => {
+    if (ev.key === 'height') this.viewerHeight.set(Number(ev.value));
+    if (ev.key === 'allowAnnotations') this.allowAnnotations.set(Boolean(ev.value));
+  };
+
+  readonly usageCode = computed(
+    () => `import { PdfViewerComponent, type PdfDocumentPage } from 'ngx-core-components/views';
 
 @Component({
   standalone: true,
@@ -234,8 +302,8 @@ export class PdfViewerDemoComponent {
     <ngx-pdf-viewer
       title="Contract.pdf"
       [pages]="pages"
-      [height]="560"
-      [allowAnnotations]="true"
+      [height]="${this.viewerHeight()}"
+      [allowAnnotations]="${this.allowAnnotations()}"
       (annotationsChange)="saveAnnotations($event)"
     />
   \`,
@@ -248,7 +316,8 @@ export class ContractViewerComponent {
       paragraphs: ['Click Open PDF to preview any local .pdf file natively.'],
     },
   ];
-}`;
+}`
+  );
 
   apiRows = [
     { name: 'title', type: 'string', default: "'Document.pdf'", description: 'Fallback document title.' },

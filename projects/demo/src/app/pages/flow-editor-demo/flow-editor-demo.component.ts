@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import {
   FlowEditorComponent,
   type FlowBackgroundPattern,
@@ -22,6 +22,12 @@ import {
   solveDcCircuit,
 } from './flow-editor-studios.data';
 import { DEMO_CODE_GUIDES } from './flow-editor-demo.snippets';
+import { DemoThemeService } from '../../core/demo-theme.service';
+import {
+  DemoPlaygroundComponent,
+  type PlaygroundChangeEvent,
+  type PlaygroundControl,
+} from '../../shared/demo-playground.component';
 
 interface DemoExample {
   label: string;
@@ -173,7 +179,7 @@ const EXAMPLES: Record<string, DemoExample> = {
 @Component({
   selector: 'app-flow-editor-demo',
   standalone: true,
-  imports: [FlowEditorComponent],
+  imports: [FlowEditorComponent, DemoPlaygroundComponent],
   template: `
     <div class="demo-page">
       <div class="page-header">
@@ -200,7 +206,7 @@ const EXAMPLES: Record<string, DemoExample> = {
         }
       </div>
 
-      @if (activeTab() === 'Live Demo') {
+      @if (activeTab() === 'Demo') {
         <div class="tab-content" [class.studio-dark]="darkMode()">
           <div class="example-gallery" role="tablist" aria-label="Flow editor studio examples">
             @for (key of exampleKeys; track key) {
@@ -341,7 +347,8 @@ const EXAMPLES: Record<string, DemoExample> = {
 
             <div class="ctrl-group">
               <label class="ctrl-check"
-                ><input type="checkbox" [checked]="darkMode()" (change)="darkMode.set(!darkMode())" /> Dark</label
+                ><input type="checkbox" [checked]="darkMode()" (change)="darkModeOverride.set(!darkMode())" />
+                Dark</label
               >
               <label class="ctrl-check"
                 ><input type="checkbox" [checked]="readonlyMode()" (change)="readonlyMode.set(!readonlyMode())" />
@@ -484,13 +491,15 @@ const EXAMPLES: Record<string, DemoExample> = {
 
           <ngx-flow-editor
             [graph]="currentGraph()"
-            [height]="590"
+            [height]="editorHeight()"
             [theme]="darkMode() ? 'dark' : 'light'"
             [readonly]="readonlyMode()"
+            [showMinimap]="showMinimap()"
+            [edgeBridges]="edgeBridges()"
             [background]="currentBg()"
             [connectorMode]="currentConnectorMode()"
             [paletteItems]="currentPalette()"
-            [preventCycles]="activeKey() !== 'circuit'"
+            [preventCycles]="preventCycles()"
             [autoSaveKey]="'ngx-flow-studio-' + activeKey()"
             [nodeTemplate]="
               activeKey() === 'model-builder'
@@ -507,6 +516,14 @@ const EXAMPLES: Record<string, DemoExample> = {
             [collaborators]="collaborators()"
             [comments]="initialComments"
             (graphChange)="liveGraph.set($event)"
+          />
+
+          <app-demo-playground
+            title="Flow Editor Playground — live config & copyable snippet"
+            [controls]="playgroundControls()"
+            [code]="liveFlowSnippet()"
+            [dark]="darkMode()"
+            [controlChange]="onPlaygroundChange"
           />
         </div>
       }
@@ -602,8 +619,8 @@ export class FlowEditorDemoComponent implements OnDestroy {
     { kind: 'note', icon: '📝', accent: '#eab308', desc: 'Editable sticky note annotation card.' },
   ];
 
-  activeTab = signal('Live Demo');
-  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+  activeTab = signal('Demo');
+  tabs = ['Demo', 'How to Use', 'API Reference'];
   activeGuideId = signal('model-builder');
   copiedGuide = signal(false);
   readonly activeGuide = computed(() => this.codeGuides.find(g => g.id === this.activeGuideId()) ?? this.codeGuides[0]);
@@ -613,9 +630,106 @@ export class FlowEditorDemoComponent implements OnDestroy {
   currentBg = signal<FlowBackgroundPattern>(EXAMPLES['model-builder'].bg);
   currentConnectorMode = signal<FlowConnectorMode>(EXAMPLES['model-builder'].connectorMode);
   currentPalette = computed(() => STUDIO_PALETTES[this.activeKey()] ?? null);
-  darkMode = signal(false);
+  private readonly demoTheme = inject(DemoThemeService);
+  readonly darkModeOverride = signal<boolean | null>(null);
+  readonly darkMode = computed(() => this.darkModeOverride() ?? this.demoTheme.isDark());
   readonlyMode = signal(false);
+  showMinimap = signal(true);
+  edgeBridges = signal(true);
+  preventCycles = signal(true);
+  editorHeight = signal(590);
   liveCursors = signal(false);
+
+  readonly playgroundControls = computed<PlaygroundControl[]>(() => [
+    {
+      kind: 'select',
+      key: 'theme',
+      label: 'Theme',
+      value: this.darkMode() ? 'dark' : 'light',
+      options: [
+        { label: 'Light', value: 'light' },
+        { label: 'Dark', value: 'dark' },
+      ],
+    },
+    {
+      kind: 'select',
+      key: 'background',
+      label: 'Grid',
+      value: this.currentBg(),
+      options: [
+        { label: 'Dots', value: 'dots' },
+        { label: 'Lines', value: 'lines' },
+        { label: 'Cross', value: 'cross' },
+        { label: 'None', value: 'none' },
+      ],
+    },
+    {
+      kind: 'select',
+      key: 'connectorMode',
+      label: 'Connectors',
+      value: this.currentConnectorMode(),
+      options: [
+        { label: 'Directional', value: 'directional' },
+        { label: 'Auto', value: 'auto' },
+      ],
+    },
+    {
+      kind: 'range',
+      key: 'height',
+      label: 'Height',
+      value: this.editorHeight(),
+      min: 380,
+      max: 720,
+      step: 10,
+      unit: 'px',
+    },
+    { kind: 'toggle', key: 'showMinimap', label: 'Minimap', value: this.showMinimap() },
+    { kind: 'toggle', key: 'edgeBridges', label: 'Edge Bridges', value: this.edgeBridges() },
+    { kind: 'toggle', key: 'preventCycles', label: 'Prevent Cycles', value: this.preventCycles() },
+    { kind: 'toggle', key: 'readonly', label: 'Readonly', value: this.readonlyMode() },
+  ]);
+
+  readonly onPlaygroundChange = (ev: PlaygroundChangeEvent): void => {
+    switch (ev.key) {
+      case 'theme':
+        this.darkModeOverride.set(ev.value === 'dark');
+        break;
+      case 'background':
+        this.currentBg.set(ev.value as FlowBackgroundPattern);
+        break;
+      case 'connectorMode':
+        this.currentConnectorMode.set(ev.value as FlowConnectorMode);
+        break;
+      case 'height':
+        this.editorHeight.set(Number(ev.value));
+        break;
+      case 'showMinimap':
+        this.showMinimap.set(Boolean(ev.value));
+        break;
+      case 'edgeBridges':
+        this.edgeBridges.set(Boolean(ev.value));
+        break;
+      case 'preventCycles':
+        this.preventCycles.set(Boolean(ev.value));
+        break;
+      case 'readonly':
+        this.readonlyMode.set(Boolean(ev.value));
+        break;
+    }
+  };
+
+  readonly liveFlowSnippet = computed(() => {
+    const attrs: string[] = [`  [graph]="graph"`, `  [height]="${this.editorHeight()}"`];
+    if (this.darkMode()) attrs.push(`  theme="dark"`);
+    if (this.currentBg() !== 'dots') attrs.push(`  background="${this.currentBg()}"`);
+    if (this.currentConnectorMode() !== 'directional') attrs.push(`  connectorMode="${this.currentConnectorMode()}"`);
+    if (!this.showMinimap()) attrs.push(`  [showMinimap]="false"`);
+    if (!this.edgeBridges()) attrs.push(`  [edgeBridges]="false"`);
+    if (this.preventCycles()) attrs.push(`  [preventCycles]="true"`);
+    if (this.readonlyMode()) attrs.push(`  [readonly]="true"`);
+    attrs.push(`  (graphChange)="onGraphChange($event)"`);
+    return `import { FlowEditorComponent, type FlowGraph } from 'ngx-core-components/views';\n\n<ngx-flow-editor\n${attrs.join('\n')}\n/>`;
+  });
   collaborators = signal<FlowCollaborator[]>([]);
 
   // Studio-specific live state
@@ -699,9 +813,12 @@ export class FlowEditorDemoComponent implements OnDestroy {
     this.activeTab.set('How to Use');
   }
   copyGuideCode(): void {
-    navigator.clipboard?.writeText(this.activeGuide().code).then(() => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(this.activeGuide().code).then(() => {
       this.copiedGuide.set(true);
-      setTimeout(() => this.copiedGuide.set(false), 1600);
+      if (typeof window !== 'undefined') {
+        window.setTimeout(() => this.copiedGuide.set(false), 1600);
+      }
     });
   }
   onVoltageInput(event: Event): void {
@@ -752,6 +869,7 @@ export class FlowEditorDemoComponent implements OnDestroy {
     this.liveGraph.set(ex.graph);
     this.currentBg.set(ex.bg);
     this.currentConnectorMode.set(ex.connectorMode);
+    this.preventCycles.set(key !== 'circuit');
     this.setCursorsEnabled(false);
   }
   toggleCursors(): void {

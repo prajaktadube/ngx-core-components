@@ -1066,6 +1066,22 @@ export const DEMO_SANDBOX_RECIPES: SandboxRecipe[] = [
   };`,
   },
   {
+    id: 'diff-viewer',
+    route: '/diff-viewer',
+    title: 'Diff Viewer (Text / JSON)',
+    componentName: 'DiffViewerComponent',
+    packageImport: 'ngx-core-components/views',
+    description:
+      'Zero-dependency side-by-side & unified text/JSON diff viewer with word highlights, deep JSON key sorting, path chips, and .patch export.',
+    imports: [
+      "import { Component } from '@angular/core';",
+      "import { DiffViewerComponent } from 'ngx-core-components/views';",
+    ],
+    templateCode: `<ngx-diff-viewer [original]="oldJson" [modified]="newJson" mode="json" layout="split" [editable]="true" />`,
+    tsCode: `  oldJson = JSON.stringify({ service: 'billing', version: '1.0.0', retries: 2 }, null, 2);
+  newJson = JSON.stringify({ retries: 5, service: 'billing', version: '2.0.0' }, null, 2);`,
+  },
+  {
     id: 'query-builder',
     route: '/query-builder',
     title: 'Query Builder (SQL / Mongo / OData)',
