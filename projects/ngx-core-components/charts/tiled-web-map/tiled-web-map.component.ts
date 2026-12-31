@@ -607,12 +607,14 @@ export class TiledWebMapComponent {
       markers: this.markers(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.setAttribute('download', 'tiled-map-state.json');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   exportToCsv(): void {
@@ -623,12 +625,14 @@ export class TiledWebMapComponent {
       csv += `"${d.label || ''}",${d.lat},${d.lng}\n`;
     });
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.setAttribute('download', 'tiled-map-markers.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // Renders the current layout as SVG representation
@@ -645,12 +649,14 @@ export class TiledWebMapComponent {
     }
     source = '<?xml version="1.0" encoding="utf-8"?>\n' + source;
     const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.setAttribute('download', 'map-overlay.svg');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   exportToPdf(): void {
@@ -659,6 +665,7 @@ export class TiledWebMapComponent {
     if (!containerEl) return;
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
+    printWindow.opener = null;
 
     // Copy HTML contents containing both tile images and SVGs
     const htmlString = containerEl.innerHTML;

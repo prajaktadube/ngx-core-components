@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PdfViewerComponent } from './pdf-viewer.component';
-import { type PdfDocumentPage, highlightTextParts, inspectPdfBytes, searchDocumentPages } from './pdf-viewer.util';
+import {
+  type PdfDocumentPage,
+  highlightTextParts,
+  inspectPdfBytes,
+  sanitizePdfResourceUrl,
+  searchDocumentPages,
+} from './pdf-viewer.util';
 
 const SAMPLE_PAGES: PdfDocumentPage[] = [
   {
@@ -84,5 +90,16 @@ describe('PdfViewerComponent & utilities', () => {
     expect(component.countAnnotationsOnPage(1)).toBe(0);
     component.undoAnnotation();
     expect(component.countAnnotationsOnPage(1)).toBe(1);
+  });
+
+  it('validates PDF resource URLs and blocks unsafe schemes', () => {
+    expect(sanitizePdfResourceUrl('https://example.com/report.pdf')).toBe('https://example.com/report.pdf');
+    expect(sanitizePdfResourceUrl('blob:https://example.com/1234')).toBe('blob:https://example.com/1234');
+    expect(sanitizePdfResourceUrl('data:application/pdf;base64,JVBERi0x')).toBe('data:application/pdf;base64,JVBERi0x');
+    expect(sanitizePdfResourceUrl('/assets/sample.pdf')).toBe('/assets/sample.pdf');
+    expect(sanitizePdfResourceUrl('javascript:alert(1)')).toBeNull();
+    expect(sanitizePdfResourceUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+    expect(sanitizePdfResourceUrl('//evil.example/file.pdf')).toBeNull();
+    expect(sanitizePdfResourceUrl('  ')).toBeNull();
   });
 });

@@ -14,6 +14,15 @@ import { PLATFORM_ID } from '@angular/core';
  *   private readonly exportSvc = inject(ChartExportService);
  *   this.exportSvc.downloadCsv(headers, rows, 'my-chart.csv');
  */
+function escapeChartHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Injectable({ providedIn: 'root' })
 export class ChartExportService {
   private readonly doc = inject(DOCUMENT);
@@ -86,12 +95,13 @@ export class ChartExportService {
     }
 
     const svgHtml = svgEl.outerHTML;
-    const date = new Date().toLocaleString();
+    const safeTitle = escapeChartHtml(title);
+    const date = escapeChartHtml(new Date().toLocaleString());
 
     const html = `<!DOCTYPE html>
 <html>
 <head>
-  <title>${title}</title>
+  <title>${safeTitle}</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -116,7 +126,7 @@ export class ChartExportService {
 </head>
 <body>
   <div class="header">
-    <div class="chart-title">${title}</div>
+    <div class="chart-title">${safeTitle}</div>
     <div class="chart-date">${date}</div>
   </div>
   <div class="chart-container">${svgHtml}</div>
@@ -126,6 +136,7 @@ export class ChartExportService {
 </body>
 </html>`;
 
+    printWindow.opener = null;
     printWindow.document.write(html);
     printWindow.document.close();
   }

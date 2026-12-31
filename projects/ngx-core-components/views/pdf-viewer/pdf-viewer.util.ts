@@ -122,3 +122,39 @@ export function escapePrintHtml(raw: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+/**
+ * Validates a PDF iframe/resource URL before passing it to `bypassSecurityTrustResourceUrl`.
+ * Allows `blob:`, `http:`, `https:`, `data:application/pdf;`, and safe relative paths.
+ * Rejects `javascript:`, unsafe `data:` MIME types, protocol-relative URLs, and control chars.
+ */
+export function sanitizePdfResourceUrl(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (
+    [...trimmed].some(ch => {
+      const code = ch.charCodeAt(0);
+      return code <= 0x1f || code === 0x7f;
+    })
+  ) {
+    return null;
+  }
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('blob:') || lower.startsWith('data:application/pdf;')) {
+    return trimmed;
+  }
+  if (lower.startsWith('http://') || lower.startsWith('https://')) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : null;
+    } catch {
+      return null;
+    }
+  }
+  // Reject protocol-relative URLs (`//evil.com`) and any unknown scheme (`javascript:`, `vbscript:`, etc.)
+  if (trimmed.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}

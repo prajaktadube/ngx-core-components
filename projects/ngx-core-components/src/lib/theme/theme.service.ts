@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  DestroyRef,
   EnvironmentProviders,
   Injectable,
   InjectionToken,
@@ -36,9 +37,11 @@ export const NGX_THEME_CONFIG = new InjectionToken<NgxThemeConfig>('NGX_THEME_CO
 @Injectable({ providedIn: 'root' })
 export class NgxThemeService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly initialConfig = inject(NGX_THEME_CONFIG, { optional: true });
   private storageKey?: string;
   private mediaQuery: MediaQueryList | null = null;
+  private mediaHandler: ((event: MediaQueryListEvent) => void) | null = null;
   private readonly systemPrefersDark = signal(false);
 
   readonly mode = signal<NgxThemeMode>('light');
@@ -53,6 +56,12 @@ export class NgxThemeService {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.mediaQuery && this.mediaHandler && typeof this.mediaQuery.removeEventListener === 'function') {
+        this.mediaQuery.removeEventListener('change', this.mediaHandler);
+      }
+      this.mediaHandler = null;
+    });
     if (this.initialConfig) {
       this.configure(this.initialConfig);
     } else if (isPlatformBrowser(this.platformId)) {
@@ -143,12 +152,12 @@ export class NgxThemeService {
     }
     this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.systemPrefersDark.set(this.mediaQuery.matches);
-    const handler = (event: MediaQueryListEvent) => {
+    this.mediaHandler = (event: MediaQueryListEvent) => {
       this.systemPrefersDark.set(event.matches);
       this.syncDomAttributes();
     };
     if (typeof this.mediaQuery.addEventListener === 'function') {
-      this.mediaQuery.addEventListener('change', handler);
+      this.mediaQuery.addEventListener('change', this.mediaHandler);
     }
   }
 

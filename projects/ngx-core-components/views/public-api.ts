@@ -98,6 +98,7 @@ export {
   highlightTextParts,
   pointsToSvgPath,
   escapePrintHtml,
+  sanitizePdfResourceUrl,
 } from './pdf-viewer/pdf-viewer.util';
 export type {
   PdfAnnotation,
