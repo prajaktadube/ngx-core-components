@@ -339,7 +339,7 @@ interface ApiRow {
       }
       .badge-blue {
         background: #e8f0fe;
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
       }
       .badge-green {
         background: #dcfce7;
@@ -368,8 +368,8 @@ interface ApiRow {
         color: #1a1a2e;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
 
@@ -496,7 +496,7 @@ interface ApiRow {
       }
       .form-input:focus,
       .form-select:focus {
-        border-color: #1a73e8;
+        border-color: var(--primary-color, #0d9488);
       }
       .add-btn {
         background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
@@ -720,7 +720,7 @@ interface ApiRow {
         background: #f8f9fa;
       }
       .api-name {
-        color: #1a73e8 !important;
+        color: var(--primary-color, #0d9488) !important;
         font-family: monospace;
         font-weight: 600;
         white-space: nowrap;

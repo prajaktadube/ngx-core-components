@@ -527,8 +527,8 @@ body.dark-theme {
   }
 
   .demo-page .tab-btn.active {
-    color: #2dd4bf;
-    border-bottom-color: #2dd4bf;
+    color: var(--primary-color, #14b8a6);
+    border-bottom-color: var(--primary-color, #14b8a6);
   }
 
   .demo-page .api-table-wrap {
@@ -558,7 +558,7 @@ body.dark-theme {
   }
 
   .demo-page .api-table td:first-child code {
-    color: #60a5fa;
+    color: color-mix(in srgb, var(--primary-color, #14b8a6) 75%, #ffffff);
   }
 
   .demo-page .api-table td:nth-child(2) code {
@@ -603,7 +603,7 @@ body.dark-theme {
 }
 
 .glass-panel:hover {
-  border-color: rgba(79, 70, 229, 0.28);
+  border-color: color-mix(in srgb, var(--primary-color, #0d9488) 32%, transparent);
   transform: translateY(-1px);
 }
 

@@ -584,7 +584,7 @@ import {
       }
       .badge-blue {
         background: #e8f0fe;
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
       }
       .badge-green {
         background: #dcfce7;
@@ -870,7 +870,7 @@ import {
 
       .control-select:focus,
       .control-input:focus {
-        border-color: #1a73e8;
+        border-color: var(--primary-color, #0d9488);
       }
 
       .chat-container-wrap {

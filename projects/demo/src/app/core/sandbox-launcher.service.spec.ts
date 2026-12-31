@@ -15,7 +15,7 @@ describe('SandboxLauncherService', () => {
     for (const recipe of DEMO_SANDBOX_RECIPES) {
       const files = service.buildProjectFiles(recipe);
       expect(files['.stackblitzrc']).toContain('"startCommand": "npm start"');
-      expect(files['package.json']).toContain('"ngx-core-components": "^0.5.2"');
+      expect(files['package.json']).toContain('"ngx-core-components": "^0.5.3"');
       expect(files['package.json']).toContain('"startCommand": "npm start"');
       expect(files['angular.json']).toContain('"analytics": false');
       expect(files['tsconfig.json']).toContain('"strictTemplates": true');
