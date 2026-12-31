@@ -3,10 +3,14 @@ name: CI
 on:
   push:
     branches:
-      - '**'
-      - '!gh-pages'
+      - main
+      - master
   pull_request:
     branches: [main, master]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import StackBlitzSDK from '@stackblitz/sdk';
 import type { SandboxRecipe } from './sandbox-recipes.config';
 
-export const SANDBOX_LIBRARY_VERSION = '^0.5.1';
+export const SANDBOX_LIBRARY_VERSION = '^0.5.2';
 
 export type SandboxAngularVersion = 19 | 20 | 21;
 export type SandboxThemeMode = 'light' | 'dark';
