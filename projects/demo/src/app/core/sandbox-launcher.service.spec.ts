@@ -151,18 +151,18 @@ describe('SandboxBarComponent', () => {
     fixture.detectChanges();
   });
 
-  it('renders Configure, StackBlitz, Copy, How-to-Use, and Export actions', () => {
+  it('renders Configure, StackBlitz, Copy, and Export actions without duplicate How to Use button', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Configure');
     expect(text).toContain('StackBlitz');
     expect(text).not.toContain('CodeSandbox');
     expect(text).not.toContain('CodePen');
     expect(text).toContain('Copy Code');
-    expect(text).toContain('How to Use');
+    expect(text).not.toContain('How to Use');
     expect(text).toContain('Export');
   });
 
-  it('toggles inline usage drawer and opens StackBlitz with selected configuration', () => {
+  it('toggles usage drawer programmatically and opens StackBlitz with selected configuration', () => {
     const launcher = TestBed.inject(SandboxLauncherService);
     const openSpy = spyOn(launcher, 'openInStackBlitz');
     const comp = fixture.componentInstance;
@@ -178,10 +178,7 @@ describe('SandboxBarComponent', () => {
     expect(fixture.nativeElement.querySelector('.sandbox-config-panel')).not.toBeNull();
     expect(comp.rtl()).toBeTrue();
 
-    const toggleBtn = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
-    ).find(b => b.textContent?.includes('How to Use'))!;
-    toggleBtn.click();
+    comp.toggleUsage();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.sandbox-code-drawer')?.textContent).toContain(
       'npm install ngx-core-components'

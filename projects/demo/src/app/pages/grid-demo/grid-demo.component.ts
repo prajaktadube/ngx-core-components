@@ -16,6 +16,7 @@ import {
   GridSortState,
   AvatarComponent,
 } from 'ngx-core-components';
+import { DemoPlaygroundComponent } from '../../shared/demo-playground.component';
 
 interface EmployeeProject {
   code: string;
@@ -51,6 +52,7 @@ interface ApiRow {
   imports: [
     DataGridComponent,
     AvatarComponent,
+    DemoPlaygroundComponent,
     NgxGridCellTemplateDirective,
     NgxGridEditCellTemplateDirective,
     NgxGridFooterTemplateDirective,
@@ -344,6 +346,11 @@ interface ApiRow {
               Collapse All Details
             </button>
           </div>
+
+          <app-demo-playground
+            title="Data Grid Live Snippet — reflects every toggle & mode above in real time"
+            [code]="liveGridSnippet()"
+          />
 
           <ngx-data-grid
             #grid
@@ -1219,6 +1226,38 @@ export class GridDemoComponent {
   gridPageSize = signal(8);
   selectedCount = signal(0);
   lastEvent = signal('');
+
+  readonly liveGridSnippet = computed(() => {
+    const attrs: string[] = [`  [data]="rows()"`, `  [columns]="columns()"`, `  [pageSize]="${this.gridPageSize()}"`];
+    if (this.processingMode() === 'server') {
+      attrs.push(
+        `  [total]="serverTotal()"`,
+        `  sortMode="server"`,
+        `  filterMode="server"`,
+        `  groupMode="server"`,
+        `  pagingMode="server"`
+      );
+    }
+    if (this.groupField()) attrs.push(`  [groupBy]="{ field: '${this.groupField()}', dir: 'asc' }"`);
+    if (this.editable()) attrs.push(`  [editable]="true"`);
+    if (this.batchEdit()) attrs.push(`  [batchEdit]="true"`);
+    if (this.showSearch()) attrs.push(`  [showGlobalSearch]="true"`);
+    if (this.showHeaderFilterRow()) attrs.push(`  [showHeaderFilterRow]="true"`);
+    if (this.rowReorderable()) attrs.push(`  [rowReorderable]="true"`);
+    if (this.showColumnChooser()) attrs.push(`  [showColumnChooser]="true"`);
+    if (this.cellSelection()) attrs.push(`  [cellSelection]="true"`);
+    if (this.enableContextMenu()) attrs.push(`  [enableContextMenu]="true"`);
+    if (this.keyboardNavigation()) attrs.push(`  [keyboardNavigation]="true"`);
+    if (this.groupAggregations()) attrs.push(`  [groupAggregations]="true"`);
+    if (this.virtualScroll()) attrs.push(`  [virtualScroll]="true"`);
+    if (this.virtualColumnScroll()) attrs.push(`  [virtualColumnScroll]="true"`);
+    if (this.compact()) attrs.push(`  [compact]="true"`);
+    if (this.enableFillHandle()) attrs.push(`  [enableFillHandle]="true"`);
+    if (this.responsiveCardView()) attrs.push(`  [responsiveCardView]="true"`);
+    if (this.enableConditionalFormat()) attrs.push(`  [conditionalFormatting]="conditionalRules"`);
+    if (this.useRowTemplate()) attrs.push(`  [rowTemplate]="rowTpl"`);
+    return `import { DataGridComponent } from 'ngx-core-components';\n\n<ngx-data-grid\n${attrs.join('\n')}\n/>`;
+  });
 
   conditionalRules: GridConditionalFormatRule<Employee>[] = [
     { field: 'salary', operator: 'gte', value: 120000, className: 'cf-positive' },

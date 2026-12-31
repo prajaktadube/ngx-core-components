@@ -1,10 +1,16 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-core-components/inputs';
+import { DemoThemeService } from '../../core/demo-theme.service';
+import {
+  DemoPlaygroundComponent,
+  type PlaygroundChangeEvent,
+  type PlaygroundControl,
+} from '../../shared/demo-playground.component';
 
 @Component({
   selector: 'app-query-builder-demo',
   standalone: true,
-  imports: [QueryBuilderComponent],
+  imports: [QueryBuilderComponent, DemoPlaygroundComponent],
   template: `
     <div class="demo-page">
       <div class="page-header">
@@ -31,16 +37,30 @@ import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-
         }
       </div>
 
-      @if (activeTab() === 'Live Demo') {
+      @if (activeTab() === 'Demo') {
         <div class="tab-content">
-          <ngx-query-builder [fields]="fields" [value]="initialQuery" />
+          <app-demo-playground
+            title="Query Builder Playground — live snippet updates as you tweak options"
+            [controls]="playgroundControls()"
+            [code]="usageCode()"
+            [dark]="theme() === 'dark'"
+            [controlChange]="onPlaygroundChange"
+          />
+          <ngx-query-builder
+            [fields]="fields"
+            [value]="initialQuery"
+            [theme]="theme()"
+            [showPreview]="showPreview()"
+            [readonly]="readonly()"
+            [maxDepth]="maxDepth()"
+          />
         </div>
       }
 
       @if (activeTab() === 'How to Use') {
         <div class="tab-content">
-          <div class="section-label">Usage</div>
-          <pre class="code-block">{{ usageCode }}</pre>
+          <div class="section-label">Live Generated Usage</div>
+          <pre class="code-block">{{ usageCode() }}</pre>
         </div>
       }
 
@@ -135,8 +155,8 @@ import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-
         font-family: inherit;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .tab-content {
@@ -181,18 +201,47 @@ import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-
         text-align: left;
       }
       .api-table td:first-child code {
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .api-table td:nth-child(2) code {
         color: #7c3aed;
       }
+      :host-context(body.dark-theme) {
+        .page-header {
+          border-bottom-color: #23324a;
+        }
+        .page-header-text h1 {
+          color: #f1f5f9;
+        }
+        .page-header-text p,
+        .tab-btn,
+        .section-label {
+          color: #94a3b8;
+        }
+        .tab-nav {
+          border-bottom-color: #23324a;
+        }
+        .tab-btn.active {
+          color: #2dd4bf;
+          border-bottom-color: #2dd4bf;
+        }
+        .api-table-wrap,
+        .api-table th,
+        .api-table td {
+          border-color: #23324a;
+          color: #e2e8f0;
+        }
+        .api-table th {
+          background: #131f33;
+        }
+      }
     `,
   ],
 })
 export class QueryBuilderDemoComponent {
-  activeTab = signal('Live Demo');
-  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+  activeTab = signal('Demo');
+  tabs = ['Demo', 'How to Use', 'API Reference'];
 
   fields: QueryFieldDef[] = [
     { field: 'company', label: 'Company', type: 'text' },
@@ -229,12 +278,65 @@ export class QueryBuilderDemoComponent {
     ],
   };
 
-  usageCode = `import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-core-components/inputs';
+  private readonly demoTheme = inject(DemoThemeService);
+  readonly themeOverride = signal<'light' | 'dark' | null>(null);
+  readonly theme = computed<'light' | 'dark'>(
+    () => this.themeOverride() ?? (this.demoTheme.isDark() ? 'dark' : 'light')
+  );
+  readonly showPreview = signal(true);
+  readonly readonly = signal(false);
+  readonly maxDepth = signal(4);
+
+  readonly playgroundControls = computed<PlaygroundControl[]>(() => [
+    {
+      kind: 'select',
+      key: 'theme',
+      label: 'Theme',
+      value: this.theme(),
+      options: [
+        { label: 'Light', value: 'light' },
+        { label: 'Dark', value: 'dark' },
+      ],
+    },
+    { kind: 'range', key: 'maxDepth', label: 'Max Depth', value: this.maxDepth(), min: 1, max: 6, step: 1 },
+    { kind: 'toggle', key: 'showPreview', label: 'Show Export Preview', value: this.showPreview() },
+    { kind: 'toggle', key: 'readonly', label: 'Readonly', value: this.readonly() },
+  ]);
+
+  readonly onPlaygroundChange = (ev: PlaygroundChangeEvent): void => {
+    switch (ev.key) {
+      case 'theme':
+        this.themeOverride.set(ev.value as 'light' | 'dark');
+        break;
+      case 'maxDepth':
+        this.maxDepth.set(Number(ev.value));
+        break;
+      case 'showPreview':
+        this.showPreview.set(Boolean(ev.value));
+        break;
+      case 'readonly':
+        this.readonly.set(Boolean(ev.value));
+        break;
+    }
+  };
+
+  readonly usageCode = computed(() => {
+    const attrs: string[] = [`  [fields]="fields"`, `  [value]="query"`];
+    if (this.theme() !== 'light') attrs.push(`  theme="${this.theme()}"`);
+    if (!this.showPreview()) attrs.push(`  [showPreview]="false"`);
+    if (this.readonly()) attrs.push(`  [readonly]="true"`);
+    if (this.maxDepth() !== 4) attrs.push(`  [maxDepth]="${this.maxDepth()}"`);
+    attrs.push(`  (valueChange)="onChange($event)"`);
+    return `import { QueryBuilderComponent, type QueryFieldDef, type QueryGroup } from 'ngx-core-components/inputs';
 
 @Component({
   standalone: true,
   imports: [QueryBuilderComponent],
-  template: \`<ngx-query-builder [fields]="fields" [value]="query" (valueChange)="onChange($event)" />\`,
+  template: \`
+<ngx-query-builder
+${attrs.join('\n')}
+/>
+  \`,
 })
 export class FilterSegmentComponent {
   fields: QueryFieldDef[] = [
@@ -243,6 +345,7 @@ export class FilterSegmentComponent {
   ];
   query: QueryGroup | null = null;
 }`;
+  });
 
   apiRows = [
     { name: 'fields', type: 'QueryFieldDef[]', default: '[]', description: 'Field schema & operator metadata.' },

@@ -30,28 +30,28 @@ export const FEATURED_COMPONENTS: FeaturedComponent[] = [
   {
     path: '/grid',
     title: 'Data Grid',
-    description: 'Flexible tables with sorting, filtering, and inline editing.',
+    description: 'Sorting, filtering & inline editing.',
     icon: '▦',
     preview: 'grid',
   },
   {
     path: '/gantt',
     title: 'Gantt',
-    description: 'Visualize project plans with interactive timelines.',
+    description: 'Project plans & interactive timelines.',
     icon: '▤',
     preview: 'timeline',
   },
   {
     path: '/charts',
     title: 'Charts',
-    description: 'Interactive native SVG charts for complex datasets.',
+    description: 'Native SVG charts for rich datasets.',
     icon: '▥',
     preview: 'chart',
   },
   {
     path: '/inputs',
     title: 'Form Builder',
-    description: 'Compose dynamic forms with accessible Angular controls.',
+    description: 'Dynamic forms with accessible controls.',
     icon: '▣',
     preview: 'form',
   },
@@ -61,7 +61,7 @@ export const NEW_COMPONENTS: NewComponentCard[] = [
   {
     path: '/flow-editor',
     title: 'Flow Editor',
-    description: 'Node-graph studio for AI pipelines, circuits, custom icons & bridges.',
+    description: 'AI pipelines, circuits & custom icons.',
     icon: '⬡',
     preview: 'flow',
     badge: 'NEW',
@@ -69,7 +69,7 @@ export const NEW_COMPONENTS: NewComponentCard[] = [
   {
     path: '/query-builder',
     title: 'Query Builder',
-    description: 'Visual AND/OR/NOT rules exporting SQL, MongoDB, OData & JSON-Logic.',
+    description: 'SQL, Mongo, OData & JSON-Logic rules.',
     icon: '⫰',
     preview: 'query',
     badge: 'NEW',
@@ -77,7 +77,7 @@ export const NEW_COMPONENTS: NewComponentCard[] = [
   {
     path: '/spreadsheet',
     title: 'Spreadsheet',
-    description: 'Excel-like workbook with formulas, ranges, clipboard & sheet tabs.',
+    description: 'Formulas, ranges, copy/paste & tabs.',
     icon: '⊞',
     preview: 'sheet',
     badge: 'NEW',
@@ -85,7 +85,7 @@ export const NEW_COMPONENTS: NewComponentCard[] = [
   {
     path: '/pdf-viewer',
     title: 'PDF Viewer',
-    description: 'Zero-dep PDF preview, zoom, search, annotations & print.',
+    description: 'Preview, zoom, search & annotations.',
     icon: '◫',
     preview: 'pdf',
     badge: 'NEW',

@@ -1,10 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';
+import {
+  DemoPlaygroundComponent,
+  type PlaygroundChangeEvent,
+  type PlaygroundControl,
+} from '../../shared/demo-playground.component';
 
 @Component({
   selector: 'app-spreadsheet-demo',
   standalone: true,
-  imports: [SpreadsheetComponent],
+  imports: [SpreadsheetComponent, DemoPlaygroundComponent],
   template: `
     <div class="demo-page">
       <div class="page-header">
@@ -32,16 +37,22 @@ import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components
         }
       </div>
 
-      @if (activeTab() === 'Live Demo') {
+      @if (activeTab() === 'Demo') {
         <div class="tab-content">
-          <ngx-spreadsheet [sheets]="workbook" [height]="460" />
+          <app-demo-playground
+            title="Spreadsheet Playground — live height & copyable snippet"
+            [controls]="playgroundControls()"
+            [code]="usageCode()"
+            [controlChange]="onPlaygroundChange"
+          />
+          <ngx-spreadsheet [sheets]="workbook" [height]="sheetHeight()" />
         </div>
       }
 
       @if (activeTab() === 'How to Use') {
         <div class="tab-content">
-          <div class="section-label">Usage</div>
-          <pre class="code-block">{{ usageCode }}</pre>
+          <div class="section-label">Live Generated Usage</div>
+          <pre class="code-block">{{ usageCode() }}</pre>
           <div class="section-label">Supported Formulas &amp; Shortcuts</div>
           <pre class="code-block">{{ formulaRef }}</pre>
         </div>
@@ -147,8 +158,8 @@ import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components
         color: #1a1a2e;
       }
       .tab-btn.active {
-        color: #1a73e8;
-        border-bottom-color: #1a73e8;
+        color: var(--primary-color, #0d9488);
+        border-bottom-color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .tab-content {
@@ -215,25 +226,74 @@ import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components
         background: #f8f9fa;
       }
       .api-table td:first-child code {
-        color: #1a73e8;
+        color: var(--primary-color, #0d9488);
         font-weight: 600;
       }
       .api-table td:nth-child(2) code {
         color: #7c3aed;
       }
+      :host-context(body.dark-theme) {
+        .page-header {
+          border-bottom-color: #23324a;
+        }
+        .page-header-text h1 {
+          color: #f1f5f9;
+        }
+        .page-header-text p,
+        .tab-btn,
+        .section-label {
+          color: #94a3b8;
+        }
+        .tab-nav {
+          border-bottom-color: #23324a;
+        }
+        .tab-btn.active {
+          color: #2dd4bf;
+          border-bottom-color: #2dd4bf;
+        }
+        .api-table-wrap,
+        .api-table th,
+        .api-table td {
+          border-color: #23324a;
+          color: #e2e8f0;
+        }
+        .api-table th {
+          background: #131f33;
+        }
+      }
     `,
   ],
 })
 export class SpreadsheetDemoComponent {
-  activeTab = signal('Live Demo');
-  tabs = ['Live Demo', 'How to Use', 'API Reference'];
+  activeTab = signal('Demo');
+  tabs = ['Demo', 'How to Use', 'API Reference'];
 
-  usageCode = `import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';
+  readonly sheetHeight = signal(460);
+
+  readonly playgroundControls = computed<PlaygroundControl[]>(() => [
+    {
+      kind: 'range',
+      key: 'height',
+      label: 'Height',
+      value: this.sheetHeight(),
+      min: 320,
+      max: 680,
+      step: 20,
+      unit: 'px',
+    },
+  ]);
+
+  readonly onPlaygroundChange = (ev: PlaygroundChangeEvent): void => {
+    if (ev.key === 'height') this.sheetHeight.set(Number(ev.value));
+  };
+
+  readonly usageCode = computed(
+    () => `import { SpreadsheetComponent, type SpreadsheetSheet } from 'ngx-core-components/grid';
 
 @Component({
   standalone: true,
   imports: [SpreadsheetComponent],
-  template: \`<ngx-spreadsheet [sheets]="workbook" [height]="460" (workbookChange)="onSave($event)" />\`,
+  template: \`<ngx-spreadsheet [sheets]="workbook" [height]="${this.sheetHeight()}" (workbookChange)="onSave($event)" />\`,
 })
 export class BudgetComponent {
   workbook: SpreadsheetSheet[] = [
@@ -251,7 +311,8 @@ export class BudgetComponent {
       },
     },
   ];
-}`;
+}`
+  );
 
   formulaRef = `Formulas:
   =SUM(B2:B5)   =AVG(B2:B5)   =MIN(B2:B5)   =MAX(B2:B5)   =MEDIAN(B2:B5)

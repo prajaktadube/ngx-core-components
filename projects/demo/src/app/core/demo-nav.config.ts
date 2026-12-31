@@ -209,6 +209,14 @@ export const DEMO_NAV_GROUPS: DemoNavGroup[] = [
         featured: true,
       },
       {
+        path: '/diff-viewer',
+        label: 'Diff Viewer',
+        icon: '±',
+        desc: 'Side-by-side & unified Text/JSON diff with path summary & patch export',
+        keywords: 'diff viewer compare json text split unified patch merge lcs',
+        featured: true,
+      },
+      {
         path: '/barcodes',
         label: 'Barcodes & QR',
         icon: '▦',

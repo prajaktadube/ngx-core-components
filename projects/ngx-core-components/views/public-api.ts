@@ -196,3 +196,26 @@ export type {
   FlowNodeMeta,
   FlowPaletteItem,
 } from './flow-editor/flow-editor.util';
+
+// Diff Viewer — zero-dep side-by-side & unified text/JSON diff viewer
+export { DiffViewerComponent } from './diff-viewer/diff-viewer.component';
+export {
+  sortKeysDeep,
+  canonicalizeJson,
+  computeJsonChanges,
+  computeWordDiff,
+  computeDiff,
+  buildUnifiedPatch,
+} from './diff-viewer/diff-viewer.util';
+export type {
+  DiffMode,
+  DiffLayout,
+  DiffLineKind,
+  DiffWordSpan,
+  DiffSplitRow,
+  DiffUnifiedRow,
+  DiffStats,
+  DiffJsonChange,
+  DiffOptions,
+  DiffResult,
+} from './diff-viewer/diff-viewer.util';

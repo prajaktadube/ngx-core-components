@@ -161,7 +161,7 @@ export class SandboxLauncherService {
     const stylesBlock = recipe.stylesCode?.trim() ? `  styles: [\`\n${recipe.stylesCode}\n  \`],\n` : '';
     const templateBody = recipe.templateCode
       .split(/\r?\n/)
-      .map(line => line.replace(/^ {4}/, ''))
+      .map(line => (line.trim() === '' ? '' : `    ${line.replace(/^ {4}/, '')}`))
       .join('\n');
 
     return `${importList}
