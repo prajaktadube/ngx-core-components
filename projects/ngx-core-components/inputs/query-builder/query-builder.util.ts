@@ -19,11 +19,49 @@ export interface QueryFieldOption {
   value: string | number | boolean;
 }
 
+export const QUERY_AST_VERSION = 1;
+
+export type SqlDialect = 'postgres' | 'mysql' | 'sqlite' | 'mssql';
+
+export interface ParameterizedSqlQuery {
+  text: string;
+  params: unknown[];
+  dialect: SqlDialect;
+}
+
+export interface QueryValidationIssue {
+  path: string;
+  id: string;
+  code:
+    | 'UNSUPPORTED_VERSION'
+    | 'INVALID_NODE'
+    | 'UNKNOWN_FIELD'
+    | 'DISALLOWED_OPERATOR'
+    | 'PERMISSION_DENIED'
+    | 'NOT_FILTERABLE'
+    | 'INVALID_VALUE'
+    | 'MAX_DEPTH_EXCEEDED';
+  message: string;
+}
+
+export interface QueryValidationResult {
+  valid: boolean;
+  issues: QueryValidationIssue[];
+}
+
 export interface QueryFieldDef {
   field: string;
   label: string;
   type: QueryFieldType;
   options?: QueryFieldOption[];
+  /** Optional explicit allowlist of operators permitted for this field. */
+  allowedOperators?: QueryOperator[];
+  /** Whether null values are allowed for this field. */
+  nullable?: boolean;
+  sortable?: boolean;
+  filterable?: boolean;
+  /** Optional UI permission hint; server must still enforce authorization independently. */
+  permission?: string;
 }
 
 export interface QueryRule {
@@ -39,6 +77,8 @@ export interface QueryGroup {
   kind: 'group';
   combinator: QueryCombinator;
   not?: boolean;
+  /** Schema version for persisted query ASTs. Current: `QUERY_AST_VERSION` (1). */
+  version?: number;
   items: (QueryRule | QueryGroup)[];
 }
 
@@ -149,6 +189,191 @@ export function queryToSql(group: QueryGroup): string {
   if (parts.length === 0) return '';
   const body = parts.length === 1 ? parts[0] : `(${parts.join(` ${group.combinator} `)})`;
   return group.not ? `NOT ${body}` : body;
+}
+
+/**
+ * Compiles a QueryGroup AST into a parameterized SQL statement so user values
+ * never interpolate into the SQL text. Always enforce field allowlists and
+ * authorization server-side before executing.
+ */
+export function queryToSqlParameterized(group: QueryGroup, options?: { dialect?: SqlDialect }): ParameterizedSqlQuery {
+  const dialect: SqlDialect = options?.dialect ?? 'postgres';
+  const params: unknown[] = [];
+
+  const placeholder = (val: unknown): string => {
+    params.push(val);
+    if (dialect === 'mysql' || dialect === 'sqlite') return '?';
+    if (dialect === 'mssql') return `@p${params.length}`;
+    return `$${params.length}`;
+  };
+
+  const compileRule = (rule: QueryRule): string => {
+    const col = sanitizeIdentifier(rule.field);
+    if (!col) return '1 = 0';
+    switch (rule.operator) {
+      case 'isEmpty':
+        return `(${col} IS NULL OR ${col} = '')`;
+      case 'isNotEmpty':
+        return `(${col} IS NOT NULL AND ${col} <> '')`;
+      case 'contains':
+        return `${col} LIKE ${placeholder(`%${String(rule.value ?? '')}%`)}`;
+      case 'startsWith':
+        return `${col} LIKE ${placeholder(`${String(rule.value ?? '')}%`)}`;
+      case 'endsWith':
+        return `${col} LIKE ${placeholder(`%${String(rule.value ?? '')}`)}`;
+      case 'in': {
+        const items = parseListValue(rule.value);
+        if (items.length === 0) return '1 = 0';
+        return `${col} IN (${items.map(v => placeholder(v)).join(', ')})`;
+      }
+      case 'notEquals':
+        return `${col} <> ${placeholder(rule.value)}`;
+      case 'gt':
+        return `${col} > ${placeholder(rule.value)}`;
+      case 'gte':
+        return `${col} >= ${placeholder(rule.value)}`;
+      case 'lt':
+        return `${col} < ${placeholder(rule.value)}`;
+      case 'lte':
+        return `${col} <= ${placeholder(rule.value)}`;
+      default:
+        return `${col} = ${placeholder(rule.value)}`;
+    }
+  };
+
+  const compileGroup = (node: QueryGroup): string => {
+    const parts = node.items
+      .map(item => (item.kind === 'rule' ? compileRule(item) : compileGroup(item)))
+      .filter(Boolean);
+    if (parts.length === 0) return '';
+    const body = parts.length === 1 ? parts[0] : `(${parts.join(` ${node.combinator} `)})`;
+    return node.not ? `NOT ${body}` : body;
+  };
+
+  return { text: compileGroup(group), params, dialect };
+}
+
+/** Validates a QueryGroup AST against field metadata, operator allowlists, depth, and optional permissions. */
+export function validateQueryAst(
+  group: QueryGroup,
+  fields: QueryFieldDef[],
+  options?: { maxDepth?: number; grantedPermissions?: string[] }
+): QueryValidationResult {
+  const issues: QueryValidationIssue[] = [];
+  const fieldMap = new Map(fields.map(f => [f.field, f]));
+  const maxDepth = options?.maxDepth ?? 6;
+  const granted = options?.grantedPermissions ? new Set(options.grantedPermissions) : null;
+
+  if (group.version !== undefined && group.version !== QUERY_AST_VERSION) {
+    issues.push({
+      path: '$',
+      id: group.id,
+      code: 'UNSUPPORTED_VERSION',
+      message: `Unsupported query AST version ${group.version}; expected ${QUERY_AST_VERSION}.`,
+    });
+  }
+
+  const walk = (node: QueryGroup, path: string, depth: number): void => {
+    if (depth > maxDepth) {
+      issues.push({
+        path,
+        id: node.id,
+        code: 'MAX_DEPTH_EXCEEDED',
+        message: `Group nesting depth ${depth} exceeds maxDepth ${maxDepth}.`,
+      });
+      return;
+    }
+    node.items.forEach((item, idx) => {
+      const itemPath = `${path}.items[${idx}]`;
+      if (item.kind === 'group') {
+        walk(item, itemPath, depth + 1);
+        return;
+      }
+      if (item.kind !== 'rule') {
+        issues.push({ path: itemPath, id: String(idx), code: 'INVALID_NODE', message: 'Unknown AST node kind.' });
+        return;
+      }
+      const def = fieldMap.get(item.field);
+      if (!def) {
+        issues.push({
+          path: itemPath,
+          id: item.id,
+          code: 'UNKNOWN_FIELD',
+          message: `Unknown field "${item.field}".`,
+        });
+        return;
+      }
+      if (def.filterable === false) {
+        issues.push({
+          path: itemPath,
+          id: item.id,
+          code: 'NOT_FILTERABLE',
+          message: `Field "${def.field}" is not filterable.`,
+        });
+      }
+      if (def.permission && granted && !granted.has(def.permission)) {
+        issues.push({
+          path: itemPath,
+          id: item.id,
+          code: 'PERMISSION_DENIED',
+          message: `Missing permission "${def.permission}" for field "${def.field}".`,
+        });
+      }
+      const allowed = def.allowedOperators ?? QUERY_OPERATORS_BY_TYPE[def.type].map(o => o.value);
+      if (!allowed.includes(item.operator)) {
+        issues.push({
+          path: itemPath,
+          id: item.id,
+          code: 'DISALLOWED_OPERATOR',
+          message: `Operator "${item.operator}" is not allowed for field "${def.field}".`,
+        });
+      }
+      if (
+        item.operator !== 'isEmpty' &&
+        item.operator !== 'isNotEmpty' &&
+        def.nullable === false &&
+        item.value === null
+      ) {
+        issues.push({
+          path: itemPath,
+          id: item.id,
+          code: 'INVALID_VALUE',
+          message: `Field "${def.field}" does not allow null values.`,
+        });
+      }
+    });
+  };
+
+  walk(group, '$', 0);
+  return { valid: issues.length === 0, issues };
+}
+
+/**
+ * Safely migrates a persisted query AST to `QUERY_AST_VERSION` (v1).
+ * Unversioned v0 objects are upgraded cleanly; unsupported future versions return `{ ok: false, error }`.
+ */
+export function migrateQueryAst(raw: unknown): { ok: true; ast: QueryGroup } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: 'Query AST must be an object.' };
+  }
+  const candidate = raw as Partial<QueryGroup>;
+  if (candidate.kind !== 'group' || !Array.isArray(candidate.items)) {
+    return { ok: false, error: 'Query AST root must be a group with an items array.' };
+  }
+  if (candidate.version !== undefined && candidate.version !== 0 && candidate.version !== QUERY_AST_VERSION) {
+    return { ok: false, error: `Unsupported query AST version: ${String(candidate.version)}.` };
+  }
+  return {
+    ok: true,
+    ast: {
+      id: typeof candidate.id === 'string' && candidate.id ? candidate.id : 'root',
+      kind: 'group',
+      combinator: candidate.combinator === 'OR' ? 'OR' : 'AND',
+      not: Boolean(candidate.not),
+      version: QUERY_AST_VERSION,
+      items: candidate.items,
+    },
+  };
 }
 
 function ruleToOData(rule: QueryRule): string {

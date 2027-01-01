@@ -196,6 +196,27 @@ export type {
   FlowNodeMeta,
   FlowPaletteItem,
 } from './flow-editor/flow-editor.util';
+export {
+  FLOW_GRAPH_SCHEMA_VERSION,
+  redactFlowSecrets,
+  redactErrorMessage,
+  migrateFlowGraph,
+  diffFlowGraphs,
+  InMemoryFlowRevisionAdapter,
+} from './flow-editor/flow-editor.lifecycle';
+export type {
+  FlowLifecycleStatus,
+  VersionedFlowGraph,
+  FlowGraphDiff,
+  FlowRevisionRecord,
+  FlowRevisionAdapter,
+  FlowStepLog,
+  FlowExecutionAdapter,
+} from './flow-editor/flow-editor.lifecycle';
+
+// Scheduler Recurrence Scopes, Conflicts & Timezone Helpers
+export { applyRecurringEdit, detectSchedulerConflicts, toWallClockInZone } from './scheduler/scheduler-recurrence.util';
+export type { SchedulerEditScope, SchedulerConflict } from './scheduler/scheduler-recurrence.util';
 
 // Diff Viewer — zero-dep side-by-side & unified text/JSON diff viewer
 export { DiffViewerComponent } from './diff-viewer/diff-viewer.component';

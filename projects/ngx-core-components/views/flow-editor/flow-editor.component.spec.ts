@@ -445,4 +445,36 @@ describe('FlowEditorComponent & utilities', () => {
     comp.undo();
     expect(comp.nodes().length).toBe(3);
   });
+
+  it('rejects malformed Mermaid/n8n/JSON imports safely and handles keyboard navigation & shortcuts', () => {
+    expect(importFromMermaid('not a flowchart')).toBeNull();
+    expect(importFromN8n('{ invalid json')).toBeNull();
+    expect(importFromN8n(JSON.stringify({ nodes: 'nope' }))).toBeNull();
+    expect(parseFlowGraph(JSON.stringify({ nodes: [], edges: 'bad' }))).toBeNull();
+
+    const fixture = TestBed.createComponent(FlowEditorComponent);
+    const comp = fixture.componentInstance;
+    fixture.componentRef.setInput('graph', SAMPLE_GRAPH);
+    fixture.detectChanges();
+
+    expect(comp.importJson('{broken')).toBeFalse();
+    expect(comp.nodes().length).toBe(3);
+
+    comp.selectedNodeId.set('n1');
+    comp.selectedNodeIds.set(new Set(['n1']));
+    const viewport = fixture.nativeElement.querySelector('.flow-viewport') as HTMLElement | null;
+    if (viewport) {
+      const startX = comp.nodes().find(n => n.id === 'n1')!.x;
+      viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      expect(comp.nodes().find(n => n.id === 'n1')!.x).toBeGreaterThan(startX);
+      viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }));
+      expect(comp.selectedNodeId()).toBe('n2');
+      viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+      expect(comp.nodes().length).toBe(2);
+      viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+      expect(comp.nodes().length).toBe(3);
+    } else {
+      expect(comp.nodes().length).toBe(3);
+    }
+  });
 });

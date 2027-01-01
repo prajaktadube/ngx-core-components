@@ -73,4 +73,43 @@ describe('SchedulerComponent', () => {
     expect(cards.length).toBe(2);
     expect(el.querySelector('.time-grid-container')).toBeNull();
   });
+
+  it('supports yearly recurrence, Feb 29 clamping, exdates exclusion, and UTC DST-safe day diffs', () => {
+    const fixture = TestBed.createComponent(SchedulerComponent);
+    const comp = fixture.componentInstance as unknown as {
+      resolveRecurringOccurrence(event: unknown, date: Date): { id: string; start: Date } | null;
+    };
+
+    const annualEvent = {
+      id: 'anniv',
+      title: 'Annual Audit',
+      start: new Date(2024, 1, 29, 9, 0, 0),
+      end: new Date(2024, 1, 29, 10, 0, 0),
+      recurrence: {
+        frequency: 'yearly' as const,
+        interval: 1,
+        exdates: [new Date(2026, 1, 28)],
+      },
+    };
+
+    // Non-leap year clamps Feb 29 -> Feb 28
+    expect(comp.resolveRecurringOccurrence(annualEvent, new Date(2025, 1, 28))?.start.getDate()).toBe(28);
+    expect(comp.resolveRecurringOccurrence(annualEvent, new Date(2025, 2, 1))).toBeNull();
+    // Excluded date skipped cleanly
+    expect(comp.resolveRecurringOccurrence(annualEvent, new Date(2026, 1, 28))).toBeNull();
+    // Next leap year returns to Feb 29
+    expect(comp.resolveRecurringOccurrence(annualEvent, new Date(2028, 1, 29))?.start.getDate()).toBe(29);
+
+    // Daily recurrence across typical spring-forward DST month (March 2026) remains contiguous
+    const dailyEvent = {
+      id: 'standup',
+      title: 'Daily Standup',
+      start: new Date(2026, 2, 7, 9, 0, 0),
+      end: new Date(2026, 2, 7, 9, 30, 0),
+      recurrence: { frequency: 'daily' as const, interval: 1, count: 5 },
+    };
+    const days = [7, 8, 9, 10, 11].map(d => comp.resolveRecurringOccurrence(dailyEvent, new Date(2026, 2, d)));
+    expect(days.every(Boolean)).toBeTrue();
+    expect(comp.resolveRecurringOccurrence(dailyEvent, new Date(2026, 2, 12))).toBeNull();
+  });
 });

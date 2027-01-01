@@ -134,11 +134,18 @@ try {
 
   const imports = [
     `import { FormsModule } from '@angular/forms';`,
-    `import { TextBoxComponent } from '${packageName}/inputs';`,
+    `import { TextBoxComponent, QueryBuilderComponent } from '${packageName}/inputs';`,
+    `import { FlowEditorComponent, DiffViewerComponent } from '${packageName}/views';`,
     `import * as primary from '${packageName}';`,
     ...entryPoints.map((entryPoint, index) => `import * as entry${index} from '${packageName}/${entryPoint}';`),
   ];
-  const namespaceNames = ['primary', ...entryPoints.map((_, index) => `entry${index}`)];
+  const namespaceNames = [
+    'primary',
+    'QueryBuilderComponent',
+    'FlowEditorComponent',
+    'DiffViewerComponent',
+    ...entryPoints.map((_, index) => `entry${index}`),
+  ];
   await writeFile(
     join(consumerRoot, 'src', 'main.ts'),
     [

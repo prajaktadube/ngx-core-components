@@ -245,3 +245,21 @@ export type { ExportFormat } from './shared/chart-export-menu.component';
 export { ChartExportService } from './shared/chart-export.service';
 export { computeFocusTooltipCoords, computeSyncNormalizedX } from './shared/chart-interactions.util';
 export type { ChartTooltipCoords } from './shared/chart-interactions.util';
+export { ChartDataTableComponent } from './shared/chart-data-table.component';
+export type { ChartDataTableColumn } from './shared/chart-data-table.component';
+
+// Gantt Enterprise Planning Utilities (Leveling, Baseline Variance, Optimistic Persistence)
+export {
+  suggestResourceLeveling,
+  computeBaselineVariance,
+  createOptimisticGanttSaver,
+} from './gantt-chart/gantt-enterprise.util';
+export type {
+  LevelableTask,
+  ResourceLevelingPolicy,
+  ResourceLevelingShift,
+  ResourceLevelingResult,
+  BaselineVarianceRow,
+  GanttPersistenceAdapter,
+  OptimisticGanttSaver,
+} from './gantt-chart/gantt-enterprise.util';
