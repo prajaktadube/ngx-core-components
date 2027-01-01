@@ -43,7 +43,20 @@ test.describe('ngx-core-components flagship E2E smoke suite', () => {
 
   test('Data Grid renders rows and supports search filtering', async ({ page }) => {
     await page.goto('/grid');
-    await expect(page.locator('ngx-data-grid').first()).toBeVisible();
+    const grid = page.locator('ngx-data-grid').first();
+    await expect(grid).toBeVisible();
+
+    const rows = grid.locator('.grid-body-row, [role="row"]:not(.grid-header-row), tr');
+    const beforeCount = await rows.count();
+    const search = grid.locator('.grid-search-input').first();
+    if ((await search.count()) > 0 && (await search.isVisible())) {
+      await search.fill('zzznomatch999');
+      await page.waitForTimeout(200);
+      const filteredCount = await rows.count();
+      expect(filteredCount).toBeLessThanOrEqual(beforeCount);
+      await search.fill('');
+      await page.waitForTimeout(200);
+    }
 
     if (captureVisual) {
       await expect(page).toHaveScreenshot('data-grid.png', { maxDiffPixelRatio: 0.02 });

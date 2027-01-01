@@ -133,11 +133,15 @@ export { InlineEditComponent } from './inline-edit/inline-edit.component';
 export { QueryBuilderComponent } from './query-builder/query-builder.component';
 export type { QueryExportFormat } from './query-builder/query-builder.component';
 export {
+  QUERY_AST_VERSION,
   QUERY_OPERATORS_BY_TYPE,
   queryToSql,
+  queryToSqlParameterized,
   queryToMongo,
   queryToOData,
   queryToJsonLogic,
+  validateQueryAst,
+  migrateQueryAst,
   createEmptyRule,
   createEmptyGroup,
 } from './query-builder/query-builder.util';
@@ -149,4 +153,8 @@ export type {
   QueryFieldDef,
   QueryRule,
   QueryGroup,
+  SqlDialect,
+  ParameterizedSqlQuery,
+  QueryValidationIssue,
+  QueryValidationResult,
 } from './query-builder/query-builder.util';

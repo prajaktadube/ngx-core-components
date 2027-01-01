@@ -13,11 +13,13 @@ export interface SchedulerEvent {
 }
 
 export interface SchedulerRecurrence {
-  frequency: 'daily' | 'weekly' | 'monthly';
+  frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
   interval?: number;
   count?: number;
   until?: Date;
   daysOfWeek?: number[];
+  /** Specific calendar dates excluded from this recurring series. */
+  exdates?: Date[];
 }
 
 export interface SchedulerSlotClickEvent {

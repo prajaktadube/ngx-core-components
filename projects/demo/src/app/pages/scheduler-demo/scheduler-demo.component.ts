@@ -241,6 +241,7 @@ interface ApiRow {
                             <option value="daily">Daily</option>
                             <option value="weekly">Weekly</option>
                             <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
                           </select>
                         </div>
                         <div class="form-group">
@@ -1128,7 +1129,7 @@ export class SchedulerDemoComponent {
   formIsAllDay = false;
 
   formIsRecurring = false;
-  formRecurrenceFreq: 'daily' | 'weekly' | 'monthly' = 'weekly';
+  formRecurrenceFreq: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'weekly';
   formRecurrenceInterval = 1;
   formRecurrenceUntil = '';
 

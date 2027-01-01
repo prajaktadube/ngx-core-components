@@ -1,11 +1,17 @@
-import { signal } from '@angular/core';
-import type { GridDataStateChangeEvent } from './models';
+import { computed, signal } from '@angular/core';
+import type { GridDataStateChangeEvent, GridGroupResult } from './models';
 
 export type GridDataSourceRequest = GridDataStateChangeEvent;
+
+export type GridRemoteStatus = 'idle' | 'loading' | 'loaded' | 'empty' | 'initial-error' | 'refresh-error';
 
 export interface GridDataSourceResult<T> {
   items: T[];
   total: number;
+  /** Optional server-computed group results. */
+  groups?: GridGroupResult[];
+  /** Optional server-computed aggregate summary values. */
+  aggregates?: Record<string, unknown>;
 }
 
 export interface GridDataSource<T> {
@@ -41,6 +47,27 @@ export class GridRemoteDataController<T> {
 
   readonly cacheHits = signal(0);
   readonly cacheSize = signal(0);
+  readonly groups = signal<GridGroupResult[]>([]);
+  readonly aggregates = signal<Record<string, unknown> | null>(null);
+  readonly lastRequest = signal<GridDataSourceRequest | null>(null);
+  private readonly hasLoadedOnce = signal(false);
+  private lastSource: GridDataSource<T> | null = null;
+
+  readonly isInitialLoading = computed(() => this.state().loading && !this.hasLoadedOnce());
+  readonly isRefreshing = computed(() => this.state().loading && this.hasLoadedOnce());
+  readonly isEmpty = computed(
+    () =>
+      this.hasLoadedOnce() && !this.state().loading && this.state().error === null && this.state().items.length === 0
+  );
+  readonly initialError = computed(() => (!this.hasLoadedOnce() ? this.state().error : null));
+  readonly refreshError = computed(() => (this.hasLoadedOnce() ? this.state().error : null));
+  readonly status = computed<GridRemoteStatus>(() => {
+    const s = this.state();
+    if (s.loading) return 'loading';
+    if (s.error !== null) return this.hasLoadedOnce() ? 'refresh-error' : 'initial-error';
+    if (!this.hasLoadedOnce()) return 'idle';
+    return s.items.length === 0 ? 'empty' : 'loaded';
+  });
 
   private activeRequest: AbortController | null = null;
   private requestId = 0;
@@ -95,17 +122,51 @@ export class GridRemoteDataController<T> {
     this.cacheHits.set(0);
   }
 
+  /** Invalidates all cached blocks or only those matching a predicate on the cache key. */
+  invalidateCache(predicate?: (cacheKey: string) => boolean): number {
+    if (!predicate) {
+      const removed = this.cache.size;
+      this.clearCache();
+      return removed;
+    }
+    let removed = 0;
+    for (const key of Array.from(this.cache.keys())) {
+      if (predicate(key)) {
+        this.cache.delete(key);
+        removed++;
+      }
+    }
+    this.cacheSize.set(this.cache.size);
+    return removed;
+  }
+
+  /** Forces a fresh reload of the most recent request, bypassing cache. */
+  async refresh(): Promise<GridDataSourceState<T> | null> {
+    if (!this.lastSource || !this.lastRequest()) return null;
+    return this.load(this.lastSource, this.lastRequest()!, { skipCache: true });
+  }
+
+  /** Retries the most recent failed request without consulting cache. */
+  async retry(): Promise<GridDataSourceState<T> | null> {
+    return this.refresh();
+  }
+
   async load(
     source: GridDataSource<T>,
     request: GridDataSourceRequest,
     options?: { skipCache?: boolean }
   ): Promise<GridDataSourceState<T> | null> {
+    this.lastSource = source;
+    this.lastRequest.set(request);
     const key = this.buildCacheKey(request);
     if (!options?.skipCache) {
       const hit = this.getCached(key);
       if (hit) {
         this.cancel();
         this.cacheHits.update(c => c + 1);
+        this.groups.set(hit.groups ?? []);
+        this.aggregates.set(hit.aggregates ?? null);
+        this.hasLoadedOnce.set(true);
         const nextState = { items: hit.items, total: hit.total, loading: false, error: null };
         this.state.set(nextState);
         return nextState;
@@ -128,6 +189,9 @@ export class GridRemoteDataController<T> {
       }
 
       this.setCached(key, result);
+      this.groups.set(result.groups ?? []);
+      this.aggregates.set(result.aggregates ?? null);
+      this.hasLoadedOnce.set(true);
       const nextState = { items: result.items, total: result.total, loading: false, error: null };
       this.state.set(nextState);
       this.activeRequest = null;

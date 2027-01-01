@@ -2147,8 +2147,14 @@ export class SchedulerComponent implements OnInit, OnDestroy {
     if (targetDay < startDay) return null;
     if (recurrence.until && targetDay > this.startOfDay(recurrence.until)) return null;
 
+    const targetKey = this.dateKey(targetDay);
+    if (recurrence.exdates?.some(ex => this.dateKey(this.startOfDay(ex)) === targetKey)) return null;
+
     const interval = Math.max(1, recurrence.interval ?? 1);
-    const diffDays = Math.floor((targetDay.getTime() - startDay.getTime()) / 86400000);
+    const startUtc = Date.UTC(startDay.getFullYear(), startDay.getMonth(), startDay.getDate());
+    const targetUtc = Date.UTC(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate());
+    // Use UTC midnight delta so spring-forward/fall-back DST shifts never drop or double a day.
+    const diffDays = Math.round((targetUtc - startUtc) / 86400000);
     let occurrenceIndex = 0;
     let occurs = false;
 
@@ -2160,11 +2166,22 @@ export class SchedulerComponent implements OnInit, OnDestroy {
       const diffWeeks = Math.floor(diffDays / 7);
       occurs = diffWeeks % interval === 0 && days.includes(targetDay.getDay());
       occurrenceIndex = diffWeeks;
+    } else if (recurrence.frequency === 'yearly') {
+      const diffYears = targetDay.getFullYear() - startDay.getFullYear();
+      const isLeapOrigin = startDay.getMonth() === 1 && startDay.getDate() === 29;
+      const targetYear = targetDay.getFullYear();
+      const targetIsLeap = (targetYear % 4 === 0 && targetYear % 100 !== 0) || targetYear % 400 === 0;
+      const expectedDay = isLeapOrigin && !targetIsLeap ? 28 : startDay.getDate();
+      occurs =
+        diffYears % interval === 0 &&
+        targetDay.getMonth() === startDay.getMonth() &&
+        targetDay.getDate() === expectedDay;
+      occurrenceIndex = Math.floor(diffYears / interval);
     } else {
       const diffMonths =
         (targetDay.getFullYear() - startDay.getFullYear()) * 12 + targetDay.getMonth() - startDay.getMonth();
       occurs = diffMonths % interval === 0 && targetDay.getDate() === startDay.getDate();
-      occurrenceIndex = diffMonths;
+      occurrenceIndex = Math.floor(diffMonths / interval);
     }
 
     if (!occurs || (recurrence.count && occurrenceIndex >= recurrence.count)) return null;

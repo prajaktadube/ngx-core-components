@@ -8,6 +8,8 @@ export type {
   GridDataSourceRequest,
   GridDataSourceResult,
   GridDataSourceState,
+  GridRemoteCacheOptions,
+  GridRemoteStatus,
 } from './data-grid/grid-data-source';
 
 // ─── Core Component & Directives ──────────────────────────────────────────
