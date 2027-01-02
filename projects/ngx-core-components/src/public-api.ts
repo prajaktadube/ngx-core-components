@@ -573,9 +573,11 @@ export {
   provideNgxLocale,
 } from 'ngx-core-components/i18n/locales';
 
-// ===== Theme Service (primary entry) =====
+// ===== Theme Service & Unified Core Config (primary entry) =====
 export { NgxThemeService, NGX_THEME_CONFIG, provideNgxTheme } from './lib/theme/theme.service';
 export type { NgxThemeMode, NgxDensityMode, NgxThemeConfig } from './lib/theme/theme.service';
+export { NGX_CORE_CONFIG, provideNgxCore } from './lib/provide-ngx-core';
+export type { NgxCoreAuditEvent, NgxCoreConfig } from './lib/provide-ngx-core';
 
 // ===== Headless / Unstyled Primitives (also available via ngx-core-components/unstyled) =====
 export {

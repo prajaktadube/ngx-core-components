@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -167,6 +167,27 @@ try {
   await writeFile(distPkgPath, `${JSON.stringify(distPkg, null, 2)}\n`);
 } catch (error) {
   if (error?.code !== 'ENOENT') throw error;
+}
+
+// Strip large FESM sourcemaps from the publishable tarball unless explicitly kept.
+if (process.env.KEEP_LIB_SOURCEMAPS !== '1') {
+  const fesmDir = join(distRoot, 'fesm2022');
+  let removedMaps = 0;
+  try {
+    for (const file of await readdir(fesmDir)) {
+      if (file.endsWith('.mjs.map')) {
+        await unlink(join(fesmDir, file));
+        removedMaps++;
+      }
+    }
+    if (removedMaps > 0) {
+      console.log(
+        `Stripped ${removedMaps} FESM sourcemap file(s) from ${relative(workspaceRoot, fesmDir).replaceAll('\\', '/')}.`
+      );
+    }
+  } catch {
+    // fesm2022 directory optional if script runs standalone
+  }
 }
 
 console.log(

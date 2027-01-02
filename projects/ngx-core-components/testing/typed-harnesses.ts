@@ -455,3 +455,76 @@ export class NgxNotificationHarness<T = unknown> extends NgxComponentTestHarness
     this.detectChanges();
   }
 }
+
+/**
+ * Typed test harness for `FlowEditorComponent`.
+ */
+export class NgxFlowEditorHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getNodeCount(): number {
+    return this.queryAll('.flow-node').length;
+  }
+
+  getNodeLabels(): string[] {
+    return this.queryAll<HTMLElement>('.flow-node .node-title, .flow-node .st-title').map(
+      el => el.textContent?.trim() ?? ''
+    );
+  }
+
+  getEdgeCount(): number {
+    return this.queryAll('.edge-group').length;
+  }
+
+  clickToolbarButton(label: string): void {
+    const btn = this.queryAll<HTMLButtonElement>('.flow-toolbar button').find(el =>
+      el.textContent?.toLowerCase().includes(label.toLowerCase())
+    );
+    btn?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `QueryBuilderComponent`.
+ */
+export class NgxQueryBuilderHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getRuleCount(): number {
+    return this.queryAll('.qb-rule').length;
+  }
+
+  getExportText(): string {
+    return this.query<HTMLElement>('.qb-output')?.textContent?.trim() ?? '';
+  }
+
+  getValidationBanner(): string | null {
+    return this.query<HTMLElement>('.qb-validation-banner')?.textContent?.trim() ?? null;
+  }
+
+  selectFormat(label: string): void {
+    const tab = this.queryAll<HTMLButtonElement>('.qb-format-tabs button').find(el =>
+      el.textContent?.toLowerCase().includes(label.toLowerCase())
+    );
+    tab?.click();
+    this.detectChanges();
+  }
+}
+
+/**
+ * Typed test harness for `DiffViewerComponent`.
+ */
+export class NgxDiffViewerHarness<T = unknown> extends NgxComponentTestHarness<T> {
+  getLayout(): 'split' | 'unified' {
+    return this.query('.dv-split') ? 'split' : 'unified';
+  }
+
+  getErrorText(): string | null {
+    return this.query<HTMLElement>('.dv-error, [role="alert"]')?.textContent?.trim() ?? null;
+  }
+
+  clickAction(label: string): void {
+    const btn = this.queryAll<HTMLButtonElement>('button').find(el =>
+      el.textContent?.toLowerCase().includes(label.toLowerCase())
+    );
+    btn?.click();
+    this.detectChanges();
+  }
+}

@@ -16,9 +16,35 @@
 
 - **Standalone & Signals-first** — Built with Angular `input()`, `output()`, `signal()`, `computed()`, `OnPush` change detection, and zoneless smoke verification
 - **Tree-shakable** — 14 secondary entry points so applications bundle only what they import
-- **Zero-dependency enterprise suite** — Data Grid, Pivot Grid, TreeList, Spreadsheet, PDF Viewer, native SVG charts, and Enterprise Gantt Studio with no runtime dependencies beyond `tslib`
-- **Themeable & localizable** — Runtime CSS custom properties (light/dark, density, high contrast) with Tailwind v4 & JSON tokens ([THEMING.md](THEMING.md)) and built-in i18n/RTL presets
+- **Zero-dependency enterprise suite** — Data Grid, Pivot Grid, TreeList, Spreadsheet, PDF Viewer, Flow Editor, Query Builder, Diff Viewer, native SVG charts, and Enterprise Gantt Studio with no runtime dependencies beyond `tslib`
+- **Unified bootstrap config** — `provideNgxCore({ theme, i18n, cspNonce, iconPrefix, defaultPageSize, onAuditEvent })` for clean multi-brand enterprise setup
+- **Themeable & localizable** — Runtime CSS custom properties (light/dark, density, high contrast, print) with Tailwind v4 & JSON tokens ([THEMING.md](THEMING.md)), WCAG AA contrast gate, and built-in i18n/RTL presets
 - **SSR & Angular compatibility** — Supports the Angular 19–21 peer range with server-side DI (`npm run ssr:check`) and packed-consumer build verification; see [SUPPORT.md](SUPPORT.md)
+
+## Why `ngx-core-components`?
+
+| Capability | `ngx-core-components` | Typical Commercial Suites (AG Grid / Kendo / Bryntum) |
+| --- | --- | --- |
+| **License & Cost** | **MIT (\$0, unlimited seats)** | Paid per-developer / per-deployment enterprise tiers |
+| **Runtime Dependencies** | **`tslib` only** (zero UI framework deps) | Varying external packages |
+| **Angular Architecture** | Standalone, Signals-first, `OnPush`, Zoneless-ready (19–21) | Mixed legacy/standalone APIs |
+| **Built-In Studios** | Data Grid + Spreadsheet + Flow Editor + Query Builder + Diff Viewer + Gantt + Scheduler + PDF Viewer + 80 SVG Charts + AI Suite | Usually sold as separate products or add-ons |
+| **Tree-Shaking** | 14 secondary entry points + `"sideEffects": false` | Varies by package |
+| **Supply Chain** | SLSA npm `--provenance`, CycloneDX SBOM, `llms-full.txt` | Varies |
+
+See [docs/COMPETITOR_MIGRATION.md](docs/COMPETITOR_MIGRATION.md) for side-by-side mapping tables and [docs/REBRANDING_GUIDE.md](docs/REBRANDING_GUIDE.md) to white-label in 10 lines of CSS.
+
+## Live Previews
+
+| Landing Page & Component Directory | Flow Editor (Workflow & Circuit Studios) |
+| --- | --- |
+| ![Landing Page](docs/assets/preview-home.png) | ![Flow Editor](docs/assets/preview-flow-editor.png) |
+
+| Data Grid Enterprise | Diff Viewer (Text / JSON) |
+| --- | --- |
+| ![Data Grid](docs/assets/preview-data-grid.png) | ![Diff Viewer](docs/assets/preview-diff-viewer.png) |
+
+![Query Builder](docs/assets/preview-query-builder.png)
 
 ## Installation
 
@@ -73,10 +99,12 @@ For design tokens and dark mode overrides, see [THEMING.md](THEMING.md).
 - **[Storybook Playground](https://prajaktadube.github.io/ngx-core-components/storybook/)** — Component stories, controls, and a11y checks
 - **[Compodoc API Reference](https://prajaktadube.github.io/ngx-core-components/docs/)** — Classes, inputs, outputs, and type definitions
 - **[Library Package README](projects/ngx-core-components/README.md)** — Detailed integration guides and API tables
-- **[Theming](THEMING.md)** · **[Architecture](ARCHITECTURE.md)** · **[Support Policy](SUPPORT.md)** · **[Changelog](CHANGELOG.md)** · **[Roadmap](FEATURE_ROADMAP.md)** · **[Releasing](RELEASING.md)**
+- **[Theming](THEMING.md)** · **[Rebranding](docs/REBRANDING_GUIDE.md)** · **[Migration](MIGRATION.md)** · **[Security & CSP](SECURITY.md)** · **[Architecture](ARCHITECTURE.md)** · **[Support Policy](SUPPORT.md)** · **[API Stability](docs/API_STABILITY.md)** · **[Enterprise Roadmap](ENTERPRISE_ROADMAP.md)** · **[AI Agents Rules](docs/AGENTS_SNIPPET.md)** · **[Changelog](CHANGELOG.md)** · **[Releasing](RELEASING.md)**
 
-## Contributing & License
+## Contributing, Sustainability & License
 
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for workspace setup, build commands, and Karma tests. Issues and pull requests are tracked at [github.com/prajaktadube/ngx-core-components](https://github.com/prajaktadube/ngx-core-components).
+- **Community & Q&A:** [GitHub Discussions](https://github.com/prajaktadube/ngx-core-components/discussions) · [Issues](https://github.com/prajaktadube/ngx-core-components/issues) · [RFCs](rfcs/README.md) · [Adopters](ADOPTERS.md)
+- **Sustainability:** The core library is **MIT-licensed and free forever** for personal and commercial use. Organizations needing dedicated enterprise support, custom component integration, or SLA backing can reach out via GitHub Discussions or repository issues.
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for workspace setup, build commands, and Karma/Playwright tests.
 
 Licensed under the [MIT License](LICENSE).

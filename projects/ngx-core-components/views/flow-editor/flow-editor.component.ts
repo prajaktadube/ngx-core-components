@@ -81,6 +81,7 @@ import {
   importFromN8n,
 } from './flow-editor.adapters';
 import { FLOW_EDITOR_STYLES } from './flow-editor.styles';
+import { redactErrorMessage, redactFlowSecrets } from './flow-editor.lifecycle';
 import type { NgxFlowCollabAdapter } from './flow-editor.collab';
 
 let nextFlowEditorId = 1;
@@ -2530,7 +2531,7 @@ export class FlowEditorComponent implements OnDestroy {
               break;
             } catch (err) {
               status = 'error';
-              errMsg = err instanceof Error ? err.message : String(err);
+              errMsg = redactErrorMessage(err);
             }
           }
 
@@ -2679,7 +2680,7 @@ export class FlowEditorComponent implements OnDestroy {
   }
 
   exportJson(): string {
-    return serializeFlowGraph({ nodes: this.nodes(), edges: this.edges() });
+    return serializeFlowGraph(redactFlowSecrets({ nodes: this.nodes(), edges: this.edges() }));
   }
   importJson(raw: string): boolean {
     const parsed = parseFlowGraph(raw);
@@ -3380,11 +3381,12 @@ export class FlowEditorComponent implements OnDestroy {
   private emitGraph(): void {
     const g: FlowGraph = { nodes: this.nodes(), edges: this.edges() };
     this.graphChange.emit(g);
-    this.collabAdapter()?.broadcastGraph(g);
+    const safeGraph = redactFlowSecrets(g);
+    this.collabAdapter()?.broadcastGraph(safeGraph);
     const key = this.autoSaveKey();
     if (key && typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem(key, serializeFlowGraph(g));
+        localStorage.setItem(key, serializeFlowGraph(safeGraph));
         this.draftSavedAt.set(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       } catch {
         // Ignore storage quota errors

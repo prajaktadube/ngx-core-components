@@ -9,14 +9,17 @@ import {
   queryToMongo,
   queryToOData,
   queryToSql,
+  queryToSqlParameterized,
+  validateQueryAst,
   type QueryCombinator,
   type QueryFieldDef,
   type QueryGroup,
   type QueryOperator,
   type QueryRule,
+  type SqlDialect,
 } from './query-builder.util';
 
-export type QueryExportFormat = 'sql' | 'mongo' | 'odata' | 'json-logic';
+export type QueryExportFormat = 'sql' | 'sql-params' | 'mongo' | 'odata' | 'json-logic';
 
 @Component({
   selector: 'ngx-query-builder',
@@ -46,6 +49,11 @@ export type QueryExportFormat = 'sql' | 'mongo' | 'odata' | 'json-logic';
             </div>
             <button type="button" class="qb-btn" (click)="copyExport()">{{ copied() ? '✓ Copied' : 'Copy' }}</button>
           </div>
+          @if (!validation().valid) {
+            <div class="qb-validation-banner" role="alert">
+              {{ validation().issues.length }} validation issue(s): {{ validation().issues[0].message }}
+            </div>
+          }
           <pre class="qb-output">{{ formattedOutput() }}</pre>
         </div>
       }
@@ -357,6 +365,14 @@ export type QueryExportFormat = 'sql' | 'mongo' | 'odata' | 'json-logic';
         white-space: pre-wrap;
         word-break: break-word;
       }
+      .qb-validation-banner {
+        padding: 6px 12px;
+        background: rgba(239, 68, 68, 0.14);
+        border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
       .ngx-qb.dark .qb-group {
         background: #0f172a;
         border-color: #334155;
@@ -378,6 +394,7 @@ export type QueryExportFormat = 'sql' | 'mongo' | 'odata' | 'json-logic';
 export class QueryBuilderComponent {
   readonly exportFormats: { value: QueryExportFormat; label: string }[] = [
     { value: 'sql', label: 'SQL WHERE' },
+    { value: 'sql-params', label: 'SQL (Params)' },
     { value: 'mongo', label: 'MongoDB' },
     { value: 'odata', label: 'OData' },
     { value: 'json-logic', label: 'JSON-Logic' },
@@ -389,6 +406,7 @@ export class QueryBuilderComponent {
   readonly showPreview = input<boolean>(true);
   readonly readonly = input<boolean>(false);
   readonly maxDepth = input<number>(4);
+  readonly sqlDialect = input<SqlDialect>('postgres');
 
   readonly valueChange = output<QueryGroup>();
 
@@ -396,9 +414,15 @@ export class QueryBuilderComponent {
   readonly exportFormat = signal<QueryExportFormat>('sql');
   readonly copied = signal(false);
 
+  readonly validation = computed(() =>
+    validateQueryAst(this.rootGroup(), this.fields(), { maxDepth: this.maxDepth() })
+  );
+
   readonly formattedOutput = computed(() => {
     const g = this.rootGroup();
     switch (this.exportFormat()) {
+      case 'sql-params':
+        return JSON.stringify(queryToSqlParameterized(g, { dialect: this.sqlDialect() }), null, 2);
       case 'mongo':
         return JSON.stringify(queryToMongo(g), null, 2);
       case 'odata':

@@ -337,12 +337,16 @@ describe('FlowEditorComponent & utilities', () => {
       iconClass: 'fa-solid fa-robot',
       accent: '#7c3aed',
       type: 'ai-agent',
+      config: { secretRef: 'vault:key-1', apiKey: 'sk-should-redact-123456' },
     });
     const added = comp.nodes()[comp.nodes().length - 1];
     expect(added.icon).toBe('smart_toy');
     expect(added.iconClass).toBe('fa-solid fa-robot');
     const parsed = parseFlowGraph(comp.exportJson());
-    expect(parsed?.nodes.find(n => n.id === added.id)?.iconClass).toBe('fa-solid fa-robot');
+    const exportedNode = parsed?.nodes.find(n => n.id === added.id);
+    expect(exportedNode?.iconClass).toBe('fa-solid fa-robot');
+    expect(exportedNode?.config?.['secretRef']).toBe('vault:key-1');
+    expect(exportedNode?.config?.['apiKey']).toBe('[REDACTED]');
   });
 
   it('supports branch ports, validation, alignment, multi-select, readonly, and simulation', () => {

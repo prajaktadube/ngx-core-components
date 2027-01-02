@@ -13,4 +13,7 @@ export {
   NgxStepperHarness,
   NgxDrawerHarness,
   NgxNotificationHarness,
+  NgxFlowEditorHarness,
+  NgxQueryBuilderHarness,
+  NgxDiffViewerHarness,
 } from './typed-harnesses';
