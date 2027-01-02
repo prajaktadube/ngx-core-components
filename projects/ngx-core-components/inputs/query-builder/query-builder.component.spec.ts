@@ -228,5 +228,20 @@ describe('QueryBuilderComponent & exporters', () => {
 
     const rejected = migrateQueryAst({ id: 'future', kind: 'group', version: 99, combinator: 'AND', items: [] });
     expect(rejected.ok).toBeFalse();
+
+    const fixture = TestBed.createComponent(QueryBuilderComponent);
+    const comp = fixture.componentInstance;
+    fixture.componentRef.setInput('fields', fields);
+    fixture.componentRef.setInput('value', invalidAst);
+    fixture.componentRef.setInput('sqlDialect', 'postgres');
+    fixture.detectChanges();
+
+    expect(comp.validation().valid).toBeFalse();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.qb-validation-banner')?.textContent).toContain(
+      'validation issue(s)'
+    );
+    comp.exportFormat.set('sql-params');
+    expect(comp.formattedOutput()).toContain('"dialect": "postgres"');
+    expect(comp.formattedOutput()).toContain('"params"');
   });
 });

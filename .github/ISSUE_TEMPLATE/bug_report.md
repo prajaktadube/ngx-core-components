@@ -11,34 +11,30 @@ assignees: ''
 A clear and concise description of what the bug is.
 
 **Affected Component(s)**
-- [ ] Charts (`GanttChartComponent`, `BarChartComponent`, etc.)
-- [ ] Inputs (`TextBoxComponent`, `DropdownComponent`, etc.)
-- [ ] Layout & Overlays (`TabStripComponent`, `DialogService`, etc.)
-- [ ] Grid & Views (`DataGridComponent`, `TreeViewComponent`, etc.)
-- [ ] Other (please specify)
+- [ ] Grid & Spreadsheet (`DataGrid`, `PivotGrid`, `TreeList`, `Spreadsheet`)
+- [ ] Workflow & Builders (`FlowEditor`, `QueryBuilder`, `FormBuilder`, `DiffViewer`)
+- [ ] Charts (`GanttChart`, `BarChart`, `LineChart`, etc.)
+- [ ] Inputs & Pickers (`TextBox`, `DatePicker`, `DateTimePicker`, `RichTextEditor`, etc.)
+- [ ] Views & Layout (`Scheduler`, `Kanban`, `Calendar`, `PdfViewer`, `DashboardLayout`)
+- [ ] AI Suite / Dialog / Navigation / Other
 
 **Environment Information:**
-- Angular Version: [e.g. 19.2.0]
-- `ngx-core-components` Version: [e.g. 0.3.15]
+- Angular Version: [e.g. 19.2.0 / 20.x / 21.x]
+- `ngx-core-components` Version: [e.g. 0.5.4]
 - Operating System: [e.g. Windows, macOS, Linux]
-- Browser & Version: [e.g. Chrome 120, Safari 17]
+- Browser & Version: [e.g. Chrome 130, Safari 18, Firefox 130]
 
 **Minimal Reproducible Example**
-Please provide a link to a StackBlitz reproduction using our starter template if possible:
-- StackBlitz Starter: https://stackblitz.com/github/prajaktadube/ngx-core-components?file=projects%2Fdemo%2Fsrc%2Fapp%2Fapp.component.ts
+Open any component demo, click **Open in StackBlitz** in the top sandbox bar to generate a minimal runnable repro, then paste the link below:
+- Demo & Sandbox Launcher: https://prajaktadube.github.io/ngx-core-components/components
 
 **Steps to Reproduce**
-Steps to reproduce the behavior:
 1. Go to '...'
 2. Click on '....'
-3. Scroll down to '....'
-4. See error
+3. See error
 
 **Expected behavior**
 A clear and concise description of what you expected to happen.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
-
 **Additional context**
-Add any other context about the problem here (console errors, warnings, stack traces, etc.).
+Console errors, warnings, screenshots, or stack traces.

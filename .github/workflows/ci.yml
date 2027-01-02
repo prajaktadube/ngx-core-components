@@ -59,6 +59,15 @@ jobs:
       - name: Run Production Build
         run: npm run build:lib
 
+      - name: Verify Public API Exports & Generate llms-full.txt
+        run: node scripts/check-public-api-exports.mjs && node scripts/generate-llms-full.mjs
+
+      - name: Verify Design Token WCAG AA Contrast
+        run: node scripts/check-token-contrast.mjs
+
+      - name: Generate CycloneDX SBOM
+        run: node scripts/generate-sbom.mjs
+
       - name: Verify SSR Module Safety
         run: npm run ssr:check
 

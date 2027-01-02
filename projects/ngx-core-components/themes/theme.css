@@ -210,3 +210,24 @@ body.dark,
     --ngx-focus-ring-color: Highlight;
   }
 }
+
+/* ── 12. Print Defaults ── */
+@media print {
+  ngx-flow-editor .flow-toolbar,
+  ngx-flow-editor .flow-palette,
+  ngx-flow-editor .flow-minimap,
+  ngx-diff-viewer .dv-toolbar,
+  ngx-query-builder .qb-group-actions,
+  ngx-query-builder .qb-rule-actions {
+    display: none !important;
+  }
+
+  ngx-data-grid,
+  ngx-spreadsheet,
+  ngx-gantt-chart,
+  ngx-scheduler,
+  ngx-diff-viewer {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
